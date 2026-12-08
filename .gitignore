@@ -13,3 +13,7 @@ tsconfig.tsbuildinfo
 .eslintcache
 playwright-report
 test-results
+
+# Local copies of deploy secrets
+env file
+.env.vercel*

@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { apiUrl } from '@/lib/api-url';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,7 +9,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   headers.delete('host');
   headers.delete('content-length');
   headers.delete('origin');
-  const target = `${process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:4000'}/v1/${path.join('/')}${request.nextUrl.search}`;
+  const target = `${apiUrl(`v1/${path.join('/')}`)}${request.nextUrl.search}`;
   const response = await fetch(target, {
     method: request.method,
     headers,

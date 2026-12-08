@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "api": {
+      "root": "apps/api",
+      "framework": "nestjs",
+      "buildCommand": "cd ../.. && pnpm turbo run build --filter=@safeadventures/api"
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs",
+      "buildCommand": "cd ../.. && pnpm turbo run build --filter=@safeadventures/web",
+      "bindings": [{ "type": "service", "service": "api", "format": "url", "env": "API_URL" }]
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": { "service": "web" } }]
+}

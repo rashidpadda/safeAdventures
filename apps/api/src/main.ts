@@ -24,7 +24,8 @@ async function bootstrap() {
     .addCookieAuth('sa_access')
     .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swagger));
-  await app.listen(config.get<number>('API_PORT') ?? 4000);
+  // Vercel passes PORT; locally API_PORT from .env (default 4000).
+  await app.listen(process.env.PORT ?? config.get<number>('API_PORT') ?? 4000);
 }
 
 void bootstrap();

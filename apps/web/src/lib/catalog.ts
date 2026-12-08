@@ -1,3 +1,4 @@
+import { apiUrl } from './api-url';
 import {
   categoryBySlug,
   cityBySlug,
@@ -152,13 +153,10 @@ export function samplePosts() {
 
 export async function apiGet<T>(path: string): Promise<T | null> {
   try {
-    const response = await fetch(
-      `${process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:4000'}${path}`,
-      {
-        next: { revalidate: 30 },
-        signal: AbortSignal.timeout(2500),
-      },
-    );
+    const response = await fetch(apiUrl(path), {
+      next: { revalidate: 30 },
+      signal: AbortSignal.timeout(2500),
+    });
     if (!response.ok) return null;
     return (await response.json()) as T;
   } catch {
