@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
-import { Request } from 'express';
+import type { Request } from 'express';
 import { Model } from 'mongoose';
 import { Req } from '@nestjs/common';
 import { Roles, RolesGuard, JwtAuthGuard, AuthUser } from '../auth/auth.guard';

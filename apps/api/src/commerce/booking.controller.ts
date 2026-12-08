@@ -16,7 +16,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ApiTags } from '@nestjs/swagger';
 import { randomUUID } from 'crypto';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { JwtAuthGuard, readUser } from '../auth/auth.guard';
 import { BookingService } from './booking.service';
 import { CancelDto, CheckoutDto, DevConfirmDto, LookupQuery, PromoDto, SelectionDto } from './dto';

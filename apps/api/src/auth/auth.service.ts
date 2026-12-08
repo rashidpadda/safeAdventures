@@ -10,7 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'crypto';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { Model } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
 import { User } from '../schemas';
