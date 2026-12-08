@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+.turbo
+.env
+.env.local
+.env.*.local
+*.log
+coverage
+apps/api/storage
+.DS_Store
+tsconfig.tsbuildinfo
+.eslintcache
+playwright-report
+test-results

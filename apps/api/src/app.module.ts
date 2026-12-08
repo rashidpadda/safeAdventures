@@ -1,0 +1,73 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { LoggerModule } from 'nestjs-pino';
+import { randomUUID } from 'crypto';
+import { AdminController } from './admin/admin.controller';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { CatalogController } from './catalog/catalog.controller';
+import { CatalogService } from './catalog/catalog.service';
+import { BookingController } from './commerce/booking.controller';
+import { BookingService } from './commerce/booking.service';
+import { validateEnv } from './config/env';
+import { ContentController } from './content/content.controller';
+import { BlogService } from './content/blog.service';
+import { DatabaseModule } from './database/database.module';
+import { HealthController } from './health/health.controller';
+import { ModelsModule } from './models.module';
+import { MailService } from './notifications/mail.service';
+import { SeedService } from './seed/seed.service';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate: validateEnv,
+      envFilePath: ['.env', '../../.env'],
+    }),
+    LoggerModule.forRoot({
+      pinoHttp: {
+        genReqId: (req, res) => {
+          const header = req.headers['x-request-id'];
+          const id = (Array.isArray(header) ? header[0] : header) ?? randomUUID();
+          res.setHeader('x-request-id', id);
+          return id;
+        },
+        redact: ['req.headers.authorization', 'req.headers.cookie'],
+        level: process.env.NODE_ENV === 'test' ? 'silent' : 'info',
+        transport:
+          process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'test'
+            ? undefined
+            : { target: 'pino-pretty', options: { singleLine: true } },
+      },
+    }),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 180 }]),
+    JwtModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({ secret: config.get<string>('JWT_ACCESS_SECRET') }),
+    }),
+    DatabaseModule,
+    ModelsModule,
+  ],
+  controllers: [
+    HealthController,
+    CatalogController,
+    ContentController,
+    BookingController,
+    AuthController,
+    AdminController,
+  ],
+  providers: [
+    CatalogService,
+    BlogService,
+    MailService,
+    BookingService,
+    AuthService,
+    SeedService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
+})
+export class AppModule {}

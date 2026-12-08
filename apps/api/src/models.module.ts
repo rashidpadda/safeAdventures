@@ -1,0 +1,68 @@
+import { Global, Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import {
+  Addon,
+  AddonSchema,
+  AuditLog,
+  AuditLogSchema,
+  BlogPost,
+  BlogPostSchema,
+  Cart,
+  CartSchema,
+  Category,
+  CategorySchema,
+  City,
+  CitySchema,
+  ContactMessage,
+  ContactMessageSchema,
+  Hold,
+  HoldSchema,
+  Inventory,
+  InventorySchema,
+  NewsletterSubscriber,
+  NewsletterSubscriberSchema,
+  Order,
+  OrderSchema,
+  PartnerApplication,
+  PartnerApplicationSchema,
+  Payment,
+  PaymentSchema,
+  Product,
+  ProductSchema,
+  Promo,
+  PromoSchema,
+  User,
+  UserSchema,
+  Variant,
+  VariantSchema,
+  Voucher,
+  VoucherSchema,
+} from './schemas';
+
+const models = [
+  { name: User.name, schema: UserSchema },
+  { name: Category.name, schema: CategorySchema },
+  { name: City.name, schema: CitySchema },
+  { name: Product.name, schema: ProductSchema },
+  { name: Variant.name, schema: VariantSchema },
+  { name: Addon.name, schema: AddonSchema },
+  { name: Inventory.name, schema: InventorySchema },
+  { name: Hold.name, schema: HoldSchema },
+  { name: Cart.name, schema: CartSchema },
+  { name: Order.name, schema: OrderSchema },
+  { name: Payment.name, schema: PaymentSchema },
+  { name: Voucher.name, schema: VoucherSchema },
+  { name: Promo.name, schema: PromoSchema },
+  { name: BlogPost.name, schema: BlogPostSchema },
+  { name: NewsletterSubscriber.name, schema: NewsletterSubscriberSchema },
+  { name: ContactMessage.name, schema: ContactMessageSchema },
+  { name: PartnerApplication.name, schema: PartnerApplicationSchema },
+  { name: AuditLog.name, schema: AuditLogSchema },
+];
+
+@Global()
+@Module({
+  imports: [MongooseModule.forFeature(models)],
+  exports: [MongooseModule],
+})
+export class ModelsModule {}

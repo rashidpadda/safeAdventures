@@ -1,0 +1,302 @@
+# safeAdventures — manual test cases
+
+Use these to walk every flow that ships in this slice. Admin stays inside the same site at `/admin`. Mark each case Pass or Fail in the log at the bottom.
+
+## Automated coverage
+
+`pnpm test` runs the automated suite. [apps/api/src/e2e/flows.spec.ts](../apps/api/src/e2e/flows.spec.ts) boots the real API on in-memory MongoDB and checks the API side of TC-01 to TC-05 and TC-07 to TC-32 (each test name carries its TC number), plus seat holds, sold-out slots, double payment confirmation and account deletion. The screen-only checks still need a person: the cookie notice, RTL layout, the USD display (TC-06), the calendar link, and how the pages look.
+
+## Before you start
+
+1. From the repo root: `cp .env.example .env` if `.env` is missing, then `pnpm install` and `pnpm dev`.
+2. Storefront: http://localhost:3000/en (Arabic: http://localhost:3000/ar). If port 3000 is already taken, use the port Next prints and keep using that origin for the whole session.
+3. API health: http://localhost:4000/v1/health should say the database is up. Swagger: http://localhost:4000/docs.
+4. With `MONGO_MEMORY=true`, the catalog and every booking disappear when the API process stops. Finish a flow before restarting the API, or set `MONGO_MEMORY=false` and run `docker compose up -d` first.
+5. Checkout charges AED through the dev adapter when `STRIPE_SECRET_KEY` is empty. No card is taken. The page says the local booking uses the dev payment adapter.
+6. Use a private window when a case says “fresh guest”, so old `sa_guest`, `sa_access`, and `sa_wishlist` cookies do not leak into the next case.
+
+Seeded admin: `admin@safeadventures.test` / `SafeAdmin!2026`
+
+Promo: `WELCOME10` — 10% off when the cart is at least AED 200.00. Valid through 2027.
+
+Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on the Golden Hour shared seat are 15% higher (adult AED 286.35, child AED 200.10). Today’s 15:00 safari is closed once you are inside the 3-hour cutoff, so pick a date at least two days ahead.
+
+| Product                         | Where                     | What to expect                                                                                                                                     |
+| ------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Golden Hour dune safari         | Desert safaris, Dubai     | Shared seat AED 249.00 adult / AED 174.00 child. Private vehicle AED 899.00 once, minimum 2 guests. Slot 15:00. Free cancel until 24 hours before. |
+| Red dune buggy session          | Dune buggies              | Adult only, 16+, one driver, AED 349.00. Children are refused.                                                                                     |
+| Friday falcon and heritage meet | Sports and heritage meets | On request. After payment the order is paid, not confirmed. Non-refundable for the customer.                                                       |
+| Private majlis camp             | Desert experiences        | One vehicle AED 1,499.00, minimum 2 guests.                                                                                                        |
+
+## 1. Catalog
+
+### TC-01 Home, English
+
+1. Open `/en`.
+2. Accept the cookie notice.
+3. Check the hero, category tiles, desert rail, attractions rail, and city-tour rail.
+
+**Expected:** Title mentions safeAdventures. Golden Hour dune safari shows **From AED 249.00**. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
+
+### TC-02 Home, Arabic
+
+1. Choose **العربية**.
+
+**Expected:** URL is `/ar`. The page direction is right-to-left (`dir="rtl"`). The same safari title is **سفاري الكثبان في الساعة الذهبية**. Prices still show AED. **English** switches back to `/en` and keeps the page you were on.
+
+### TC-03 Search
+
+1. In the header search, type `dune` and wait for the list.
+2. Open Golden Hour dune safari.
+3. Repeat on `/ar` with `كثبان`.
+
+**Expected:** Matching products appear. The English hit opens `/en/desert-safaris/golden-hour-dune-safari`. A one-letter query shows nothing.
+
+### TC-04 Listing filters
+
+1. Open **Desert safaris**.
+2. Set city to Sharjah and choose **Show experiences**.
+3. Set city to Dubai and show experiences again.
+4. Set **Price up to (AED)** to `200` and show experiences.
+5. Clear the price, set style to **Private**, and show experiences.
+
+**Expected:** Sharjah shows **0 experiences** and the empty-state sentence. Dubai shows the Golden Hour card. AED 200 hides it (the from-price is 249). Private still lists it, because that product has a private vehicle.
+
+### TC-05 Product page
+
+1. Open Golden Hour dune safari.
+2. Read overview, highlights, itinerary, inclusions, exclusions, what to bring, important information, safety, meeting point, cancellation, and both questions.
+3. Open the meeting-point link.
+
+**Expected:** Cancellation says free until 24 hours before the start. The map link opens OpenStreetMap near Al Quoz. **Save to wishlist** becomes **Saved**. The header wishlist count becomes 1.
+
+### TC-06 Currency is display-only
+
+1. On the product page, switch currency to USD.
+2. Note the “about” amount after you pick a date and the 15:00 slot.
+3. Add to cart and open checkout.
+
+**Expected:** The card can show a USD figure. Cart and checkout still say you will be charged in AED, and the pay amount is the AED total. Switch back to AED before the money cases below so the figures match.
+
+## 2. Quote and cart
+
+### TC-07 Weekday quote
+
+1. Fresh guest. Open Golden Hour, shared seat.
+2. Pick a Thursday at least two days ahead and **15:00**.
+3. Set adults 2, children 1, infants 1.
+
+**Expected:** Total is **AED 672.00** (249 + 249 + 174). The infant adds nothing. The line says seats are held for 15 minutes once checkout starts, not when the item is in the cart.
+
+### TC-08 Weekend quote
+
+1. Change the date to the next Friday or Saturday. Keep 2 adults.
+
+**Expected:** Total becomes **AED 572.70** (286.35 + 286.35) before any child.
+
+### TC-09 Private vehicle is charged once
+
+1. Switch the option to **Private vehicle**.
+2. Set adults to 2, then to 4.
+
+**Expected:** Both totals are **AED 899.00**. Adults below 2 are rejected when you try to add the item (minimum 2).
+
+### TC-10 Adult required, and adult-only buggy
+
+1. On the shared safari, set adults to 0 and children to 1, pick a slot, and add to cart.
+2. Open **Red dune buggy session**. Set children to 1 and try to add it.
+
+**Expected:** The safari is refused because there is no adult. The buggy refuses the child. One adult at AED 349.00 can be added.
+
+### TC-11 Add-on
+
+1. On the safari, keep 1 adult and tick **Photo set from the lead**.
+
+**Expected:** Total is **AED 324.00** (249 + 75).
+
+### TC-12 Cart and promo
+
+1. Add the weekday shared safari for 1 adult (AED 249.00).
+2. Open the cart. Apply `NOPE` first.
+3. Apply `WELCOME10`.
+4. Remove the item.
+
+**Expected:** `NOPE` leaves the total at AED 249.00. The screen does not show a promo error. With `WELCOME10`, subtotal AED 249.00, discount AED 24.90, VAT included AED 10.67, total due **AED 224.10**. There is no “remove promo” button yet; removing the line clears the cart. An empty cart offers a link back to the catalog.
+
+## 3. Guest checkout
+
+### TC-13 Dev payment and voucher
+
+1. Fresh guest. Add the weekday shared safari, 1 adult, date at least two days ahead, 15:00.
+2. Apply `WELCOME10`. Checkout.
+3. Contact: your name, a real-looking email you control for this test, phone `+971501112233`.
+4. Lead traveller: first and last name. Add one optional other traveller.
+5. Choose **Pay**.
+
+**Expected:** The dev-adapter sentence is visible before pay. You land on `/orders/SA-…` with **You are booked.** and **AED 224.10**. The cart count returns to 0. **Download voucher** returns a PDF named like `V-…….pdf`. **Add to calendar** opens a Google Calendar draft for that date. If Mailhog is running, the confirmation is in http://localhost:8025. If not, an HTML file appears under `apps/api/storage/outbox/`.
+
+### TC-14 Server ignores a tampered price
+
+1. Add an item, then in the browser devtools change the displayed total text to AED 1.00.
+2. Pay.
+
+**Expected:** The confirmation total is still the server total (AED 249.00, or AED 224.10 with `WELCOME10`), not 1.00.
+
+### TC-15 Same-day cutoff
+
+1. Open the Golden Hour safari and pick **today** if the current Gulf time is after 12:00.
+
+**Expected:** 15:00 is missing or the error says the cutoff has passed. A date two days ahead still offers 15:00.
+
+### TC-16 On-request product
+
+1. Book **Friday falcon and heritage meet** for one adult (AED 99.00) on a future date, slot 08:00, and pay.
+
+**Expected:** Status copy is payment received / waiting for confirmation, not “You are booked.” `WELCOME10` does not reduce AED 99.00, because that is under the AED 200.00 minimum. Keep this reference for TC-24.
+
+## 4. Find booking, account, wishlist
+
+### TC-17 Find booking
+
+1. Sign out, or use a fresh window.
+2. Open **Find my booking**.
+3. Enter the email and reference from TC-13.
+4. Repeat with the right reference and a wrong email.
+
+**Expected:** The matching pair opens the same confirmation and voucher. The wrong email shows that the booking could not be found.
+
+### TC-18 Register and login
+
+1. Open **Create an account**. Try password `short`.
+2. Register with a name, a new email, and `SafeGuest!2026`.
+3. There is no Log out button yet. Use a new private window, then log in with that email and password.
+4. Open **Forgot password**, submit the same email, and read the API log.
+
+**Expected:** `short` is rejected (8 characters, with a letter and a number). A good password lands on **Your account**. Wrong password says the details were not recognised. Forgot password always shows the same “if that email is registered” sentence. In local dev the API log prints a reset link. Opening it and setting `NewGuest!2026` lets you log in with the new password.
+
+### TC-19 Wishlist survives login
+
+1. As a guest, save Golden Hour from its page.
+2. Register or log in.
+
+**Expected:** `/wishlist` lists Golden Hour before and after login. The account page still loads.
+
+### TC-20 Account profile
+
+1. While logged in as the customer, change the phone and save.
+2. Refresh.
+
+**Expected:** The new phone is still there. Bookings made as a guest in another browser do not appear here. Bookings made while this account is logged in do appear, with a link to the confirmation.
+
+## 5. Admin (same site, role gated)
+
+Log in as `admin@safeadventures.test` / `SafeAdmin!2026`, then open `/en/admin`.
+
+### TC-21 Customer cannot open operations
+
+1. Log in as the customer from TC-18.
+2. Open `/en/admin`.
+
+**Expected:** “Log in with an admin account to see operations.” No order list and no revenue figure.
+
+### TC-22 Admin sees the guest booking
+
+1. Log in as admin.
+2. Open `/en/admin`.
+
+**Expected:** **Bookings today** is at least 1 after TC-13. **Revenue today** includes AED 224.10 if that booking was paid today. The order row shows `SA-…`, the guest email, and `confirmed`.
+
+### TC-23 Admin cancel and refund
+
+1. On that row, choose **Cancel and refund**.
+2. Reload `/admin`.
+3. Find the booking with the guest email and reference.
+
+**Expected:** The row status becomes `refunded`. Find-booking shows the booking as refunded. The voucher is no longer a live ticket for that departure. Cancelling the same order again does not create a second refund.
+
+### TC-24 Customer cancel inside the free window
+
+The confirmation page has no Cancel button. This flow is the API, which is what the account page will call later.
+
+1. As a guest, book a second Golden Hour seat at least two days ahead and pay. Note the reference and email.
+2. In Swagger (`/docs`) or with curl, `GET /v1/orders/lookup?email=…&reference=SA-…` and copy `id`.
+3. `POST /v1/orders/{id}/cancel` with body `{ "email": "the same email" }`.
+4. Open Find my booking again.
+5. Repeat steps 2–3 for the falcon order from TC-16.
+
+**Expected:** The safari response includes `status: "refunded"` and `refundMinor: 24900` (or `22410` if `WELCOME10` was applied). Find-booking shows the booking as refunded. The falcon call is rejected and that order stays paid.
+
+## 6. Content and other forms
+
+### TC-25 Journal, why us, legal, passes
+
+1. Open **Journal** and one post.
+2. Open **Why us**.
+3. Open Terms, Privacy, Cookies, Cancellation, and What to wear.
+4. Open **Passes**.
+
+**Expected:** Three journal posts render in English and Arabic. Legal pages include the counsel-review sentence. Passes says city passes are not on sale yet and does not take payment.
+
+### TC-26 Newsletter, contact, groups, trade
+
+1. Subscribe with `news@example.com` on the home page.
+2. Send the contact form (message at least 10 characters).
+3. Send the groups form on **Groups**.
+4. Submit the trade form with a company name, a licence number, email, and phone.
+
+**Expected:** Each form shows its success sentence. A second subscribe of the same email does not crash. Empty required fields stay on the form.
+
+### TC-27 Unknown URL
+
+1. Open `/en/does-not-exist`.
+
+**Expected:** The not-found page offers a way back home. It is not a blank error.
+
+## 7. API spot checks
+
+These are optional if you already passed the screens above. Use http://localhost:4000/docs or curl.
+
+| Case  | Call                                               | Expected                                                |
+| ----- | -------------------------------------------------- | ------------------------------------------------------- |
+| TC-28 | `GET /v1/health`                                   | Mongo ready.                                            |
+| TC-29 | `GET /v1/catalog/products?category=desert-safaris` | Golden Hour, `bookable: true`, price in fils (`24900`). |
+| TC-30 | `POST /v1/auth/google` with `{}`                   | 501 until `GOOGLE_CLIENT_ID` is set.                    |
+| TC-31 | `POST /v1/checkout/start` with no cart cookie      | 4xx, no order created.                                  |
+| TC-32 | `GET /v1/admin/summary` with no cookie             | 401. Same call after a customer login is 403.           |
+
+## Result log
+
+| Case                                         | Pass / Fail | Notes |
+| -------------------------------------------- | ----------- | ----- |
+| TC-01 Home, English                          |             |       |
+| TC-02 Home, Arabic                           |             |       |
+| TC-03 Search                                 |             |       |
+| TC-04 Listing filters                        |             |       |
+| TC-05 Product page                           |             |       |
+| TC-06 Currency is display-only               |             |       |
+| TC-07 Weekday quote                          |             |       |
+| TC-08 Weekend quote                          |             |       |
+| TC-09 Private vehicle is charged once        |             |       |
+| TC-10 Adult required, and adult-only buggy   |             |       |
+| TC-11 Add-on                                 |             |       |
+| TC-12 Cart and promo                         |             |       |
+| TC-13 Dev payment and voucher                |             |       |
+| TC-14 Server ignores a tampered price        |             |       |
+| TC-15 Same-day cutoff                        |             |       |
+| TC-16 On-request product                     |             |       |
+| TC-17 Find booking                           |             |       |
+| TC-18 Register and login                     |             |       |
+| TC-19 Wishlist survives login                |             |       |
+| TC-20 Account profile                        |             |       |
+| TC-21 Customer cannot open operations        |             |       |
+| TC-22 Admin sees the guest booking           |             |       |
+| TC-23 Admin cancel and refund                |             |       |
+| TC-24 Customer cancel inside the free window |             |       |
+| TC-25 Journal, why us, legal, passes         |             |       |
+| TC-26 Newsletter, contact, groups, trade     |             |       |
+| TC-27 Unknown URL                            |             |       |
+| TC-28 Health                                 |             |       |
+| TC-29 Catalog price in fils                  |             |       |
+| TC-30 Google sign-in not live                |             |       |
+| TC-31 Checkout without a cart                |             |       |
+| TC-32 Admin route is role gated              |             |       |

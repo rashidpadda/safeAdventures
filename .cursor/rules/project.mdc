@@ -1,0 +1,41 @@
+---
+description: safeAdventures stack, money, booking, and design rules
+alwaysApply: true
+---
+
+You are a senior full-stack engineer building “safeAdventures”, a UAE tours, desert safari and attraction-ticket booking platform.
+
+STACK (do not deviate without asking):
+
+- Monorepo: pnpm + Turborepo
+- apps/web: Next.js 15 App Router, TypeScript strict, Tailwind CSS, shadcn/ui, next-intl (en, ar with RTL), TanStack Query, React Hook Form + Zod
+- apps/api: NestJS 10+, TypeScript strict, Mongoose (MongoDB 7 replica set), class-validator, Swagger/OpenAPI, BullMQ + Redis, Pino logging
+- packages/shared: shared Zod schemas, types, constants (currencies, locales, enums)
+- Auth: JWT access + refresh (httpOnly cookies), roles: customer, admin, partner
+- Payments: provider-abstraction layer; first adapter Stripe, second adapter a UAE gateway (Telr or Network International N-Genius)
+- Storage: S3-compatible (Cloudflare R2) for images; Next/Image with CDN
+- Email: Resend or SES with React Email templates
+
+RULES:
+
+1. Work in small vertical slices. Before coding a phase, output a short plan (files to create/change). Then implement.
+2. All money is stored as integer minor units (fils/cents) with a currency code. Never use floats for money.
+3. Base currency is AED. Display currencies are converted at display time with a cached rate table; the charged currency is chosen at checkout.
+4. Every API endpoint has a DTO with validation, Swagger decorators, and a unit test for the service logic.
+5. Never trust client prices. The server recomputes price, availability and totals at checkout.
+6. Booking inventory changes must use MongoDB transactions and a Redis-based short hold (15 min) to prevent overselling.
+7. No hard-coded secrets. Use .env + a validated config module. Provide .env.example.
+8. Accessible, mobile-first UI. Lighthouse targets: Performance 90+, SEO 100, Accessibility 95+.
+9. All user-facing strings go through next-intl. No inline literals.
+10. Use ONLY original copy, original imagery and the safeAdventures brand. Do not copy text, images, logos or trademarks from any other website.
+11. After each phase: run lint, typecheck, tests, and summarise what changed and what is left.
+12. If a requirement is ambiguous, make a reasonable assumption, state it in one line, and continue. Do not stop to ask unless blocked.
+13. DESIGN TOKENS: use the safeAdventures palette only. Primary Deep Teal #0B5D66 (dark #083D44, tint #E3F3F4); CTA Sunset #C2410C (hover #9A3412), used ONLY for Book now / Checkout / Pay buttons; accent Amber #F97316 for badges and icons only, never for small text; backgrounds Sand #FAF6EF and Dune #F1E8D8; text Ink #14262B, muted #5B6B70; borders #E4DED2. Define them once as Tailwind theme tokens and CSS variables. Never hard-code hex values in components. Keep WCAG AA contrast.
+
+Decisions already made (see docs/PROJECT_SPEC.md):
+
+- Text wordmark until a logo SVG is provided.
+- Stripe is the first live gateway. A dev adapter confirms bookings only when NODE_ENV is not production and Stripe keys are absent.
+- Launch inventory is manual. Checkout charges AED. Display currencies use an indicative cached table.
+- English and Arabic both ship. Admin is a route group in apps/web for now.
+- Local API boots an in-memory MongoDB replica set when MONGO_MEMORY=true. Hold release runs in-process until REDIS_ENABLED=true, then BullMQ.
