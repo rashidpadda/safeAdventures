@@ -10,7 +10,7 @@ export class CatalogController {
 
   @Get('categories')
   categories() {
-    return this.catalog.listCategories();
+    return this.catalog.listEnabledCategories();
   }
 
   @Get('cities')

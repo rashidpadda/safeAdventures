@@ -1,5 +1,6 @@
 import { apiUrl } from './api-url';
 import {
+  cardVehicle,
   categoryBySlug,
   cityBySlug,
   productFromPrice,
@@ -7,6 +8,7 @@ import {
   seedCities,
   seedPosts,
   seedProducts,
+  type CardVehicle,
   type SeedProduct,
 } from '@safeadventures/shared';
 
@@ -31,7 +33,7 @@ export interface Card {
   confirmationType: SeedProduct['confirmationType'];
   freeCancellation: boolean;
   featuredGroup?: SeedProduct['featuredGroup'];
-  vehicle?: SeedProduct['vehicle'] | null;
+  vehicle?: CardVehicle | null;
   kinds: string[];
 }
 
@@ -85,7 +87,7 @@ function cardFromSeed(product: SeedProduct): Card {
     confirmationType: product.confirmationType,
     freeCancellation: product.cancellation.kind === 'free_until_hours',
     featuredGroup: product.featuredGroup,
-    vehicle: product.vehicle ?? null,
+    vehicle: cardVehicle(product.vehicle, product.variants, product.addons),
     kinds: [...new Set(product.variants.map((variant) => variant.kind))],
   };
 }

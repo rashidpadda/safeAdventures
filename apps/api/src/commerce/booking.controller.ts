@@ -77,6 +77,11 @@ export class BookingController {
     return this.booking.checkout(actor.userId, actor.guestToken, dto);
   }
 
+  @Get('checkout/options')
+  checkoutOptions() {
+    return this.booking.paymentMode();
+  }
+
   @Post('payments/dev/confirm')
   confirmDev(@Body() dto: DevConfirmDto) {
     return this.booking.confirmDev(dto.paymentId);

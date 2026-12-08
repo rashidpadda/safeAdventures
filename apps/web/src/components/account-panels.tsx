@@ -264,6 +264,7 @@ export function OrderView({ reference, email }: { reference: string; email: stri
   const [order, setOrder] = useState<{
     status: string;
     reference: string;
+    paymentMode?: string;
     items: { title: { en: string; ar: string }; date: string; slot: string; id: string }[];
     totals: { totalMinor: number };
     vouchers: { code: string }[];
@@ -300,6 +301,9 @@ export function OrderView({ reference, email }: { reference: string; email: stri
       <h1 className="font-display text-5xl">{t('title', { reference: order.reference })}</h1>
       <p className="mt-3 text-lg">{t(statusKey as 'confirmed')}</p>
       <p className="mt-2">{formatMoney(order.totals.totalMinor, 'AED', locale)}</p>
+      {order.paymentMode === 'pay_on_arrival' && order.status !== 'cancelled' ? (
+        <p className="mt-2 rounded-2xl bg-sand-100 p-4 text-sm">{t('payOnDay')}</p>
+      ) : null}
       <ul className="mt-6 space-y-3">
         {order.items.map((item) => (
           <li key={item.id} className="rounded-3xl border border-sand-300 bg-white p-4">

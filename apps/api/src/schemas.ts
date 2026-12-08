@@ -47,6 +47,9 @@ export class Category {
   description: { en: string; ar: string };
   @Prop({ required: true })
   order: number;
+  /** Admin switch: a disabled service disappears from the menu, listings, and search. */
+  @Prop({ default: true })
+  enabled: boolean;
 }
 export const CategorySchema = SchemaFactory.createForClass(Category);
 
@@ -133,9 +136,7 @@ export class Product {
     className: { en: string; ar: string };
     seats: number;
     luggage: number;
-    fiveHoursMinor: number;
-    tenHoursMinor: number;
-    outsideDubaiMinor: number;
+    prices: { label: { en: string; ar: string }; variantSlug: string }[];
   } | null;
   @Prop({ required: true })
   order: number;
@@ -287,6 +288,9 @@ CartSchema.index({ userId: 1 });
 export class Order {
   @Prop({ required: true, unique: true })
   reference: string;
+  /** online: paid at checkout. pay_on_arrival: confirmed now, paid to the driver or guide. */
+  @Prop({ default: 'online' })
+  paymentMode: string;
   @Prop()
   userId?: string;
   @Prop({ required: true })
@@ -451,3 +455,27 @@ export class AuditLog {
   meta?: Record<string, unknown>;
 }
 export const AuditLogSchema = SchemaFactory.createForClass(AuditLog);
+
+/** Site-wide settings edited in the admin, stored as one document per key. */
+@Schema({ timestamps: true })
+export class SiteSetting {
+  @Prop({ required: true, unique: true })
+  key: string;
+  @Prop({ type: Object, default: {} })
+  data: Record<string, unknown>;
+}
+export const SiteSettingSchema = SchemaFactory.createForClass(SiteSetting);
+
+/** Photos uploaded in the admin. Served from /v1/assets/:id. */
+@Schema({ timestamps: true })
+export class Asset {
+  @Prop({ required: true })
+  contentType: string;
+  @Prop({ type: Buffer, required: true })
+  data: Buffer;
+  @Prop({ required: true })
+  size: number;
+  @Prop({ default: '' })
+  name: string;
+}
+export const AssetSchema = SchemaFactory.createForClass(Asset);

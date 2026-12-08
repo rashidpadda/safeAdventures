@@ -8,6 +8,8 @@ import { currentCurrency } from '@/lib/currency';
 import { CookieBanner } from '@/components/cookie-banner';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { SiteSettingsProvider } from '@/components/site-settings';
+import { getSiteSettings, pick } from '@/lib/site';
 import '../globals.css';
 
 const display = Playfair_Display({ subsets: ['latin'], variable: '--font-display' });
@@ -39,11 +41,12 @@ export default async function LocaleLayout({
   if (!routing.locales.includes(locale as 'en' | 'ar')) notFound();
   setRequestLocale(locale);
   const messages = await getMessages();
-  const [currency, categories] = await Promise.all([
+  const [currency, categories, settings] = await Promise.all([
     currentCurrency(),
     apiGet<{ slug: string; group: string; name: { en: string; ar: string } }[]>(
       '/v1/catalog/categories',
     ),
+    getSiteSettings(),
   ]);
   const navCategories = categories ?? sampleCategories();
   return (
@@ -54,18 +57,32 @@ export default async function LocaleLayout({
     >
       <body>
         <NextIntlClientProvider messages={messages}>
-          <Announcement />
-          <SiteHeader categories={navCategories} currency={currency} />
-          <main id="content">{children}</main>
-          <SiteFooter categories={navCategories} currency={currency} />
-          <CookieBanner />
+          <SiteSettingsProvider value={settings}>
+            {settings.announcement.enabled ? (
+              <Announcement text={settings.announcement.text} locale={locale} />
+            ) : null}
+            <SiteHeader categories={navCategories} currency={currency} />
+            <main id="content">{children}</main>
+            <SiteFooter categories={navCategories} currency={currency} />
+            <CookieBanner />
+          </SiteSettingsProvider>
         </NextIntlClientProvider>
       </body>
     </html>
   );
 }
 
-async function Announcement() {
+async function Announcement({
+  text,
+  locale,
+}: {
+  text: { en: string; ar: string };
+  locale: string;
+}) {
   const t = await getTranslations();
-  return <p className="bg-sand-100 px-4 py-2 text-center text-sm text-ink">{t('announcement')}</p>;
+  return (
+    <p className="bg-sand-100 px-4 py-2 text-center text-sm text-ink">
+      {pick(text, locale, t('announcement'))}
+    </p>
+  );
 }

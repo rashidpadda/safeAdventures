@@ -1,9 +1,9 @@
 {
   "meta": {
-    "title": "safeAdventures | Dubai desert safaris and cars with a driver",
-    "description": "Book Dubai desert safaris and chauffeur-driven cars online. Fixed prices in AED, licensed drivers and guides, and free cancellation up to 24 hours before."
+    "title": "safeAdventures | Desert safaris, chauffeur cars and airport transfers in the UAE",
+    "description": "Book desert safaris, chauffeur-driven cars and airport transfers across the UAE: Dubai, Abu Dhabi, Sharjah and every emirate. Fixed prices in AED, licensed drivers and guides, free cancellation up to 24 hours before."
   },
-  "announcement": "Desert safaris and cars with a driver in Dubai. Fixed prices, free cancellation up to 24 hours before.",
+  "announcement": "Desert safaris, cars with a driver and airport transfers across all seven emirates. Fixed prices, free cancellation up to 24 hours before.",
   "skip": "Skip to content",
   "nav": {
     "experiences": "Services",
@@ -32,7 +32,7 @@
     "chauffeur": "Rent a car with driver"
   },
   "hero": {
-    "kicker": "Dubai · Desert & chauffeur",
+    "kicker": "UAE · Desert, chauffeur & airport",
     "title": "The desert at sunset. A driver whenever you need one.",
     "body": "Book a desert safari with a safety briefing, or a chauffeur-driven car by the package. Fixed prices in AED, confirmed online.",
     "trustLicensed": "Licensed guides and drivers",
@@ -44,10 +44,11 @@
     "carTitle": "Car with driver",
     "carBody": "Sedans, SUVs, vans, or a driver for your car.",
     "from": "From",
-    "explore": "Explore"
+    "explore": "Explore",
+    "airportTitle": "Airport transfer",
+    "airportBody": "Pick-up or drop-off at any UAE airport, flight tracked."
   },
   "home": {
-    "sample": "Showing the sample catalog while the booking API starts.",
     "stat1Value": "Licensed",
     "stat1": "Guides and drivers",
     "stat2Value": "24/7",
@@ -66,7 +67,7 @@
     "galleryCamp": "Camp under the stars",
     "fleetKicker": "Rent a car with driver",
     "fleet": "Choose your chauffeur car",
-    "fleetLead": "5 or 10 hour packages with a uniformed, licensed driver. Fuel and Salik tolls inside Dubai are included.",
+    "fleetLead": "5 or 10 hour packages with a uniformed, licensed driver, in any emirate. Fuel and road tolls within the pickup emirate are included.",
     "fleetCta": "All cars",
     "driverKicker": "Already have a car?",
     "driverTitle": "A driver for your own car",
@@ -82,7 +83,7 @@
     "why3": "Fixed prices",
     "why3Body": "The price you see is the price you pay, VAT included.",
     "why4": "Airport ready",
-    "why4Body": "Flight tracking and 60 minutes of free waiting at DXB and DWC.",
+    "why4Body": "Flight tracking and 60 minutes of free waiting at every UAE airport.",
     "why5": "Pay your way",
     "why5Body": "Pay online by card. Cash is accepted for extras on the day.",
     "why6": "Instant vouchers",
@@ -100,11 +101,11 @@
     "faqKicker": "Questions",
     "faqTitle": "Before you book",
     "faq1": "Is hotel pickup included on desert safaris?",
-    "faq1Answer": "Shared safaris include pickup from central Dubai hotels when selected. The camel trek meets at our depot.",
+    "faq1Answer": "Shared safaris include hotel pickup in central Dubai when selected; pickups from other emirates can be arranged. The camel trek meets at the departure point shown on the booking.",
     "faq2": "What is the difference between 5 and 10 hour car packages?",
     "faq2Answer": "Five hours suits an airport run and a meeting; ten hours covers a full day or a trip to Abu Dhabi. Extra hours are charged at a fixed hourly rate.",
-    "faq3": "Can the driver go outside Dubai?",
-    "faq3Answer": "Yes. Add the outside-Dubai option when you book, and tell us the destination at checkout.",
+    "faq3": "Can the driver take me to another emirate?",
+    "faq3Answer": "Yes. We drive in all seven emirates. Add the intercity option when you book, and tell us the destination at checkout.",
     "faq4": "How does cancellation work?",
     "faq4Answer": "Most bookings are free to cancel up to 24 hours before the start. Each page shows its own rule.",
     "faq5": "Do you have child seats?",
@@ -117,11 +118,20 @@
     "newsletterLead": "A short email when we add a safari or a car, or run an offer. No weekly blast.",
     "placesKicker": "Around the city",
     "placesTitle": "Where we drive you",
-    "placesLead": "Book a car for the day and see Dubai's landmarks at your own pace, with a driver who knows every shortcut.",
+    "placesLead": "Book a car for the day and see the UAE's landmarks at your own pace, with a driver who knows every shortcut.",
     "placeDowntown": "Burj Khalifa and Downtown",
     "placeMuseum": "Museum of the Future",
     "placeFrame": "Dubai Frame",
-    "placeMarina": "Dubai Marina"
+    "placeMarina": "Dubai Marina",
+    "airportKicker": "Airport transfers",
+    "airportTitle": "Pick-up and drop-off at DXB, DWC, Abu Dhabi and Sharjah airports",
+    "airportLead": "Land and walk straight to your driver. We track your flight, wait in arrivals with your name on a sign, and take you to your door at a fixed price.",
+    "airportTrack": "Flight tracking, delays cost nothing",
+    "airportMeet": "Meet and greet in arrivals",
+    "airportWait": "60 minutes free waiting",
+    "airportFixed": "Fixed price, tolls and parking included",
+    "airportCta": "Book an airport transfer",
+    "airportFrom": "One way from"
   },
   "card": {
     "from": "From",
@@ -138,10 +148,11 @@
     "representative": "Representative image",
     "tenHours": "10 hours",
     "fiveHours": "5 hours",
-    "outsideDubai": "Travel outside Dubai:",
+    "outsideDubai": "Trip to another emirate:",
     "bookOnline": "Book online",
     "quickWhatsapp": "WhatsApp",
-    "whatsappMessage": "Hello, I'd like to book the {model} with a driver."
+    "whatsappMessage": "Hello, I'd like to book the {model} with a driver.",
+    "whatsappAirport": "Hello, I'd like to book an airport transfer in the {model}."
   },
   "listing": {
     "filters": "Filters",
@@ -217,7 +228,7 @@
     "unavailable": "That departure is not open.",
     "holdNote": "Seats are held for 15 minutes once you start checkout.",
     "holdNoteCar": "Your car is held for 15 minutes once you start checkout.",
-    "offline": "Online booking starts when the API is running. You can still ask on WhatsApp.",
+    "offline": "Online booking is briefly unavailable. Book on WhatsApp or call us and we will confirm right away.",
     "ask": "Ask on WhatsApp",
     "noSlots": "No open times in this window.",
     "errors": {
@@ -267,12 +278,15 @@
     "addTraveller": "Add a traveller",
     "pickup": "Pickup address, hotel, or flight number",
     "requests": "Special requests",
-    "pay": "Pay",
+    "pay": "Continue to secure payment",
     "timer": "We are holding this departure until {time}.",
     "success": "Payment received.",
-    "dev": "This local booking uses the dev payment adapter. No card is charged.",
-    "stripe": "Card payment is handled by Stripe.",
-    "failed": "We could not start checkout. Check the cart and try again."
+    "dev": "Test mode: no card is charged.",
+    "stripe": "You will pay by card on a secure Stripe page. Your booking is confirmed as soon as payment goes through.",
+    "failed": "We could not start checkout. Check the cart and try again.",
+    "reserve": "Confirm booking",
+    "working": "Please wait…",
+    "arrival": "No payment now. Confirm your booking and pay on the day in cash or by card to your driver or guide."
   },
   "order": {
     "title": "Booking {reference}",
@@ -287,7 +301,8 @@
     "lookupTitle": "Find my booking",
     "lookupLead": "Use the email and reference from your confirmation.",
     "lookup": "Find booking",
-    "missing": "We could not find that booking."
+    "missing": "We could not find that booking.",
+    "payOnDay": "Payment is due on the day, in cash or by card to your driver or guide."
   },
   "auth": {
     "loginTitle": "Log in",
@@ -342,7 +357,7 @@
     "cultureBody": "Guides pause for prayer time and say where the group should wait. Camel handlers lead every animal on foot, and drivers know the city as well as the desert.",
     "natureBody": "Desert drives stay on a marked corridor and leave no litter. If the wind closes the dunes, the safari is moved or refunded.",
     "innovationBody": "The useful kind: a server that reprices the cart, a 15-minute hold so two families cannot buy the last seats or car, and a voucher with a QR code instead of a screenshot.",
-    "partnersBody": "Licensed agencies can apply from the trade page. Approval is manual in this build. Net rates and invoices are the next commercial step, not a hidden discount code."
+    "partnersBody": "Licensed travel agencies and hotels can apply from the trade page. Every application is reviewed by our team, and approved partners receive net rates and monthly invoices."
   },
   "contact": {
     "title": "Contact",
@@ -351,7 +366,7 @@
     "sent": "Message received. We will reply to that email.",
     "phone": "Phone",
     "email": "Email",
-    "address": "Bay 4, Al Quoz Industrial 1, Dubai"
+    "address": "Business Bay, Dubai, United Arab Emirates"
   },
   "trade": {
     "title": "Become a trade partner",
@@ -367,7 +382,6 @@
     "send": "Send the brief"
   },
   "legal": {
-    "counsel": "Sample policy for this product build. Have UAE counsel review it before a public launch.",
     "termsTitle": "Terms of use",
     "privacyTitle": "Privacy",
     "cookiesTitle": "Cookies",
@@ -380,19 +394,19 @@
     "guidelinesBody": "For desert safaris, wear closed shoes and light layers, and bring personal medicine in its original pack. For cars with a driver, have your pickup address, phone number, and flight number ready, and tell us about child seats when you book."
   },
   "footer": {
-    "blurb": "Dubai desert safaris and cars with a driver, booked online at fixed prices.",
+    "blurb": "Desert safaris, cars with a driver and airport transfers across the UAE, booked online at fixed prices.",
     "adventures": "Our services",
     "about": "About",
     "legal": "Legal",
     "contact": "Contact",
-    "rights": "© {year} safeAdventures. Sample build.",
+    "rights": "© {year} safeAdventures. All rights reserved.",
     "chip_licensed": "Licensed",
     "chip_fixed": "Fixed price",
     "chip_card": "Card",
     "chip_cash": "Cash"
   },
   "consent": {
-    "body": "We use a currency cookie and a booking cookie. No advertising trackers in this build.",
+    "body": "We use a currency cookie and a booking cookie to run the site. We do not use advertising trackers.",
     "accept": "Accept"
   },
   "forms": {

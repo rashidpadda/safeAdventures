@@ -3,6 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import {
   Addon,
   AddonSchema,
+  Asset,
+  AssetSchema,
   AuditLog,
   AuditLogSchema,
   BlogPost,
@@ -29,6 +31,8 @@ import {
   PaymentSchema,
   Product,
   ProductSchema,
+  SiteSetting,
+  SiteSettingSchema,
   Promo,
   PromoSchema,
   User,
@@ -58,6 +62,8 @@ const models = [
   { name: ContactMessage.name, schema: ContactMessageSchema },
   { name: PartnerApplication.name, schema: PartnerApplicationSchema },
   { name: AuditLog.name, schema: AuditLogSchema },
+  { name: SiteSetting.name, schema: SiteSettingSchema },
+  { name: Asset.name, schema: AssetSchema },
 ];
 
 @Global()

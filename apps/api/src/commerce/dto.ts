@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsEmail,
+  IsIn,
   IsInt,
   IsMongoId,
   IsOptional,
@@ -143,6 +144,12 @@ export class CheckoutDto {
   @IsString()
   @MaxLength(500)
   requests?: string;
+
+  /** Site language, so Stripe returns the guest to the right page. */
+  @ApiPropertyOptional({ enum: ['en', 'ar'] })
+  @IsOptional()
+  @IsIn(['en', 'ar'])
+  locale?: 'en' | 'ar';
 }
 
 export class LookupQuery {

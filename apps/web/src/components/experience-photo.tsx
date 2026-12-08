@@ -1,12 +1,14 @@
 import Image from 'next/image';
 import { cn } from '@/lib/cn';
 
-/** Photos live in public/images/<key>.jpg. See public/images/CREDITS.md. */
-const PHOTOS = new Set([
+/** Library photos live in public/images/<key>.jpg. See public/images/CREDITS.md. */
+export const PHOTOS = new Set([
+  'airport',
   'balloon',
   'bmw',
   'burj-khalifa',
   'camel',
+  'camry',
   'chauffeur',
   'coaster',
   'desert-camp',
@@ -18,7 +20,11 @@ const PHOTOS = new Set([
   'dune-bashing',
   'dune-buggy',
   'interior',
+  'land-cruiser',
   'museum-future',
+  'patrol',
+  'range-rover',
+  'rolls-royce',
   's-class',
   'sandboarding',
   'sedan',
@@ -41,7 +47,9 @@ export function ExperiencePhoto({
   priority?: boolean;
   className?: string;
 }) {
-  if (!PHOTOS.has(kind)) {
+  // Admin uploads (/v1/assets/<id>) and https links are used as given.
+  const external = kind.startsWith('/v1/assets/') || kind.startsWith('https://');
+  if (!external && !PHOTOS.has(kind)) {
     return (
       <div
         role="img"
@@ -55,7 +63,7 @@ export function ExperiencePhoto({
   }
   return (
     <Image
-      src={`/images/${kind}.jpg`}
+      src={external ? kind : `/images/${kind}.jpg`}
       alt={title}
       fill
       sizes={sizes}

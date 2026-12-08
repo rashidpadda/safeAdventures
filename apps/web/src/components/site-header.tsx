@@ -16,7 +16,9 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
+import { useSiteSettings, whatsappHref } from './site-settings';
 import { text } from '@/lib/locale';
+import { BrandLogo } from './brand-logo';
 
 interface Category {
   slug: string;
@@ -82,7 +84,7 @@ export function SiteHeader({
     router.refresh();
   }
 
-  const whatsapp = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000'}`;
+  const whatsapp = whatsappHref(useSiteSettings());
 
   return (
     <header className="sticky top-0 z-40 bg-brand-700 text-white shadow-[0_1px_0_rgba(255,255,255,0.06)]">
@@ -108,11 +110,11 @@ export function SiteHeader({
           </li>
         </ul>
       </div>
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-        <Link href="/" className="font-display text-2xl tracking-tight">
-          safe<span className="italic text-gold">Adventures</span>
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+        <Link href="/" aria-label="safeAdventures" className="shrink-0">
+          <BrandLogo />
         </Link>
-        <nav className="ms-4 hidden items-center gap-0.5 lg:flex" aria-label={t('experiences')}>
+        <nav className="ms-4 hidden items-center gap-0.5 xl:flex" aria-label={t('experiences')}>
           {categories.map((category) => (
             <Link
               key={category.slug}
@@ -132,7 +134,7 @@ export function SiteHeader({
           </Link>
           <Link
             href="/blog"
-            className="whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10"
+            className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10 min-[1700px]:inline"
           >
             {t('blog')}
           </Link>
@@ -156,7 +158,7 @@ export function SiteHeader({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('search')}
-            className="h-9 w-40 rounded-full border border-white/15 2xl:w-48 bg-white/10 ps-9 pe-3 text-sm text-white placeholder:text-white/50 focus:bg-white focus:text-ink focus:outline-none"
+            className="h-9 w-36 rounded-full border border-white/15 min-[1700px]:w-48 bg-white/10 ps-9 pe-3 text-sm text-white placeholder:text-white/50 focus:bg-white focus:text-ink focus:outline-none"
           />
           {hits.length > 0 ? (
             <ul className="absolute end-0 z-50 mt-2 w-72 rounded-2xl border border-sand-300 bg-white p-2 text-ink shadow-card">
@@ -221,20 +223,20 @@ export function SiteHeader({
             <User className="h-4 w-4" aria-hidden />
           </Link>
           <a
-            className="ms-1 hidden h-9 items-center gap-1.5 rounded-full bg-cta px-3 text-sm font-semibold text-ink hover:bg-cta-hover sm:inline-flex lg:max-2xl:w-9 lg:max-2xl:justify-center lg:max-2xl:px-0"
+            className="ms-1 hidden h-9 items-center gap-1.5 rounded-full bg-cta px-3 text-sm font-semibold text-ink hover:bg-cta-hover sm:inline-flex xl:max-[1699px]:w-9 xl:max-[1699px]:justify-center xl:max-[1699px]:px-0"
             href={whatsapp}
             aria-label={t('whatsapp')}
           >
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="lg:max-2xl:sr-only">{t('whatsapp')}</span>
+            <span className="xl:max-[1699px]:sr-only">{t('whatsapp')}</span>
           </a>
-          <button className="ms-1 lg:hidden" aria-label={t('menu')} onClick={() => setOpen(true)}>
+          <button className="ms-1 xl:hidden" aria-label={t('menu')} onClick={() => setOpen(true)}>
             <Menu />
           </button>
         </div>
       </div>
       {open ? (
-        <div className="fixed inset-0 z-50 bg-brand-700 p-6 lg:hidden">
+        <div className="fixed inset-0 z-50 bg-brand-700 p-6 xl:hidden">
           <button className="mb-6" aria-label={t('close')} onClick={() => setOpen(false)}>
             <X />
           </button>

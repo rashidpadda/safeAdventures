@@ -46,7 +46,7 @@ export class ListProductsQuery {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(24)
+  @Max(60)
   pageSize?: number;
 
   @ApiPropertyOptional()

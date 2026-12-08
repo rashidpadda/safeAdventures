@@ -27,5 +27,11 @@ All photos are from Unsplash under the Unsplash License (free for commercial use
 | bmw.jpg               | Arteum.ro                | https://unsplash.com/photos/black-bmw-sedan-KiTalJFRkcg                                                  |
 | staria.jpg            | Hyundai Motor Group      | https://unsplash.com/photos/a-white-van-parked-on-top-of-a-sandy-beach-KRWJs7Zg_pI                       |
 | coaster.jpg           | stevosdisposable         | https://unsplash.com/photos/a-white-bus-parked-on-the-side-of-the-road-JcVnY_p6aXw                       |
+| airport.jpg           | Michael Pointner         | https://unsplash.com/photos/an-airplane-flying-into-a-golden-sky-at-sunset-3INk5KPF1Us                   |
+| patrol.jpg            | Jimith Varghese          | https://unsplash.com/photos/5xWWiUzVosU                                                                  |
+| land-cruiser.jpg      | Tim Vegas                | https://unsplash.com/photos/r3cA8C6a-UA                                                                  |
+| range-rover.jpg       | Maaz Khan                | https://unsplash.com/photos/bf202N_PZs8                                                                  |
+| camry.jpg             | Kevin Bonilla            | https://unsplash.com/photos/YPfnvLc3bbQ                                                                  |
+| rolls-royce.jpg       | Martin Katler            | https://unsplash.com/photos/YI-9-n4232c                                                                  |
 
 Photos show the type of experience or vehicle class. Replace them with your own photography when you have it.

@@ -1,12 +1,12 @@
 import type { CurrencyCode } from '@safeadventures/shared';
-import { ArrowRight, CarFront, Clock3, ShieldCheck, Sunset, Tag } from 'lucide-react';
+import { ArrowRight, CarFront, Clock3, Plane, ShieldCheck, Sunset, Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { ExperiencePhoto } from './experience-photo';
 import { Price } from './price';
 
 export interface ServiceChoice {
-  slug: 'desert-safaris' | 'car-with-driver';
+  slug: 'desert-safaris' | 'car-with-driver' | 'airport-transfers';
   fromMinor: number;
 }
 
@@ -14,10 +14,17 @@ export function Hero({
   choices,
   locale,
   currency,
+  kicker,
+  title,
+  body,
 }: {
   choices: ServiceChoice[];
   locale: string;
   currency: CurrencyCode;
+  /** Hero text: admin wording when set, otherwise the built-in translation. */
+  kicker: string;
+  title: string;
+  body: string;
 }) {
   const t = useTranslations('hero');
   const options = {
@@ -32,6 +39,12 @@ export function Hero({
       photo: 'chauffeur',
       title: t('carTitle'),
       body: t('carBody'),
+    },
+    'airport-transfers': {
+      icon: Plane,
+      photo: 'airport',
+      title: t('airportTitle'),
+      body: t('airportBody'),
     },
   } as const;
   return (
@@ -50,11 +63,9 @@ export function Hero({
       </div>
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
-            {t('kicker')}
-          </p>
-          <h1 className="mt-4 font-display text-5xl leading-[1.05] md:text-6xl">{t('title')}</h1>
-          <p className="mt-5 max-w-xl text-lg text-white/80">{t('body')}</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">{kicker}</p>
+          <h1 className="mt-4 font-display text-5xl leading-[1.05] md:text-6xl">{title}</h1>
+          <p className="mt-5 max-w-xl text-lg text-white/80">{body}</p>
           <ul className="mt-8 grid gap-3 text-sm sm:grid-cols-3">
             {[
               { icon: ShieldCheck, label: t('trustLicensed') },

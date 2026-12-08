@@ -4,6 +4,8 @@ import { CURRENCIES, type CurrencyCode } from '@safeadventures/shared';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
+import { useSiteSettings, whatsappHref } from './site-settings';
+import { BrandLogo } from './brand-logo';
 
 export function SiteFooter({
   categories,
@@ -18,30 +20,31 @@ export function SiteFooter({
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const contact = useTranslations('contact');
-  const whatsapp = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000'}`;
+  const settings = useSiteSettings();
+  const whatsapp = whatsappHref(settings);
+  const address = locale === 'ar' ? settings.contact.address.ar : settings.contact.address.en;
   return (
     <footer className="mt-16 bg-brand-700 text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-4">
         <div>
-          <p className="font-display text-2xl">
-            safe<span className="italic text-gold">Adventures</span>
-          </p>
+          <BrandLogo
+            tagline={locale === 'ar' ? 'الإمارات العربية المتحدة' : 'United Arab Emirates'}
+          />
           <p className="mt-3 text-sm text-white/70">{t('blurb')}</p>
           <ul className="mt-4 space-y-2 text-sm text-white/80">
             <li className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-accent" aria-hidden />
-              {contact('address')}
+              {address}
             </li>
             <li className="flex items-center gap-2">
               <Phone className="h-4 w-4 text-accent" aria-hidden />
-              <a href="tel:+971500000000" dir="ltr">
-                +971 50 000 0000
+              <a href={`tel:${settings.contact.phone.replace(/[^\d+]/g, '')}`} dir="ltr">
+                {settings.contact.phone}
               </a>
             </li>
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 text-accent" aria-hidden />
-              <a href="mailto:hello@safeadventures.ae">hello@safeadventures.ae</a>
+              <a href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a>
             </li>
             <li className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4 text-accent" aria-hidden />

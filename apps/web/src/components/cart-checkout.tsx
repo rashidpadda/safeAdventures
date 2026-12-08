@@ -155,6 +155,17 @@ export function CheckoutForm() {
   const router = useRouter();
   const [error, setError] = useState('');
   const [others, setOthers] = useState(0);
+  const [provider, setProvider] = useState<string>('pay_on_arrival');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void fetch('/v1/checkout/options')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { provider?: string } | null) => {
+        if (data?.provider) setProvider(data.provider);
+      })
+      .catch(() => undefined);
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -163,6 +174,8 @@ export function CheckoutForm() {
       firstName: String(form.get(`first-${index}`) ?? ''),
       lastName: String(form.get(`last-${index}`) ?? ''),
     })).filter((traveller) => traveller.firstName && traveller.lastName);
+    setBusy(true);
+    setError('');
     const response = await fetch('/v1/checkout/start', {
       method: 'POST',
       credentials: 'include',
@@ -173,11 +186,22 @@ export function CheckoutForm() {
         otherTravellers,
         pickup: form.get('pickup') || undefined,
         requests: form.get('requests') || undefined,
+        locale,
       }),
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
+    }).catch(() => null);
+    const data = response ? await response.json().catch(() => ({})) : {};
+    if (!response?.ok) {
+      setBusy(false);
       setError(t('failed'));
+      return;
+    }
+    const email = encodeURIComponent(String(form.get('email')));
+    if (data.payment?.provider === 'stripe' && data.payment.checkoutUrl) {
+      window.location.assign(data.payment.checkoutUrl);
+      return;
+    }
+    if (data.payment?.provider === 'pay_on_arrival' && data.reference) {
+      router.push(`/orders/${data.reference}?email=${email}`);
       return;
     }
     if (data.payment?.provider === 'dev') {
@@ -188,18 +212,20 @@ export function CheckoutForm() {
         body: JSON.stringify({ paymentId: data.payment.id }),
       });
       const order = await confirmed.json();
-      router.push(
-        `/orders/${order.reference}?email=${encodeURIComponent(String(form.get('email')))}`,
-      );
+      router.push(`/orders/${order.reference}?email=${email}`);
       return;
     }
-    setError(t('stripe'));
+    setBusy(false);
+    setError(t('failed'));
   }
+
+  const note = provider === 'stripe' ? t('stripe') : provider === 'dev' ? t('dev') : t('arrival');
+  const label = provider === 'stripe' ? t('pay') : t('reserve');
 
   return (
     <form className="mx-auto max-w-xl space-y-4 px-4 py-12" onSubmit={onSubmit}>
       <h1 className="font-display text-5xl">{t('title')}</h1>
-      <p className="text-sm text-ink-muted">{t('dev')}</p>
+      <p className="rounded-2xl bg-sand-100 p-4 text-sm text-ink-muted">{note}</p>
       <fieldset className="space-y-3 rounded-3xl border border-sand-300 bg-white p-5">
         <legend className="font-semibold">{t('contact')}</legend>
         <input
@@ -272,10 +298,9 @@ export function CheckoutForm() {
         className="min-h-24 w-full rounded-2xl border border-sand-300 px-3 py-2"
       />
       {error ? <p className="text-sm text-danger">{error}</p> : null}
-      <Button type="submit" variant="cta" className="w-full">
-        {t('pay')}
+      <Button type="submit" variant="cta" className="w-full" disabled={busy}>
+        {busy ? t('working') : label}
       </Button>
-      <p className="sr-only">{locale}</p>
     </form>
   );
 }

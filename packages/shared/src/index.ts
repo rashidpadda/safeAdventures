@@ -6,3 +6,4 @@ export * from './availability';
 export * from './cancellation';
 export * from './catalog';
 export * from './blog';
+export * from './site';

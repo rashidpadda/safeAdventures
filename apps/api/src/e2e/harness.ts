@@ -35,7 +35,7 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function startApp(): Promise<TestApp> {
+export async function startApp(overrides: Record<string, string> = {}): Promise<TestApp> {
   Object.assign(process.env, {
     NODE_ENV: 'test',
     MONGO_MEMORY: 'true',
@@ -47,6 +47,7 @@ export async function startApp(): Promise<TestApp> {
     ADMIN_EMAIL: ADMIN.email,
     ADMIN_PASSWORD: ADMIN.password,
     WEB_ORIGIN: 'http://localhost:3000',
+    ...overrides,
   });
   // Import after the env is set: ConfigModule.forRoot reads it when app.module loads.
   const { AppModule } = await import('../app.module');

@@ -352,6 +352,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
               totals: { subtotalMinor, discountMinor, taxMinor, totalMinor },
               currency: 'AED',
               status: 'pending_payment',
+              paymentMode: provider === 'pay_on_arrival' ? 'pay_on_arrival' : 'online',
               paymentIds: [String(paymentId)],
               promoCode: promo?.code,
               source: 'web',
@@ -367,9 +368,9 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
               orderId: String(orderId),
               provider,
               providerRef:
-                provider === 'dev'
-                  ? `dev_${paymentId.toString()}`
-                  : `pending_${paymentId.toString()}`,
+                provider === 'stripe'
+                  ? `pending_${paymentId.toString()}`
+                  : `${provider}_${paymentId.toString()}`,
               amountMinor: totalMinor,
               currency: 'AED',
               status: 'requires_action',
@@ -383,18 +384,37 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       await session.endSession();
     }
 
-    let clientSecret: string | null = null;
+    let checkoutUrl: string | null = null;
     if (provider === 'stripe') {
       try {
+        // Stripe's hosted payment page: card details never touch this site.
         const stripe = new Stripe(this.config.get<string>('STRIPE_SECRET_KEY') ?? '');
-        const intent = await stripe.paymentIntents.create({
-          amount: totalMinor,
-          currency: 'aed',
-          automatic_payment_methods: { enabled: true },
+        const web = (this.config.get<string>('WEB_ORIGIN') ?? '').replace(/\/+$/, '');
+        const locale = dto.locale ?? 'en';
+        const email = dto.contact.email.toLowerCase();
+        const session = await stripe.checkout.sessions.create({
+          mode: 'payment',
+          customer_email: email,
+          locale: locale === 'ar' ? 'auto' : 'en',
+          client_reference_id: reference,
+          line_items: [
+            {
+              quantity: 1,
+              price_data: {
+                currency: 'aed',
+                unit_amount: totalMinor,
+                product_data: { name: `safeAdventures booking ${reference}` },
+              },
+            },
+          ],
           metadata: { orderId: String(orderId), reference },
+          payment_intent_data: { metadata: { orderId: String(orderId), reference } },
+          expires_at: Math.floor(expiresAt.getTime() / 1000) + 30 * 60,
+          success_url: `${web}/${locale}/orders/${reference}?email=${encodeURIComponent(email)}`,
+          cancel_url: `${web}/${locale}/cart`,
         });
-        await this.payments.updateOne({ _id: paymentId }, { $set: { providerRef: intent.id } });
-        clientSecret = intent.client_secret;
+        await this.payments.updateOne({ _id: paymentId }, { $set: { providerRef: session.id } });
+        checkoutUrl = session.url;
       } catch (error) {
         await this.failOrder(String(orderId));
         this.logger.error(error instanceof Error ? error.message : 'Stripe error');
@@ -407,8 +427,25 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       reference,
       expiresAt: expiresAt.toISOString(),
       totals: { subtotalMinor, discountMinor, taxMinor, totalMinor, currency: 'AED' as const },
-      payment: { id: String(paymentId), provider, clientSecret },
+      payment: { id: String(paymentId), provider, checkoutUrl },
+      status:
+        provider === 'pay_on_arrival'
+          ? await this.confirmPayOnArrival(String(paymentId))
+          : 'pending_payment',
     };
+  }
+
+  /** Reserve now, pay on the day: the booking is confirmed and the payment is marked due. */
+  private async confirmPayOnArrival(paymentId: string) {
+    await this.finalize(paymentId, `pay_on_arrival_${paymentId}`, `poa-${paymentId}`, 'due');
+    const payment = await this.payments.findById(paymentId).lean();
+    const order = payment ? await this.orders.findById(payment.orderId).lean() : null;
+    return order?.status ?? 'pending_payment';
+  }
+
+  /** Which payment methods checkout uses, so the page can explain it before the guest pays. */
+  paymentMode(): { provider: 'stripe' | 'pay_on_arrival' | 'dev' } {
+    return { provider: this.providerName() };
   }
 
   async confirmDev(paymentId: string) {
@@ -427,6 +464,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     if (!key || !secret || !raw || !signature) throw new BadRequestException('SIGNATURE');
     const stripe = new Stripe(key);
     const event = stripe.webhooks.constructEvent(raw, signature, secret);
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const payment = await this.payments.findOne({ providerRef: session.id }).lean();
+      if (payment && session.payment_status === 'paid') {
+        // Keep the payment intent id: refunds are made against it.
+        const intent =
+          typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : (session.payment_intent?.id ?? session.id);
+        await this.finalize(String(payment._id), intent, event.id);
+      }
+    }
     if (event.type === 'payment_intent.succeeded') {
       const intent = event.data.object as Stripe.PaymentIntent;
       await this.finalizeByRef(intent.id, event.id);
@@ -476,23 +525,32 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
         if (!decision.allowed) throw new ConflictException(decision.reason);
       }
     }
-    const refundMinor = actor.admin
-      ? order.totals.totalMinor
-      : Math.min(
-          order.totals.totalMinor,
-          items.reduce(
-            (sum, item) =>
-              sum +
-              evaluateCancellation(
-                item.cancellation,
-                new Date(item.start),
-                new Date(),
-                item.lineTotalMinor,
-              ).refundMinor,
-            0,
-          ),
-        );
-    await this.refundPayment(String(order._id), refundMinor);
+    // Pay-on-the-day bookings have taken no money, so there is nothing to refund.
+    const unpaid = order.paymentMode === 'pay_on_arrival';
+    const refundMinor = unpaid
+      ? 0
+      : actor.admin
+        ? order.totals.totalMinor
+        : Math.min(
+            order.totals.totalMinor,
+            items.reduce(
+              (sum, item) =>
+                sum +
+                evaluateCancellation(
+                  item.cancellation,
+                  new Date(item.start),
+                  new Date(),
+                  item.lineTotalMinor,
+                ).refundMinor,
+              0,
+            ),
+          );
+    if (unpaid)
+      await this.payments.updateMany(
+        { orderId: String(order._id), status: 'due' },
+        { $set: { status: 'cancelled' } },
+      );
+    else await this.refundPayment(String(order._id), refundMinor);
     const session = await this.connection.startSession();
     try {
       await session.withTransaction(async () => {
@@ -545,12 +603,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  private providerName(): 'stripe' | 'dev' {
+  private providerName(): 'stripe' | 'pay_on_arrival' | 'dev' {
     const configured = this.config.get<string>('PAYMENT_PROVIDER') ?? 'auto';
+    const production = this.config.get<string>('NODE_ENV') === 'production';
     if (configured === 'telr') throw new BadRequestException('TELR_NOT_LIVE');
-    if (configured === 'dev') return 'dev';
+    if (configured === 'pay_on_arrival') return 'pay_on_arrival';
+    // The test adapter never runs in production: it would confirm bookings without payment.
+    if (configured === 'dev') return production ? 'pay_on_arrival' : 'dev';
     if (configured === 'stripe' || this.config.get<string>('STRIPE_SECRET_KEY')) return 'stripe';
-    return 'dev';
+    return production ? 'pay_on_arrival' : 'dev';
   }
 
   private async finalizeByRef(providerRef: string, eventId: string) {
@@ -559,7 +620,12 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     await this.finalize(String(payment._id), providerRef, eventId);
   }
 
-  private async finalize(paymentId: string, providerRef: string, eventId: string) {
+  private async finalize(
+    paymentId: string,
+    providerRef: string,
+    eventId: string,
+    paymentStatus: 'paid' | 'due' = 'paid',
+  ) {
     const existing = await this.payments.findById(paymentId).lean();
     if (!existing || existing.status === 'paid' || existing.rawEventIds.includes(eventId)) return;
     const order = await this.orders.findById(existing.orderId);
@@ -571,7 +637,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       await session.withTransaction(async () => {
         const updated = await this.payments.findOneAndUpdate(
           { _id: paymentId, status: { $ne: 'paid' }, rawEventIds: { $ne: eventId } },
-          { $set: { status: 'paid', providerRef }, $addToSet: { rawEventIds: eventId } },
+          { $set: { status: paymentStatus, providerRef }, $addToSet: { rawEventIds: eventId } },
           { session, new: true },
         );
         if (!updated) return;
@@ -625,7 +691,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       to: order.email,
       name: order.contact.name,
       reference: order.reference,
-      total: `Total paid ${formatMoney(order.totals.totalMinor, 'AED', 'en')}`,
+      total:
+        paymentStatus === 'due'
+          ? `Total to pay on the day ${formatMoney(order.totals.totalMinor, 'AED', 'en')} (cash or card)`
+          : `Total paid ${formatMoney(order.totals.totalMinor, 'AED', 'en')}`,
       lines: [
         ...items.map((item) => `${item.title.en} · ${item.date} ${item.slot}`),
         ...vouchers.map((voucher) => `Voucher ${voucher.code}`),
@@ -855,6 +924,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       pickup: string;
       requests: string;
       currency: string;
+      paymentMode?: string;
     },
     vouchers: { code: string; qrData: string }[],
   ) {
@@ -870,6 +940,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       pickup: order.pickup,
       requests: order.requests,
       currency: order.currency,
+      paymentMode: order.paymentMode ?? 'online',
       vouchers,
     };
   }

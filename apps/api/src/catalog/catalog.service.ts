@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { remainingSeats, slotStart } from '@safeadventures/shared';
+import { cardVehicle, remainingSeats, slotStart } from '@safeadventures/shared';
 import { Model } from 'mongoose';
 import { catalogFilter } from './catalog.filters';
 import { AvailabilityQuery, ListProductsQuery } from './dto';
@@ -35,6 +35,14 @@ export class CatalogService {
     return this.categories.find().sort({ order: 1 }).lean();
   }
 
+  /** Categories shown on the site: the admin can switch a service off. */
+  listEnabledCategories() {
+    return this.categories
+      .find({ enabled: { $ne: false } })
+      .sort({ order: 1 })
+      .lean();
+  }
+
   listCities() {
     return this.cities.find().sort({ slug: 1 }).lean();
   }
@@ -57,6 +65,9 @@ export class CatalogService {
       freeCancellation: query.freeCancellation,
       featuredGroup: query.featured,
     });
+    const disabled = categories.filter((item) => item.enabled === false).map((item) => idOf(item));
+    if (category && category.enabled === false) filter.categoryId = { $in: [] };
+    else if (!category && disabled.length) filter.categoryId = { $nin: disabled };
     if (query.duration === 'short') filter.durationMinutes = { $lte: 120 };
     if (query.duration === 'half') filter.durationMinutes = { $gt: 120, $lte: 300 };
     if (query.duration === 'full') filter.durationMinutes = { $gt: 300 };
@@ -84,11 +95,13 @@ export class CatalogService {
         .lean(),
       this.products.countDocuments(filter),
     ]);
-    const variantRows = await this.variants
-      .find({ productId: { $in: rows.map((row) => idOf(row)) } })
-      .lean();
+    const ids = rows.map((row) => idOf(row));
+    const [variantRows, addonRows] = await Promise.all([
+      this.variants.find({ productId: { $in: ids } }).lean(),
+      this.addons.find({ productId: { $in: ids } }).lean(),
+    ]);
     return {
-      items: rows.map((row) => this.toCard(row, categories, cities, variantRows)),
+      items: rows.map((row) => this.toCard(row, categories, cities, variantRows, addonRows)),
       total,
       page,
       pageSize,
@@ -100,6 +113,8 @@ export class CatalogService {
       .findOne({ slug, status: 'published', deletedAt: null })
       .lean();
     if (!product) throw new NotFoundException('Product not found');
+    if (await this.categories.exists({ _id: product.categoryId, enabled: false }))
+      throw new NotFoundException('Product not found');
     const [categories, cities, variants, addons, related] = await Promise.all([
       this.listCategories(),
       this.listCities(),
@@ -116,12 +131,16 @@ export class CatalogService {
         .limit(3)
         .lean(),
     ]);
-    const relatedVariants = await this.variants
-      .find({ productId: { $in: related.map((row) => idOf(row)) } })
-      .lean();
+    const relatedIds = related.map((row) => idOf(row));
+    const [relatedVariants, relatedAddons] = await Promise.all([
+      this.variants.find({ productId: { $in: relatedIds } }).lean(),
+      this.addons.find({ productId: { $in: relatedIds } }).lean(),
+    ]);
     return {
       ...this.toDetail(product, categories, cities, variants, addons),
-      related: related.map((row) => this.toCard(row, categories, cities, relatedVariants)),
+      related: related.map((row) =>
+        this.toCard(row, categories, cities, relatedVariants, relatedAddons),
+      ),
     };
   }
 
@@ -207,7 +226,9 @@ export class CatalogService {
     categories: (Category & { _id: unknown })[],
     cities: (City & { _id: unknown })[],
     variants: (Variant & { _id: unknown; productId: string })[],
+    addons: (Addon & { _id: unknown; productId: string })[] = [],
   ) {
+    const own = variants.filter((variant) => variant.productId === idOf(product));
     const category = this.names(product.categoryId, categories);
     const city = this.names(product.cityId, cities);
     const kinds = [
@@ -238,7 +259,11 @@ export class CatalogService {
       confirmationType: product.confirmationType,
       freeCancellation: product.freeCancellation,
       featuredGroup: product.featuredGroup,
-      vehicle: product.vehicle ?? null,
+      vehicle: cardVehicle(
+        product.vehicle,
+        own,
+        addons.filter((addon) => addon.productId === idOf(product)),
+      ),
       kinds,
     };
   }
@@ -251,7 +276,7 @@ export class CatalogService {
     addons: (Addon & { _id: unknown })[],
   ) {
     return {
-      ...this.toCard(product, categories, cities, variants),
+      ...this.toCard(product, categories, cities, variants, addons),
       description: product.description,
       highlights: product.highlights,
       itinerary: product.itinerary,

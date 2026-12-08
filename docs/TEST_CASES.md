@@ -4,7 +4,7 @@ Use these to walk every flow that ships in this slice. Admin stays inside the sa
 
 ## Automated coverage
 
-`pnpm test` runs the automated suite. [apps/api/src/e2e/flows.spec.ts](../apps/api/src/e2e/flows.spec.ts) boots the real API on in-memory MongoDB and checks the API side of TC-01 to TC-05 and TC-07 to TC-32 (each test name carries its TC number), plus seat holds, sold-out slots, double payment confirmation and account deletion. The screen-only checks still need a person: the cookie notice, RTL layout, the USD display (TC-06), the calendar link, and how the pages look.
+`pnpm test` runs the automated suite. [apps/api/src/e2e/flows.spec.ts](../apps/api/src/e2e/flows.spec.ts) boots the real API on in-memory MongoDB and checks the API side of TC-01 to TC-05 and TC-07 to TC-32 (each test name carries its TC number), and [apps/api/src/e2e/admin-cms.spec.ts](../apps/api/src/e2e/admin-cms.spec.ts) covers TC-33 to TC-38, [apps/api/src/e2e/pay-on-arrival.spec.ts](../apps/api/src/e2e/pay-on-arrival.spec.ts) covers TC-39 and TC-40, plus seat holds, sold-out slots, double payment confirmation and account deletion. The screen-only checks still need a person: the cookie notice, RTL layout, the USD display (TC-06), the calendar link, and how the pages look.
 
 ## Before you start
 
@@ -37,7 +37,7 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 2. Accept the cookie notice.
 3. Check the hero **Choose your service** panel, the desert safari grid, the photo gallery, the chauffeur fleet, and the **Driver for your own car** panel.
 
-**Expected:** Title mentions safeAdventures. Only two services are offered: Desert safaris and Rent a car with driver. Golden Hour dune safari shows **From AED 249.00**. The Lexus ES 300h car card shows AED 600.00 / 10 hours, AED 350.00 / 5 hours, 4 seats, 3 bags and Travel outside Dubai +AED 100.00. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
+**Expected:** Title mentions safeAdventures. Three services are offered: Desert safaris, Rent a car with driver, and Airport transfers. Golden Hour dune safari shows **From AED 249.00**. The Lexus ES 300h car card shows AED 600.00 / 10 hours, AED 350.00 / 5 hours, 4 seats, 3 bags and Travel outside Dubai +AED 100.00. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
 
 ### TC-02 Home, Arabic
 
@@ -273,6 +273,70 @@ These are optional if you already passed the screens above. Use http://localhost
 | TC-31 | `POST /v1/checkout/start` with no cart cookie      | 4xx, no order created.                                  |
 | TC-32 | `GET /v1/admin/summary` with no cookie             | 401. Same call after a customer login is 403.           |
 
+## 8. Airport transfers and admin editing
+
+### TC-33 Airport pick-up and drop-off
+
+1. Open **Airport transfers** from the menu. Check 6 cars, each with a one-way and a return price (Lexus ES 300h: AED 150.00 one way, AED 280.00 return).
+2. Open the Lexus. The booking box offers **Airport pick-up (one way)**, **Airport drop-off (one way)**, and **Return: pick-up and drop-off**, with times every two hours around the clock.
+3. Book a pick-up for 3 passengers at 22:00. At checkout put a flight number in **Pickup address, hotel, or flight number**, then pay.
+
+**Expected:** Total AED 150.00 for the car. The order shows the flight number. The home page hero has a third choice, **Airport transfer**, and an airport section with **Book an airport transfer**.
+
+### TC-34 Admin editing is for admins only
+
+1. Log out and open `/en/admin`. Then log in as a customer and open it again.
+
+**Expected:** Both see the access message. No editing tabs.
+
+### TC-35 Change a price
+
+1. Log in as admin, open `/en/admin`, **Products and prices**, edit **Lexus ES 300h with driver**.
+2. Change Package 2 (10 hours) **Per car price** to 650 and the **Trips outside Dubai** extra to 120. Save.
+3. After about 30 seconds, open **Rent a car with driver**.
+
+**Expected:** "Saved" message. The Lexus card shows AED 650.00 / 10 hours and +AED 120.00 outside Dubai. A 10-hour quote is AED 650.00. An empty English name or a time like `8am` is refused with a message.
+
+### TC-36 Hide, duplicate, delete
+
+1. Set a product to **Hidden** and save. Its page now shows not-found.
+2. **Duplicate** a car. The copy is hidden. Change its name, web address, and photo (upload one), set it **Live on the website**, save.
+3. Delete the copy.
+
+**Expected:** The copy appears in its listing with the uploaded photo and can be booked. After delete it is gone from the site.
+
+### TC-37 Switch a service off
+
+1. **Services** tab: untick **Offered on the website** for Airport transfers. Save.
+
+**Expected:** Airport transfers leaves the menu, the hero, the home page, search, and its listing. Its product pages show not-found. Tick it again and rename it; the new name shows in the menu.
+
+### TC-38 Site settings and sections
+
+1. **Site and sections** tab: change the WhatsApp number, phone, email, and address. Change the hero title. Untick **Questions**. Save.
+
+**Expected:** Within about 30 seconds the footer, contact page, and every WhatsApp button use the new details, the hero shows the new title, and the questions section is gone from the home page. Turning the announcement bar off hides it on every page.
+
+## 9. Payments and the UAE-wide fleet
+
+### TC-39 Pay on the day (no card provider set up)
+
+Run the live site without `STRIPE_SECRET_KEY` (or with `PAYMENT_PROVIDER=pay_on_arrival`).
+
+1. Add a car or a transfer to the cart and open checkout.
+2. Read the note above the form, fill in the form, and press **Confirm booking**.
+3. Cancel the booking from the order page or the account.
+
+**Expected:** The note says nothing is paid now and payment is due on the day in cash or by card. The booking is confirmed at once and the page says payment is due on the day. The confirmation email shows the total to pay on the day. Cancelling refunds nothing because nothing was charged.
+
+With `STRIPE_SECRET_KEY` set, the button reads **Continue to secure payment** and opens Stripe's payment page. After paying you return to the booking page and the booking is confirmed by the `checkout.session.completed` webhook.
+
+### TC-40 Cars and transfers across the UAE
+
+1. Open **Rent a car with driver**.
+
+**Expected:** The list includes Toyota Camry, Nissan Patrol, Toyota Land Cruiser, Range Rover Vogue, and Rolls-Royce Ghost, each with its photo. Every card shows **All emirates** and a **Trip to another emirate** price. Airport transfers list Dubai (DXB, DWC), Abu Dhabi (AUH), and Sharjah (SHJ).
+
 ## Result log
 
 | Case                                         | Pass / Fail | Notes |
@@ -310,3 +374,11 @@ These are optional if you already passed the screens above. Use http://localhost
 | TC-30 Google sign-in not live                |             |       |
 | TC-31 Checkout without a cart                |             |       |
 | TC-32 Admin route is role gated              |             |       |
+| TC-33 Airport pick-up and drop-off           |             |       |
+| TC-34 Admin editing is admin only            |             |       |
+| TC-35 Change a price                         |             |       |
+| TC-36 Hide, duplicate, delete                |             |       |
+| TC-37 Switch a service off                   |             |       |
+| TC-38 Site settings and sections             |             |       |
+| TC-39 Pay on the day                         |             |       |
+| TC-40 Cars and transfers across the UAE      |             |       |

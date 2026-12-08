@@ -15,7 +15,7 @@ export const envSchema = z
     JWT_REFRESH_TTL: z.string().default('30d'),
     STRIPE_SECRET_KEY: z.string().default(''),
     STRIPE_WEBHOOK_SECRET: z.string().default(''),
-    PAYMENT_PROVIDER: z.enum(['auto', 'stripe', 'dev', 'telr']).default('auto'),
+    PAYMENT_PROVIDER: z.enum(['auto', 'stripe', 'pay_on_arrival', 'dev', 'telr']).default('auto'),
     SMTP_HOST: z.string().default('127.0.0.1'),
     SMTP_PORT: z.coerce.number().default(1025),
     EMAIL_FROM: z.string().default('safeAdventures <bookings@safeadventures.test>'),

@@ -21,8 +21,7 @@ export default async function Page({
   const key = pages[slug as keyof typeof pages];
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-sm text-ink-muted">{t('counsel')}</p>
-      <h1 className="mt-3 font-display text-5xl">{t(`${key}Title` as 'termsTitle')}</h1>
+      <h1 className="font-display text-5xl">{t(`${key}Title` as 'termsTitle')}</h1>
       <p className="mt-6 text-lg leading-8">{t(`${key}Body` as 'termsBody')}</p>
     </article>
   );

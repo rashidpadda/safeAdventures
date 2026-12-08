@@ -5,6 +5,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'crypto';
+import { AdminCatalogController } from './admin/admin-catalog.controller';
 import { AdminController } from './admin/admin.controller';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
@@ -15,6 +16,7 @@ import { BookingService } from './commerce/booking.service';
 import { validateEnv } from './config/env';
 import { ContentController } from './content/content.controller';
 import { BlogService } from './content/blog.service';
+import { SiteController } from './content/site.controller';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { ModelsModule } from './models.module';
@@ -59,6 +61,8 @@ import { SeedService } from './seed/seed.service';
     BookingController,
     AuthController,
     AdminController,
+    AdminCatalogController,
+    SiteController,
   ],
   providers: [
     CatalogService,

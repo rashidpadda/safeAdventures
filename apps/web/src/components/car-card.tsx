@@ -6,9 +6,8 @@ import type { Card } from '@/lib/catalog';
 import { text } from '@/lib/locale';
 import { ExperiencePhoto } from './experience-photo';
 import { Price } from './price';
+import { WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
-
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000';
 
 /** Car-with-driver card: model, class, seats, bags, both packages and the outside-Dubai surcharge. */
 export function CarCard({
@@ -27,9 +26,10 @@ export function CarCard({
   if (!vehicle) return null;
   const href = `/${product.categorySlug}/${product.slug}`;
   const model = text(vehicle.model, locale);
-  const whatsapp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    t('whatsappMessage', { model }),
-  )}`;
+  const whatsappMessage = t(
+    product.categorySlug === 'airport-transfers' ? 'whatsappAirport' : 'whatsappMessage',
+    { model },
+  );
   return (
     <article
       className={`flex h-full flex-col rounded-[2rem] border-2 bg-white p-3 shadow-card transition hover:-translate-y-0.5 hover:border-gold hover:shadow-lg ${
@@ -72,42 +72,37 @@ export function CarCard({
             {text(product.cityName, locale)}
           </span>
           <div className="space-y-1 border-s-2 border-gold ps-3">
-            <p className="whitespace-nowrap">
-              <Price
-                amountMinor={vehicle.tenHoursMinor}
-                currency={currency}
-                locale={locale}
-                className="text-base font-semibold text-ink"
-              />
-              <span className="text-xs text-ink-muted"> / {t('tenHours')}</span>
-            </p>
-            <p className="whitespace-nowrap">
-              <Price
-                amountMinor={vehicle.fiveHoursMinor}
-                currency={currency}
-                locale={locale}
-                className="text-base font-semibold text-ink"
-              />
-              <span className="text-xs text-ink-muted"> / {t('fiveHours')}</span>
-            </p>
+            {(vehicle.prices ?? []).map((line) => (
+              <p key={line.label.en} className="whitespace-nowrap">
+                <Price
+                  amountMinor={line.amountMinor}
+                  currency={currency}
+                  locale={locale}
+                  className="text-base font-semibold text-ink"
+                />
+                <span className="text-xs text-ink-muted"> / {text(line.label, locale)}</span>
+              </p>
+            ))}
           </div>
         </div>
-        <p className="mt-3 text-center text-sm font-semibold text-gold-dark">
-          {t('outsideDubai')}{' '}
-          <span className="whitespace-nowrap" dir="ltr">
-            +
-            <Price amountMinor={vehicle.outsideDubaiMinor} currency={currency} locale={locale} />
-          </span>
-        </p>
+        {vehicle.outsideDubaiMinor != null ? (
+          <p className="mt-3 text-center text-sm font-semibold text-gold-dark">
+            {t('outsideDubai')}{' '}
+            <span className="whitespace-nowrap" dir="ltr">
+              +
+              <Price amountMinor={vehicle.outsideDubaiMinor} currency={currency} locale={locale} />
+            </span>
+          </p>
+        ) : null}
         <div className="mt-auto grid grid-cols-2 gap-3 pt-4">
           <Button asChild variant="cta" className="h-12">
             <Link href={href}>{t('bookOnline')}</Link>
           </Button>
           <Button asChild variant="whatsapp" className="h-12">
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <WhatsAppLink message={whatsappMessage}>
               <MessageCircle className="h-4 w-4" aria-hidden />
               {t('quickWhatsapp')}
-            </a>
+            </WhatsAppLink>
           </Button>
         </div>
       </div>

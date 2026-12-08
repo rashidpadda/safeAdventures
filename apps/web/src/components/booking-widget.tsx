@@ -12,6 +12,7 @@ import { useRouter } from '@/i18n/routing';
 import type { Detail } from '@/lib/catalog';
 import { text } from '@/lib/locale';
 import { Price } from './price';
+import { useSiteSettings, whatsappHref } from './site-settings';
 import { Button } from './ui/button';
 
 interface AvailabilityDay {
@@ -37,9 +38,10 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
   const chauffeur = product.type === 'chauffeur';
   const variant = product.variants.find((item) => item.id === variantId) ?? product.variants[0];
 
-  const whatsapp = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000'}?text=${encodeURIComponent(
+  const whatsapp = whatsappHref(
+    useSiteSettings(),
     `${text(product.title, locale)} ${typeof window === 'undefined' ? '' : window.location.href}`,
-  )}`;
+  );
 
   async function loadDays(nextVariant: string) {
     const response = await fetch(`/v1/catalog/products/${product.id}/availability?pax=1`);
