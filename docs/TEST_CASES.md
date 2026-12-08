@@ -337,6 +337,15 @@ With `STRIPE_SECRET_KEY` set, the button reads **Continue to secure payment** an
 
 **Expected:** The list includes Toyota Camry, Nissan Patrol, Toyota Land Cruiser, Range Rover Vogue, and Rolls-Royce Ghost, each with its photo. Every card shows **All emirates** and a **Trip to another emirate** price. Airport transfers list Dubai (DXB, DWC), Abu Dhabi (AUH), and Sharjah (SHJ).
 
+### TC-41 Service chooser on opening
+
+1. Open the home page in a new browser window.
+2. Press **Esc**, then reload the page.
+3. In a new window, choose **Car with driver**.
+4. Admin, **Site and sections**: untick **Service chooser when the site opens**, save, and open the home page in a new window.
+
+**Expected:** The chooser shows the services that are switched on, with their starting prices. Esc, the close button, a click outside, or **Skip** closes it, and it does not open again in that window. Choosing a service opens its page. After step 4 it no longer appears.
+
 ## Result log
 
 | Case                                         | Pass / Fail | Notes |
@@ -382,3 +391,4 @@ With `STRIPE_SECRET_KEY` set, the button reads **Continue to secure payment** an
 | TC-38 Site settings and sections             |             |       |
 | TC-39 Pay on the day                         |             |       |
 | TC-40 Cars and transfers across the UAE      |             |       |
+| TC-41 Service chooser on opening             |             |       |

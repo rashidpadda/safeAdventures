@@ -2,6 +2,7 @@ import type { Localized } from './constants';
 
 /** Home page sections an admin can switch on or off, in page order. */
 export const HOME_SECTIONS = [
+  'welcome',
   'stats',
   'desert',
   'gallery',

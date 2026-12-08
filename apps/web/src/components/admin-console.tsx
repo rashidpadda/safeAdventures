@@ -77,6 +77,7 @@ type Tab = (typeof TABS)[number][0];
 
 const SECTION_LABELS: Record<HomeSection, string> = {
   stats: 'Trust figures under the hero',
+  welcome: 'Service chooser when the site opens',
   desert: 'Desert safaris',
   gallery: 'Desert photo gallery',
   fleet: 'Car fleet',

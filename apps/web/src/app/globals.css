@@ -49,3 +49,12 @@ html[lang='ar'] body {
 .font-display {
   font-family: var(--font-display), var(--font-arabic), serif;
 }
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

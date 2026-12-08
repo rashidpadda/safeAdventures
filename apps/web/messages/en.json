@@ -426,5 +426,27 @@
     "support": "24/7 support on WhatsApp",
     "fixed": "Fixed prices in AED, no surprises",
     "airport": "Free 60 minute airport waiting"
+  },
+  "welcome": {
+    "kicker": "safeAdventures · UAE",
+    "title": "What are you",
+    "titleAccent": "looking for?",
+    "lead": "Choose one and we'll show you the right options.",
+    "safariKicker": "Evenings and mornings",
+    "safariTitle": "Desert safari",
+    "safariBody": "Dune drives, camps with dinner, buggies, and camel treks, with a safety briefing.",
+    "carKicker": "We bring the car",
+    "carTitle": "Car with driver",
+    "carBody": "Sedan, SUV, van, or bus with a professional driver, in any emirate.",
+    "airportKicker": "Flight tracked",
+    "airportTitle": "Airport transfer",
+    "airportBody": "Meet and greet at DXB, DWC, Abu Dhabi, and Sharjah airports.",
+    "driverKicker": "You have the car",
+    "driverTitle": "Hire a driver",
+    "driverBody": "A licensed driver for your own car, for a few hours or a full day.",
+    "from": "From",
+    "continue": "Continue",
+    "skip": "Skip, just browse the website",
+    "close": "Close"
   }
 }

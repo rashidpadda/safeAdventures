@@ -27,11 +27,12 @@ import { apiGet, sampleCards, sampleCategories, type Card } from '@/lib/catalog'
 import { getSiteSettings, pick } from '@/lib/site';
 import { WhatsAppLink } from '@/components/site-settings';
 import { currentCurrency } from '@/lib/currency';
+import { WelcomeChooser, type WelcomeOption } from '@/components/welcome-chooser';
 
 /** Featured cards. If the API cannot be reached, the built-in catalog keeps the page complete. */
 async function featured(group: 'desert' | 'chauffeur'): Promise<{ items: Card[] }> {
   const live = await apiGet<{ items: Card[] }>(
-    `/v1/catalog/products?featured=${group}&pageSize=12`,
+    `/v1/catalog/products?featured=${group}&pageSize=40`,
   );
   return { items: live?.items ?? sampleCards().filter((item) => item.featuredGroup === group) };
 }
@@ -74,6 +75,26 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ];
   const vehicles = chauffeur.items.filter((item) => item.vehicle);
   const driverOnly = chauffeur.items.find((item) => !item.vehicle);
+  const welcome: WelcomeOption[] = [
+    ...(showDesert
+      ? [{ key: 'safari' as const, href: '/desert-safaris', fromMinor: minPrice(desert.items) }]
+      : []),
+    ...(showCars
+      ? [{ key: 'car' as const, href: '/car-with-driver', fromMinor: minPrice(vehicles) }]
+      : []),
+    ...(showAirport
+      ? [{ key: 'airport' as const, href: '/airport-transfers', fromMinor: minPrice(airport) }]
+      : []),
+    ...(showCars && driverOnly
+      ? [
+          {
+            key: 'driver' as const,
+            href: `/car-with-driver/${driverOnly.slug}`,
+            fromMinor: driverOnly.fromPriceMinor,
+          },
+        ]
+      : []),
+  ];
 
   const stats = [
     { icon: ShieldCheck, value: t('stat1Value'), label: t('stat1') },
@@ -94,6 +115,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <div>
+      {on.welcome ? <WelcomeChooser options={welcome} currency={currency} locale={locale} /> : null}
       <Hero
         choices={choices}
         locale={locale}
