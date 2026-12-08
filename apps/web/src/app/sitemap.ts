@@ -8,8 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/blog',
     '/contact',
     '/trade',
-    '/events',
-    '/passes',
     '/find-booking',
     ...seedCategories.map((category) => `/${category.slug}`),
     ...seedProducts.map((product) => `/${product.categorySlug}/${product.slug}`),

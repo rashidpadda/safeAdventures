@@ -29,6 +29,7 @@ export const PRODUCT_TYPES = [
   'transfer',
   'pass',
   'event',
+  'chauffeur',
 ] as const;
 export type ProductType = (typeof PRODUCT_TYPES)[number];
 

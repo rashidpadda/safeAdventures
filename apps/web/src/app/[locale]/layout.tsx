@@ -1,4 +1,4 @@
-import { Fraunces, Inter, Noto_Sans_Arabic } from 'next/font/google';
+import { Inter, Noto_Sans_Arabic, Playfair_Display } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -10,7 +10,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import '../globals.css';
 
-const display = Fraunces({ subsets: ['latin'], variable: '--font-display' });
+const display = Playfair_Display({ subsets: ['latin'], variable: '--font-display' });
 const body = Inter({ subsets: ['latin'], variable: '--font-body' });
 const arabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic' });
 

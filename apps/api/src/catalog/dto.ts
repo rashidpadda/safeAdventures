@@ -86,7 +86,7 @@ export class ListProductsQuery {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsIn(['desert', 'attractions', 'tours'])
+  @IsIn(['desert', 'chauffeur'])
   featured?: string;
 }
 

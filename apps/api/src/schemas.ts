@@ -126,6 +126,14 @@ export class Product {
   featuredGroup?: string;
   @Prop({ required: true })
   imageKey: string;
+  /** Chauffeur products: vehicle class, model, seats, and luggage. */
+  @Prop({ type: Object, default: null })
+  vehicle?: {
+    model: { en: string; ar: string };
+    className: { en: string; ar: string };
+    seats: number;
+    luggage: number;
+  } | null;
   @Prop({ required: true })
   order: number;
   @Prop({ required: true })

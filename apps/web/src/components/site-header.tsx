@@ -1,7 +1,18 @@
 'use client';
 
 import { CURRENCIES, type CurrencyCode } from '@safeadventures/shared';
-import { Menu, Search, X } from 'lucide-react';
+import {
+  Clock3,
+  Heart,
+  Menu,
+  MessageCircle,
+  Plane,
+  Search,
+  ShoppingBag,
+  Tag,
+  User,
+  X,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
@@ -13,8 +24,6 @@ interface Category {
   name: { en: string; ar: string };
 }
 
-const groups = ['desert', 'attractions', 'sport', 'tours', 'cruise', 'water', 'transfers'] as const;
-
 export function SiteHeader({
   categories,
   currency,
@@ -24,12 +33,11 @@ export function SiteHeader({
 }) {
   const t = useTranslations('nav');
   const skip = useTranslations()('skip');
-  const groupsT = useTranslations('groups');
+  const top = useTranslations('topbar');
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [mega, setMega] = useState(false);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<
     { slug: string; title: { en: string; ar: string }; categorySlug: string }[]
@@ -77,41 +85,70 @@ export function SiteHeader({
   const whatsapp = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000'}`;
 
   return (
-    <header className="sticky top-0 z-40 bg-brand-700 text-white">
+    <header className="sticky top-0 z-40 bg-brand-700 text-white shadow-[0_1px_0_rgba(255,255,255,0.06)]">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-full focus:bg-white focus:px-3 focus:py-2 focus:text-ink"
       >
         {skip}
       </a>
+      <div className="hidden border-b border-white/10 bg-black/30 text-xs text-white/75 md:block">
+        <ul className="mx-auto flex max-w-6xl items-center justify-center gap-6 px-4 py-1.5">
+          <li className="inline-flex items-center gap-1.5">
+            <Clock3 className="h-3.5 w-3.5 text-accent" aria-hidden />
+            {top('support')}
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <Tag className="h-3.5 w-3.5 text-accent" aria-hidden />
+            {top('fixed')}
+          </li>
+          <li className="inline-flex items-center gap-1.5">
+            <Plane className="h-3.5 w-3.5 text-accent" aria-hidden />
+            {top('airport')}
+          </li>
+        </ul>
+      </div>
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
         <Link href="/" className="font-display text-2xl tracking-tight">
-          safe<span className="italic">Adventures</span>
+          safe<span className="italic text-gold">Adventures</span>
         </Link>
-        <nav className="ms-4 hidden items-center gap-4 lg:flex" aria-label={t('experiences')}>
-          <button
-            className="rounded-full px-3 py-2 text-sm hover:bg-white/10"
-            aria-expanded={mega}
-            onClick={() => setMega((value) => !value)}
+        <nav className="ms-4 hidden items-center gap-0.5 lg:flex" aria-label={t('experiences')}>
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              href={`/${category.slug}`}
+              className={`whitespace-nowrap rounded-full px-3 py-2 text-sm transition hover:bg-white/10 ${
+                pathname.startsWith(`/${category.slug}`) ? 'text-accent' : ''
+              }`}
+            >
+              {text(category.name, locale)}
+            </Link>
+          ))}
+          <Link
+            href="/why-us/safety"
+            className="whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10"
           >
-            {t('experiences')}
-          </button>
-          <Link href="/why-us/safety" className="text-sm hover:underline">
             {t('why')}
           </Link>
-          <Link href="/blog" className="text-sm hover:underline">
+          <Link
+            href="/blog"
+            className="whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10"
+          >
             {t('blog')}
           </Link>
-          <Link href="/trade" className="text-sm hover:underline">
-            {t('trade')}
+          <Link
+            href="/contact"
+            className="whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10"
+          >
+            {t('contact')}
           </Link>
         </nav>
-        <div className="relative ms-auto hidden md:block">
+        <div className="relative ms-auto hidden xl:block">
           <label className="sr-only" htmlFor="site-search">
             {t('search')}
           </label>
           <Search
-            className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-ink-muted"
+            className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-white/60"
             aria-hidden
           />
           <input
@@ -119,10 +156,10 @@ export function SiteHeader({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('search')}
-            className="h-9 w-56 rounded-full border border-white/20 bg-white ps-9 pe-3 text-sm text-ink"
+            className="h-9 w-40 rounded-full border border-white/15 2xl:w-48 bg-white/10 ps-9 pe-3 text-sm text-white placeholder:text-white/50 focus:bg-white focus:text-ink focus:outline-none"
           />
           {hits.length > 0 ? (
-            <ul className="absolute z-50 mt-2 w-72 rounded-2xl border border-sand-300 bg-white p-2 text-ink shadow-card">
+            <ul className="absolute end-0 z-50 mt-2 w-72 rounded-2xl border border-sand-300 bg-white p-2 text-ink shadow-card">
               {hits.map((hit) => (
                 <li key={hit.slug}>
                   <Link
@@ -137,74 +174,65 @@ export function SiteHeader({
             </ul>
           ) : null}
         </div>
-        <label className="sr-only" htmlFor="currency">
-          {t('currency')}
-        </label>
-        <select
-          id="currency"
-          className="hidden h-9 rounded-full bg-brand-500 px-2 text-sm md:block"
-          value={currency}
-          onChange={(event) => setCurrency(event.target.value)}
-        >
-          {CURRENCIES.map((code) => (
-            <option key={code} value={code}>
-              {code}
-            </option>
-          ))}
-        </select>
-        <Link
-          href={pathname}
-          locale={locale === 'ar' ? 'en' : 'ar'}
-          className="hidden text-sm md:inline"
-        >
-          {locale === 'ar' ? t('english') : t('arabic')}
-        </Link>
-        <Link
-          href="/wishlist"
-          className="hidden text-sm md:inline"
-          aria-label={`${t('wishlist')} (${counts.wish})`}
-        >
-          {t('wishlist')} ({counts.wish})
-        </Link>
-        <Link href="/cart" className="text-sm" aria-label={`${t('cart')} (${counts.cart})`}>
-          {t('cart')} ({counts.cart})
-        </Link>
-        <a className="hidden text-sm lg:inline" href={whatsapp}>
-          {t('whatsapp')}
-        </a>
-        <Link href="/login" className="hidden text-sm lg:inline">
-          {t('login')}
-        </Link>
-        <button className="lg:hidden" aria-label={t('menu')} onClick={() => setOpen(true)}>
-          <Menu />
-        </button>
-      </div>
-      {mega ? (
-        <div className="hidden border-t border-white/10 bg-brand-700 lg:block">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-4">
-            {groups.map((group) => (
-              <div key={group}>
-                <p className="mb-2 text-sm text-brand-50">{groupsT(group)}</p>
-                <ul className="space-y-1">
-                  {categories
-                    .filter((category) => category.group === group)
-                    .map((category) => (
-                      <li key={category.slug}>
-                        <Link
-                          className="text-sm hover:underline"
-                          href={`/${category.slug}`}
-                          onClick={() => setMega(false)}
-                        >
-                          {text(category.name, locale)}
-                        </Link>
-                      </li>
-                    ))}
-                </ul>
-              </div>
+        <div className="ms-auto flex items-center gap-1 xl:ms-2">
+          <label className="sr-only" htmlFor="currency">
+            {t('currency')}
+          </label>
+          <select
+            id="currency"
+            className="hidden h-9 rounded-full border border-white/15 bg-transparent px-2 text-sm md:block [&>option]:text-ink"
+            value={currency}
+            onChange={(event) => setCurrency(event.target.value)}
+          >
+            {CURRENCIES.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
             ))}
-          </div>
+          </select>
+          <Link
+            href={pathname}
+            locale={locale === 'ar' ? 'en' : 'ar'}
+            className="hidden rounded-full px-3 py-2 text-sm hover:bg-white/10 md:inline"
+          >
+            {locale === 'ar' ? t('english') : t('arabic')}
+          </Link>
+          <Link
+            href="/wishlist"
+            className="hidden items-center gap-1 rounded-full px-2 py-2 text-sm hover:bg-white/10 md:inline-flex"
+            aria-label={`${t('wishlist')} (${counts.wish})`}
+          >
+            <Heart className="h-4 w-4" aria-hidden />
+            {counts.wish}
+          </Link>
+          <Link
+            href="/cart"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-2 text-sm hover:bg-white/10"
+            aria-label={`${t('cart')} (${counts.cart})`}
+          >
+            <ShoppingBag className="h-4 w-4" aria-hidden />
+            {counts.cart}
+          </Link>
+          <Link
+            href="/login"
+            className="hidden items-center gap-1 rounded-full px-2 py-2 text-sm hover:bg-white/10 lg:inline-flex"
+            aria-label={t('login')}
+          >
+            <User className="h-4 w-4" aria-hidden />
+          </Link>
+          <a
+            className="ms-1 hidden h-9 items-center gap-1.5 rounded-full bg-cta px-3 text-sm font-semibold text-ink hover:bg-cta-hover sm:inline-flex lg:max-2xl:w-9 lg:max-2xl:justify-center lg:max-2xl:px-0"
+            href={whatsapp}
+            aria-label={t('whatsapp')}
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="lg:max-2xl:sr-only">{t('whatsapp')}</span>
+          </a>
+          <button className="ms-1 lg:hidden" aria-label={t('menu')} onClick={() => setOpen(true)}>
+            <Menu />
+          </button>
         </div>
-      ) : null}
+      </div>
       {open ? (
         <div className="fixed inset-0 z-50 bg-brand-700 p-6 lg:hidden">
           <button className="mb-6" aria-label={t('close')} onClick={() => setOpen(false)}>
@@ -222,11 +250,24 @@ export function SiteHeader({
             <Link href="/blog" onClick={() => setOpen(false)}>
               {t('blog')}
             </Link>
+            <Link href="/contact" onClick={() => setOpen(false)}>
+              {t('contact')}
+            </Link>
             <Link href="/find-booking" onClick={() => setOpen(false)}>
               {t('findBooking')}
             </Link>
             <Link href="/login" onClick={() => setOpen(false)}>
               {t('login')}
+            </Link>
+            <Link href="/register" onClick={() => setOpen(false)}>
+              {t('register')}
+            </Link>
+            <Link
+              href={pathname}
+              locale={locale === 'ar' ? 'en' : 'ar'}
+              onClick={() => setOpen(false)}
+            >
+              {locale === 'ar' ? t('english') : t('arabic')}
             </Link>
           </div>
         </div>

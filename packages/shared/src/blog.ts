@@ -42,18 +42,21 @@ export const seedPosts: SeedPost[] = [
     },
   },
   {
-    slug: 'al-ain-with-children',
-    title: { en: 'A calmer day in Al Ain with children', ar: 'يوم أهدأ في العين مع الأطفال' },
-    excerpt: {
-      en: 'The oasis day is long. Here is how we shorten the walk without skipping the shade.',
-      ar: 'يوم الواحة طويل. هكذا نقصّر المشي دون أن نتخطى الظل.',
+    slug: 'five-or-ten-hours-with-a-driver',
+    title: {
+      en: 'Five or ten hours with a driver?',
+      ar: 'خمس ساعات أم عشر مع سائق؟',
     },
-    category: { en: 'Families', ar: 'العائلات' },
-    publishedAt: '2026-09-12',
-    relatedProductSlugs: ['oasis-fort-garden'],
+    excerpt: {
+      en: 'How to pick a chauffeur package in Dubai without paying for hours you will not use.',
+      ar: 'كيف تختار باقة السائق في دبي دون دفع ساعات لن تستخدمها.',
+    },
+    category: { en: 'Chauffeur', ar: 'السائق الخاص' },
+    publishedAt: '2026-11-20',
+    relatedProductSlugs: ['executive-sedan-with-driver', 'business-van-with-driver'],
     body: {
-      en: 'Tell the guide at pickup if a child tires easily. The oasis loop has a short version that still includes the shade break. The drive from Dubai is the hard part, not the walk. Infants are free, but two hours each way is a real sitting time, so bring whatever they usually travel with.',
-      ar: 'أخبروا المرشد عند التوصيل إذا كان الطفل يتعب بسرعة. لمسار الواحة نسخة قصيرة ما زالت تشمل استراحة الظل. القيادة من دبي هي الجزء الأصعب، لا المشي. الرضع مجاناً، لكن ساعتين في كل اتجاه وقت جلوس حقيقي، فأحضروا ما يسافرون به عادة.',
+      en: 'Five hours covers an airport arrival plus a hotel check-in and one meeting, or a mall and dinner evening. Ten hours suits a full day of meetings or a trip to Abu Dhabi and back. If you are unsure, book five and add extra hours at the fixed hourly rate; the driver can extend on the day. Trips outside Dubai need the outside-Dubai option so the driver can plan fuel and tolls.',
+      ar: 'تكفي خمس ساعات لوصول من المطار مع تسجيل الدخول في الفندق واجتماع واحد، أو أمسية تسوق وعشاء. تناسب عشر ساعات يوماً كاملاً من الاجتماعات أو رحلة إلى أبوظبي والعودة. إذا لم تكن متأكداً، احجز خمس ساعات وأضف ساعات إضافية بالسعر الثابت؛ يمكن للسائق التمديد في اليوم نفسه. تحتاج الرحلات خارج دبي إلى خيار خارج دبي ليخطط السائق للوقود والرسوم.',
     },
   },
 ];

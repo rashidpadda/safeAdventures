@@ -1,6 +1,7 @@
 'use client';
 
 import { CURRENCIES, type CurrencyCode } from '@safeadventures/shared';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 
@@ -17,15 +18,46 @@ export function SiteFooter({
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const contact = useTranslations('contact');
+  const whatsapp = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000'}`;
   return (
     <footer className="mt-16 bg-brand-700 text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-4">
         <div>
-          <p className="font-display text-2xl">safeAdventures</p>
-          <p className="mt-3 text-sm text-brand-50">{t('blurb')}</p>
+          <p className="font-display text-2xl">
+            safe<span className="italic text-gold">Adventures</span>
+          </p>
+          <p className="mt-3 text-sm text-white/70">{t('blurb')}</p>
+          <ul className="mt-4 space-y-2 text-sm text-white/80">
+            <li className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-accent" aria-hidden />
+              {contact('address')}
+            </li>
+            <li className="flex items-center gap-2">
+              <Phone className="h-4 w-4 text-accent" aria-hidden />
+              <a href="tel:+971500000000" dir="ltr">
+                +971 50 000 0000
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-accent" aria-hidden />
+              <a href="mailto:hello@safeadventures.ae">hello@safeadventures.ae</a>
+            </li>
+            <li className="flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 text-accent" aria-hidden />
+              <a href={whatsapp}>{nav('whatsapp')}</a>
+            </li>
+          </ul>
+          <ul className="mt-5 flex flex-wrap gap-2 text-xs">
+            {(['licensed', 'fixed', 'card', 'cash'] as const).map((chip) => (
+              <li key={chip} className="rounded-full border border-accent/40 px-3 py-1 text-accent">
+                {t(`chip_${chip}`)}
+              </li>
+            ))}
+          </ul>
         </div>
         <div>
-          <p className="mb-3 text-sm text-brand-50">{t('adventures')}</p>
+          <p className="mb-3 text-sm text-accent">{t('adventures')}</p>
           <ul className="space-y-2 text-sm">
             {categories.slice(0, 6).map((category) => (
               <li key={category.slug}>
@@ -37,7 +69,7 @@ export function SiteFooter({
           </ul>
         </div>
         <div>
-          <p className="mb-3 text-sm text-brand-50">{t('about')}</p>
+          <p className="mb-3 text-sm text-accent">{t('about')}</p>
           <ul className="space-y-2 text-sm">
             <li>
               <Link href="/why-us/safety">{nav('why')}</Link>
@@ -49,7 +81,7 @@ export function SiteFooter({
               <Link href="/trade">{nav('trade')}</Link>
             </li>
             <li>
-              <Link href="/events">{nav('events')}</Link>
+              <Link href="/register">{nav('register')}</Link>
             </li>
             <li>
               <Link href="/contact">{t('contact')}</Link>
@@ -60,7 +92,7 @@ export function SiteFooter({
           </ul>
         </div>
         <div>
-          <p className="mb-3 text-sm text-brand-50">{t('legal')}</p>
+          <p className="mb-3 text-sm text-accent">{t('legal')}</p>
           <ul className="space-y-2 text-sm">
             <li>
               <Link href="/legal/terms">{legal('termsTitle')}</Link>
@@ -83,7 +115,7 @@ export function SiteFooter({
           </label>
           <select
             id="footer-currency"
-            className="mt-1 h-9 rounded-full bg-brand-500 px-2"
+            className="mt-1 h-9 rounded-full border border-white/15 bg-transparent px-2 [&>option]:text-ink"
             value={currency}
             onChange={(event) => {
               document.cookie = `sa_currency=${event.target.value};path=/;max-age=31536000;samesite=lax`;
@@ -97,13 +129,13 @@ export function SiteFooter({
           <Link
             href={pathname}
             locale={locale === 'ar' ? 'en' : 'ar'}
-            className="mt-3 inline-block text-sm"
+            className="mt-3 block w-fit text-sm hover:text-accent"
           >
             {locale === 'ar' ? nav('english') : nav('arabic')}
           </Link>
         </div>
       </div>
-      <p className="border-t border-white/10 px-4 py-4 text-center text-sm text-brand-50">
+      <p className="border-t border-white/10 px-4 py-4 text-center text-sm text-white/60">
         {t('rights', { year: new Date().getFullYear() })}
       </p>
     </footer>

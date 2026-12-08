@@ -31,7 +31,9 @@ export function NewsletterForm() {
         name="email"
         type="email"
         required
-        className="h-12 flex-1 rounded-full border border-sand-300 px-4"
+        autoComplete="email"
+        placeholder={t('email')}
+        className="h-12 bg-white flex-1 rounded-full border border-sand-300 px-4"
       />
       <Button type="submit">{done ? t('subscribed') : t('subscribe')}</Button>
     </form>

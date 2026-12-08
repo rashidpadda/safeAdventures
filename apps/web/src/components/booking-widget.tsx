@@ -34,6 +34,7 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
   );
   const [reason, setReason] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const chauffeur = product.type === 'chauffeur';
   const variant = product.variants.find((item) => item.id === variantId) ?? product.variants[0];
 
   const whatsapp = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000'}?text=${encodeURIComponent(
@@ -116,9 +117,9 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
         }
       }}
     >
-      <h2 className="font-display text-3xl">{t('title')}</h2>
+      <h2 className="font-display text-3xl">{chauffeur ? t('titleCar') : t('title')}</h2>
       <label className="mt-4 block text-sm font-semibold" htmlFor="variant">
-        {t('variant')}
+        {chauffeur ? t('package') : t('variant')}
       </label>
       <select
         id="variant"
@@ -140,9 +141,11 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
           </option>
         ))}
       </select>
-      <p className="mt-1 text-sm text-ink-muted">
-        {t('ageAdult', { min: variant.ageRules.adult.min, max: variant.ageRules.adult.max })}
-      </p>
+      {chauffeur ? null : (
+        <p className="mt-1 text-sm text-ink-muted">
+          {t('ageAdult', { min: variant.ageRules.adult.min, max: variant.ageRules.adult.max })}
+        </p>
+      )}
       <label className="mt-4 block text-sm font-semibold" htmlFor="date">
         {t('date')}
       </label>
@@ -159,7 +162,7 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
         }}
       />
       <fieldset className="mt-4">
-        <legend className="text-sm font-semibold">{t('slot')}</legend>
+        <legend className="text-sm font-semibold">{chauffeur ? t('pickupTime') : t('slot')}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {(date
             ? openSlots
@@ -177,7 +180,7 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
                   void price({ variantId, date, slot: item.time, pax, addons });
                 }}
               />
-              <span className="inline-flex rounded-full border border-sand-300 px-3 py-2 text-sm peer-checked:border-brand-500 peer-checked:bg-brand-50">
+              <span className="inline-flex rounded-full border border-sand-300 px-3 py-2 text-sm peer-checked:border-gold peer-checked:bg-brand-50 peer-checked:font-semibold">
                 {item.time}
               </span>
             </label>
@@ -187,10 +190,12 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
           ) : null}
         </div>
       </fieldset>
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {(['adult', 'child', 'infant'] as const).map((key) => (
+      <div className={`mt-4 grid gap-2 ${chauffeur ? 'grid-cols-1' : 'grid-cols-3'}`}>
+        {(chauffeur ? (['adult'] as const) : (['adult', 'child', 'infant'] as const)).map((key) => (
           <label key={key} className="text-sm font-semibold">
-            {t(key === 'adult' ? 'adults' : key === 'child' ? 'children' : 'infants')}
+            {chauffeur
+              ? t('passengers')
+              : t(key === 'adult' ? 'adults' : key === 'child' ? 'children' : 'infants')}
             <input
               type="number"
               min={0}
@@ -253,7 +258,7 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
           <p className="mt-2 text-sm text-danger">{t(`errors.${errorKey}` as 'errors.SOLD_OUT')}</p>
         ) : null}
       </div>
-      <p className="mt-3 text-sm text-ink-muted">{t('holdNote')}</p>
+      <p className="mt-3 text-sm text-ink-muted">{chauffeur ? t('holdNoteCar') : t('holdNote')}</p>
       <Button
         className="mt-4 hidden w-full md:inline-flex"
         variant="cta"

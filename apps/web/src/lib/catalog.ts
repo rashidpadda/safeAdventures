@@ -31,11 +31,15 @@ export interface Card {
   confirmationType: SeedProduct['confirmationType'];
   freeCancellation: boolean;
   featuredGroup?: SeedProduct['featuredGroup'];
+  vehicle?: SeedProduct['vehicle'] | null;
   kinds: string[];
 }
 
 export type Detail = Card &
-  Omit<SeedProduct, 'variants' | 'addons' | 'categorySlug' | 'citySlug' | 'order' | 'type'> & {
+  Omit<
+    SeedProduct,
+    'variants' | 'addons' | 'categorySlug' | 'citySlug' | 'order' | 'type' | 'vehicle'
+  > & {
     variants: {
       id: string;
       slug: string;
@@ -81,6 +85,7 @@ function cardFromSeed(product: SeedProduct): Card {
     confirmationType: product.confirmationType,
     freeCancellation: product.cancellation.kind === 'free_until_hours',
     featuredGroup: product.featuredGroup,
+    vehicle: product.vehicle ?? null,
     kinds: [...new Set(product.variants.map((variant) => variant.kind))],
   };
 }

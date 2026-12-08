@@ -1,99 +1,256 @@
+import {
+  BadgeCheck,
+  CalendarCheck,
+  CarFront,
+  CreditCard,
+  Headset,
+  KeyRound,
+  MessageCircle,
+  Plane,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  UserCheck,
+} from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Link } from '@/i18n/routing';
-import { Hero } from '@/components/hero';
+import { ExperiencePhoto } from '@/components/experience-photo';
+import { Hero, type ServiceChoice } from '@/components/hero';
 import { NewsletterForm } from '@/components/newsletter-form';
 import { ProductCard } from '@/components/product-card';
-import { apiGet, sampleCards, sampleCategories, type Card } from '@/lib/catalog';
+import { Button } from '@/components/ui/button';
+import { Link } from '@/i18n/routing';
+import { apiGet, sampleCards, type Card } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
-import { text } from '@/lib/locale';
 
-async function featured(group: string): Promise<{ items: Card[]; sample: boolean }> {
-  const live = await apiGet<{ items: Card[] }>(`/v1/catalog/products?featured=${group}&pageSize=8`);
+async function featured(
+  group: 'desert' | 'chauffeur',
+): Promise<{ items: Card[]; sample: boolean }> {
+  const live = await apiGet<{ items: Card[] }>(
+    `/v1/catalog/products?featured=${group}&pageSize=12`,
+  );
   if (live) return { items: live.items, sample: false };
   return { items: sampleCards().filter((item) => item.featuredGroup === group), sample: true };
 }
+
+const minPrice = (items: Card[]) =>
+  items.length ? Math.min(...items.map((item) => item.fromPriceMinor)) : 0;
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('home');
   const currency = await currentCurrency();
-  const [desert, attractions, tours, categories] = await Promise.all([
-    featured('desert'),
-    featured('attractions'),
-    featured('tours'),
-    apiGet<
-      { slug: string; name: { en: string; ar: string }; description: { en: string; ar: string } }[]
-    >('/v1/catalog/categories'),
-  ]);
-  const tiles = (categories ?? sampleCategories()).slice(0, 8);
-  const sample = desert.sample;
+  const [desert, chauffeur] = await Promise.all([featured('desert'), featured('chauffeur')]);
+  const choices: ServiceChoice[] = [
+    { slug: 'desert-safaris', fromMinor: minPrice(desert.items) },
+    { slug: 'car-with-driver', fromMinor: minPrice(chauffeur.items) },
+  ];
+  const vehicles = chauffeur.items.filter((item) => item.vehicle);
+  const driverOnly = chauffeur.items.find((item) => !item.vehicle);
+  const whatsapp = `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971500000000'}`;
+
+  const stats = [
+    { icon: ShieldCheck, value: t('stat1Value'), label: t('stat1') },
+    { icon: Headset, value: t('stat2Value'), label: t('stat2') },
+    { icon: Tag, value: t('stat3Value'), label: t('stat3') },
+    { icon: CalendarCheck, value: t('stat4Value'), label: t('stat4') },
+  ];
+  const why = [
+    { icon: UserCheck, title: t('why1'), body: t('why1Body') },
+    { icon: ShieldCheck, title: t('why2'), body: t('why2Body') },
+    { icon: Tag, title: t('why3'), body: t('why3Body') },
+    { icon: Plane, title: t('why4'), body: t('why4Body') },
+    { icon: CreditCard, title: t('why5'), body: t('why5Body') },
+    { icon: Sparkles, title: t('why6'), body: t('why6Body') },
+  ];
+  const steps = [t('step1'), t('step2'), t('step3'), t('step4')];
+  const faqs = [1, 2, 3, 4, 5] as const;
+
   return (
     <div>
-      {sample ? (
+      {desert.sample ? (
         <p className="bg-brand-50 px-4 py-2 text-center text-sm text-brand-700">{t('sample')}</p>
       ) : null}
-      <Hero />
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="font-display text-4xl">{t('categories')}</h2>
-        <p className="mt-2 max-w-2xl text-ink-muted">{t('categoriesLead')}</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {tiles.map((category) => (
-            <Link
-              key={category.slug}
-              href={`/${category.slug}`}
-              className="rounded-3xl border border-sand-300 bg-white p-5 shadow-card"
+      <Hero choices={choices} locale={locale} currency={currency} />
+
+      <section className="border-b border-sand-300 bg-white">
+        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4">
+          {stats.map(({ icon: Icon, value, label }) => (
+            <li key={label} className="flex items-center gap-3">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50">
+                <Icon className="h-6 w-6 text-gold-dark" aria-hidden />
+              </span>
+              <span>
+                <span className="block font-display text-2xl text-ink">{value}</span>
+                <span className="text-sm text-ink-muted">{label}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="desert-safaris" className="mx-auto max-w-6xl px-4 py-16">
+        <SectionHead
+          kicker={t('desertKicker')}
+          title={t('desert')}
+          lead={t('desertLead')}
+          href="/desert-safaris"
+          cta={t('desertCta')}
+        />
+        <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {desert.items.map((item) => (
+            <ProductCard key={item.slug} product={item} locale={locale} currency={currency} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            ['balloon', t('galleryBalloon')],
+            ['desert-footprints', t('galleryDunes')],
+            ['camel', t('galleryCamel')],
+            ['desert-camp', t('galleryCamp')],
+          ].map(([kind, label]) => (
+            <figure
+              key={kind}
+              className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-700"
             >
-              <h3 className="font-display text-2xl">{text(category.name, locale)}</h3>
-              <p className="mt-2 text-sm text-ink-muted">{text(category.description, locale)}</p>
-            </Link>
+              <ExperiencePhoto kind={kind!} title={label!} sizes="(min-width: 768px) 25vw, 50vw" />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-700/90 to-transparent p-4 text-sm font-semibold text-white">
+                {label}
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>
-      <Rail
-        title={t('desert')}
-        lead={t('desertLead')}
-        items={desert.items}
-        locale={locale}
-        currency={currency}
-      />
-      <Rail
-        title={t('attractions')}
-        lead={t('attractionsLead')}
-        items={attractions.items}
-        locale={locale}
-        currency={currency}
-      />
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 py-8 md:grid-cols-2">
-        <Link href="/city-tours" className="rounded-[2rem] bg-brand-500 p-8 text-white">
-          <h2 className="font-display text-4xl">{t('promoToursCta')}</h2>
-          <p className="mt-3 max-w-md text-brand-50">{t('promoTours')}</p>
-        </Link>
-        <Link href="/desert-experiences" className="rounded-[2rem] bg-sand-100 p-8 text-ink">
-          <h2 className="font-display text-4xl">{t('promoDesertCta')}</h2>
-          <p className="mt-3 max-w-md text-ink-muted">{t('promoDesert')}</p>
-        </Link>
-      </section>
-      <Rail
-        title={t('tours')}
-        lead={t('toursLead')}
-        items={tours.items}
-        locale={locale}
-        currency={currency}
-      />
-      <section className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="font-display text-4xl">{t('gallery')}</h2>
-        <p className="mt-2 text-ink-muted">{t('galleryLead')}</p>
-        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {['dunes', 'dhow', 'oasis', 'lagoon'].map((kind) => (
-            <div key={kind} className="aspect-square overflow-hidden rounded-3xl">
-              <div className="h-full w-full bg-[linear-gradient(160deg,var(--brand-700),var(--sand-100))]" />
+
+      <section id="car-with-driver" className="mt-16 bg-brand-700 py-16 text-white">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHead
+            dark
+            kicker={t('fleetKicker')}
+            title={t('fleet')}
+            lead={t('fleetLead')}
+            href="/car-with-driver"
+            cta={t('fleetCta')}
+          />
+          <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {vehicles.map((item) => (
+              <ProductCard key={item.slug} product={item} locale={locale} currency={currency} />
+            ))}
+          </div>
+          {driverOnly ? (
+            <div className="mt-10 grid items-center gap-6 overflow-hidden rounded-[2rem] border border-white/10 bg-white/5 md:grid-cols-[1fr_1.2fr]">
+              <div className="relative aspect-[4/3] md:h-full md:aspect-auto">
+                <ExperiencePhoto
+                  kind={driverOnly.imageKey}
+                  title={t('driverTitle')}
+                  sizes="(min-width: 768px) 45vw, 100vw"
+                />
+              </div>
+              <div className="p-6 md:p-8">
+                <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-accent">
+                  <KeyRound className="h-4 w-4" aria-hidden />
+                  {t('driverKicker')}
+                </p>
+                <h3 className="mt-3 font-display text-3xl md:text-4xl">{t('driverTitle')}</h3>
+                <p className="mt-3 text-white/75">{t('driverBody')}</p>
+                <Button asChild variant="cta" className="mt-6">
+                  <Link href={`/${driverOnly.categorySlug}/${driverOnly.slug}`}>
+                    {t('driverCta')}
+                  </Link>
+                </Button>
+              </div>
             </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <SectionHead kicker={t('whyKicker')} title={t('whyTitle')} lead={t('whyLead')} />
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {why.map(({ icon: Icon, title, body }) => (
+            <li key={title} className="rounded-3xl border border-sand-300 bg-white p-6 shadow-card">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-700">
+                <Icon className="h-6 w-6 text-accent" aria-hidden />
+              </span>
+              <h3 className="mt-4 font-display text-2xl">{title}</h3>
+              <p className="mt-2 text-ink-muted">{body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-sand-100 py-16">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHead kicker={t('howKicker')} title={t('howTitle')} />
+          <ol className="mt-8 grid gap-5 md:grid-cols-4">
+            {steps.map((step, index) => (
+              <li key={step} className="rounded-3xl bg-white p-6">
+                <span className="font-display text-4xl text-gold">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <p className="mt-3 font-semibold text-ink">{step}</p>
+                <p className="mt-1 text-sm text-ink-muted">
+                  {t(`step${index + 1}Body` as 'step1Body')}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-16">
+        <SectionHead kicker={t('faqKicker')} title={t('faqTitle')} />
+        <div className="mt-6 space-y-3">
+          {faqs.map((n) => (
+            <details key={n} className="group rounded-2xl border border-sand-300 bg-white p-5">
+              <summary className="cursor-pointer list-none font-semibold text-ink marker:hidden">
+                <span className="flex items-center justify-between gap-4">
+                  {t(`faq${n}` as 'faq1')}
+                  <span className="text-gold-dark transition group-open:rotate-45" aria-hidden>
+                    +
+                  </span>
+                </span>
+              </summary>
+              <p className="mt-3 text-ink-muted">{t(`faq${n}Answer` as 'faq1Answer')}</p>
+            </details>
           ))}
         </div>
       </section>
-      <section className="mx-auto max-w-3xl px-4 py-12">
-        <h2 className="font-display text-4xl">{t('newsletter')}</h2>
+
+      <section className="mx-auto max-w-6xl px-4">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-brand-700 px-6 py-12 text-white md:px-12">
+          <div className="absolute inset-0 -z-10 opacity-40">
+            <ExperiencePhoto kind="dubai-night" title="" sizes="100vw" />
+          </div>
+          <div className="max-w-xl">
+            <h2 className="font-display text-4xl">{t('ctaTitle')}</h2>
+            <p className="mt-3 text-white/80">{t('ctaBody')}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild variant="cta" size="lg">
+                <Link href="/car-with-driver">
+                  <CarFront className="h-5 w-5" aria-hidden />
+                  {t('ctaBook')}
+                </Link>
+              </Button>
+              <Button asChild variant="light" size="lg">
+                <a href={whatsapp}>
+                  <MessageCircle className="h-5 w-5" aria-hidden />
+                  {t('ctaWhatsapp')}
+                </a>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-16">
+        <h2 className="flex items-center gap-2 font-display text-3xl">
+          <BadgeCheck className="h-6 w-6 text-gold-dark" aria-hidden />
+          {t('newsletter')}
+        </h2>
         <p className="mt-2 text-ink-muted">{t('newsletterLead')}</p>
         <div className="mt-4">
           <NewsletterForm />
@@ -103,28 +260,39 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   );
 }
 
-function Rail({
+function SectionHead({
+  kicker,
   title,
   lead,
-  items,
-  locale,
-  currency,
+  href,
+  cta,
+  dark = false,
 }: {
+  kicker: string;
   title: string;
-  lead: string;
-  items: Card[];
-  locale: string;
-  currency: Awaited<ReturnType<typeof currentCurrency>>;
+  lead?: string;
+  href?: string;
+  cta?: string;
+  dark?: boolean;
 }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-8">
-      <h2 className="font-display text-4xl">{title}</h2>
-      <p className="mt-2 text-ink-muted">{lead}</p>
-      <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {items.map((item) => (
-          <ProductCard key={item.slug} product={item} locale={locale} currency={currency} />
-        ))}
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-2xl">
+        <p
+          className={`text-sm font-semibold uppercase tracking-[0.2em] ${dark ? 'text-accent' : 'text-gold-dark'}`}
+        >
+          {kicker}
+        </p>
+        <h2 className="mt-2 font-display text-4xl md:text-5xl">{title}</h2>
+        {lead ? (
+          <p className={`mt-3 ${dark ? 'text-white/75' : 'text-ink-muted'}`}>{lead}</p>
+        ) : null}
       </div>
-    </section>
+      {href && cta ? (
+        <Button asChild variant={dark ? 'light' : 'outline'}>
+          <Link href={href}>{cta}</Link>
+        </Button>
+      ) : null}
+    </div>
   );
 }

@@ -1,11 +1,22 @@
 import type { CurrencyCode } from '@safeadventures/shared';
+import {
+  BadgeCheck,
+  CalendarX2,
+  Clock,
+  Languages,
+  Lock,
+  Luggage,
+  Star,
+  Users,
+  Zap,
+} from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import type { Detail } from '@/lib/catalog';
 import { text } from '@/lib/locale';
 import { BookingWidget } from './booking-widget';
 import { SaveWish } from './save-wish';
-import { ExperienceArt } from './experience-art';
+import { ExperiencePhoto } from './experience-photo';
 import { ProductCard } from './product-card';
 
 export async function ProductView({
@@ -19,6 +30,7 @@ export async function ProductView({
 }) {
   const t = await getTranslations('product');
   const book = await getTranslations('booking');
+  const card = await getTranslations('card');
   const sections = [['overview', product.description]] as const;
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 pb-28">
@@ -28,18 +40,52 @@ export async function ProductView({
       </p>
       <div className="mt-3 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
-          <div className="overflow-hidden rounded-[2rem]">
-            <ExperienceArt kind={product.imageKey} title={text(product.title, locale)} />
+          <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] bg-brand-700">
+            <ExperiencePhoto
+              kind={product.imageKey}
+              title={text(product.title, locale)}
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              priority
+            />
           </div>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
             <h1 className="font-display text-5xl text-ink">{text(product.title, locale)}</h1>
             <SaveWish slug={product.slug} />
           </div>
           <p className="mt-3 text-lg text-ink-muted">{text(product.summary, locale)}</p>
-          <ul className="mt-4 flex flex-wrap gap-3 text-sm text-brand-700">
-            <li>{t('trustLicensed')}</li>
-            <li>{t('trustCancel')}</li>
-            <li>{t('trustSecure')}</li>
+          <ul className="mt-5 flex flex-wrap gap-2 text-sm">
+            {product.vehicle ? (
+              <>
+                <Chip icon={Users}>{card('seats', { count: product.vehicle.seats })}</Chip>
+                <Chip icon={Luggage}>{card('bags', { count: product.vehicle.luggage })}</Chip>
+                <Chip icon={BadgeCheck}>{text(product.vehicle.model, locale)}</Chip>
+              </>
+            ) : (
+              <Chip icon={Clock}>
+                {card('hours', { hours: Math.max(1, Math.round(product.durationMinutes / 60)) })}
+              </Chip>
+            )}
+            <Chip icon={Star}>
+              {product.ratingAvg.toFixed(1)} ({card('reviews', { count: product.ratingCount })})
+            </Chip>
+            <Chip icon={Languages}>
+              {product.languages.map((code) => code.toUpperCase()).join(' · ')}
+            </Chip>
+            <Chip icon={Zap}>{t(product.confirmationType)}</Chip>
+          </ul>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-muted">
+            <li className="inline-flex items-center gap-1.5">
+              <BadgeCheck className="h-4 w-4 text-gold-dark" aria-hidden />
+              {t('trustLicensed')}
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <CalendarX2 className="h-4 w-4 text-gold-dark" aria-hidden />
+              {t('trustCancel')}
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <Lock className="h-4 w-4 text-gold-dark" aria-hidden />
+              {t('trustSecure')}
+            </li>
           </ul>
           <div className="mt-8 space-y-8">
             {sections.map(([key, value]) => (
@@ -123,7 +169,7 @@ export async function ProductView({
                 src={`https://www.openstreetmap.org/export/embed.html?bbox=${product.meetingPoint.lng - 0.04}%2C${product.meetingPoint.lat - 0.03}%2C${product.meetingPoint.lng + 0.04}%2C${product.meetingPoint.lat + 0.03}&layer=mapnik&marker=${product.meetingPoint.lat}%2C${product.meetingPoint.lng}`}
               />
               <a
-                className="mt-2 inline-block text-brand-500 underline"
+                className="mt-2 inline-block text-gold-dark underline"
                 href={`https://www.openstreetmap.org/?mlat=${product.meetingPoint.lat}&mlon=${product.meetingPoint.lng}`}
               >
                 {t('openMap')}
@@ -164,12 +210,21 @@ export async function ProductView({
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-sand-300 bg-sand-50 p-3 md:hidden">
         <button
           form="booking-form"
-          className="h-12 w-full rounded-full bg-cta font-semibold text-white"
+          className="h-12 w-full rounded-full bg-cta font-semibold text-ink"
           type="submit"
         >
           {book('add')}
         </button>
       </div>
     </div>
+  );
+}
+
+function Chip({ icon: Icon, children }: { icon: typeof Users; children: React.ReactNode }) {
+  return (
+    <li className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white px-3 py-1.5 text-ink">
+      <Icon className="h-4 w-4 text-gold-dark" aria-hidden />
+      {children}
+    </li>
   );
 }

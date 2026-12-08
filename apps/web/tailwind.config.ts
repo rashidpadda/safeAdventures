@@ -1,39 +1,47 @@
 import type { Config } from 'tailwindcss';
 
+// Tokens are hex CSS variables; color-mix keeps opacity modifiers (bg-brand-700/80) working.
+const tone = (name: string) =>
+  `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         brand: {
-          50: 'var(--brand-50)',
-          500: 'var(--brand-500)',
-          700: 'var(--brand-700)',
+          50: tone('--brand-50'),
+          500: tone('--brand-500'),
+          700: tone('--brand-700'),
         },
         cta: {
-          DEFAULT: 'var(--cta)',
-          hover: 'var(--cta-hover)',
+          DEFAULT: tone('--cta'),
+          hover: tone('--cta-hover'),
         },
-        accent: 'var(--accent)',
+        accent: tone('--accent'),
+        gold: {
+          DEFAULT: tone('--gold'),
+          dark: tone('--gold-dark'),
+        },
         sand: {
-          50: 'var(--sand-50)',
-          100: 'var(--sand-100)',
-          300: 'var(--sand-300)',
+          50: tone('--sand-50'),
+          100: tone('--sand-100'),
+          300: tone('--sand-300'),
         },
         ink: {
-          DEFAULT: 'var(--ink)',
-          muted: 'var(--ink-muted)',
+          DEFAULT: tone('--ink'),
+          muted: tone('--ink-muted'),
         },
-        success: 'var(--success)',
-        warning: 'var(--warning)',
-        danger: 'var(--danger)',
+        success: tone('--success'),
+        warning: tone('--warning'),
+        danger: tone('--danger'),
       },
       fontFamily: {
         display: ['var(--font-display)', 'var(--font-arabic)', 'serif'],
         body: ['var(--font-body)', 'var(--font-arabic)', 'sans-serif'],
       },
       boxShadow: {
-        card: '0 16px 40px rgba(20, 38, 43, 0.06)',
+        card: '0 18px 44px rgba(23, 22, 20, 0.08)',
       },
     },
   },

@@ -48,7 +48,7 @@ function selection(
 
 const safari = (pax: Parameters<typeof selection>[2], extra?: Parameters<typeof selection>[3]) =>
   selection('golden-hour-dune-safari', 'shared', pax, extra);
-const falcon = () => selection('friday-falcon-meet', 'guest', { adult: 1 }, { slot: '08:00' });
+const driverOnly = () => selection('driver-for-your-car', '3h', { adult: 1 }, { slot: '08:00' });
 
 /** Guest books and pays one item through the dev adapter. */
 async function book(
@@ -89,7 +89,7 @@ beforeAll(async () => {
   for (const slug of [
     'golden-hour-dune-safari',
     'red-dune-buggy-session',
-    'friday-falcon-meet',
+    'driver-for-your-car',
     'private-majlis-camp',
   ]) {
     const res = await client().get(`/catalog/products/${slug}`);
@@ -126,7 +126,7 @@ describe('Catalog', () => {
     ]);
     expect(categories.body.map((row: { slug: string }) => row.slug)).toContain('desert-safaris');
     expect(cities.body.map((row: { slug: string }) => row.slug)).toEqual(
-      expect.arrayContaining(['dubai', 'abu-dhabi', 'al-ain', 'sharjah']),
+      expect.arrayContaining(['dubai', 'abu-dhabi', 'sharjah']),
     );
     expect(desert.status).toBe(200);
   });
@@ -406,9 +406,9 @@ const shared: {
   email?: string;
   orderId?: string;
   total?: number;
-  falconId?: string;
-  falconRef?: string;
-  falconEmail?: string;
+  driverId?: string;
+  driverRef?: string;
+  driverEmail?: string;
   customerEmail?: string;
 } = {};
 
@@ -556,16 +556,20 @@ describe('Guest checkout', () => {
 
   it('TC-16 on-request product is paid, not confirmed, and WELCOME10 does not apply under AED 200', async () => {
     const browser = client();
-    const email = `falcon.${Date.now()}@example.com`;
-    const { start, paid } = await book(browser, falcon(), email, 'WELCOME10');
-    expect(start.totals).toMatchObject({ subtotalMinor: 9900, discountMinor: 0, totalMinor: 9900 });
+    const email = `driver.${Date.now()}@example.com`;
+    const { start, paid } = await book(browser, driverOnly(), email, 'WELCOME10');
+    expect(start.totals).toMatchObject({
+      subtotalMinor: 18000,
+      discountMinor: 0,
+      totalMinor: 18000,
+    });
     expect(paid.status).toBe('paid');
     const mail = t.mail.sent.find((row) => row.reference === start.reference)!;
     expect(mail.heading).toBe('Payment received. Awaiting confirmation.');
     Object.assign(shared, {
-      falconId: start.orderId,
-      falconRef: start.reference,
-      falconEmail: email,
+      driverId: start.orderId,
+      driverRef: start.reference,
+      driverEmail: email,
     });
   });
 
@@ -890,15 +894,14 @@ describe('Customer cancel (TC-24)', () => {
     expect(res.body).toEqual({ status: 'refunded', refundMinor: 22410 });
   });
 
-  it('refuses the non-refundable falcon order, which stays paid', async () => {
-    const email = shared.falconEmail!;
-    const res = await client().post(`/orders/${shared.falconId}/cancel`, { email });
-    expect(res.status).toBe(409);
-    expect(res.body.message).toBe('NON_REFUNDABLE');
+  it('refunds the on-request driver order in full while still awaiting confirmation', async () => {
+    const email = shared.driverEmail!;
+    const res = await client().post(`/orders/${shared.driverId}/cancel`, { email });
+    expect(res.body).toEqual({ status: 'refunded', refundMinor: 18000 });
     const lookup = await client().get(
-      `/orders/lookup?email=${email}&reference=${shared.falconRef}`,
+      `/orders/lookup?email=${email}&reference=${shared.driverRef}`,
     );
-    expect(lookup.body.status).toBe('paid');
+    expect(lookup.body.status).toBe('refunded');
   });
 
   it('cancelling an unpaid order releases its seat hold', async () => {

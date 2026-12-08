@@ -4,7 +4,7 @@ import type { PriceRule } from './pricing';
 
 export interface SeedCategory {
   slug: string;
-  group: 'desert' | 'attractions' | 'sport' | 'tours' | 'cruise' | 'water' | 'transfers';
+  group: 'desert' | 'chauffeur';
   name: Localized;
   description: Localized;
   order: number;
@@ -69,8 +69,11 @@ export interface SeedProduct {
   seoDescription: Localized;
   ratingAvg: number;
   ratingCount: number;
-  featuredGroup?: 'desert' | 'attractions' | 'tours';
+  featuredGroup?: 'desert' | 'chauffeur';
+  /** Photo in apps/web/public/images/<imageKey>.jpg */
   imageKey: string;
+  /** Chauffeur products only. */
+  vehicle?: { model: Localized; className: Localized; seats: number; luggage: number };
   order: number;
   variants: SeedVariant[];
   addons: SeedAddon[];
@@ -199,7 +202,6 @@ const freeDay: CancellationPolicy & { summary: Localized } = {
 export const seedCities: SeedCity[] = [
   { slug: 'dubai', name: L('Dubai', 'دبي') },
   { slug: 'abu-dhabi', name: L('Abu Dhabi', 'أبوظبي') },
-  { slug: 'al-ain', name: L('Al Ain', 'العين') },
   { slug: 'sharjah', name: L('Sharjah', 'الشارقة') },
 ];
 
@@ -210,108 +212,18 @@ export const seedCategories: SeedCategory[] = [
     order: 1,
     name: L('Desert safaris', 'سفاري الصحراء'),
     description: L(
-      'Shared and private evenings in the dunes, with a safety briefing before the sand.',
-      'أمسيات مشتركة وخاصة في الكثبان، مع إحاطة سلامة قبل الرمال.',
+      'Evening and morning safaris, private camps, buggies, and camel treks in the Dubai desert, each with a safety briefing.',
+      'سفاري مسائي وصباحي ومخيمات خاصة وباغي ورحلات جمال في صحراء دبي، مع إحاطة سلامة في كل رحلة.',
     ),
   },
   {
-    slug: 'desert-experiences',
-    group: 'desert',
+    slug: 'car-with-driver',
+    group: 'chauffeur',
     order: 2,
-    name: L('Desert experiences', 'تجارب صحراوية'),
+    name: L('Rent a car with driver', 'استئجار سيارة مع سائق'),
     description: L(
-      'Slower camps, majlis dinners, and private time away from the convoy.',
-      'مخيمات أهدأ، وعشاء مجلس، ووقت خاص بعيداً عن القافلة.',
-    ),
-  },
-  {
-    slug: 'dune-buggies',
-    group: 'desert',
-    order: 3,
-    name: L('Dune buggies', 'باغي الكثبان'),
-    description: L(
-      'Guided buggy sessions on a marked course. Drivers must be 16 or older.',
-      'جلسات باغي موجهة على مسار محدد. عمر السائق ١٦ سنة أو أكثر.',
-    ),
-  },
-  {
-    slug: 'school-trips',
-    group: 'desert',
-    order: 4,
-    name: L('School trips', 'رحلات المدارس'),
-    description: L(
-      'Day programmes for schools, with headcounts, shade, and a written brief for teachers.',
-      'برامج نهارية للمدارس، مع عدّ الرؤوس والظل وموجز مكتوب للمعلمين.',
-    ),
-  },
-  {
-    slug: 'entry-tickets',
-    group: 'attractions',
-    order: 5,
-    name: L('Entry tickets', 'تذاكر الدخول'),
-    description: L(
-      'Timed entry for galleries and viewpoints we operate or package ourselves.',
-      'دخول بتوقيت لمعارض ونقاط مشاهدة نشغّلها أو نجهّزها بأنفسنا.',
-    ),
-  },
-  {
-    slug: 'passes',
-    group: 'attractions',
-    order: 6,
-    name: L('Passes', 'الباقات'),
-    description: L(
-      'City passes are being prepared. You can browse the activities they will include.',
-      'باقات المدينة قيد التجهيز. يمكنكم تصفح الأنشطة التي ستشملها.',
-    ),
-  },
-  {
-    slug: 'sports-events',
-    group: 'sport',
-    order: 7,
-    name: L('Sports and heritage meets', 'لقاءات الرياضة والتراث'),
-    description: L(
-      'Small hosted meets, confirmed once the handler accepts the group.',
-      'لقاءات صغيرة باستضافة، تُؤكد عندما يقبل المنظم المجموعة.',
-    ),
-  },
-  {
-    slug: 'city-tours',
-    group: 'tours',
-    order: 8,
-    name: L('City tours', 'جولات المدينة'),
-    description: L(
-      'Walking and driving days in Dubai, Abu Dhabi, Al Ain, and Sharjah.',
-      'أيام مشي وقيادة في دبي وأبوظبي والعين والشارقة.',
-    ),
-  },
-  {
-    slug: 'cruise-boat',
-    group: 'cruise',
-    order: 9,
-    name: L('Cruise and boat tours', 'رحلات القوارب'),
-    description: L(
-      'Harbour cruises with life jackets sized before you board.',
-      'رحلات في الميناء مع سترات نجاة تُقاس قبل الصعود.',
-    ),
-  },
-  {
-    slug: 'waterparks',
-    group: 'water',
-    order: 10,
-    name: L('Waterparks', 'الحدائق المائية'),
-    description: L(
-      'Full-day entry to Dune Lagoon, our sample waterpark product.',
-      'دخول ليوم كامل إلى ديون لاجون، منتجنا التجريبي للحديقة المائية.',
-    ),
-  },
-  {
-    slug: 'transfers',
-    group: 'transfers',
-    order: 11,
-    name: L('Transfers', 'التوصيل'),
-    description: L(
-      'Private airport pickups with a named driver and a child seat on request.',
-      'توصيل خاص من المطار مع سائق محدد ومقعد طفل عند الطلب.',
+      'Chauffeur-driven sedans, SUVs, vans, and minibuses in 5 or 10 hour packages, or a driver for your own car.',
+      'سيارات سيدان ودفع رباعي وفانات وحافلات صغيرة مع سائق بباقات ٥ أو ١٠ ساعات، أو سائق لسيارتك الخاصة.',
     ),
   },
 ];
@@ -322,6 +234,211 @@ const bringDesert = [
   L('Any personal medicine in its original pack.', 'أي دواء شخصي في علبته الأصلية.'),
   L('Sunglasses. We carry spare water.', 'نظارات شمس. نوفر ماء إضافياً.'),
 ];
+
+const dubaiCentre = {
+  lat: 25.1972,
+  lng: 55.2744,
+  text: L(
+    'Pickup at your address, hotel, or the airport anywhere in Dubai. The driver calls on arrival.',
+    'الاستلام من عنوانك أو فندقك أو المطار في أي مكان في دبي. يتصل السائق عند الوصول.',
+  ),
+};
+
+const pickupSlots = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'];
+
+const chauffeurSafety = [
+  L(
+    'UAE-licensed drivers with background checks.',
+    'سائقون مرخّصون في الإمارات مع التحقق من الخلفية.',
+  ),
+  L(
+    'Vehicles serviced on schedule and fully insured.',
+    'مركبات تخضع للصيانة الدورية ومؤمّنة بالكامل.',
+  ),
+  L('Child seats on request at no charge.', 'مقاعد أطفال عند الطلب دون رسوم.'),
+];
+
+const chauffeurBring = [
+  L(
+    'Your pickup address and a reachable phone number.',
+    'عنوان الاستلام ورقم هاتف يمكن الوصول إليه.',
+  ),
+  L('Flight number for airport pickups.', 'رقم الرحلة عند الاستلام من المطار.'),
+];
+
+const chauffeurSteps = [
+  {
+    title: L('Book online', 'احجز عبر الإنترنت'),
+    body: L('Pick the package, date, and pickup time.', 'اختر الباقة والتاريخ ووقت الاستلام.'),
+  },
+  {
+    title: L('Driver details', 'بيانات السائق'),
+    body: L(
+      'Name, photo, and plate sent 12 hours ahead.',
+      'الاسم والصورة ورقم اللوحة قبل ١٢ ساعة.',
+    ),
+  },
+  {
+    title: L('Pickup', 'الاستلام'),
+    body: L(
+      'The driver waits 15 minutes free, 60 at the airport.',
+      'ينتظر السائق ١٥ دقيقة مجاناً، و٦٠ دقيقة في المطار.',
+    ),
+  },
+  {
+    title: L('Your day', 'يومك'),
+    body: L('Stops as you like within the hours booked.', 'توقفات كما تشاء ضمن الساعات المحجوزة.'),
+  },
+];
+
+const outsideDubai: SeedAddon = {
+  slug: 'outside-dubai',
+  name: L(
+    'Trips outside Dubai (Abu Dhabi, Sharjah, Al Ain)',
+    'رحلات خارج دبي (أبوظبي، الشارقة، العين)',
+  ),
+  priceMinor: 15000,
+  perPax: false,
+  maxQty: 1,
+};
+
+function chauffeurProduct(o: {
+  slug: string;
+  order: number;
+  imageKey: string;
+  en: string;
+  ar: string;
+  modelEn: string;
+  modelAr: string;
+  classEn: string;
+  classAr: string;
+  seats: number;
+  luggage: number;
+  fiveHours: number;
+  tenHours: number;
+  extraHour: number;
+  fleet: number;
+  rating: number;
+  reviews: number;
+  badges: string[];
+}): SeedProduct {
+  return {
+    slug: o.slug,
+    type: 'chauffeur',
+    categorySlug: 'car-with-driver',
+    citySlug: 'dubai',
+    title: L(o.en, o.ar),
+    summary: L(
+      `${o.modelEn}. Up to ${o.seats} passengers and ${o.luggage} bags, with a uniformed driver, fuel, and tolls inside Dubai included.`,
+      `${o.modelAr}. حتى ${o.seats} ركاب و${o.luggage} حقائب، مع سائق بزي رسمي والوقود ورسوم الطرق داخل دبي.`,
+    ),
+    description: L(
+      `${/^[aeiou]/i.test(o.classEn) ? 'An' : 'A'} ${o.classEn.toLowerCase()} with a professional driver for airport runs, meetings, shopping, or a day around the city. Choose a 5 or 10 hour package; extra hours are added at a fixed hourly rate.`,
+      `${o.classAr} مع سائق محترف لرحلات المطار والاجتماعات والتسوق أو يوم في المدينة. اختر باقة ٥ أو ١٠ ساعات؛ تُضاف الساعات الإضافية بسعر ثابت.`,
+    ),
+    highlights: [
+      L('Fixed price, no meter.', 'سعر ثابت دون عداد.'),
+      L('Free 60 minute wait at the airport.', 'انتظار مجاني ٦٠ دقيقة في المطار.'),
+      L('Water and phone chargers in every car.', 'ماء وشواحن هواتف في كل سيارة.'),
+    ],
+    itinerary: chauffeurSteps,
+    inclusions: [
+      L('Uniformed, licensed driver.', 'سائق مرخّص بزي رسمي.'),
+      L('Fuel and Salik tolls inside Dubai.', 'الوقود ورسوم سالك داخل دبي.'),
+      L('Bottled water and Wi-Fi.', 'مياه معبأة وإنترنت لاسلكي.'),
+    ],
+    exclusions: [
+      L('Parking fees at venues.', 'رسوم المواقف في الأماكن.'),
+      L('Trips outside Dubai unless the option is added.', 'الرحلات خارج دبي ما لم يُضف الخيار.'),
+    ],
+    whatToBring: chauffeurBring,
+    importantInfo: [
+      L(
+        'Photos show the vehicle class; the exact model may differ.',
+        'تعرض الصور فئة المركبة وقد يختلف الطراز بالتحديد.',
+      ),
+    ],
+    safetyStandards: chauffeurSafety,
+    meetingPoint: dubaiCentre,
+    pickupZones: [
+      L(
+        'Anywhere in Dubai, including DXB and DWC airports',
+        'أي مكان في دبي بما في ذلك مطاري دبي وآل مكتوم',
+      ),
+    ],
+    badges: o.badges,
+    durationMinutes: 300,
+    languages: ['en', 'ar', 'hi', 'ur'],
+    confirmationType: 'instant',
+    cancellation: freeDay,
+    faqs: [
+      {
+        q: L('What if I need more time?', 'ماذا لو احتجت وقتاً أطول؟'),
+        a: L(
+          'Add extra hours at checkout, or tell the driver on the day and pay the hourly rate.',
+          'أضف ساعات إضافية عند الدفع، أو أخبر السائق في اليوم نفسه وادفع السعر بالساعة.',
+        ),
+      },
+      {
+        q: L('Is the airport waiting time free?', 'هل وقت الانتظار في المطار مجاني؟'),
+        a: L(
+          'Yes, the first 60 minutes after landing are free.',
+          'نعم، أول ٦٠ دقيقة بعد الهبوط مجانية.',
+        ),
+      },
+    ],
+    seoTitle: L(`${o.en} in Dubai`, `${o.ar} في دبي`),
+    seoDescription: L(
+      `${o.modelEn} with a professional driver in Dubai. 5 and 10 hour packages.`,
+      `${o.modelAr} مع سائق محترف في دبي. باقات ٥ و١٠ ساعات.`,
+    ),
+    ratingAvg: o.rating,
+    ratingCount: o.reviews,
+    featuredGroup: 'chauffeur',
+    imageKey: o.imageKey,
+    order: o.order,
+    vehicle: {
+      model: L(o.modelEn, o.modelAr),
+      className: L(o.classEn, o.classAr),
+      seats: o.seats,
+      luggage: o.luggage,
+    },
+    variants: [
+      vehicleVariant({
+        slug: '5h',
+        en: '5 hours',
+        ar: '٥ ساعات',
+        kind: 'private',
+        amountMinor: o.fiveHours,
+        minPax: 1,
+        maxPax: o.seats,
+        slots: pickupSlots,
+        capacity: o.fleet,
+      }),
+      vehicleVariant({
+        slug: '10h',
+        en: '10 hours',
+        ar: '١٠ ساعات',
+        kind: 'private',
+        amountMinor: o.tenHours,
+        minPax: 1,
+        maxPax: o.seats,
+        slots: pickupSlots,
+        capacity: o.fleet,
+      }),
+    ],
+    addons: [
+      {
+        slug: 'extra-hour',
+        name: L('Extra hour', 'ساعة إضافية'),
+        priceMinor: o.extraHour,
+        perPax: false,
+        maxQty: 5,
+      },
+      outsideDubai,
+    ],
+  };
+}
 
 export const seedProducts: SeedProduct[] = [
   {
@@ -447,7 +564,7 @@ export const seedProducts: SeedProduct[] = [
     ratingAvg: 4.8,
     ratingCount: 126,
     featuredGroup: 'desert',
-    imageKey: 'dunes',
+    imageKey: 'dune-bashing',
     order: 1,
     variants: [
       sharedVariant({
@@ -490,7 +607,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: 'private-majlis-camp',
     type: 'safari',
-    categorySlug: 'desert-experiences',
+    categorySlug: 'desert-safaris',
     citySlug: 'dubai',
     title: L('Private majlis camp evening', 'أمسية المخيم والمجلس الخاص'),
     summary: L(
@@ -572,7 +689,7 @@ export const seedProducts: SeedProduct[] = [
     ratingAvg: 4.9,
     ratingCount: 64,
     featuredGroup: 'desert',
-    imageKey: 'camp',
+    imageKey: 'desert-camp',
     order: 2,
     variants: [
       vehicleVariant({
@@ -600,7 +717,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: 'red-dune-buggy-session',
     type: 'safari',
-    categorySlug: 'dune-buggies',
+    categorySlug: 'desert-safaris',
     citySlug: 'dubai',
     title: L('Red dune buggy session', 'جلسة باغي الكثبان الحمراء'),
     summary: L(
@@ -677,7 +794,8 @@ export const seedProducts: SeedProduct[] = [
     ),
     ratingAvg: 4.7,
     ratingCount: 88,
-    imageKey: 'buggy',
+    featuredGroup: 'desert',
+    imageKey: 'dune-buggy',
     order: 3,
     variants: [
       sharedVariant({
@@ -696,947 +814,387 @@ export const seedProducts: SeedProduct[] = [
     addons: [],
   },
   {
-    slug: 'young-explorers-desert-day',
-    type: 'tour',
-    categorySlug: 'school-trips',
+    slug: 'morning-dunes-sandboarding',
+    type: 'safari',
+    categorySlug: 'desert-safaris',
     citySlug: 'dubai',
-    title: L('Young explorers desert day', 'يوم المستكشفين الصغار في الصحراء'),
+    title: L('Morning dunes and sandboarding', 'كثبان الصباح والتزلج على الرمال'),
     summary: L(
-      'A school day with shade, a written teacher brief, and activities that stay on flat sand.',
-      'يوم مدرسي مع ظل وموجز مكتوب للمعلم وأنشطة تبقى على الرمل المستوي.',
+      'Cool early hours in the red dunes: a dune drive, sandboarding lessons, and breakfast in the shade.',
+      'ساعات الصباح الباردة في الكثبان الحمراء: قيادة على الكثبان ودروس تزلج على الرمال وفطور في الظل.',
     ),
     description: L(
-      'Built for class groups. We send the teacher a written plan three days ahead: timings, headcount method, and a named first-aider. Students stay on flat ground. There is no dune bashing on this product.',
-      'مصمم للمجموعات الصفية. نرسل للمعلم خطة مكتوبة قبل ثلاثة أيام: المواعيد وطريقة العدّ ومسعف محدد. يبقى الطلاب على أرض مستوية. لا توجد قيادة عنيفة على الكثبان في هذا المنتج.',
+      'Before the sand heats up, we drive to the red dunes for a short dune drive and a sandboarding session with a coach. Boards and wax are provided, and the slope is chosen for beginners. Breakfast is served under a shade canopy before we head back.',
+      'قبل أن تسخن الرمال نتوجه إلى الكثبان الحمراء لقيادة قصيرة وجلسة تزلج على الرمال مع مدرب. نوفر الألواح والشمع، ويُختار المنحدر للمبتدئين. يُقدَّم الفطور تحت مظلة قبل العودة.',
     ),
     highlights: [
-      L('Written brief for the teacher before the day.', 'موجز مكتوب للمعلم قبل اليوم.'),
-      L('Shade tents and extra water.', 'خيام ظل وماء إضافي.'),
-      L('Activities on flat sand only.', 'أنشطة على الرمل المستوي فقط.'),
+      L('Sandboarding coach and boards included.', 'مدرب التزلج والألواح مشمولة.'),
+      L('Cooler morning temperatures.', 'حرارة صباحية أبرد.'),
+      L('Breakfast in the shade at the dunes.', 'فطور في الظل عند الكثبان.'),
     ],
     itinerary: [
       {
-        title: L('Arrival count', 'عدّ الوصول'),
-        body: L('Teacher and lead count together.', 'يعد المعلم والقائد معاً.'),
+        title: L('Hotel pickup', 'التوصيل من الفندق'),
+        body: L('Pickup from 07:00 in central Dubai.', 'التوصيل من الساعة ٧:٠٠ في وسط دبي.'),
       },
       {
-        title: L('Stations', 'المحطات'),
+        title: L('Dune drive', 'القيادة على الكثبان'),
+        body: L('About 25 minutes on marked dunes.', 'نحو ٢٥ دقيقة على كثبان محددة.'),
+      },
+      {
+        title: L('Sandboarding', 'التزلج على الرمال'),
         body: L(
-          'Map reading, a short walk, and a packed lunch in the shade.',
-          'قراءة الخريطة ومشي قصير وغداء مغلف في الظل.',
+          'Lesson, then free runs on a beginner slope.',
+          'درس ثم انزلاقات حرة على منحدر للمبتدئين.',
         ),
+      },
+      {
+        title: L('Breakfast and return', 'الفطور والعودة'),
+        body: L('Back at your hotel by about 12:00.', 'العودة إلى فندقك نحو الساعة ١٢:٠٠.'),
       },
     ],
     inclusions: [
-      L('Lead, shade, water, and the written brief.', 'القائد والظل والماء والموجز المكتوب.'),
+      L(
+        'Shared 4×4 seat with hotel pickup.',
+        'مقعد في سيارة دفع رباعي مشتركة مع التوصيل من الفندق.',
+      ),
+      L('Sandboard, wax, and coach.', 'لوح التزلج والشمع والمدرب.'),
+      L('Breakfast and water.', 'الفطور والماء.'),
     ],
-    exclusions: [
-      L('Coach hire from the school.', 'استئجار الحافلة من المدرسة.'),
-      L('Dune driving.', 'قيادة الكثبان.'),
-    ],
-    whatToBring: [
-      L('Sun hat and a labelled water bottle.', 'قبعة شمس وقنينة ماء مكتوب عليها الاسم.'),
-      L('The school’s own medical list.', 'قائمة المدرسة الطبية.'),
-    ],
+    exclusions: [L('Personal travel insurance.', 'تأمين السفر الشخصي.')],
+    whatToBring: bringDesert,
     importantInfo: [
       L(
-        'Sample inventory allows a small booking so the flow can be tried. Live school contracts will set a group minimum.',
-        'المخزون التجريبي يسمح بحجز صغير لتجربة المسار. عقود المدارس الفعلية ستحدد حداً أدنى للمجموعة.',
+        'Children must be 6 or older to sandboard.',
+        'يجب أن يكون عمر الطفل ٦ سنوات أو أكثر للتزلج.',
       ),
     ],
-    safetyStandards: [
-      L(
-        'Two adults from the school stay with the group at all times.',
-        'يبقى بالغان من المدرسة مع المجموعة طوال الوقت.',
-      ),
-      ...safety,
-    ],
+    safetyStandards: safety,
     meetingPoint: depot,
-    pickupZones: [
-      L('Schools arrange their own coach to the depot.', 'ترتب المدارس حافلتها إلى المستودع.'),
-    ],
+    pickupZones: [L('Central Dubai hotels', 'فنادق وسط دبي')],
     badges: ['free_cancellation'],
     durationMinutes: 300,
     languages: ['en', 'ar'],
     confirmationType: 'instant',
-    cancellation: {
-      kind: 'free_until_hours',
-      hours: 72,
-      summary: L(
-        'Free cancellation until 72 hours before the visit.',
-        'إلغاء مجاني حتى ٧٢ ساعة قبل الزيارة.',
-      ),
-    },
+    cancellation: freeDay,
     faqs: [
       {
-        q: L('Do you drive the dunes with students?', 'هل تقودون الكثبان مع الطلاب؟'),
-        a: L('No. This day stays on flat sand.', 'لا. يبقى هذا اليوم على الرمل المستوي.'),
+        q: L(
+          'I have never sandboarded. Is that fine?',
+          'لم أتزلج على الرمال من قبل. هل هذا مناسب؟',
+        ),
+        a: L(
+          'Yes. The coach starts on a gentle slope and you can sit or stand.',
+          'نعم. يبدأ المدرب على منحدر لطيف ويمكنك الجلوس أو الوقوف.',
+        ),
       },
     ],
-    seoTitle: L('School desert day in Dubai', 'يوم صحراوي مدرسي في دبي'),
-    seoDescription: L(
-      'A flat-sand school day with a written teacher brief and named first aid.',
-      'يوم مدرسي على رمل مستوٍ مع موجز مكتوب للمعلم وإسعاف محدد.',
+    seoTitle: L(
+      'Morning dune safari and sandboarding in Dubai',
+      'سفاري صباحي وتزلج على الرمال في دبي',
     ),
-    ratingAvg: 4.9,
-    ratingCount: 22,
-    imageKey: 'school',
+    seoDescription: L(
+      'Morning dune drive with a sandboarding coach and breakfast in the desert.',
+      'قيادة صباحية على الكثبان مع مدرب تزلج وفطور في الصحراء.',
+    ),
+    ratingAvg: 4.7,
+    ratingCount: 64,
+    featuredGroup: 'desert',
+    imageKey: 'sandboarding',
     order: 4,
     variants: [
       sharedVariant({
-        slug: 'student',
-        en: 'Student or teacher seat',
-        ar: 'مقعد طالب أو معلم',
-        adult: 18000,
-        child: 15000,
-        slots: ['08:30'],
-        maxPax: 12,
-        capacity: 20,
-        cutoffMinutes: 1440,
+        slug: 'shared',
+        en: 'Shared seat',
+        ar: 'مقعد مشترك',
+        adult: 19900,
+        child: 14900,
+        slots: ['07:00'],
       }),
     ],
     addons: [],
   },
   {
-    slug: 'marina-sky-gallery',
-    type: 'ticket',
-    categorySlug: 'entry-tickets',
+    slug: 'sunset-camel-trek',
+    type: 'safari',
+    categorySlug: 'desert-safaris',
     citySlug: 'dubai',
-    title: L('Marina sky gallery entry', 'دخول معرض سماء المارينا'),
+    title: L('Sunset camel trek', 'رحلة الجمال عند الغروب'),
     summary: L(
-      'Timed entry to our harbour-level photography gallery and a shaded viewing deck.',
-      'دخول بتوقيت إلى معرض التصوير على مستوى الميناء وسطح مشاهدة مظلل.',
+      'A slow camel walk across the dunes at sunset, led on foot by a handler, with Arabic coffee and dates.',
+      'مسير هادئ على ظهور الجمال عبر الكثبان عند الغروب، يقوده مرافق سيراً على الأقدام، مع القهوة العربية والتمر.',
     ),
     description: L(
-      'Marina Sky Gallery is a safeAdventures room on the harbour: prints of the coast, a shaded deck, and a staff member who caps the room at the number on your ticket. It is not a third-party tower.',
-      'معرض سماء المارينا غرفة لسيف أدفنتشرز على الميناء: مطبوعات للساحل وسطح مظلل وموظف يحد عدد الغرفة بحسب تذكرتكم. ليس برجاً تابعاً لطرف ثالث.',
+      'Each camel is led on foot by its handler, so there is no riding experience needed. The walk takes about 45 minutes and ends at a small majlis for Arabic coffee, dates, and the last of the light.',
+      'يقود كل جمل مرافقه سيراً على الأقدام، لذلك لا تحتاج إلى خبرة في الركوب. يستغرق المسير نحو ٤٥ دقيقة وينتهي في مجلس صغير للقهوة العربية والتمر وآخر ضوء النهار.',
     ),
     highlights: [
-      L('Timed entry so the deck stays uncrowded.', 'دخول بتوقيت ليبقى السطح غير مزدحم.'),
-      L('Shade and water on the deck.', 'ظل وماء على السطح.'),
-      L('Step-free route from the lobby.', 'مسار بلا درج من الردهة.'),
+      L('Handler leads every camel on foot.', 'يقود المرافق كل جمل سيراً على الأقدام.'),
+      L('Sunset over the dunes.', 'الغروب فوق الكثبان.'),
+      L('Arabic coffee and dates.', 'القهوة العربية والتمر.'),
     ],
     itinerary: [
       {
-        title: L('Check in', 'تسجيل الدخول'),
-        body: L(
-          'Show the QR voucher. Late arrivals wait for the next slot if the room is full.',
-          'أظهروا قسيمة رمز الاستجابة. المتأخرون ينتظرون الموعد التالي إذا امتلأت الغرفة.',
-        ),
+        title: L('Meet the camels', 'التعرف على الجمال'),
+        body: L('Short briefing on mounting and posture.', 'إحاطة قصيرة عن الركوب ووضعية الجلوس.'),
       },
       {
-        title: L('Gallery and deck', 'المعرض والسطح'),
-        body: L(
-          'Stay as long as you like inside your entry window.',
-          'ابقوا ما شئتم داخل نافذة الدخول.',
-        ),
+        title: L('Trek', 'المسير'),
+        body: L('About 45 minutes across the dunes.', 'نحو ٤٥ دقيقة عبر الكثبان.'),
+      },
+      {
+        title: L('Majlis', 'المجلس'),
+        body: L('Coffee, dates, and photos at sunset.', 'قهوة وتمر وصور عند الغروب.'),
       },
     ],
     inclusions: [
-      L('Timed entry for the people on the voucher.', 'دخول بتوقيت للأشخاص على القسيمة.'),
+      L('Camel ride with handler.', 'ركوب الجمل مع المرافق.'),
+      L('Arabic coffee, dates, and water.', 'القهوة العربية والتمر والماء.'),
     ],
-    exclusions: [L('Food beyond water.', 'الطعام ما عدا الماء.'), L('Transport.', 'المواصلات.')],
-    whatToBring: [
-      L('The voucher on your phone.', 'القسيمة على هاتفكم.'),
-      L('A hat for the deck.', 'قبعة للسطح.'),
-    ],
-    importantInfo: [
-      L('Last entry is 20 minutes after the slot time.', 'آخر دخول بعد وقت الموعد بعشرين دقيقة.'),
-    ],
-    safetyStandards: [
-      L('Occupancy is capped at the ticketed number.', 'يُحد الإشغال بعدد التذاكر.'),
-      L(
-        'A staff member stays on the deck while guests are out.',
-        'يبقى موظف على السطح طوال وجود الضيوف.',
-      ),
-    ],
-    meetingPoint: {
-      lat: 25.08,
-      lng: 55.14,
-      text: L(
-        'Marina Sky Gallery lobby, Dubai Marina promenade',
-        'ردهة معرض سماء المارينا، ممشى مرسى دبي',
-      ),
-    },
-    pickupZones: [L('No pickup. The gallery is on the promenade.', 'لا توصيل. المعرض على الممشى.')],
-    badges: ['top_rated', 'free_cancellation'],
-    durationMinutes: 90,
+    exclusions: [L('Hotel pickup.', 'التوصيل من الفندق.')],
+    whatToBring: bringDesert,
+    importantInfo: [L('Maximum rider weight is 110 kg.', 'الحد الأقصى لوزن الراكب ١١٠ كغ.')],
+    safetyStandards: safety,
+    meetingPoint: depot,
+    pickupZones: [],
+    badges: ['free_cancellation'],
+    durationMinutes: 120,
     languages: ['en', 'ar'],
     confirmationType: 'instant',
     cancellation: freeDay,
     faqs: [
       {
-        q: L('Is this a tower ticket?', 'هل هذه تذكرة برج؟'),
-        a: L('No. It is our own harbour gallery and deck.', 'لا. إنه معرضنا وسطحنا على الميناء.'),
+        q: L('Can children ride?', 'هل يمكن للأطفال الركوب؟'),
+        a: L(
+          'Yes, from age 5, sharing a camel with an adult.',
+          'نعم، من عمر ٥ سنوات، مع بالغ على الجمل نفسه.',
+        ),
       },
     ],
-    seoTitle: L('Marina sky gallery timed entry', 'دخول بتوقيت لمعرض سماء المارينا'),
+    seoTitle: L('Sunset camel trek in Dubai', 'رحلة الجمال عند الغروب في دبي'),
     seoDescription: L(
-      'Timed entry to the safeAdventures harbour gallery and shaded deck.',
-      'دخول بتوقيت إلى معرض الميناء وسطح الظل من سيف أدفنتشرز.',
+      'Handler-led camel walk at sunset with Arabic coffee and dates.',
+      'مسير على الجمال عند الغروب بقيادة مرافق مع القهوة العربية والتمر.',
     ),
-    ratingAvg: 4.6,
-    ratingCount: 210,
-    featuredGroup: 'attractions',
-    imageKey: 'gallery',
+    ratingAvg: 4.9,
+    ratingCount: 41,
+    featuredGroup: 'desert',
+    imageKey: 'camel',
     order: 5,
     variants: [
       sharedVariant({
-        slug: 'entry',
-        en: 'Timed entry',
-        ar: 'دخول بتوقيت',
+        slug: 'shared',
+        en: 'Camel seat',
+        ar: 'مقعد على الجمل',
         adult: 15900,
         child: 9900,
-        slots: ['10:00', '14:00', '18:00'],
-        maxPax: 6,
-        capacity: 30,
-        cutoffMinutes: 60,
-      }),
-    ],
-    addons: [],
-  },
-  {
-    slug: 'capital-corniche-morning',
-    type: 'tour',
-    categorySlug: 'city-tours',
-    citySlug: 'abu-dhabi',
-    title: L('Capital corniche morning', 'صباح كورنيش العاصمة'),
-    summary: L(
-      'A morning drive and two walks along the Abu Dhabi corniche, with a licensed guide.',
-      'قيادة صباحية ومشيان على كورنيش أبوظبي مع مرشد مرخص.',
-    ),
-    description: L(
-      'The morning stays outdoors: a walk on the corniche, a stop for dates and coffee, and a second walk in a shaded garden. We do not enter paid monuments on this product. The guide is licensed and carries the headcount list.',
-      'يبقى الصباح في الخارج: مشي على الكورنيش، وتوقف للتمر والقهوة، ومشية ثانية في حديقة مظللة. لا ندخل معالم مدفوعة في هذا المنتج. المرشد مرخص ويحمل قائمة العدّ.',
-    ),
-    highlights: [
-      L('Licensed guide and a written stop list.', 'مرشد مرخص وقائمة توقفات مكتوبة.'),
-      L('Shade breaks built into the timing.', 'استراحات ظل مدمجة في التوقيت.'),
-      L('Hotel pickup on Abu Dhabi island.', 'توصيل من الفندق في جزيرة أبوظبي.'),
-    ],
-    itinerary: [
-      {
-        title: L('Pickup', 'التوصيل'),
-        body: L(
-          'Named driver, plate sent the evening before.',
-          'سائق محدد، وتُرسل اللوحة مساء اليوم السابق.',
-        ),
-      },
-      {
-        title: L('Corniche walk', 'مشي الكورنيش'),
-        body: L('Forty minutes on the promenade.', 'أربعون دقيقة على الممشى.'),
-      },
-      {
-        title: L('Garden stop', 'توقف الحديقة'),
-        body: L('Shade, coffee, and the return.', 'ظل وقهوة ثم العودة.'),
-      },
-    ],
-    inclusions: [
-      L('Guide, water, and island hotel pickup.', 'المرشد والماء وتوصيل فنادق الجزيرة.'),
-    ],
-    exclusions: [L('Monument tickets.', 'تذاكر المعالم.'), L('Lunch.', 'الغداء.')],
-    whatToBring: [
-      L(
-        'Comfortable shoes and a scarf if you want one for the sun.',
-        'حذاء مريح ووشاح إذا أردتم واحداً للشمس.',
-      ),
-    ],
-    importantInfo: [
-      L(
-        'The tour pauses for prayer time. The guide will say where to wait.',
-        'تتوقف الجولة لوقت الصلاة. يوضح المرشد مكان الانتظار.',
-      ),
-    ],
-    safetyStandards: safety,
-    meetingPoint: {
-      lat: 24.476,
-      lng: 54.348,
-      text: L(
-        'Corniche meeting bay, near the public beach steps',
-        'رصيف لقاء الكورنيش، قرب درجات الشاطئ العام',
-      ),
-    },
-    pickupZones: [L('Abu Dhabi island hotels', 'فنادق جزيرة أبوظبي')],
-    badges: ['bestseller', 'free_cancellation'],
-    durationMinutes: 300,
-    languages: ['en', 'ar'],
-    confirmationType: 'instant',
-    cancellation: freeDay,
-    faqs: [
-      {
-        q: L('Do we enter the palaces?', 'هل ندخل القصور؟'),
-        a: L(
-          'No. This morning stays on public corniche and garden paths.',
-          'لا. يبقى هذا الصباح على الكورنيش العام ومسارات الحديقة.',
-        ),
-      },
-    ],
-    seoTitle: L('Abu Dhabi corniche morning tour', 'جولة صباح كورنيش أبوظبي'),
-    seoDescription: L(
-      'A licensed-guide morning on the Abu Dhabi corniche with shade stops.',
-      'صباح مع مرشد مرخص على كورنيش أبوظبي مع توقفات ظل.',
-    ),
-    ratingAvg: 4.8,
-    ratingCount: 73,
-    featuredGroup: 'tours',
-    imageKey: 'corniche',
-    order: 6,
-    variants: [
-      sharedVariant({
-        slug: 'shared',
-        en: 'Shared tour seat',
-        ar: 'مقعد جولة مشترك',
-        adult: 29900,
-        child: 20900,
-        slots: ['09:00'],
-        capacity: 8,
-      }),
-      vehicleVariant({
-        slug: 'private',
-        en: 'Private guide and car',
-        ar: 'مرشد وسيارة خاصة',
-        kind: 'private',
-        amountMinor: 109900,
-        minPax: 2,
-        maxPax: 4,
-        slots: ['09:00'],
-      }),
-    ],
-    addons: [],
-  },
-  {
-    slug: 'oasis-fort-garden',
-    type: 'tour',
-    categorySlug: 'city-tours',
-    citySlug: 'al-ain',
-    title: L('Oasis, fort, and garden day', 'يوم الواحة والحصن والحديقة'),
-    summary: L(
-      'A full day in Al Ain: oasis paths, an exterior fort stop, and a garden lunch break.',
-      'يوم كامل في العين: مسارات الواحة، وتوقف خارج الحصن، واستراحة غداء في الحديقة.',
-    ),
-    description: L(
-      'We drive from Dubai early. The day is walking and looking, with a long shade break at midday. Fort time is outside the walls unless you already hold your own entry. We carry extra water for the oasis paths.',
-      'نقود من دبي مبكراً. اليوم مشي ومشاهدة، مع استراحة ظل طويلة عند الظهر. وقت الحصن خارج الأسوار ما لم يكن لديكم دخولكم الخاص. نحمل ماء إضافياً لمسارات الواحة.',
-    ),
-    highlights: [
-      L('Early start so the oasis walk is cool.', 'بداية مبكرة ليكون مشي الواحة ألطف.'),
-      L('Midday shade built into the plan.', 'ظل منتصف النهار مدمج في الخطة.'),
-      L('Child pacing: the walk can be shortened.', 'إيقاع للأطفال: يمكن تقصير المشي.'),
-    ],
-    itinerary: [
-      {
-        title: L('Dubai pickup', 'التوصيل من دبي'),
-        body: L('Depart by 7:30.', 'المغادرة في ٧:٣٠.'),
-      },
-      {
-        title: L('Oasis', 'الواحة'),
-        body: L(
-          'Shaded paths and a guide at the front and back.',
-          'مسارات مظللة ومرشد في المقدمة والمؤخرة.',
-        ),
-      },
-      {
-        title: L('Return', 'العودة'),
-        body: L(
-          'Back in Dubai before evening traffic if the roads allow.',
-          'العودة إلى دبي قبل زحام المساء إذا سمحت الطرق.',
-        ),
-      },
-    ],
-    inclusions: [L('Transport from Dubai, guide, water.', 'النقل من دبي والمرشد والماء.')],
-    exclusions: [
-      L('Fort interior tickets.', 'تذاكر داخل الحصن.'),
-      L('Lunch, which you buy at the garden cafe.', 'الغداء، وتشترونه من مقهى الحديقة.'),
-    ],
-    whatToBring: [
-      L(
-        'Hat, comfortable shoes, and a light layer for the bus.',
-        'قبعة وحذاء مريح وطبقة خفيفة للحافلة.',
-      ),
-    ],
-    importantInfo: [
-      L(
-        'The day is long for toddlers. Infants are free but the drive is two hours each way.',
-        'اليوم طويل على الأطفال الصغار. الرضع مجاناً لكن القيادة ساعتان في كل اتجاه.',
-      ),
-    ],
-    safetyStandards: safety,
-    meetingPoint: {
-      lat: 24.216,
-      lng: 55.766,
-      text: L('Al Ain oasis visitor gate', 'بوابة زوار واحة العين'),
-    },
-    pickupZones: [
-      L('Selected Dubai hotels, listed at checkout.', 'فنادق دبي المحددة، وتظهر عند الدفع.'),
-    ],
-    badges: ['free_cancellation'],
-    durationMinutes: 540,
-    languages: ['en', 'ar'],
-    confirmationType: 'instant',
-    cancellation: freeDay,
-    faqs: [
-      {
-        q: L('Is entry to the fort included?', 'هل دخول الحصن مشمول؟'),
-        a: L(
-          'The stop is outside. Interior tickets are not included.',
-          'التوقف من الخارج. تذاكر الداخل غير مشمولة.',
-        ),
-      },
-    ],
-    seoTitle: L('Al Ain oasis and garden day', 'يوم واحة العين والحديقة'),
-    seoDescription: L(
-      'A guided Al Ain day with oasis paths, an exterior fort stop, and a shade break.',
-      'يوم موجّه في العين مع مسارات الواحة وتوقف خارج الحصن واستراحة ظل.',
-    ),
-    ratingAvg: 4.7,
-    ratingCount: 41,
-    featuredGroup: 'tours',
-    imageKey: 'oasis',
-    order: 7,
-    variants: [
-      sharedVariant({
-        slug: 'shared',
-        en: 'Shared day seat',
-        ar: 'مقعد اليوم المشترك',
-        adult: 27900,
-        child: 18900,
-        slots: ['07:30'],
+        slots: ['16:00'],
         capacity: 10,
       }),
     ],
     addons: [],
   },
+  chauffeurProduct({
+    slug: 'executive-sedan-with-driver',
+    order: 10,
+    imageKey: 'sedan',
+    en: 'Executive sedan with driver',
+    ar: 'سيارة سيدان تنفيذية مع سائق',
+    modelEn: 'Lexus ES 300h or similar',
+    modelAr: 'لكزس ES 300h أو ما يماثلها',
+    classEn: 'Executive sedan',
+    classAr: 'سيدان تنفيذية',
+    seats: 4,
+    luggage: 3,
+    fiveHours: 35000,
+    tenHours: 60000,
+    extraHour: 7000,
+    fleet: 6,
+    rating: 4.8,
+    reviews: 212,
+    badges: ['bestseller', 'free_cancellation'],
+  }),
+  chauffeurProduct({
+    slug: 'first-class-sedan-with-driver',
+    order: 11,
+    imageKey: 'interior',
+    en: 'First-class sedan with driver',
+    ar: 'سيارة سيدان فاخرة مع سائق',
+    modelEn: 'Mercedes-Benz S-Class or similar',
+    modelAr: 'مرسيدس-بنز الفئة S أو ما يماثلها',
+    classEn: 'Luxury sedan',
+    classAr: 'سيدان فاخرة',
+    seats: 3,
+    luggage: 2,
+    fiveHours: 90000,
+    tenHours: 150000,
+    extraHour: 18000,
+    fleet: 3,
+    rating: 4.9,
+    reviews: 87,
+    badges: ['top_rated', 'free_cancellation'],
+  }),
+  chauffeurProduct({
+    slug: 'luxury-suv-with-driver',
+    order: 12,
+    imageKey: 'suv',
+    en: 'Luxury SUV with driver',
+    ar: 'سيارة دفع رباعي فاخرة مع سائق',
+    modelEn: 'Cadillac Escalade, GMC Yukon XL or similar',
+    modelAr: 'كاديلاك إسكاليد أو جي إم سي يوكن XL أو ما يماثلها',
+    classEn: 'Luxury SUV',
+    classAr: 'دفع رباعي فاخرة',
+    seats: 6,
+    luggage: 5,
+    fiveHours: 70000,
+    tenHours: 110000,
+    extraHour: 14000,
+    fleet: 4,
+    rating: 4.8,
+    reviews: 129,
+    badges: ['free_cancellation'],
+  }),
+  chauffeurProduct({
+    slug: 'business-van-with-driver',
+    order: 13,
+    imageKey: 'van',
+    en: 'Business van with driver',
+    ar: 'فان رجال الأعمال مع سائق',
+    modelEn: 'Mercedes-Benz V-Class or similar',
+    modelAr: 'مرسيدس-بنز الفئة V أو ما يماثلها',
+    classEn: 'Luxury van',
+    classAr: 'فان فاخر',
+    seats: 7,
+    luggage: 6,
+    fiveHours: 40000,
+    tenHours: 70000,
+    extraHour: 8000,
+    fleet: 4,
+    rating: 4.7,
+    reviews: 96,
+    badges: ['free_cancellation'],
+  }),
+  chauffeurProduct({
+    slug: 'minibus-with-driver',
+    order: 14,
+    imageKey: 'sprinter',
+    en: 'Minibus with driver',
+    ar: 'حافلة صغيرة مع سائق',
+    modelEn: 'Mercedes-Benz Sprinter or similar',
+    modelAr: 'مرسيدس-بنز سبرينتر أو ما يماثلها',
+    classEn: 'Minibus',
+    classAr: 'حافلة صغيرة',
+    seats: 14,
+    luggage: 12,
+    fiveHours: 60000,
+    tenHours: 95000,
+    extraHour: 12000,
+    fleet: 2,
+    rating: 4.6,
+    reviews: 38,
+    badges: ['free_cancellation'],
+  }),
   {
-    slug: 'sharjah-art-quarter-walk',
-    type: 'tour',
-    categorySlug: 'city-tours',
-    citySlug: 'sharjah',
-    title: L('Sharjah art quarter walk', 'مشي حي الفنون في الشارقة'),
+    slug: 'driver-for-your-car',
+    type: 'chauffeur',
+    categorySlug: 'car-with-driver',
+    citySlug: 'dubai',
+    title: L('Driver for your own car', 'سائق لسيارتك الخاصة'),
     summary: L(
-      'A three-hour walk through Sharjah’s art quarter with a guide who keeps the group small.',
-      'مشي لثلاث ساعات في حي الفنون بالشارقة مع مرشد يُبقي المجموعة صغيرة.',
+      'A licensed, uniformed driver for your own car, by the hour. Confirmed once we have checked your car insurance covers a hired driver.',
+      'سائق مرخّص بزي رسمي لسيارتك الخاصة بالساعة. يُؤكَّد الحجز بعد التحقق من أن تأمين سيارتك يغطي سائقاً مستأجراً.',
     ),
     description: L(
-      'Studios, courtyards, and a coffee stop. The guide agrees the crossing points before you leave the meeting bay. Museum interiors are optional and not included, so the price stays predictable.',
-      'استوديوهات وأفنية وتوقف قهوة. يتفق المرشد على نقاط العبور قبل مغادرة رصيف اللقاء. داخل المتاحف اختياري وغير مشمول، فيبقى السعر واضحاً.',
+      'Keep your own car and let one of our drivers take the wheel: school runs, a long day of meetings, an evening out, or a drive to Abu Dhabi. Bookings are on request because we confirm your insurance and match a driver who knows your car type.',
+      'احتفظ بسيارتك ودع أحد سائقينا يتولى القيادة: توصيل المدرسة أو يوم طويل من الاجتماعات أو سهرة أو رحلة إلى أبوظبي. الحجز عند الطلب لأننا نتحقق من التأمين ونختار سائقاً يعرف نوع سيارتك.',
     ),
     highlights: [
-      L('Group capped at eight.', 'المجموعة بحد أقصى ثمانية.'),
-      L('Crossings agreed before the walk starts.', 'تُحدد نقاط العبور قبل بدء المشي.'),
-      L('Coffee stop in the shade.', 'توقف قهوة في الظل.'),
+      L(
+        'UAE-licensed, background-checked drivers.',
+        'سائقون مرخّصون في الإمارات وتم التحقق من خلفياتهم.',
+      ),
+      L('Automatic and manual cars.', 'سيارات أوتوماتيكية ويدوية.'),
+      L('3, 5, or 10 hour blocks.', 'باقات ٣ أو ٥ أو ١٠ ساعات.'),
     ],
-    itinerary: [
-      {
-        title: L('Meet', 'اللقاء'),
-        body: L('Count and a map of the stops.', 'العدّ وخريطة التوقفات.'),
-      },
-      {
-        title: L('Quarter', 'الحي'),
-        body: L('Courtyards and exterior studios.', 'أفنية واستوديوهات من الخارج.'),
-      },
+    itinerary: chauffeurSteps,
+    inclusions: [
+      L('Licensed driver in uniform.', 'سائق مرخّص بزي رسمي.'),
+      L('Driver details sent 12 hours ahead.', 'إرسال بيانات السائق قبل ١٢ ساعة.'),
     ],
-    inclusions: [L('Guide and water.', 'المرشد والماء.')],
     exclusions: [
-      L('Museum tickets and coffee.', 'تذاكر المتاحف والقهوة.'),
-      L('Transport from Dubai.', 'النقل من دبي.'),
+      L('Fuel, Salik tolls, and parking for your car.', 'الوقود ورسوم سالك والمواقف لسيارتك.'),
+      L('Insurance cover for a hired driver.', 'تغطية التأمين لسائق مستأجر.'),
     ],
-    whatToBring: [L('Walking shoes.', 'حذاء مشي.')],
+    whatToBring: chauffeurBring,
     importantInfo: [
       L(
-        'Friday late morning is crowded. The 8:30 slot is calmer.',
-        'صباح الجمعة المتأخر مزدحم. موعد ٨:٣٠ أهدأ.',
+        'Your car insurance must cover any licensed driver.',
+        'يجب أن يغطي تأمين سيارتك أي سائق مرخّص.',
       ),
     ],
-    safetyStandards: [
-      L(
-        'The guide walks at the back on every street crossing.',
-        'يسير المرشد في المؤخرة عند كل عبور شارع.',
-      ),
-      ...safety.slice(0, 2),
-    ],
-    meetingPoint: {
-      lat: 25.359,
-      lng: 55.387,
-      text: L('Art quarter meeting bay, Sharjah', 'رصيف اللقاء في حي الفنون، الشارقة'),
-    },
-    pickupZones: [L('No pickup.', 'لا توصيل.')],
+    safetyStandards: chauffeurSafety,
+    meetingPoint: dubaiCentre,
+    pickupZones: [L('Anywhere in Dubai', 'أي مكان في دبي')],
     badges: ['free_cancellation'],
     durationMinutes: 180,
-    languages: ['en', 'ar'],
-    confirmationType: 'instant',
+    languages: ['en', 'ar', 'hi', 'ur'],
+    confirmationType: 'on_request',
     cancellation: freeDay,
     faqs: [
       {
-        q: L('Are museums included?', 'هل المتاحف مشمولة؟'),
+        q: L('Can the driver go outside Dubai?', 'هل يمكن للسائق الخروج من دبي؟'),
         a: L(
-          'No. The walk stays in courtyards and streets.',
-          'لا. يبقى المشي في الأفنية والشوارع.',
+          'Yes. Add the outside-Dubai option and tell us the destination at checkout.',
+          'نعم. أضف خيار خارج دبي وأخبرنا بالوجهة عند الدفع.',
         ),
       },
     ],
-    seoTitle: L('Sharjah art quarter walking tour', 'جولة مشي في حي الفنون بالشارقة'),
+    seoTitle: L('Hire a driver for your own car in Dubai', 'استأجر سائقاً لسيارتك في دبي'),
     seoDescription: L(
-      'A small-group walk through Sharjah’s art quarter with agreed crossings.',
-      'مشي لمجموعة صغيرة في حي الفنون بالشارقة مع نقاط عبور متفق عليها.',
+      'Licensed drivers for your own car in Dubai, by the hour.',
+      'سائقون مرخّصون لسيارتك الخاصة في دبي بالساعة.',
     ),
     ratingAvg: 4.8,
-    ratingCount: 35,
-    imageKey: 'walk',
-    order: 8,
-    variants: [
-      sharedVariant({
-        slug: 'walker',
-        en: 'Walker',
-        ar: 'مشّاء',
-        adult: 14900,
-        child: 9900,
-        slots: ['08:30', '16:00'],
-        maxPax: 4,
-        capacity: 8,
-        cutoffMinutes: 120,
-      }),
-    ],
-    addons: [],
-  },
-  {
-    slug: 'harbour-lantern-dhow',
-    type: 'cruise',
-    categorySlug: 'cruise-boat',
-    citySlug: 'dubai',
-    title: L('Harbour lantern dhow cruise', 'رحلة الداو وفوانيس الميناء'),
-    summary: L(
-      'An evening harbour cruise with life jackets fitted before boarding and a simple dinner.',
-      'رحلة مسائية في الميناء مع سترات نجاة تُقاس قبل الصعود وعشاء بسيط.',
-    ),
-    description: L(
-      'The boat stays inside the harbour. Crew fit life jackets on the pontoon, not after you sit down. Dinner is rice, grilled vegetables, and chicken, with a vegetarian plate if you note it at checkout.',
-      'يبقى القارب داخل الميناء. يقيس الطاقم سترات النجاة على الرصيف، لا بعد الجلوس. العشاء رز وخضار مشوية ودجاج، مع طبق نباتي إذا ذكرتموه عند الدفع.',
-    ),
-    highlights: [
-      L('Life jacket fitted before you board.', 'تُقاس سترة النجاة قبل الصعود.'),
-      L('Harbour route, not an open-sea crossing.', 'مسار داخل الميناء، وليس عبوراً للبحر المفتوح.'),
-      L('Crew count at boarding and at the dock.', 'يعد الطاقم عند الصعود وعند الرصيف.'),
-    ],
-    itinerary: [
-      {
-        title: L('Pontoon', 'الرصيف العائم'),
-        body: L('Jacket fit and count.', 'قياس السترة والعدّ.'),
-      },
-      {
-        title: L('Cruise', 'الرحلة'),
-        body: L(
-          'About two hours on the water, then dinner service.',
-          'نحو ساعتين على الماء ثم تقديم العشاء.',
-        ),
-      },
-    ],
-    inclusions: [
-      L('Cruise seat, life jacket, dinner, water.', 'مقعد الرحلة وسترة النجاة والعشاء والماء.'),
-    ],
-    exclusions: [
-      L('Hotel transfer.', 'توصيل الفندق.'),
-      L('Premium bow seating unless added.', 'مقاعد المقدمة ما لم تُضف.'),
-    ],
-    whatToBring: [
-      L('A light layer. The deck is breezy after dark.', 'طبقة خفيفة. سطح القارب عاصف بعد المغيب.'),
-    ],
-    importantInfo: [
-      L(
-        'We cancel if the harbour master closes the route. You get a full refund.',
-        'نلغي إذا أغلق مدير الميناء المسار. تستردون المبلغ كاملاً.',
-      ),
-    ],
-    safetyStandards: [
-      L(
-        'Jackets are fitted on the pontoon and checked again at the seat.',
-        'تُقاس السترات على الرصيف وتُفحص مرة أخرى عند المقعد.',
-      ),
-      L(
-        'Children wear jackets the whole time on deck.',
-        'يرتدي الأطفال السترات طوال الوقت على السطح.',
-      ),
-    ],
-    meetingPoint: {
-      lat: 25.258,
-      lng: 55.3,
-      text: L('Lantern dhow pontoon, Dubai Creek harbour side', 'رصيف داو الفوانيس، جهة خور دبي'),
-    },
-    pickupZones: [L('No pickup.', 'لا توصيل.')],
-    badges: ['bestseller', 'free_cancellation'],
-    durationMinutes: 150,
-    languages: ['en', 'ar'],
-    confirmationType: 'instant',
-    cancellation: freeDay,
-    faqs: [
-      {
-        q: L('Is the water rough?', 'هل الماء هائج؟'),
-        a: L(
-          'The route stays in the harbour. If the harbour closes, we cancel and refund.',
-          'يبقى المسار في الميناء. إذا أُغلق الميناء نلغي ونسترد.',
-        ),
-      },
-    ],
-    seoTitle: L('Dubai harbour lantern dhow cruise', 'رحلة داو الفوانيس في ميناء دبي'),
-    seoDescription: L(
-      'An evening harbour dhow with life jackets fitted before boarding.',
-      'رحلة داو مسائية في الميناء مع سترات نجاة تُقاس قبل الصعود.',
-    ),
-    ratingAvg: 4.7,
-    ratingCount: 98,
-    featuredGroup: 'attractions',
-    imageKey: 'dhow',
-    order: 9,
-    variants: [
-      sharedVariant({
-        slug: 'deck',
-        en: 'Deck seat',
-        ar: 'مقعد على السطح',
-        adult: 19900,
-        child: 12900,
-        slots: ['19:00'],
-        maxPax: 6,
-        capacity: 24,
-        cutoffMinutes: 120,
-      }),
-    ],
-    addons: [
-      {
-        slug: 'bow',
-        name: L('Bow seating upgrade', 'ترقية مقعد المقدمة'),
-        priceMinor: 5000,
-        perPax: true,
-        maxQty: 1,
-      },
-    ],
-  },
-  {
-    slug: 'dune-lagoon-water-park',
-    type: 'park',
-    categorySlug: 'waterparks',
-    citySlug: 'dubai',
-    title: L('Dune Lagoon water park day', 'يوم حديقة ديون لاجون المائية'),
-    summary: L(
-      'A full-day ticket to Dune Lagoon, the water park in this sample catalog.',
-      'تذكرة يوم كامل إلى ديون لاجون، الحديقة المائية في هذا الكتالوج التجريبي.',
-    ),
-    description: L(
-      'Dune Lagoon is a fictional park used so this sample never borrows another operator’s name. The ticket is timed at the gate, lockers are optional, and children under 12 need an adult in the water with them.',
-      'ديون لاجون حديقة تخيلية كي لا يستعير هذا النموذج اسم مشغّل آخر. التذكرة بتوقيت عند البوابة، والخزائن اختيارية، والأطفال دون ١٢ يحتاجون بالغاً معهم في الماء.',
-    ),
-    highlights: [
-      L('Adult in the water with anyone under 12.', 'بالغ في الماء مع كل من هم دون ١٢.'),
-      L('Gate staff check the voucher and the headcount.', 'يفحص موظفو البوابة القسيمة والعدد.'),
-      L(
-        'Re-entry is not allowed, so the gate stays accurate.',
-        'لا يُسمح بإعادة الدخول، فتبقى البوابة دقيقة.',
-      ),
-    ],
-    itinerary: [
-      {
-        title: L('Gate', 'البوابة'),
-        body: L('Voucher scan and a wristband.', 'مسح القسيمة وسوار.'),
-      },
-      {
-        title: L('Park', 'الحديقة'),
-        body: L(
-          'Stay until close. The ticket is not hourly.',
-          'ابقوا حتى الإغلاق. التذكرة ليست بالساعة.',
-        ),
-      },
-    ],
-    inclusions: [L('Full-day entry.', 'دخول ليوم كامل.')],
-    exclusions: [L('Lockers, meals, and transport.', 'الخزائن والوجبات والمواصلات.')],
-    whatToBring: [
-      L(
-        'Swimwear, a towel, and reef-safe sunscreen if you have it.',
-        'ملابس سباحة ومنشفة وواقي شمس آمن للشعاب إن توفر.',
-      ),
-    ],
-    importantInfo: [
-      L(
-        'Height rules are posted at each slide and enforced by attendants.',
-        'قواعد الطول معلقة عند كل زحليقة ويلتزم بها المشرفون.',
-      ),
-    ],
-    safetyStandards: [
-      L(
-        'Attendants can stop a slide when the catch pool is busy.',
-        'يمكن للمشرفين إيقاف الزحليقة عندما يزدحم حوض الاستقبال.',
-      ),
-      L('Children under 12 need an adult in the water.', 'الأطفال دون ١٢ يحتاجون بالغاً في الماء.'),
-    ],
-    meetingPoint: {
-      lat: 25.05,
-      lng: 55.2,
-      text: L('Dune Lagoon gate, Dubai', 'بوابة ديون لاجون، دبي'),
-    },
-    pickupZones: [L('No pickup.', 'لا توصيل.')],
-    badges: ['free_cancellation'],
-    durationMinutes: 480,
-    languages: ['en', 'ar'],
-    confirmationType: 'instant',
-    cancellation: freeDay,
-    faqs: [
-      {
-        q: L('Can we leave and come back?', 'هل يمكننا الخروج والعودة؟'),
-        a: L('No. The day ticket is single entry.', 'لا. تذكرة اليوم دخول واحد.'),
-      },
-    ],
-    seoTitle: L('Dune Lagoon water park ticket', 'تذكرة حديقة ديون لاجون المائية'),
-    seoDescription: L(
-      'A full-day sample water park ticket with adult supervision rules.',
-      'تذكرة يوم كامل لحديقة مائية تجريبية مع قواعد إشراف البالغين.',
-    ),
-    ratingAvg: 4.5,
-    ratingCount: 140,
-    featuredGroup: 'attractions',
-    imageKey: 'lagoon',
-    order: 10,
-    variants: [
-      sharedVariant({
-        slug: 'day',
-        en: 'Day ticket',
-        ar: 'تذكرة يوم',
-        adult: 22900,
-        child: 16900,
-        slots: ['10:00'],
-        maxPax: 6,
-        capacity: 40,
-        cutoffMinutes: 60,
-      }),
-    ],
-    addons: [
-      { slug: 'locker', name: L('Locker', 'خزينة'), priceMinor: 3000, perPax: false, maxQty: 2 },
-    ],
-  },
-  {
-    slug: 'dxb-private-transfer',
-    type: 'transfer',
-    categorySlug: 'transfers',
-    citySlug: 'dubai',
-    title: L('DXB private airport transfer', 'توصيل خاص من مطار دبي'),
-    summary: L(
-      'A private car from Dubai International to your hotel, with the driver name sent ahead.',
-      'سيارة خاصة من مطار دبي الدولي إلى فندقكم، مع إرسال اسم السائق مسبقاً.',
-    ),
-    description: L(
-      'One vehicle, one booking. The driver waits 45 minutes after landing at no extra charge. You get the name and plate the evening before, or within an hour of a same-day booking when the slot is still open. Child seats are an add-on and are fitted before you reach the car.',
-      'مركبة واحدة لحجز واحد. ينتظر السائق ٤٥ دقيقة بعد الهبوط دون رسوم إضافية. يصلكم الاسم واللوحة مساء اليوم السابق، أو خلال ساعة من الحجز في اليوم نفسه إذا كان الموعد ما زال مفتوحاً. مقاعد الأطفال إضافة وتُثبت قبل وصولكم إلى السيارة.',
-    ),
-    highlights: [
-      L('Driver name and plate before you land.', 'اسم السائق واللوحة قبل الهبوط.'),
-      L('45 minutes of waiting included.', '٤٥ دقيقة انتظار مشمولة.'),
-      L(
-        'Child seat fitted before pickup when you add it.',
-        'يُثبت مقعد الطفل قبل التوصيل عند إضافته.',
-      ),
-    ],
-    itinerary: [
-      {
-        title: L('Arrivals', 'الوصول'),
-        body: L(
-          'The driver meets you at the stated arrivals door.',
-          'يقابلكم السائق عند باب الوصول المحدد.',
-        ),
-      },
-      {
-        title: L('Hotel', 'الفندق'),
-        body: L(
-          'Drop-off at the door. The driver confirms you are inside.',
-          'إنزال عند الباب. يتأكد السائق من دخولكم.',
-        ),
-      },
-    ],
-    inclusions: [
-      L(
-        'Private car for up to four seats, 45 minutes waiting, water.',
-        'سيارة خاصة حتى أربعة مقاعد، و٤٥ دقيقة انتظار، وماء.',
-      ),
-    ],
-    exclusions: [
-      L('Extra stops.', 'توقفات إضافية.'),
-      L('Child seat unless added.', 'مقعد الطفل ما لم يُضف.'),
-    ],
-    whatToBring: [
-      L('Your flight number in the special requests box.', 'رقم الرحلة في خانة الطلبات الخاصة.'),
-    ],
-    importantInfo: [
-      L(
-        'Choose the slot closest to your landing time. Cutoff is three hours before the slot.',
-        'اختاروا الموعد الأقرب لوقت الهبوط. الإغلاق قبل الموعد بثلاث ساعات.',
-      ),
-    ],
-    safetyStandards: [
-      L('Cars are licensed for passenger transport.', 'السيارات مرخصة لنقل الركاب.'),
-      L(
-        'Child seats are fitted by the driver, not left in the boot.',
-        'يثبت السائق مقاعد الأطفال، ولا تُترك في الصندوق.',
-      ),
-    ],
-    meetingPoint: {
-      lat: 25.253,
-      lng: 55.365,
-      text: L(
-        'DXB arrivals door, sent with your driver details',
-        'باب الوصول في مطار دبي، ويُرسل مع بيانات السائق',
-      ),
-    },
-    pickupZones: [
-      L('Dubai International arrivals', 'الوصول في مطار دبي الدولي'),
-      L('Drop-off: Dubai hotels', 'الإنزال: فنادق دبي'),
-    ],
-    badges: ['top_rated', 'instant'],
-    durationMinutes: 60,
-    languages: ['en', 'ar'],
-    confirmationType: 'instant',
-    cancellation: {
-      kind: 'free_until_hours',
-      hours: 12,
-      summary: L(
-        'Free cancellation until 12 hours before the pickup slot.',
-        'إلغاء مجاني حتى ١٢ ساعة قبل موعد التوصيل.',
-      ),
-    },
-    faqs: [
-      {
-        q: L('What if the flight is late?', 'ماذا لو تأخرت الرحلة؟'),
-        a: L(
-          'Send the flight number. Waiting of 45 minutes after landing is included.',
-          'أرسلوا رقم الرحلة. انتظار ٤٥ دقيقة بعد الهبوط مشمول.',
-        ),
-      },
-    ],
-    seoTitle: L('Private Dubai airport transfer', 'توصيل خاص من مطار دبي'),
-    seoDescription: L(
-      'A private DXB pickup with the driver name sent ahead and a child seat add-on.',
-      'توصيل خاص من مطار دبي مع إرسال اسم السائق مسبقاً وإضافة مقعد طفل.',
-    ),
-    ratingAvg: 4.9,
-    ratingCount: 188,
-    imageKey: 'transfer',
-    order: 11,
+    ratingCount: 153,
+    featuredGroup: 'chauffeur',
+    imageKey: 'chauffeur',
+    order: 15,
     variants: [
       vehicleVariant({
-        slug: 'car',
-        en: 'Private car',
-        ar: 'سيارة خاصة',
+        slug: '3h',
+        en: '3 hours',
+        ar: '٣ ساعات',
         kind: 'private',
-        amountMinor: 18900,
+        amountMinor: 18000,
         minPax: 1,
-        maxPax: 4,
-        slots: ['06:00', '09:00', '12:00', '15:00', '18:00', '21:00'],
-        capacity: 8,
-      }),
-    ],
-    addons: [
-      {
-        slug: 'seat',
-        name: L('Child seat', 'مقعد طفل'),
-        priceMinor: 4000,
-        perPax: false,
-        maxQty: 2,
-      },
-    ],
-  },
-  {
-    slug: 'friday-falcon-meet',
-    type: 'event',
-    categorySlug: 'sports-events',
-    citySlug: 'dubai',
-    title: L('Friday falcon and heritage meet', 'لقاء الجمعة للصقارة والتراث'),
-    summary: L(
-      'A small morning with a licensed handler. The booking is confirmed only after the handler accepts.',
-      'صباح صغير مع مدرّب مرخص. يُؤكد الحجز فقط بعد قبول المدرّب.',
-    ),
-    description: L(
-      'You do not handle birds unless the handler invites you, and you never take a bird from the glove yourself. The meet is outdoors, capped at ten guests, and confirmed on request so the handler can refuse a date that is too hot or too windy.',
-      'لا تلمسون الطيور ما لم يدعُكم المدرّب، ولا تأخذون طائراً من القفاز بأنفسكم. اللقاء في الخارج، بحد عشرة ضيوف، ويُؤكد عند الطلب ليتمكن المدرّب من رفض يوم شديد الحرارة أو الرياح.',
-    ),
-    highlights: [
-      L('Handler accepts the date before you are confirmed.', 'يقبل المدرّب التاريخ قبل تأكيدكم.'),
-      L('Guests do not take birds from the glove.', 'لا يأخذ الضيوف الطيور من القفاز.'),
-      L('Shade and water on site.', 'ظل وماء في الموقع.'),
-    ],
-    itinerary: [
-      {
-        title: L('Request', 'الطلب'),
-        body: L(
-          'We email you when the handler accepts. Payment is taken at checkout and refunded if the date is refused.',
-          'نراسلكم عندما يقبل المدرّب. يُحصّل الدفع عند إتمام الحجز ويُسترد إذا رُفض التاريخ.',
-        ),
-      },
-      {
-        title: L('Meet', 'اللقاء'),
-        body: L('A talk, a flight demonstration, and questions.', 'حديث وعرض طيران وأسئلة.'),
-      },
-    ],
-    inclusions: [L('Handler, shade, and water.', 'المدرّب والظل والماء.')],
-    exclusions: [L('Transport.', 'المواصلات.'), L('Photographs that use a flash.', 'الصور بفلاش.')],
-    whatToBring: [
-      L(
-        'Closed shoes and neutral clothing. Avoid loose scarves.',
-        'حذاء مغلق وملابس محايدة. تجنبوا الأوشحة الفضفاضة.',
-      ),
-    ],
-    importantInfo: [
-      L(
-        'This product is on request. You will see “paid, awaiting confirmation” until the handler accepts.',
-        'هذا المنتج عند الطلب. ستظهر حالة «مدفوع وبانتظار التأكيد» حتى يقبل المدرّب.',
-      ),
-    ],
-    safetyStandards: [
-      L('Only the handler flies the birds.', 'المدرّب وحده يطيّر الطيور.'),
-      L('A glove is never handed to a guest.', 'لا يُسلَّم القفاز لضيف.'),
-    ],
-    meetingPoint: {
-      lat: 25.1,
-      lng: 55.45,
-      text: L(
-        'Heritage field, Al Marmoom edge, pin sent after confirmation',
-        'حقل التراث، طرف المرموم، يُرسل الموقع بعد التأكيد',
-      ),
-    },
-    pickupZones: [L('No pickup.', 'لا توصيل.')],
-    badges: ['top_rated'],
-    durationMinutes: 120,
-    languages: ['en', 'ar'],
-    confirmationType: 'on_request',
-    cancellation: {
-      kind: 'non_refundable',
-      summary: L(
-        'Non-refundable once the handler has accepted. Refused dates are refunded in full.',
-        'غير قابل للاسترداد بعد قبول المدرّب. التواريخ المرفوضة تُسترد كاملة.',
-      ),
-    },
-    faqs: [
-      {
-        q: L('Will I hold a falcon?', 'هل سأحمل صقراً؟'),
-        a: L('No. The handler keeps the glove.', 'لا. يحتفظ المدرّب بالقفاز.'),
-      },
-    ],
-    seoTitle: L('Friday falcon heritage meet', 'لقاء تراث الصقارة يوم الجمعة'),
-    seoDescription: L(
-      'A small on-request morning with a licensed falcon handler.',
-      'صباح صغير عند الطلب مع مدرّب صقور مرخص.',
-    ),
-    ratingAvg: 4.8,
-    ratingCount: 19,
-    imageKey: 'falcon',
-    order: 12,
-    variants: [
-      sharedVariant({
-        slug: 'guest',
-        en: 'Guest place',
-        ar: 'مكان ضيف',
-        adult: 9900,
-        child: 6900,
-        slots: ['08:00'],
-        maxPax: 4,
+        maxPax: 7,
+        slots: pickupSlots,
         capacity: 10,
-        cutoffMinutes: 1440,
+      }),
+      vehicleVariant({
+        slug: '5h',
+        en: '5 hours',
+        ar: '٥ ساعات',
+        kind: 'private',
+        amountMinor: 27500,
+        minPax: 1,
+        maxPax: 7,
+        slots: pickupSlots,
+        capacity: 10,
+      }),
+      vehicleVariant({
+        slug: '10h',
+        en: '10 hours',
+        ar: '١٠ ساعات',
+        kind: 'private',
+        amountMinor: 45000,
+        minPax: 1,
+        maxPax: 7,
+        slots: pickupSlots,
+        capacity: 10,
       }),
     ],
-    addons: [],
+    addons: [outsideDubai],
   },
 ];
 

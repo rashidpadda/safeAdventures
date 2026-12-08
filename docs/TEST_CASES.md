@@ -21,12 +21,13 @@ Promo: `WELCOME10` — 10% off when the cart is at least AED 200.00. Valid throu
 
 Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on the Golden Hour shared seat are 15% higher (adult AED 286.35, child AED 200.10). Today’s 15:00 safari is closed once you are inside the 3-hour cutoff, so pick a date at least two days ahead.
 
-| Product                         | Where                     | What to expect                                                                                                                                     |
-| ------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Golden Hour dune safari         | Desert safaris, Dubai     | Shared seat AED 249.00 adult / AED 174.00 child. Private vehicle AED 899.00 once, minimum 2 guests. Slot 15:00. Free cancel until 24 hours before. |
-| Red dune buggy session          | Dune buggies              | Adult only, 16+, one driver, AED 349.00. Children are refused.                                                                                     |
-| Friday falcon and heritage meet | Sports and heritage meets | On request. After payment the order is paid, not confirmed. Non-refundable for the customer.                                                       |
-| Private majlis camp             | Desert experiences        | One vehicle AED 1,499.00, minimum 2 guests.                                                                                                        |
+| Product                     | Where                  | What to expect                                                                                                                                     |
+| --------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Golden Hour dune safari     | Desert safaris, Dubai  | Shared seat AED 249.00 adult / AED 174.00 child. Private vehicle AED 899.00 once, minimum 2 guests. Slot 15:00. Free cancel until 24 hours before. |
+| Red dune buggy session      | Desert safaris         | Adult only, 16+, one driver, AED 349.00. Children are refused.                                                                                     |
+| Private majlis camp         | Desert safaris         | One vehicle AED 1,499.00, minimum 2 guests.                                                                                                        |
+| Executive sedan with driver | Rent a car with driver | 5 hours AED 350.00, 10 hours AED 600.00, for the car (1–4 passengers). Extra hour AED 70.00, outside Dubai AED 150.00.                             |
+| Driver for your own car     | Rent a car with driver | On request. 3 hours AED 180.00. After payment the order is paid, not confirmed. Free cancel until 24 hours before.                                 |
 
 ## 1. Catalog
 
@@ -34,9 +35,9 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 
 1. Open `/en`.
 2. Accept the cookie notice.
-3. Check the hero, category tiles, desert rail, attractions rail, and city-tour rail.
+3. Check the hero **Choose your service** panel, the desert safari grid, the photo gallery, the chauffeur fleet, and the **Driver for your own car** panel.
 
-**Expected:** Title mentions safeAdventures. Golden Hour dune safari shows **From AED 249.00**. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
+**Expected:** Title mentions safeAdventures. Only two services are offered: Desert safaris and Rent a car with driver. Golden Hour dune safari shows **From AED 249.00**. Executive sedan with driver shows **From, 5 hours AED 350.00** with 4 seats and 3 bags. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
 
 ### TC-02 Home, Arabic
 
@@ -108,6 +109,14 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 
 **Expected:** The safari is refused because there is no adult. The buggy refuses the child. One adult at AED 349.00 can be added.
 
+### TC-10a Car with driver packages
+
+1. Open **Rent a car with driver**, then **Executive sedan with driver**.
+2. Check the booking box shows **Package**, **Pickup time**, and **Passengers** (no child or infant fields).
+3. Pick **5 hours**, a date two days ahead, 10:00, 3 passengers. Then switch to **10 hours**. Then tick **Extra hour**.
+
+**Expected:** Totals are AED 350.00, then AED 600.00, then AED 670.00. The price does not change with the number of passengers. 5 passengers are refused (4 seats).
+
 ### TC-11 Add-on
 
 1. On the safari, keep 1 adult and tick **Photo set from the lead**.
@@ -150,9 +159,9 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 
 ### TC-16 On-request product
 
-1. Book **Friday falcon and heritage meet** for one adult (AED 99.00) on a future date, slot 08:00, and pay.
+1. Book **Driver for your own car**, 3 hours (AED 180.00), on a date two days ahead, pickup 08:00, and pay.
 
-**Expected:** Status copy is payment received / waiting for confirmation, not “You are booked.” `WELCOME10` does not reduce AED 99.00, because that is under the AED 200.00 minimum. Keep this reference for TC-24.
+**Expected:** Status copy is payment received / waiting for confirmation, not “You are booked.” `WELCOME10` does not reduce AED 180.00, because that is under the AED 200.00 minimum. Keep this reference for TC-24.
 
 ## 4. Find booking, account, wishlist
 
@@ -222,27 +231,26 @@ The confirmation page has no Cancel button. This flow is the API, which is what 
 2. In Swagger (`/docs`) or with curl, `GET /v1/orders/lookup?email=…&reference=SA-…` and copy `id`.
 3. `POST /v1/orders/{id}/cancel` with body `{ "email": "the same email" }`.
 4. Open Find my booking again.
-5. Repeat steps 2–3 for the falcon order from TC-16.
+5. Repeat steps 2–3 for the driver order from TC-16.
 
-**Expected:** The safari response includes `status: "refunded"` and `refundMinor: 24900` (or `22410` if `WELCOME10` was applied). Find-booking shows the booking as refunded. The falcon call is rejected and that order stays paid.
+**Expected:** The safari response includes `status: "refunded"` and `refundMinor: 24900` (or `22410` if `WELCOME10` was applied). Find-booking shows the booking as refunded. The driver order is refunded in full (`refundMinor: 18000`) even though it was never confirmed.
 
 ## 6. Content and other forms
 
-### TC-25 Journal, why us, legal, passes
+### TC-25 Journal, why us, legal
 
 1. Open **Journal** and one post.
 2. Open **Why us**.
 3. Open Terms, Privacy, Cookies, Cancellation, and What to wear.
-4. Open **Passes**.
+4. Open `/en/passes` and `/en/events`.
 
-**Expected:** Three journal posts render in English and Arabic. Legal pages include the counsel-review sentence. Passes says city passes are not on sale yet and does not take payment.
+**Expected:** Three journal posts render in English and Arabic. Legal pages include the counsel-review sentence. Passes and events were removed, so both show the not-found page.
 
-### TC-26 Newsletter, contact, groups, trade
+### TC-26 Newsletter, contact, trade
 
 1. Subscribe with `news@example.com` on the home page.
 2. Send the contact form (message at least 10 characters).
-3. Send the groups form on **Groups**.
-4. Submit the trade form with a company name, a licence number, email, and phone.
+3. Submit the trade form with a company name, a licence number, email, and phone.
 
 **Expected:** Each form shows its success sentence. A second subscribe of the same email does not crash. Empty required fields stay on the form.
 
@@ -278,6 +286,7 @@ These are optional if you already passed the screens above. Use http://localhost
 | TC-08 Weekend quote                          |             |       |
 | TC-09 Private vehicle is charged once        |             |       |
 | TC-10 Adult required, and adult-only buggy   |             |       |
+| TC-10a Car with driver packages              |             |       |
 | TC-11 Add-on                                 |             |       |
 | TC-12 Cart and promo                         |             |       |
 | TC-13 Dev payment and voucher                |             |       |
@@ -292,8 +301,8 @@ These are optional if you already passed the screens above. Use http://localhost
 | TC-22 Admin sees the guest booking           |             |       |
 | TC-23 Admin cancel and refund                |             |       |
 | TC-24 Customer cancel inside the free window |             |       |
-| TC-25 Journal, why us, legal, passes         |             |       |
-| TC-26 Newsletter, contact, groups, trade     |             |       |
+| TC-25 Journal, why us, legal                 |             |       |
+| TC-26 Newsletter, contact, trade             |             |       |
 | TC-27 Unknown URL                            |             |       |
 | TC-28 Health                                 |             |       |
 | TC-29 Catalog price in fils                  |             |       |

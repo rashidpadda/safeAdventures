@@ -36,7 +36,12 @@ export function BookingEmail({
           style={{ backgroundColor: brandHex.white, borderRadius: '16px', padding: '32px' }}
         >
           <Text
-            style={{ color: brandHex.teal, fontSize: '14px', letterSpacing: '0.08em', margin: 0 }}
+            style={{
+              color: brandHex.goldDark,
+              fontSize: '14px',
+              letterSpacing: '0.08em',
+              margin: 0,
+            }}
           >
             safeAdventures
           </Text>

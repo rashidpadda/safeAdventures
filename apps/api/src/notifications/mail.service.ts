@@ -68,7 +68,7 @@ export class MailService {
     const done = new Promise<Buffer>((resolve) =>
       doc.on('end', () => resolve(Buffer.concat(chunks))),
     );
-    doc.fillColor(brandHex.teal).fontSize(22).text('safeAdventures');
+    doc.fillColor(brandHex.goldDark).fontSize(22).text('safeAdventures');
     doc.moveDown(0.4);
     doc.fillColor(brandHex.ink).fontSize(18).text('Booking voucher');
     doc.moveDown(0.6);
