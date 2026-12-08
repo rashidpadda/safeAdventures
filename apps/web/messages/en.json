@@ -114,7 +114,14 @@
     "ctaBook": "Book a car with driver",
     "ctaWhatsapp": "Message on WhatsApp",
     "newsletter": "Offers and new departures",
-    "newsletterLead": "A short email when we add a safari or a car, or run an offer. No weekly blast."
+    "newsletterLead": "A short email when we add a safari or a car, or run an offer. No weekly blast.",
+    "placesKicker": "Around the city",
+    "placesTitle": "Where we drive you",
+    "placesLead": "Book a car for the day and see Dubai's landmarks at your own pace, with a driver who knows every shortcut.",
+    "placeDowntown": "Burj Khalifa and Downtown",
+    "placeMuseum": "Museum of the Future",
+    "placeFrame": "Dubai Frame",
+    "placeMarina": "Dubai Marina"
   },
   "card": {
     "from": "From",
@@ -127,7 +134,14 @@
     "free_cancellation": "Free cancellation",
     "seats": "{count} seats",
     "bags": "{count} bags",
-    "fromPackage": "From, 5 hours"
+    "fromPackage": "From, 5 hours",
+    "representative": "Representative image",
+    "tenHours": "10 hours",
+    "fiveHours": "5 hours",
+    "outsideDubai": "Travel outside Dubai:",
+    "bookOnline": "Book online",
+    "quickWhatsapp": "WhatsApp",
+    "whatsappMessage": "Hello, I'd like to book the {model} with a driver."
   },
   "listing": {
     "filters": "Filters",
@@ -153,7 +167,11 @@
     "newest": "Newest",
     "apply": "Show experiences",
     "empty": "Nothing matches those filters. Widen the price or clear the city.",
-    "results": "{count} experiences"
+    "results": "{count} experiences",
+    "allCars": "All cars",
+    "carResults": "{count} cars",
+    "ownCarTitle": "Already have a car?",
+    "ownCarBody": "Hire one of our licensed drivers by the hour for your own car."
   },
   "product": {
     "overview": "Overview",

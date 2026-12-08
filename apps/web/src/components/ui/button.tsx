@@ -11,6 +11,7 @@ const buttonVariants = cva(
         cta: 'bg-cta text-ink hover:bg-cta-hover',
         outline: 'border border-sand-300 bg-white text-ink hover:bg-sand-100',
         ghost: 'bg-transparent text-inherit hover:bg-white/10',
+        whatsapp: 'bg-[#25D366] text-ink hover:bg-[#1fb857]',
         light: 'border border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20',
       },
       size: {

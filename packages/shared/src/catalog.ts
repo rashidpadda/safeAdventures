@@ -73,7 +73,16 @@ export interface SeedProduct {
   /** Photo in apps/web/public/images/<imageKey>.jpg */
   imageKey: string;
   /** Chauffeur products only. */
-  vehicle?: { model: Localized; className: Localized; seats: number; luggage: number };
+  vehicle?: {
+    model: Localized;
+    className: Localized;
+    seats: number;
+    luggage: number;
+    /** Package prices shown on the car card. */
+    fiveHoursMinor: number;
+    tenHoursMinor: number;
+    outsideDubaiMinor: number;
+  };
   order: number;
   variants: SeedVariant[];
   addons: SeedAddon[];
@@ -291,16 +300,16 @@ const chauffeurSteps = [
   },
 ];
 
-const outsideDubai: SeedAddon = {
+const outsideDubai = (priceMinor: number): SeedAddon => ({
   slug: 'outside-dubai',
   name: L(
     'Trips outside Dubai (Abu Dhabi, Sharjah, Al Ain)',
     'رحلات خارج دبي (أبوظبي، الشارقة، العين)',
   ),
-  priceMinor: 15000,
+  priceMinor,
   perPax: false,
   maxQty: 1,
-};
+});
 
 function chauffeurProduct(o: {
   slug: string;
@@ -317,6 +326,7 @@ function chauffeurProduct(o: {
   fiveHours: number;
   tenHours: number;
   extraHour: number;
+  outsideDubai: number;
   fleet: number;
   rating: number;
   reviews: number;
@@ -329,8 +339,8 @@ function chauffeurProduct(o: {
     citySlug: 'dubai',
     title: L(o.en, o.ar),
     summary: L(
-      `${o.modelEn}. Up to ${o.seats} passengers and ${o.luggage} bags, with a uniformed driver, fuel, and tolls inside Dubai included.`,
-      `${o.modelAr}. حتى ${o.seats} ركاب و${o.luggage} حقائب، مع سائق بزي رسمي والوقود ورسوم الطرق داخل دبي.`,
+      `${o.modelEn} or similar. Up to ${o.seats} passengers and ${o.luggage} bags, with a uniformed driver, fuel, and tolls inside Dubai included.`,
+      `${o.modelAr} أو ما يماثلها. حتى ${o.seats} ركاب و${o.luggage} حقائب، مع سائق بزي رسمي والوقود ورسوم الطرق داخل دبي.`,
     ),
     description: L(
       `${/^[aeiou]/i.test(o.classEn) ? 'An' : 'A'} ${o.classEn.toLowerCase()} with a professional driver for airport runs, meetings, shopping, or a day around the city. Choose a 5 or 10 hour package; extra hours are added at a fixed hourly rate.`,
@@ -389,7 +399,7 @@ function chauffeurProduct(o: {
     ],
     seoTitle: L(`${o.en} in Dubai`, `${o.ar} في دبي`),
     seoDescription: L(
-      `${o.modelEn} with a professional driver in Dubai. 5 and 10 hour packages.`,
+      `${o.modelEn} or similar with a professional driver in Dubai. 5 and 10 hour packages.`,
       `${o.modelAr} مع سائق محترف في دبي. باقات ٥ و١٠ ساعات.`,
     ),
     ratingAvg: o.rating,
@@ -402,6 +412,9 @@ function chauffeurProduct(o: {
       className: L(o.classEn, o.classAr),
       seats: o.seats,
       luggage: o.luggage,
+      fiveHoursMinor: o.fiveHours,
+      tenHoursMinor: o.tenHours,
+      outsideDubaiMinor: o.outsideDubai,
     },
     variants: [
       vehicleVariant({
@@ -435,7 +448,7 @@ function chauffeurProduct(o: {
         perPax: false,
         maxQty: 5,
       },
-      outsideDubai,
+      outsideDubai(o.outsideDubai),
     ],
   };
 }
@@ -998,10 +1011,10 @@ export const seedProducts: SeedProduct[] = [
     slug: 'executive-sedan-with-driver',
     order: 10,
     imageKey: 'sedan',
-    en: 'Executive sedan with driver',
-    ar: 'سيارة سيدان تنفيذية مع سائق',
-    modelEn: 'Lexus ES 300h or similar',
-    modelAr: 'لكزس ES 300h أو ما يماثلها',
+    en: 'Lexus ES 300h with driver',
+    ar: 'لكزس ES 300h مع سائق',
+    modelEn: 'Lexus ES 300h',
+    modelAr: 'لكزس ES 300h',
     classEn: 'Executive sedan',
     classAr: 'سيدان تنفيذية',
     seats: 4,
@@ -1009,6 +1022,7 @@ export const seedProducts: SeedProduct[] = [
     fiveHours: 35000,
     tenHours: 60000,
     extraHour: 7000,
+    outsideDubai: 10000,
     fleet: 6,
     rating: 4.8,
     reviews: 212,
@@ -1017,31 +1031,53 @@ export const seedProducts: SeedProduct[] = [
   chauffeurProduct({
     slug: 'first-class-sedan-with-driver',
     order: 11,
-    imageKey: 'interior',
-    en: 'First-class sedan with driver',
-    ar: 'سيارة سيدان فاخرة مع سائق',
-    modelEn: 'Mercedes-Benz S-Class or similar',
-    modelAr: 'مرسيدس-بنز الفئة S أو ما يماثلها',
+    imageKey: 's-class',
+    en: 'Mercedes-Benz S-Class with driver',
+    ar: 'مرسيدس-بنز الفئة S مع سائق',
+    modelEn: 'Mercedes-Benz S-Class',
+    modelAr: 'مرسيدس-بنز الفئة S',
     classEn: 'Luxury sedan',
     classAr: 'سيدان فاخرة',
-    seats: 3,
-    luggage: 2,
+    seats: 4,
+    luggage: 3,
     fiveHours: 90000,
     tenHours: 150000,
     extraHour: 18000,
+    outsideDubai: 20000,
     fleet: 3,
     rating: 4.9,
     reviews: 87,
     badges: ['top_rated', 'free_cancellation'],
   }),
   chauffeurProduct({
-    slug: 'luxury-suv-with-driver',
+    slug: 'bmw-7-series-with-driver',
     order: 12,
+    imageKey: 'bmw',
+    en: 'BMW 7 Series with driver',
+    ar: 'بي إم دبليو الفئة السابعة مع سائق',
+    modelEn: 'BMW 7 Series',
+    modelAr: 'بي إم دبليو الفئة السابعة',
+    classEn: 'Luxury sedan',
+    classAr: 'سيدان فاخرة',
+    seats: 4,
+    luggage: 3,
+    fiveHours: 85000,
+    tenHours: 140000,
+    extraHour: 17000,
+    outsideDubai: 20000,
+    fleet: 2,
+    rating: 4.8,
+    reviews: 41,
+    badges: ['free_cancellation'],
+  }),
+  chauffeurProduct({
+    slug: 'luxury-suv-with-driver',
+    order: 13,
     imageKey: 'suv',
-    en: 'Luxury SUV with driver',
-    ar: 'سيارة دفع رباعي فاخرة مع سائق',
-    modelEn: 'Cadillac Escalade, GMC Yukon XL or similar',
-    modelAr: 'كاديلاك إسكاليد أو جي إم سي يوكن XL أو ما يماثلها',
+    en: 'Cadillac Escalade with driver',
+    ar: 'كاديلاك إسكاليد مع سائق',
+    modelEn: 'Cadillac Escalade',
+    modelAr: 'كاديلاك إسكاليد',
     classEn: 'Luxury SUV',
     classAr: 'دفع رباعي فاخرة',
     seats: 6,
@@ -1049,6 +1085,7 @@ export const seedProducts: SeedProduct[] = [
     fiveHours: 70000,
     tenHours: 110000,
     extraHour: 14000,
+    outsideDubai: 15000,
     fleet: 4,
     rating: 4.8,
     reviews: 129,
@@ -1056,12 +1093,12 @@ export const seedProducts: SeedProduct[] = [
   }),
   chauffeurProduct({
     slug: 'business-van-with-driver',
-    order: 13,
+    order: 14,
     imageKey: 'van',
-    en: 'Business van with driver',
-    ar: 'فان رجال الأعمال مع سائق',
-    modelEn: 'Mercedes-Benz V-Class or similar',
-    modelAr: 'مرسيدس-بنز الفئة V أو ما يماثلها',
+    en: 'Mercedes-Benz V-Class with driver',
+    ar: 'مرسيدس-بنز الفئة V مع سائق',
+    modelEn: 'Mercedes-Benz V-Class',
+    modelAr: 'مرسيدس-بنز الفئة V',
     classEn: 'Luxury van',
     classAr: 'فان فاخر',
     seats: 7,
@@ -1069,29 +1106,73 @@ export const seedProducts: SeedProduct[] = [
     fiveHours: 40000,
     tenHours: 70000,
     extraHour: 8000,
+    outsideDubai: 15000,
     fleet: 4,
     rating: 4.7,
     reviews: 96,
     badges: ['free_cancellation'],
   }),
   chauffeurProduct({
+    slug: 'hyundai-staria-with-driver',
+    order: 15,
+    imageKey: 'staria',
+    en: 'Hyundai Staria with driver',
+    ar: 'هيونداي ستاريا مع سائق',
+    modelEn: 'Hyundai Staria',
+    modelAr: 'هيونداي ستاريا',
+    classEn: 'Economy MPV',
+    classAr: 'حافلة عائلية اقتصادية',
+    seats: 7,
+    luggage: 5,
+    fiveHours: 30000,
+    tenHours: 50000,
+    extraHour: 6000,
+    outsideDubai: 10000,
+    fleet: 5,
+    rating: 4.7,
+    reviews: 64,
+    badges: ['free_cancellation'],
+  }),
+  chauffeurProduct({
     slug: 'minibus-with-driver',
-    order: 14,
+    order: 16,
     imageKey: 'sprinter',
-    en: 'Minibus with driver',
-    ar: 'حافلة صغيرة مع سائق',
-    modelEn: 'Mercedes-Benz Sprinter or similar',
-    modelAr: 'مرسيدس-بنز سبرينتر أو ما يماثلها',
-    classEn: 'Minibus',
-    classAr: 'حافلة صغيرة',
+    en: 'Mercedes-Benz Sprinter with driver',
+    ar: 'مرسيدس-بنز سبرينتر مع سائق',
+    modelEn: 'Mercedes-Benz Sprinter',
+    modelAr: 'مرسيدس-بنز سبرينتر',
+    classEn: 'Luxury minibus',
+    classAr: 'حافلة صغيرة فاخرة',
     seats: 14,
     luggage: 12,
     fiveHours: 60000,
     tenHours: 95000,
     extraHour: 12000,
+    outsideDubai: 20000,
     fleet: 2,
     rating: 4.6,
     reviews: 38,
+    badges: ['free_cancellation'],
+  }),
+  chauffeurProduct({
+    slug: 'toyota-coaster-with-driver',
+    order: 17,
+    imageKey: 'coaster',
+    en: 'Toyota Coaster with driver',
+    ar: 'تويوتا كوستر مع سائق',
+    modelEn: 'Toyota Coaster',
+    modelAr: 'تويوتا كوستر',
+    classEn: 'Economy bus',
+    classAr: 'حافلة اقتصادية',
+    seats: 22,
+    luggage: 15,
+    fiveHours: 70000,
+    tenHours: 110000,
+    extraHour: 13000,
+    outsideDubai: 25000,
+    fleet: 2,
+    rating: 4.6,
+    reviews: 27,
     badges: ['free_cancellation'],
   }),
   {
@@ -1158,7 +1239,7 @@ export const seedProducts: SeedProduct[] = [
     ratingCount: 153,
     featuredGroup: 'chauffeur',
     imageKey: 'chauffeur',
-    order: 15,
+    order: 18,
     variants: [
       vehicleVariant({
         slug: '3h',
@@ -1194,7 +1275,7 @@ export const seedProducts: SeedProduct[] = [
         capacity: 10,
       }),
     ],
-    addons: [outsideDubai],
+    addons: [outsideDubai(15000)],
   },
 ];
 

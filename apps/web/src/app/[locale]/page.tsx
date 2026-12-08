@@ -13,6 +13,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { CarCard } from '@/components/car-card';
 import { ExperiencePhoto } from '@/components/experience-photo';
 import { Hero, type ServiceChoice } from '@/components/hero';
 import { NewsletterForm } from '@/components/newsletter-form';
@@ -136,8 +137,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             cta={t('fleetCta')}
           />
           <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {vehicles.map((item) => (
-              <ProductCard key={item.slug} product={item} locale={locale} currency={currency} />
+            {vehicles.slice(0, 6).map((item, index) => (
+              <CarCard
+                key={item.slug}
+                product={item}
+                locale={locale}
+                currency={currency}
+                highlight={index === 1}
+              />
             ))}
           </div>
           {driverOnly ? (
@@ -164,6 +171,35 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
             </div>
           ) : null}
+          <div className="mt-16">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+              {t('placesKicker')}
+            </p>
+            <h3 className="mt-2 font-display text-3xl md:text-4xl">{t('placesTitle')}</h3>
+            <p className="mt-3 max-w-2xl text-white/75">{t('placesLead')}</p>
+            <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[
+                ['burj-khalifa', t('placeDowntown')],
+                ['museum-future', t('placeMuseum')],
+                ['dubai-frame', t('placeFrame')],
+                ['dubai-marina', t('placeMarina')],
+              ].map(([kind, label]) => (
+                <figure
+                  key={kind}
+                  className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-700"
+                >
+                  <ExperiencePhoto
+                    kind={kind!}
+                    title={label!}
+                    sizes="(min-width: 768px) 25vw, 50vw"
+                  />
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-700/90 to-transparent p-4 text-sm font-semibold text-white">
+                    {label}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

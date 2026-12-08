@@ -114,7 +114,14 @@
     "ctaBook": "احجز سيارة مع سائق",
     "ctaWhatsapp": "راسلنا عبر واتساب",
     "newsletter": "العروض والرحلات الجديدة",
-    "newsletterLead": "رسالة قصيرة عند إضافة سفاري أو سيارة أو عرض. دون رسائل أسبوعية مزعجة."
+    "newsletterLead": "رسالة قصيرة عند إضافة سفاري أو سيارة أو عرض. دون رسائل أسبوعية مزعجة.",
+    "placesKicker": "في أنحاء المدينة",
+    "placesTitle": "إلى أين نأخذك",
+    "placesLead": "احجز سيارة ليوم كامل وزر معالم دبي على راحتك، مع سائق يعرف كل الطرق المختصرة.",
+    "placeDowntown": "برج خليفة ووسط المدينة",
+    "placeMuseum": "متحف المستقبل",
+    "placeFrame": "برواز دبي",
+    "placeMarina": "دبي مارينا"
   },
   "card": {
     "from": "ابتداءً من",
@@ -127,7 +134,14 @@
     "free_cancellation": "إلغاء مجاني",
     "seats": "{count} مقاعد",
     "bags": "{count} حقائب",
-    "fromPackage": "ابتداءً من، ٥ ساعات"
+    "fromPackage": "ابتداءً من، ٥ ساعات",
+    "representative": "صورة توضيحية",
+    "tenHours": "١٠ ساعات",
+    "fiveHours": "٥ ساعات",
+    "outsideDubai": "السفر خارج دبي:",
+    "bookOnline": "احجز عبر الإنترنت",
+    "quickWhatsapp": "واتساب",
+    "whatsappMessage": "مرحباً، أود حجز {model} مع سائق."
   },
   "listing": {
     "filters": "التصفية",
@@ -153,7 +167,11 @@
     "newest": "الأحدث",
     "apply": "عرض التجارب",
     "empty": "لا شيء يطابق هذه التصفية. وسعوا السعر أو أزيلوا المدينة.",
-    "results": "{count} تجارب"
+    "results": "{count} تجارب",
+    "allCars": "كل السيارات",
+    "carResults": "{count} سيارات",
+    "ownCarTitle": "لديك سيارة بالفعل؟",
+    "ownCarBody": "استأجر أحد سائقينا المرخّصين بالساعة لسيارتك الخاصة."
   },
   "product": {
     "overview": "نظرة عامة",

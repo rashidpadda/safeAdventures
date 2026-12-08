@@ -21,13 +21,13 @@ Promo: `WELCOME10` — 10% off when the cart is at least AED 200.00. Valid throu
 
 Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on the Golden Hour shared seat are 15% higher (adult AED 286.35, child AED 200.10). Today’s 15:00 safari is closed once you are inside the 3-hour cutoff, so pick a date at least two days ahead.
 
-| Product                     | Where                  | What to expect                                                                                                                                     |
-| --------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Golden Hour dune safari     | Desert safaris, Dubai  | Shared seat AED 249.00 adult / AED 174.00 child. Private vehicle AED 899.00 once, minimum 2 guests. Slot 15:00. Free cancel until 24 hours before. |
-| Red dune buggy session      | Desert safaris         | Adult only, 16+, one driver, AED 349.00. Children are refused.                                                                                     |
-| Private majlis camp         | Desert safaris         | One vehicle AED 1,499.00, minimum 2 guests.                                                                                                        |
-| Executive sedan with driver | Rent a car with driver | 5 hours AED 350.00, 10 hours AED 600.00, for the car (1–4 passengers). Extra hour AED 70.00, outside Dubai AED 150.00.                             |
-| Driver for your own car     | Rent a car with driver | On request. 3 hours AED 180.00. After payment the order is paid, not confirmed. Free cancel until 24 hours before.                                 |
+| Product                                                        | Where                  | What to expect                                                                                                                                     |
+| -------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Golden Hour dune safari                                        | Desert safaris, Dubai  | Shared seat AED 249.00 adult / AED 174.00 child. Private vehicle AED 899.00 once, minimum 2 guests. Slot 15:00. Free cancel until 24 hours before. |
+| Red dune buggy session                                         | Desert safaris         | Adult only, 16+, one driver, AED 349.00. Children are refused.                                                                                     |
+| Private majlis camp                                            | Desert safaris         | One vehicle AED 1,499.00, minimum 2 guests.                                                                                                        |
+| Lexus ES 300h with driver (slug `executive-sedan-with-driver`) | Rent a car with driver | 5 hours AED 350.00, 10 hours AED 600.00, for the car (1–4 passengers). Extra hour AED 70.00, outside Dubai AED 100.00.                             |
+| Driver for your own car                                        | Rent a car with driver | On request. 3 hours AED 180.00. After payment the order is paid, not confirmed. Free cancel until 24 hours before.                                 |
 
 ## 1. Catalog
 
@@ -37,7 +37,7 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 2. Accept the cookie notice.
 3. Check the hero **Choose your service** panel, the desert safari grid, the photo gallery, the chauffeur fleet, and the **Driver for your own car** panel.
 
-**Expected:** Title mentions safeAdventures. Only two services are offered: Desert safaris and Rent a car with driver. Golden Hour dune safari shows **From AED 249.00**. Executive sedan with driver shows **From, 5 hours AED 350.00** with 4 seats and 3 bags. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
+**Expected:** Title mentions safeAdventures. Only two services are offered: Desert safaris and Rent a car with driver. Golden Hour dune safari shows **From AED 249.00**. The Lexus ES 300h car card shows AED 600.00 / 10 hours, AED 350.00 / 5 hours, 4 seats, 3 bags and Travel outside Dubai +AED 100.00. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
 
 ### TC-02 Home, Arabic
 
@@ -111,9 +111,10 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 
 ### TC-10a Car with driver packages
 
-1. Open **Rent a car with driver**, then **Executive sedan with driver**.
-2. Check the booking box shows **Package**, **Pickup time**, and **Passengers** (no child or infant fields).
-3. Pick **5 hours**, a date two days ahead, 10:00, 3 passengers. Then switch to **10 hours**. Then tick **Extra hour**.
+1. Open **Rent a car with driver**. Check the class chips: **Luxury sedan** shows only the Mercedes-Benz S-Class and BMW 7 Series, and **All cars** shows 8 cars plus **Driver for your own car** below them. Check **WhatsApp** on a card opens WhatsApp with the car's name in the message.
+2. Open **Lexus ES 300h** with **Book online**.
+3. Check the booking box shows **Package**, **Pickup time**, and **Passengers** (no child or infant fields).
+4. Pick **5 hours**, a date two days ahead, 10:00, 3 passengers. Then switch to **10 hours**. Then tick **Extra hour**.
 
 **Expected:** Totals are AED 350.00, then AED 600.00, then AED 670.00. The price does not change with the number of passengers. 5 passengers are refused (4 seats).
 

@@ -133,6 +133,9 @@ export class Product {
     className: { en: string; ar: string };
     seats: number;
     luggage: number;
+    fiveHoursMinor: number;
+    tenHoursMinor: number;
+    outsideDubaiMinor: number;
   } | null;
   @Prop({ required: true })
   order: number;

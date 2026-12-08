@@ -38,13 +38,15 @@ export function Hero({
     <section className="relative isolate overflow-hidden bg-brand-700 text-white">
       <div className="absolute inset-0 -z-10">
         <ExperiencePhoto
-          kind="dune-bashing"
+          kind="downtown-burj"
           title=""
           sizes="100vw"
           priority
-          className="opacity-70"
+          className="object-[50%_35%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-700 via-brand-700/80 to-brand-700/30 rtl:bg-gradient-to-l" />
+        <div className="absolute inset-0 bg-brand-700/15" />
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-700/90 via-brand-700/60 via-40% to-transparent to-75% rtl:bg-gradient-to-l" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-brand-700/90 to-transparent" />
       </div>
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
         <div>
