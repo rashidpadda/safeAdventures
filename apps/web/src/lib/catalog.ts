@@ -9,6 +9,7 @@ import {
   seedPosts,
   seedProducts,
   type CardVehicle,
+  type SafariCardInfo,
   type SeedProduct,
 } from '@safeadventures/shared';
 
@@ -34,13 +35,14 @@ export interface Card {
   freeCancellation: boolean;
   featuredGroup?: SeedProduct['featuredGroup'];
   vehicle?: CardVehicle | null;
+  safari?: SafariCardInfo | null;
   kinds: string[];
 }
 
 export type Detail = Card &
   Omit<
     SeedProduct,
-    'variants' | 'addons' | 'categorySlug' | 'citySlug' | 'order' | 'type' | 'vehicle'
+    'variants' | 'addons' | 'categorySlug' | 'citySlug' | 'order' | 'type' | 'vehicle' | 'safari'
   > & {
     variants: {
       id: string;
@@ -88,6 +90,7 @@ function cardFromSeed(product: SeedProduct): Card {
     freeCancellation: product.cancellation.kind === 'free_until_hours',
     featuredGroup: product.featuredGroup,
     vehicle: cardVehicle(product.vehicle, product.variants, product.addons),
+    safari: product.safari ?? null,
     kinds: [...new Set(product.variants.map((variant) => variant.kind))],
   };
 }

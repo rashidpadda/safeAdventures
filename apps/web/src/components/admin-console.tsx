@@ -3,14 +3,22 @@
 import {
   formatMoney,
   HOME_SECTIONS,
+  REVIEW_PLATFORMS,
+  SOCIAL_NETWORKS,
   type HomeSection,
+  type ReviewPlatform,
   type SiteSettings,
+  type SocialNetwork,
 } from '@safeadventures/shared';
 import { Copy, ImageUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminView } from './account-panels';
 import { ExperiencePhoto, PHOTOS } from './experience-photo';
 import { Button } from './ui/button';
+import { api, field, LocalizedInput, resizeToDataUrl, Status } from './admin-kit';
+import { HomeContentTab } from './admin-home-content';
+import { JournalTab } from './admin-journal';
+import { WebsiteTextTab } from './admin-text';
 
 type L = { en: string; ar: string };
 
@@ -71,24 +79,35 @@ const TABS = [
   ['bookings', 'Bookings'],
   ['products', 'Products and prices'],
   ['services', 'Services'],
+  ['home', 'Home page content'],
+  ['text', 'Website text'],
+  ['journal', 'Journal'],
   ['site', 'Site and sections'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
 const SECTION_LABELS: Record<HomeSection, string> = {
-  stats: 'Trust figures under the hero',
-  welcome: 'Service chooser when the site opens',
-  desert: 'Desert safaris',
-  gallery: 'Desert photo gallery',
-  fleet: 'Car fleet',
-  driver: 'Driver for your own car',
-  places: 'Where we drive you (landmarks)',
-  airport: 'Airport transfers',
-  why: 'Why book with us',
-  how: 'How it works',
+  intro: 'Intro and why ride with us',
+  adventures: 'Choose your thrill (all adventures)',
+  packages: 'Safari packages',
+  timeline: 'Hour-by-hour timeline',
+  showcase: 'Video reel',
+  gallery: 'Photo gallery',
+  safety: 'Safety and trust',
+  testimonials: 'Review platform links',
   faq: 'Questions',
-  cta: 'Book or WhatsApp banner',
-  newsletter: 'Newsletter sign-up',
+  cta: 'Booking banner and quick form',
+};
+const REVIEW_LABELS: Record<ReviewPlatform, string> = {
+  google: 'Google reviews page',
+  tripadvisor: 'Tripadvisor page',
+  getyourguide: 'GetYourGuide page',
+};
+const SOCIAL_LABELS: Record<SocialNetwork, string> = {
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
 };
 const PAX_LABELS: Record<string, string> = {
   adult: 'Adult',
@@ -102,8 +121,6 @@ const BADGE_LABELS: Record<string, string> = {
   free_cancellation: 'Free cancellation',
 };
 
-const field = 'h-10 w-full rounded-xl border border-sand-300 bg-white px-3 text-sm';
-const area = 'min-h-20 w-full rounded-xl border border-sand-300 bg-white px-3 py-2 text-sm';
 const aed = (minor: number) => (minor / 100).toFixed(2);
 const toMinor = (value: string) => Math.round(Number(value || 0) * 100);
 const lines = (list: L[], lang: 'en' | 'ar') => list.map((item) => item[lang]).join('\n');
@@ -114,32 +131,6 @@ function fromLines(en: string, ar: string): L[] {
     en: (left[index] ?? '').trim(),
     ar: (right[index] ?? '').trim(),
   })).filter((item) => item.en || item.ar);
-}
-
-async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(`/v1${path}`, {
-    method,
-    credentials: 'include',
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = Array.isArray(data.message) ? data.message.join(', ') : data.message;
-    throw new Error(message || `Request failed (${response.status})`);
-  }
-  return data as T;
-}
-
-/** Shrink a photo in the browser before upload: long edge 1600 px, JPEG. */
-async function resizeToDataUrl(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/jpeg', 0.82);
 }
 
 export function AdminConsole() {
@@ -164,7 +155,7 @@ export function AdminConsole() {
             aria-selected={tab === key}
             onClick={() => setTab(key)}
             className={`rounded-full border px-4 py-2 text-sm font-medium ${
-              tab === key ? 'border-gold bg-gold text-ink' : 'border-sand-300 bg-white'
+              tab === key ? 'border-gold bg-gold text-jet' : 'border-sand-300 bg-surface'
             }`}
           >
             {label}
@@ -178,58 +169,12 @@ export function AdminConsole() {
         {tab === 'bookings' ? <AdminView /> : null}
         {tab === 'products' ? <ProductsTab /> : null}
         {tab === 'services' ? <ServicesTab /> : null}
+        {tab === 'home' ? <HomeContentTab /> : null}
+        {tab === 'text' ? <WebsiteTextTab /> : null}
+        {tab === 'journal' ? <JournalTab /> : null}
         {tab === 'site' ? <SiteTab /> : null}
       </div>
     </div>
-  );
-}
-
-function Status({ message }: { message: { ok: boolean; text: string } | null }) {
-  if (!message) return null;
-  return (
-    <p role="status" className={`text-sm ${message.ok ? 'text-success' : 'text-danger'}`}>
-      {message.text}
-    </p>
-  );
-}
-
-function LocalizedInput({
-  label,
-  value,
-  onChange,
-  multiline = false,
-  placeholder,
-}: {
-  label: string;
-  value: L;
-  onChange: (value: L) => void;
-  multiline?: boolean;
-  placeholder?: string;
-}) {
-  const Input = multiline ? 'textarea' : 'input';
-  return (
-    <fieldset className="grid gap-2 md:grid-cols-2">
-      <legend className="mb-1 text-sm font-semibold">{label}</legend>
-      <label className="text-xs text-ink-muted">
-        English
-        <Input
-          className={multiline ? area : field}
-          value={value.en}
-          placeholder={placeholder}
-          onChange={(event) => onChange({ ...value, en: event.target.value })}
-        />
-      </label>
-      <label className="text-xs text-ink-muted">
-        Arabic
-        <Input
-          dir="rtl"
-          className={multiline ? area : field}
-          value={value.ar}
-          placeholder={placeholder}
-          onChange={(event) => onChange({ ...value, ar: event.target.value })}
-        />
-      </label>
-    </fieldset>
   );
 }
 
@@ -322,7 +267,7 @@ function ProductsTab() {
       <div className="mt-3">
         <Status message={message} />
       </div>
-      <ul className="mt-4 divide-y divide-sand-300 rounded-3xl border border-sand-300 bg-white">
+      <ul className="mt-4 divide-y divide-sand-300 rounded-3xl border border-sand-300 bg-surface">
         {shown.map((row) => (
           <li key={row.id} className="flex flex-wrap items-center gap-4 p-3">
             <span className="relative block h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-700">
@@ -461,7 +406,7 @@ function ProductEditor({
     }
   }
 
-  const card = 'space-y-4 rounded-3xl border border-sand-300 bg-white p-5';
+  const card = 'space-y-4 rounded-3xl border border-sand-300 bg-surface p-5';
   return (
     <section aria-labelledby="editor-heading" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -894,7 +839,7 @@ function ServicesTab() {
       </p>
       <Status message={message} />
       {rows.map((row, index) => (
-        <div key={row._id} className="space-y-4 rounded-3xl border border-sand-300 bg-white p-5">
+        <div key={row._id} className="space-y-4 rounded-3xl border border-sand-300 bg-surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-2xl">{row.name.en}</h2>
             <label className="flex items-center gap-2 text-sm font-semibold">
@@ -960,7 +905,7 @@ function SiteTab() {
     }
   }
 
-  const card = 'space-y-4 rounded-3xl border border-sand-300 bg-white p-5';
+  const card = 'space-y-4 rounded-3xl border border-sand-300 bg-surface p-5';
   return (
     <section aria-labelledby="site-heading" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1040,7 +985,6 @@ function SiteTab() {
         <p className="text-sm text-ink-muted">Leave a field empty to use the built-in wording.</p>
         {(
           [
-            ['kicker', 'Small line above the title'],
             ['title', 'Title'],
             ['body', 'Text under the title'],
           ] as const
@@ -1053,6 +997,52 @@ function SiteTab() {
             onChange={(v) => setSettings({ ...settings, hero: { ...settings.hero, [key]: v } })}
           />
         ))}
+      </div>
+
+      <div className={card}>
+        <h2 className="font-display text-2xl">Review and social links</h2>
+        <p className="text-sm text-ink-muted">
+          Full https:// links. Review links show on the home page reviews section; leave one empty
+          to show “Link coming soon”. Social links appear in the footer when set.
+        </p>
+        <div className="grid gap-3 md:grid-cols-3">
+          {REVIEW_PLATFORMS.map((key) => (
+            <label key={key} className="text-sm font-semibold">
+              {REVIEW_LABELS[key]}
+              <input
+                type="url"
+                className={field}
+                placeholder="https://"
+                value={settings.reviewLinks[key]}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    reviewLinks: { ...settings.reviewLinks, [key]: e.target.value },
+                  })
+                }
+              />
+            </label>
+          ))}
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {SOCIAL_NETWORKS.map((key) => (
+            <label key={key} className="text-sm font-semibold">
+              {SOCIAL_LABELS[key]}
+              <input
+                type="url"
+                className={field}
+                placeholder="https://"
+                value={settings.social[key]}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    social: { ...settings.social, [key]: e.target.value },
+                  })
+                }
+              />
+            </label>
+          ))}
+        </div>
       </div>
 
       <div className={card}>

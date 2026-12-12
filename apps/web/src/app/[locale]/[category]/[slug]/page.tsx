@@ -59,11 +59,16 @@ export default async function ProductPage({
       price: `${Math.trunc(product.fromPriceMinor / 100)}.${String(Math.abs(product.fromPriceMinor) % 100).padStart(2, '0')}`,
       availability: 'https://schema.org/InStock',
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: product.ratingAvg,
-      reviewCount: product.ratingCount,
-    },
+    // Only rated products carry a rating; an empty one is invalid structured data.
+    ...(product.ratingCount > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: product.ratingAvg,
+            reviewCount: product.ratingCount,
+          },
+        }
+      : {}),
   };
   return (
     <>

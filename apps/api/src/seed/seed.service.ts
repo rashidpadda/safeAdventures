@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcryptjs';
 import {
   productFromPrice,
+  RETIRED_CATEGORY_SLUGS,
   seedCategories,
   seedCities,
   seedPosts,
@@ -19,6 +20,7 @@ import {
   Inventory,
   Product,
   Promo,
+  SiteSetting,
   User,
   Variant,
 } from '../schemas';
@@ -43,6 +45,7 @@ export class SeedService implements OnApplicationBootstrap {
     @InjectModel(Inventory.name) private readonly inventory: Model<Inventory>,
     @InjectModel(BlogPost.name) private readonly posts: Model<BlogPost>,
     @InjectModel(Promo.name) private readonly promos: Model<Promo>,
+    @InjectModel(SiteSetting.name) private readonly settings: Model<SiteSetting>,
   ) {}
 
   async onApplicationBootstrap() {
@@ -83,6 +86,8 @@ export class SeedService implements OnApplicationBootstrap {
       categoryIds.set(category.slug, String(doc._id));
     }
     await this.moveToAllEmirates(cityIds);
+    await this.addSafariCards();
+    await this.retireCarServices();
     // Add catalog items that are new in code. Existing ones, and ones an admin deleted, are left alone.
     let added = 0;
     for (const product of seedProducts) {
@@ -159,6 +164,40 @@ export class SeedService implements OnApplicationBootstrap {
     }
     if (moved.modifiedCount)
       this.logger.log(`Moved ${moved.modifiedCount} services to all emirates`);
+  }
+
+  /**
+   * The site now sells desert adventures only. Switch the car-with-driver and airport services off
+   * once, so an admin who switches one back on later keeps that choice. Nothing is deleted except
+   * the seeded blog post about chauffeur packages, and only if no one has edited its title.
+   */
+  private async retireCarServices() {
+    const marker = 'migration:retire-car-services';
+    if (await this.settings.exists({ key: marker })) return;
+    const off = await this.categories.updateMany(
+      { slug: { $in: RETIRED_CATEGORY_SLUGS } },
+      { $set: { enabled: false } },
+    );
+    await this.posts.deleteOne({
+      slug: 'five-or-ten-hours-with-a-driver',
+      'title.en': 'Five or ten hours with a driver?',
+    });
+    await this.settings.create({ key: marker, data: { at: new Date().toISOString() } });
+    if (off.modifiedCount) this.logger.log(`Switched off ${off.modifiedCount} car services`);
+  }
+
+  /** Desert products seeded before cards had sections and chips get them from code. Admin edits stay. */
+  private async addSafariCards() {
+    let updated = 0;
+    for (const product of seedProducts) {
+      if (!product.safari) continue;
+      const result = await this.products.updateOne(
+        { slug: product.slug, $or: [{ safari: null }, { safari: { $exists: false } }] },
+        { $set: { safari: product.safari } },
+      );
+      updated += result.modifiedCount;
+    }
+    if (updated) this.logger.log(`Added desert card details to ${updated} products`);
   }
 
   /** Make sure a variant has bookable slots for the coming days. Existing rows keep their bookings. */

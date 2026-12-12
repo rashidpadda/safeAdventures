@@ -138,6 +138,14 @@ export class Product {
     luggage: number;
     prices: { label: { en: string; ar: string }; variantSlug: string }[];
   } | null;
+  /** Desert products: page section, card label, price basis, and chips. */
+  @Prop({ type: Object, default: null })
+  safari?: {
+    section: string;
+    label?: { en: string; ar: string };
+    basis: { en: string; ar: string };
+    tags: { en: string; ar: string }[];
+  } | null;
   @Prop({ required: true })
   order: number;
   @Prop({ required: true })

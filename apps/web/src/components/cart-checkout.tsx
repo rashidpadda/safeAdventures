@@ -59,7 +59,7 @@ export function CartView() {
         <h1 className="font-display text-5xl">{t('title')}</h1>
         <ul className="mt-6 space-y-4">
           {cart.items.map((item) => (
-            <li key={item.id} className="rounded-3xl border border-sand-300 bg-white p-5">
+            <li key={item.id} className="rounded-3xl border border-sand-300 bg-surface p-5">
               {item.productSlug && item.categorySlug ? (
                 <Link
                   href={`/${item.categorySlug}/${item.productSlug}`}
@@ -79,7 +79,7 @@ export function CartView() {
                 <p className="mt-2">{formatMoney(item.quote.subtotalMinor, 'AED', locale)}</p>
               )}
               <button
-                className="mt-3 text-sm text-brand-500"
+                className="mt-3 text-sm text-gold"
                 onClick={async () => {
                   await fetch(`/v1/cart/items/${item.id}`, {
                     method: 'DELETE',
@@ -94,7 +94,7 @@ export function CartView() {
           ))}
         </ul>
       </div>
-      <aside className="h-fit rounded-3xl border border-sand-300 bg-white p-5">
+      <aside className="h-fit rounded-3xl border border-sand-300 bg-surface p-5">
         <form
           className="flex gap-2"
           onSubmit={async (event) => {
@@ -226,7 +226,7 @@ export function CheckoutForm() {
     <form className="mx-auto max-w-xl space-y-4 px-4 py-12" onSubmit={onSubmit}>
       <h1 className="font-display text-5xl">{t('title')}</h1>
       <p className="rounded-2xl bg-sand-100 p-4 text-sm text-ink-muted">{note}</p>
-      <fieldset className="space-y-3 rounded-3xl border border-sand-300 bg-white p-5">
+      <fieldset className="space-y-3 rounded-3xl border border-sand-300 bg-surface p-5">
         <legend className="font-semibold">{t('contact')}</legend>
         <input
           name="name"
@@ -248,7 +248,7 @@ export function CheckoutForm() {
           className="h-11 w-full rounded-2xl border border-sand-300 px-3"
         />
       </fieldset>
-      <fieldset className="space-y-3 rounded-3xl border border-sand-300 bg-white p-5">
+      <fieldset className="space-y-3 rounded-3xl border border-sand-300 bg-surface p-5">
         <legend className="font-semibold">{t('lead')}</legend>
         <input
           name="leadFirst"
@@ -281,7 +281,7 @@ export function CheckoutForm() {
         ))}
         <button
           type="button"
-          className="mt-2 text-sm text-brand-500"
+          className="mt-2 text-sm text-gold"
           onClick={() => setOthers((value) => value + 1)}
         >
           {t('addTraveller')}

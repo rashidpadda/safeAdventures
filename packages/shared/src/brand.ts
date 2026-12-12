@@ -1,18 +1,23 @@
-/** Canonical palette. Web CSS variables in apps/web/src/app/globals.css must match these hex values. */
+/** Canonical palette (jet black, charcoal, royal gold, champagne). The website uses the same values in apps/web/src/app/globals.css; emails and the PDF voucher keep a light page for mail apps. */
 export const brandHex = {
-  charcoal: '#1C1B19',
-  night: '#0F0E0D',
-  gold: '#C9A24D',
-  goldDark: '#7D5D1F',
-  champagne: '#E6CF9A',
-  goldTint: '#F4EAD3',
-  sand: '#F8F5EF',
-  dune: '#EFE8DA',
-  sandstone: '#E2D8C6',
-  ink: '#171614',
-  slate: '#5F5A51',
-  success: '#1E8A5E',
-  warning: '#D99A06',
-  danger: '#C43D3D',
+  charcoal: '#1A1A1A',
+  night: '#0A0A0A',
+  gold: '#D4AF37',
+  // Gold dark enough for text on white (AA).
+  goldDark: '#8A6D1A',
+  champagne: '#F3E5AB',
+  goldTint: '#FAF5E4',
+  sand: '#FAF8F2',
+  dune: '#F3EDDC',
+  sandstone: '#E6D9B0',
+  ink: '#0A0A0A',
+  slate: '#5C5648',
+  success: '#1E7A52',
+  warning: '#B97A06',
+  danger: '#B3261E',
   white: '#FFFFFF',
+  // Sunset orange: Book Now buttons and key calls to action only.
+  sunset: '#FF6B1A',
+  navy: '#0A0A0A',
+  ember: '#9C7A1E',
 } as const;

@@ -259,6 +259,7 @@ export class CatalogService {
       confirmationType: product.confirmationType,
       freeCancellation: product.freeCancellation,
       featuredGroup: product.featuredGroup,
+      safari: product.safari ?? null,
       vehicle: cardVehicle(
         product.vehicle,
         own,

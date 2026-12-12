@@ -1,4 +1,4 @@
-import { Inter, Noto_Sans_Arabic, Playfair_Display } from 'next/font/google';
+import { Anton, Bebas_Neue, Noto_Sans_Arabic, Poppins, Reem_Kufi } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -6,15 +6,22 @@ import { routing } from '@/i18n/routing';
 import { apiGet, sampleCategories } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
 import { CookieBanner } from '@/components/cookie-banner';
+import { FloatingWhatsApp, Preloader } from '@/components/landing/effects';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SiteSettingsProvider } from '@/components/site-settings';
 import { getSiteSettings, pick } from '@/lib/site';
 import '../globals.css';
 
-const display = Playfair_Display({ subsets: ['latin'], variable: '--font-display' });
-const body = Inter({ subsets: ['latin'], variable: '--font-body' });
+const display = Anton({ subsets: ['latin'], weight: '400', variable: '--font-display' });
+const poster = Bebas_Neue({ subsets: ['latin'], weight: '400', variable: '--font-poster' });
+const body = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-body',
+});
 const arabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic' });
+const kufi = Reem_Kufi({ subsets: ['arabic', 'latin'], variable: '--font-kufi' });
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -53,7 +60,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className={`${display.variable} ${body.variable} ${arabic.variable}`}
+      className={`${display.variable} ${poster.variable} ${body.variable} ${arabic.variable} ${kufi.variable}`}
     >
       <body>
         <NextIntlClientProvider messages={messages}>
@@ -65,6 +72,9 @@ export default async function LocaleLayout({
             <main id="content">{children}</main>
             <SiteFooter categories={navCategories} currency={currency} />
             <CookieBanner />
+            <FloatingWhatsApp />
+            <Preloader />
+            <div aria-hidden className="film-grain" />
           </SiteSettingsProvider>
         </NextIntlClientProvider>
       </body>
@@ -81,7 +91,7 @@ async function Announcement({
 }) {
   const t = await getTranslations();
   return (
-    <p className="bg-sand-100 px-4 py-2 text-center text-sm text-ink">
+    <p className="bg-dusk px-4 py-2 text-center text-xs tracking-wide text-desert-gold">
       {pick(text, locale, t('announcement'))}
     </p>
   );

@@ -1,9 +1,9 @@
 {
   "meta": {
-    "title": "safeAdventures | Desert safaris, chauffeur cars and airport transfers in the UAE",
-    "description": "Book desert safaris, chauffeur-driven cars and airport transfers across the UAE: Dubai, Abu Dhabi, Sharjah and every emirate. Fixed prices in AED, licensed drivers and guides, free cancellation up to 24 hours before."
+    "title": "safeAdventures | Desert safaris and adventures in Dubai",
+    "description": "Dune bashing, quad bikes, dune buggies, camel rides, hot air balloons, overnight camps and every other desert adventure in Dubai. Live prices in AED, hotel pickup, free cancellation up to 24 hours before."
   },
-  "announcement": "Desert safaris, cars with a driver and airport transfers across all seven emirates. Fixed prices, free cancellation up to 24 hours before.",
+  "announcement": "Dune bashing, buggies, camels, balloons and desert camps. Hotel pickup in Dubai, free cancellation up to 24 hours before.",
   "skip": "Skip to content",
   "nav": {
     "experiences": "Services",
@@ -28,110 +28,7 @@
     "contact": "Contact"
   },
   "groups": {
-    "desert": "Desert safaris",
-    "chauffeur": "Rent a car with driver"
-  },
-  "hero": {
-    "kicker": "UAE · Desert, chauffeur & airport",
-    "title": "The desert at sunset. A driver whenever you need one.",
-    "body": "Book a desert safari with a safety briefing, or a chauffeur-driven car by the package. Fixed prices in AED, confirmed online.",
-    "trustLicensed": "Licensed guides and drivers",
-    "trustPrice": "Fixed prices, no meter",
-    "trustSupport": "24/7 WhatsApp support",
-    "choose": "Choose your service",
-    "safariTitle": "Desert safari",
-    "safariBody": "Evening dunes, camps, buggies, camels.",
-    "carTitle": "Car with driver",
-    "carBody": "Sedans, SUVs, vans, or a driver for your car.",
-    "from": "From",
-    "explore": "Explore",
-    "airportTitle": "Airport transfer",
-    "airportBody": "Pick-up or drop-off at any UAE airport, flight tracked."
-  },
-  "home": {
-    "stat1Value": "Licensed",
-    "stat1": "Guides and drivers",
-    "stat2Value": "24/7",
-    "stat2": "WhatsApp support",
-    "stat3Value": "Fixed",
-    "stat3": "Prices in AED",
-    "stat4Value": "24 h",
-    "stat4": "Free cancellation",
-    "desertKicker": "Desert safaris",
-    "desert": "Choose your desert experience",
-    "desertLead": "Evening and morning safaris, a private majlis camp, buggies, and camel treks. Every departure starts with a safety briefing.",
-    "desertCta": "All desert safaris",
-    "galleryBalloon": "Sunrise over the sand",
-    "galleryDunes": "Golden dunes",
-    "galleryCamel": "Camel treks",
-    "galleryCamp": "Camp under the stars",
-    "fleetKicker": "Rent a car with driver",
-    "fleet": "Choose your chauffeur car",
-    "fleetLead": "5 or 10 hour packages with a uniformed, licensed driver, in any emirate. Fuel and road tolls within the pickup emirate are included.",
-    "fleetCta": "All cars",
-    "driverKicker": "Already have a car?",
-    "driverTitle": "A driver for your own car",
-    "driverBody": "Keep your car and hire one of our licensed drivers by the hour, for school runs, meetings, or a night out.",
-    "driverCta": "Book a driver",
-    "whyKicker": "Why safeAdventures",
-    "whyTitle": "Booked properly, run safely",
-    "whyLead": "The same standards for a desert evening and a day with a driver.",
-    "why1": "Vetted people",
-    "why1Body": "Guides and drivers are UAE-licensed and background-checked.",
-    "why2": "Safety first",
-    "why2Body": "A briefing before every safari, and insured, serviced vehicles.",
-    "why3": "Fixed prices",
-    "why3Body": "The price you see is the price you pay, VAT included.",
-    "why4": "Airport ready",
-    "why4Body": "Flight tracking and 60 minutes of free waiting at every UAE airport.",
-    "why5": "Pay your way",
-    "why5Body": "Pay online by card. Cash is accepted for extras on the day.",
-    "why6": "Instant vouchers",
-    "why6Body": "A QR voucher by email the moment your booking is confirmed.",
-    "howKicker": "How it works",
-    "howTitle": "Four steps to your booking",
-    "step1": "Choose a service",
-    "step1Body": "A desert safari or a car with driver.",
-    "step2": "Pick date and time",
-    "step2Body": "See live availability and the exact price.",
-    "step3": "Pay securely",
-    "step3Body": "Card payment in AED. No hidden fees.",
-    "step4": "Enjoy the day",
-    "step4Body": "Voucher by email, driver or guide details before pickup.",
-    "faqKicker": "Questions",
-    "faqTitle": "Before you book",
-    "faq1": "Is hotel pickup included on desert safaris?",
-    "faq1Answer": "Shared safaris include hotel pickup in central Dubai when selected; pickups from other emirates can be arranged. The camel trek meets at the departure point shown on the booking.",
-    "faq2": "What is the difference between 5 and 10 hour car packages?",
-    "faq2Answer": "Five hours suits an airport run and a meeting; ten hours covers a full day or a trip to Abu Dhabi. Extra hours are charged at a fixed hourly rate.",
-    "faq3": "Can the driver take me to another emirate?",
-    "faq3Answer": "Yes. We drive in all seven emirates. Add the intercity option when you book, and tell us the destination at checkout.",
-    "faq4": "How does cancellation work?",
-    "faq4Answer": "Most bookings are free to cancel up to 24 hours before the start. Each page shows its own rule.",
-    "faq5": "Do you have child seats?",
-    "faq5Answer": "Yes, free on request for cars with a driver. Add a note at checkout with the child’s age.",
-    "ctaTitle": "Need a car or a desert evening today?",
-    "ctaBody": "Book online in a few minutes, or message us on WhatsApp and we will reply right away.",
-    "ctaBook": "Book a car with driver",
-    "ctaWhatsapp": "Message on WhatsApp",
-    "newsletter": "Offers and new departures",
-    "newsletterLead": "A short email when we add a safari or a car, or run an offer. No weekly blast.",
-    "placesKicker": "Around the city",
-    "placesTitle": "Where we drive you",
-    "placesLead": "Book a car for the day and see the UAE's landmarks at your own pace, with a driver who knows every shortcut.",
-    "placeDowntown": "Burj Khalifa and Downtown",
-    "placeMuseum": "Museum of the Future",
-    "placeFrame": "Dubai Frame",
-    "placeMarina": "Dubai Marina",
-    "airportKicker": "Airport transfers",
-    "airportTitle": "Pick-up and drop-off at DXB, DWC, Abu Dhabi and Sharjah airports",
-    "airportLead": "Land and walk straight to your driver. We track your flight, wait in arrivals with your name on a sign, and take you to your door at a fixed price.",
-    "airportTrack": "Flight tracking, delays cost nothing",
-    "airportMeet": "Meet and greet in arrivals",
-    "airportWait": "60 minutes free waiting",
-    "airportFixed": "Fixed price, tolls and parking included",
-    "airportCta": "Book an airport transfer",
-    "airportFrom": "One way from"
+    "desert": "Desert safaris"
   },
   "card": {
     "from": "From",
@@ -145,14 +42,7 @@
     "seats": "{count} seats",
     "bags": "{count} bags",
     "fromPackage": "From, 5 hours",
-    "representative": "Representative image",
-    "tenHours": "10 hours",
-    "fiveHours": "5 hours",
-    "outsideDubai": "Trip to another emirate:",
-    "bookOnline": "Book online",
-    "quickWhatsapp": "WhatsApp",
-    "whatsappMessage": "Hello, I'd like to book the {model} with a driver.",
-    "whatsappAirport": "Hello, I'd like to book an airport transfer in the {model}."
+    "includes": "Included"
   },
   "listing": {
     "filters": "Filters",
@@ -179,10 +69,60 @@
     "apply": "Show experiences",
     "empty": "Nothing matches those filters. Widen the price or clear the city.",
     "results": "{count} experiences",
-    "allCars": "All cars",
-    "carResults": "{count} cars",
-    "ownCarTitle": "Already have a car?",
-    "ownCarBody": "Hire one of our licensed drivers by the hour for your own car."
+    "jump": "Trip types",
+    "more": "More experiences",
+    "sections": {
+      "evening": {
+        "title": "Evening safaris",
+        "heading": "Choose your evening desert safari",
+        "intro": "Dune drive, sunset, and dinner at camp. Pick the level of comfort you want."
+      },
+      "morning": {
+        "title": "Morning and sunrise",
+        "heading": "Choose your morning in the dunes",
+        "intro": "Cooler hours, empty dunes, and back in time for lunch."
+      },
+      "buggy": {
+        "title": "Dune buggies",
+        "heading": "Choose your dune buggy experience",
+        "intro": "Drive your own buggy behind a guide, from a 1000cc two-seater to a 3000cc V6."
+      },
+      "quad": {
+        "title": "Quad bikes",
+        "heading": "Choose your quad bike ride",
+        "intro": "Automatic quads with a guide, for riders aged 16 and over."
+      },
+      "overnight": {
+        "title": "Overnight camps",
+        "heading": "Choose your night in the desert",
+        "intro": "Dinner under the stars, a night at camp, and breakfast at sunrise."
+      },
+      "private": {
+        "title": "Private and VIP",
+        "heading": "Choose your private desert evening",
+        "intro": "Your own vehicle, your own host, or your own camp."
+      },
+      "camel": {
+        "title": "Camels and falcons",
+        "heading": "Choose your camel or falconry experience",
+        "intro": "Slow, traditional ways to meet the desert."
+      },
+      "balloon": {
+        "title": "Hot air balloon",
+        "heading": "Fly over the dunes at sunrise",
+        "intro": "About an hour in the air, then breakfast on the ground."
+      },
+      "dinner": {
+        "title": "Dinner only",
+        "heading": "Choose a desert dinner without the dune drive",
+        "intro": "Camel ride, BBQ dinner, and shows, with no bumpy drive. Good for all ages."
+      },
+      "trips": {
+        "title": "Beyond Dubai",
+        "heading": "Choose a desert or mountain day trip",
+        "intro": "Hatta mountains, Fossil Rock in Sharjah, and the Liwa dunes in Abu Dhabi."
+      }
+    }
   },
   "product": {
     "overview": "Overview",
@@ -276,7 +216,7 @@
     "last": "Last name",
     "others": "Other travellers (optional)",
     "addTraveller": "Add a traveller",
-    "pickup": "Pickup address, hotel, or flight number",
+    "pickup": "Pickup address or hotel",
     "requests": "Special requests",
     "pay": "Continue to secure payment",
     "timer": "We are holding this departure until {time}.",
@@ -353,8 +293,8 @@
     "nature": "Nature",
     "innovation": "Innovation",
     "partners": "Travel agent partners",
-    "safetyBody": "Every safari names a lead, counts guests before each movement, and carries a first-aid kit. Buggy drivers are 16 or older. Chauffeurs are UAE-licensed and drive insured, serviced vehicles. We would rather cancel than guess.",
-    "cultureBody": "Guides pause for prayer time and say where the group should wait. Camel handlers lead every animal on foot, and drivers know the city as well as the desert.",
+    "safetyBody": "Every safari names a lead, counts guests before each movement, and carries a first-aid kit. Buggy and quad drivers are briefed and checked before they set off, and our 4x4 drivers know the dunes. We would rather cancel than guess.",
+    "cultureBody": "Guides pause for prayer time and say where the group should wait. Camel handlers lead every animal on foot, and our drivers and hosts share the desert’s Bedouin traditions along the way.",
     "natureBody": "Desert drives stay on a marked corridor and leave no litter. If the wind closes the dunes, the safari is moved or refunded.",
     "innovationBody": "The useful kind: a server that reprices the cart, a 15-minute hold so two families cannot buy the last seats or car, and a voucher with a QR code instead of a screenshot.",
     "partnersBody": "Licensed travel agencies and hotels can apply from the trade page. Every application is reviewed by our team, and approved partners receive net rates and monthly invoices."
@@ -391,11 +331,11 @@
     "privacyBody": "We store your name, email, phone, and booking details to run the departure and send the voucher. You can delete your account from the account page. Orders remain so we can honour an already issued voucher. We do not store card numbers.",
     "cookiesBody": "A currency cookie remembers the display currency. A guest cookie keeps your cart. A consent cookie remembers this choice. Sign-in uses httpOnly cookies that JavaScript on the page cannot read.",
     "cancellationBody": "Each experience states its own window. If the page says free cancellation until a number of hours before the start, you can cancel in that window for a full refund of what you paid. After the window, or if the experience is non-refundable, the booking stays in place. On-request dates that the operator refuses are refunded in full.",
-    "guidelinesBody": "For desert safaris, wear closed shoes and light layers, and bring personal medicine in its original pack. For cars with a driver, have your pickup address, phone number, and flight number ready, and tell us about child seats when you book."
+    "guidelinesBody": "Wear closed shoes and light layers, and bring personal medicine in its original pack. Have your pickup address and phone number ready, and tell us about children, allergies, or mobility needs when you book."
   },
   "footer": {
-    "blurb": "Desert safaris, cars with a driver and airport transfers across the UAE, booked online at fixed prices.",
-    "adventures": "Our services",
+    "blurb": "Every desert adventure in Dubai, from sunrise balloons to starlit camps, booked online at live prices.",
+    "adventures": "Desert adventures",
     "about": "About",
     "legal": "Legal",
     "contact": "Contact",
@@ -425,28 +365,508 @@
   "topbar": {
     "support": "24/7 support on WhatsApp",
     "fixed": "Fixed prices in AED, no surprises",
-    "airport": "Free 60 minute airport waiting"
+    "airport": "Free hotel pickup in Dubai"
   },
-  "welcome": {
-    "kicker": "safeAdventures · UAE",
-    "title": "What are you",
-    "titleAccent": "looking for?",
-    "lead": "Choose one and we'll show you the right options.",
-    "safariKicker": "Evenings and mornings",
-    "safariTitle": "Desert safari",
-    "safariBody": "Dune drives, camps with dinner, buggies, and camel treks, with a safety briefing.",
-    "carKicker": "We bring the car",
-    "carTitle": "Car with driver",
-    "carBody": "Sedan, SUV, van, or bus with a professional driver, in any emirate.",
-    "airportKicker": "Flight tracked",
-    "airportTitle": "Airport transfer",
-    "airportBody": "Meet and greet at DXB, DWC, Abu Dhabi, and Sharjah airports.",
-    "driverKicker": "You have the car",
-    "driverTitle": "Hire a driver",
-    "driverBody": "A licensed driver for your own car, for a few hours or a full day.",
-    "from": "From",
-    "continue": "Continue",
-    "skip": "Skip, just browse the website",
-    "close": "Close"
+  "landing": {
+    "preloader": "Preparing Your Adventure...",
+    "hero": {
+      "title": "CONQUER THE DUNES",
+      "subtitle": "Dubai’s Wildest Desert Adventures, From Sunrise to Starlight",
+      "book": "Book Your Adventure",
+      "trailer": "Watch the Trailer",
+      "scroll": "Scroll to explore",
+      "videoLabel": "Desert adventure trailer",
+      "close": "Close video",
+      "stats": {
+        "adventurers": "Happy Adventurers",
+        "activities": "Desert Activities",
+        "rating": "Rating",
+        "years": "Years Experience"
+      }
+    },
+    "intro": {
+      "kicker": "Why ride with us",
+      "title": "WHERE THE CITY ENDS, THE ADVENTURE BEGINS",
+      "body": "Just 45 minutes from the Dubai skyline lies a sea of red-gold dunes. Our expert guides, safety-certified vehicles and authentic Bedouin camps turn the Arabian desert into the most unforgettable day of your trip.",
+      "cards": {
+        "pickup": {
+          "title": "Free Hotel Pickup & Drop-off",
+          "body": "Door-to-dune in a luxury 4x4"
+        },
+        "drivers": {
+          "title": "Certified Expert Drivers",
+          "body": "Years of dune experience, safety first"
+        },
+        "camp": {
+          "title": "Authentic Bedouin Camp",
+          "body": "Real Arabian hospitality under the stars"
+        },
+        "groups": {
+          "title": "Small Groups & Private Tours",
+          "body": "Your adventure, your pace"
+        }
+      }
+    },
+    "adventures": {
+      "kicker": "All desert adventures",
+      "title": "CHOOSE YOUR THRILL",
+      "subtitle": "Every adventure the desert has to offer, in one place",
+      "tabs": {
+        "all": "All",
+        "extreme": "Extreme",
+        "classic": "Classic",
+        "cultural": "Cultural",
+        "sky": "Sky",
+        "night": "Night",
+        "family": "Family"
+      },
+      "filterLabel": "Filter adventures",
+      "thrill": "Thrill level {level} of 5",
+      "relaxed": "Relaxed",
+      "from": "From",
+      "included": "Included in the {name}",
+      "request": "Price on request",
+      "book": "Book",
+      "ask": "Ask on WhatsApp",
+      "askMessage": "Hello, I’d like to ask about {name}.",
+      "count": "{count} adventures",
+      "items": {
+        "duneBashing": {
+          "name": "Dune Bashing (4x4 Land Cruiser)",
+          "desc": "Roller-coaster rides over towering red dunes with expert drivers. Hold on tight!",
+          "duration": "45 min"
+        },
+        "quad": {
+          "name": "Quad Biking (ATV)",
+          "desc": "Take the handlebars and race across open sand on a powerful quad bike.",
+          "duration": "30–60 min"
+        },
+        "buggy": {
+          "name": "Dune Buggy (1000cc)",
+          "desc": "Drive your own off-road beast through the biggest dunes in Dubai.",
+          "duration": "30–120 min"
+        },
+        "motocross": {
+          "name": "Desert Motocross / Dirt Bike",
+          "desc": "For experienced riders who want raw speed and big jumps.",
+          "duration": "1–2 hrs"
+        },
+        "sandboarding": {
+          "name": "Sandboarding",
+          "desc": "Surf down golden slopes, like snowboarding but warmer.",
+          "duration": "30 min"
+        },
+        "sandSkiing": {
+          "name": "Sand Skiing",
+          "desc": "Glide down the dunes on skis, a rare desert thrill.",
+          "duration": "30 min"
+        },
+        "fatBike": {
+          "name": "Fat Tire Desert Biking",
+          "desc": "Pedal across the dunes on wide-tire mountain bikes.",
+          "duration": "1 hr"
+        },
+        "camel": {
+          "name": "Camel Riding / Camel Trekking",
+          "desc": "Ride the ship of the desert at sunset, the way Bedouins have for centuries.",
+          "duration": "15 min–2 hrs"
+        },
+        "horse": {
+          "name": "Arabian Horse Riding",
+          "desc": "Gallop across the sands on a purebred Arabian horse.",
+          "duration": "1 hr"
+        },
+        "sunsetPhoto": {
+          "name": "Sunset Photography Stop",
+          "desc": "Capture golden-hour magic from the highest dune.",
+          "duration": "20 min"
+        },
+        "wildlife": {
+          "name": "Desert Wildlife Drive",
+          "desc": "Spot Arabian oryx, gazelles and desert foxes in the conservation reserve.",
+          "duration": "1–2 hrs"
+        },
+        "balloon": {
+          "name": "Hot Air Balloon Ride",
+          "desc": "Float 4,000 ft above the dunes at sunrise with falcons flying alongside.",
+          "duration": "1 hr flight"
+        },
+        "paramotor": {
+          "name": "Paramotor / Powered Paragliding",
+          "desc": "Soar over endless dunes like a desert eagle.",
+          "duration": "20 min"
+        },
+        "skydiving": {
+          "name": "Desert Skydiving",
+          "desc": "The ultimate freefall over the Arabian sands.",
+          "duration": ""
+        },
+        "helicopter": {
+          "name": "Helicopter Desert Tour",
+          "desc": "A bird’s-eye view of the dunes and the Dubai skyline.",
+          "duration": ""
+        },
+        "falconry": {
+          "name": "Falconry Show",
+          "desc": "Watch trained falcons dive and hunt, the UAE’s proudest heritage.",
+          "duration": ""
+        },
+        "henna": {
+          "name": "Henna Painting",
+          "desc": "Traditional Arabic henna art by local artists.",
+          "duration": ""
+        },
+        "costume": {
+          "name": "Arabic Costume Photo",
+          "desc": "Dress in traditional Emirati attire for unforgettable photos.",
+          "duration": ""
+        },
+        "coffee": {
+          "name": "Arabic Coffee & Dates Welcome",
+          "desc": "Gahwa and fresh dates, Bedouin-style.",
+          "duration": ""
+        },
+        "shisha": {
+          "name": "Shisha Lounge",
+          "desc": "Relax on Arabic cushions with flavored shisha.",
+          "duration": ""
+        },
+        "bbq": {
+          "name": "BBQ Buffet Dinner",
+          "desc": "Live grills, Arabic mezze, fresh breads and desserts under lantern light. Veg and non-veg.",
+          "duration": ""
+        },
+        "tanoura": {
+          "name": "Tanoura Dance Show",
+          "desc": "Hypnotic spinning skirts lit with glowing colors.",
+          "duration": ""
+        },
+        "bellyDance": {
+          "name": "Belly Dance Performance",
+          "desc": "Traditional Arabian dance by the campfire.",
+          "duration": ""
+        },
+        "fireShow": {
+          "name": "Fire Show",
+          "desc": "Fire breathers and spinners lighting up the desert night.",
+          "duration": ""
+        },
+        "stargazing": {
+          "name": "Stargazing with Telescope",
+          "desc": "Zero city lights, millions of stars, with a guided astronomy session.",
+          "duration": ""
+        },
+        "overnight": {
+          "name": "Overnight Desert Camping",
+          "desc": "Sleep in a Bedouin tent or luxury glamping dome under the Milky Way. Wake up to a desert sunrise.",
+          "duration": ""
+        },
+        "yoga": {
+          "name": "Desert Yoga & Meditation",
+          "desc": "Sunrise yoga on the silent dunes.",
+          "duration": ""
+        },
+        "campfire": {
+          "name": "Campfire & Storytelling",
+          "desc": "Bedouin legends told around the fire.",
+          "duration": ""
+        }
+      }
+    },
+    "packages": {
+      "kicker": "Safari packages",
+      "title": "PICK YOUR PERFECT SAFARI",
+      "subtitle": "Live prices, free cancellation up to 24 hours before on most packages.",
+      "popular": "MOST POPULAR",
+      "from": "From",
+      "bring": "What to bring",
+      "bringItems": {
+        "0": "Closed shoes and light clothes",
+        "1": "Sunglasses and a scarf for the sand",
+        "2": "A warm layer from November to March",
+        "3": "Passport or Emirates ID",
+        "4": "Personal medicine in its original pack"
+      },
+      "book": "Book Now",
+      "details": "Details",
+      "items": {
+        "morning": {
+          "name": "Morning Safari",
+          "pickup": "Pickup 8 AM",
+          "duration": "4 hrs",
+          "includes": {
+            "0": "Dune bashing",
+            "1": "Sandboarding",
+            "2": "Camel ride",
+            "3": "Quad bike (optional)"
+          }
+        },
+        "evening": {
+          "name": "Evening Safari",
+          "pickup": "Pickup 3 PM",
+          "duration": "6 hrs",
+          "includes": {
+            "0": "Dune bashing",
+            "1": "Sunset photos",
+            "2": "Camel ride",
+            "3": "Sandboarding",
+            "4": "BBQ dinner",
+            "5": "Tanoura",
+            "6": "Belly dance",
+            "7": "Fire show",
+            "8": "Henna",
+            "9": "Shisha"
+          }
+        },
+        "overnight": {
+          "name": "Overnight Safari",
+          "pickup": "Pickup 3 PM",
+          "duration": "18 hrs",
+          "includes": {
+            "0": "Everything in Evening",
+            "1": "Bedouin tent stay",
+            "2": "Stargazing",
+            "3": "Sunrise",
+            "4": "Breakfast"
+          }
+        },
+        "vip": {
+          "name": "VIP Private Safari",
+          "pickup": "Pickup at your time",
+          "duration": "6–7 hrs",
+          "includes": {
+            "0": "Private Land Cruiser",
+            "1": "VIP majlis seating",
+            "2": "À la carte dinner",
+            "3": "Private photographer"
+          }
+        },
+        "balloon": {
+          "name": "Hot Air Balloon + Safari Combo",
+          "pickup": "Pickup 4:30 AM",
+          "duration": "6 hrs",
+          "includes": {
+            "0": "Sunrise balloon flight",
+            "1": "Falconry",
+            "2": "Gourmet breakfast",
+            "3": "Vintage Land Rover drive"
+          }
+        },
+        "extreme": {
+          "name": "Extreme Adrenaline Pack",
+          "pickup": "Pickup 2 PM",
+          "duration": "6 hrs",
+          "includes": {
+            "0": "Dune buggy",
+            "1": "Quad bike",
+            "2": "Sandboarding",
+            "3": "Dune bashing"
+          }
+        }
+      }
+    },
+    "timeline": {
+      "kicker": "A day in the desert",
+      "title": "YOUR ADVENTURE, HOUR BY HOUR",
+      "steps": {
+        "0": {
+          "time": "3:00 PM",
+          "title": "Hotel pickup in a luxury 4x4"
+        },
+        "1": {
+          "time": "4:00 PM",
+          "title": "Tyre deflation stop & quad biking"
+        },
+        "2": {
+          "time": "4:30 PM",
+          "title": "Dune bashing thrill ride"
+        },
+        "3": {
+          "time": "5:30 PM",
+          "title": "Sunset photography & sandboarding"
+        },
+        "4": {
+          "time": "6:15 PM",
+          "title": "Arrive at Bedouin camp, Arabic coffee & dates"
+        },
+        "5": {
+          "time": "6:30 PM",
+          "title": "Camel ride, henna, costume photos"
+        },
+        "6": {
+          "time": "7:30 PM",
+          "title": "BBQ dinner buffet"
+        },
+        "7": {
+          "time": "8:00 PM",
+          "title": "Tanoura, belly dance & fire show"
+        },
+        "8": {
+          "time": "9:00 PM",
+          "title": "Stargazing"
+        },
+        "9": {
+          "time": "9:30 PM",
+          "title": "Drop-off at hotel"
+        }
+      }
+    },
+    "showcase": {
+      "title": "FEEL THE RUSH",
+      "tagline": "Not just a tour. A story you’ll tell forever.",
+      "play": "Play the full reel",
+      "close": "Close video",
+      "chips": {
+        "0": "Dune bashing",
+        "1": "Quad bikes",
+        "2": "Camels",
+        "3": "Camp nights",
+        "4": "Starry skies"
+      }
+    },
+    "gallery": {
+      "kicker": "Gallery",
+      "title": "MOMENTS FROM THE DUNES",
+      "tabs": {
+        "all": "All",
+        "adventure": "Adventure",
+        "camp": "Camp",
+        "sunset": "Sunset",
+        "night": "Night",
+        "guests": "Guests"
+      },
+      "grid": "Grid",
+      "carousel": "3D carousel",
+      "view": "Gallery view",
+      "guestsEmpty": "Guest photos are on their way. Tag us after your trip and we’ll share our favourites here, with your permission.",
+      "open": "Open photo: {name}",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "close": "Close",
+      "counter": "{index} of {total}",
+      "alt": {
+        "dune-bashing": "4x4 climbing a red dune",
+        "camel-caravan": "Camel caravan at sunset",
+        "desert-camp": "Desert camp lit at night",
+        "quad-bike": "Quad bikes on the sand",
+        "stargazing": "Milky Way over a tent",
+        "sunrise-dunes": "Sun over the dunes",
+        "fire-show": "Fire performer at night",
+        "dune-buggy": "Dune buggy in the desert",
+        "glamping": "Glamping domes in the desert",
+        "balloon": "Hot air balloons over the desert",
+        "lantern-camp": "Lanterns leading to a desert tent",
+        "sandboarding": "Sandboarding down a dune",
+        "desert-campfire": "Campfire under desert rocks",
+        "dune-convoy": "4x4 convoy crossing the dunes",
+        "desert-dinner": "Lantern-lit camp path",
+        "desert-footprints": "Footprints in the sand at golden hour"
+      }
+    },
+    "safety": {
+      "kicker": "Safety and trust",
+      "title": "ADVENTURE WITH CONFIDENCE",
+      "items": {
+        "licensed": "Licensed by Dubai Tourism (DTCM)",
+        "rollCage": "Roll-cage Equipped Vehicles",
+        "firstAid": "First Aid on Every Tour",
+        "insured": "Fully Insured",
+        "guides": "Trained Desert Guides",
+        "support": "24/7 Support"
+      },
+      "note": "Dune bashing is not recommended for pregnant women, children under 3, or guests with back or heart conditions. Ask us for gentler options."
+    },
+    "testimonials": {
+      "kicker": "Reviews",
+      "title": "STORIES FROM OUR ADVENTURERS",
+      "lead": "We only show reviews from real guests, linked to where they were written.",
+      "placeholderTitle": "Real reviews coming soon",
+      "placeholderBody": "Once guests review us on these platforms, their stories will appear here.",
+      "reviewOn": "Read our reviews on {platform}",
+      "notLinked": "Link coming soon",
+      "platforms": {
+        "google": "Google",
+        "tripadvisor": "Tripadvisor",
+        "getyourguide": "GetYourGuide"
+      }
+    },
+    "faq": {
+      "kicker": "Questions",
+      "title": "GOOD TO KNOW",
+      "items": {
+        "0": {
+          "q": "What should I wear?",
+          "a": "Light, breathable clothes, closed shoes, sunglasses and a scarf to keep the sand out. From November to March, bring a warm layer: the desert cools quickly after sunset."
+        },
+        "1": {
+          "q": "Is hotel pickup included?",
+          "a": "Yes, on most adventures. We collect you from hotels and homes across Dubai in a 4x4 and bring you back at the end. Each adventure page shows exactly what is included."
+        },
+        "2": {
+          "q": "Is dune bashing safe for kids?",
+          "a": "Children aged 3 and over can join. Tell us when you book and your driver will take a gentler route, or skip the dune drive and ride the flat track to camp. Dune bashing is not recommended for children under 3."
+        },
+        "3": {
+          "q": "Is vegetarian food available?",
+          "a": "Yes. The BBQ buffet always includes vegetarian dishes, and we can arrange vegan or allergy-friendly meals if you tell us when you book."
+        },
+        "4": {
+          "q": "What’s the best time of year?",
+          "a": "October to April is the most pleasant, with warm days and cool evenings. We run all year, with morning and evening timings that avoid the midday heat in summer."
+        },
+        "5": {
+          "q": "Can I book a private safari?",
+          "a": "Yes. Most safaris can be booked with a private 4x4 for your group, and the VIP and private camp options give you your own space for the evening."
+        },
+        "6": {
+          "q": "What is the cancellation policy?",
+          "a": "Free cancellation up to 24 hours before the start time on most adventures. The exact policy is shown on each adventure before you pay."
+        },
+        "7": {
+          "q": "Are alcohol and shisha available at the camp?",
+          "a": "Shisha is available in the camp lounge. Alcohol is not served at our camps."
+        }
+      }
+    },
+    "cta": {
+      "title": "THE DUNES ARE CALLING. WILL YOU ANSWER?",
+      "book": "Book Now",
+      "whatsapp": "WhatsApp Us",
+      "formTitle": "Quick booking",
+      "formLead": "Send us your plan on WhatsApp and we’ll confirm availability, or continue to book online.",
+      "package": "Package",
+      "date": "Date",
+      "adults": "Adults",
+      "children": "Children",
+      "pickup": "Pickup location",
+      "pickupPlaceholder": "Hotel or area in Dubai",
+      "name": "Name",
+      "phone": "Phone / WhatsApp",
+      "send": "Send on WhatsApp",
+      "online": "Book online instead",
+      "required": "Please fill in this field.",
+      "phoneInvalid": "Enter a phone number with the country code.",
+      "dateInvalid": "Choose today or a later date.",
+      "message": "Hello, I’d like to book the {package}.\nDate: {date}\nAdults: {adults}, children: {children}\nPickup: {pickup}\nName: {name}\nPhone: {phone}",
+      "sent": "WhatsApp opened in a new tab. Press send there and we’ll reply shortly."
+    },
+    "footer": {
+      "tagline": "Born in the Dunes. Built for Adventure.",
+      "quick": "Quick links",
+      "adventures": "All adventures",
+      "packages": "Packages",
+      "contact": "Contact",
+      "social": "Follow us",
+      "payments": "We accept",
+      "card": "Debit and credit cards",
+      "cash": "Cash on the day",
+      "allSafaris": "Browse every safari"
+    },
+    "nav": {
+      "adventures": "Adventures",
+      "packages": "Packages",
+      "gallery": "Gallery",
+      "whatsappFloat": "Chat with us on WhatsApp"
+    }
   }
 }

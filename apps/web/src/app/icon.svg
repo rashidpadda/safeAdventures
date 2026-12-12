@@ -1,15 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
-    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e6cf9a"/>
-      <stop offset="1" stop-color="#c9a24d"/>
-    </linearGradient>
+    <radialGradient id="sky" cx="50%" cy="62%" r="65%"><stop offset="0" stop-color="#3a2f12"/><stop offset="0.6" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0a0a0a"/></radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e5ab"/><stop offset="0.45" stop-color="#e9cf7a"/><stop offset="0.8" stop-color="#d4af37"/><stop offset="1" stop-color="#9c7a1e"/></linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e5ab"/><stop offset="0.5" stop-color="#e9cf7a"/><stop offset="1" stop-color="#d4af37"/></linearGradient>
+    <clipPath id="sunclip"><circle cx="32" cy="34" r="15"/></clipPath>
+    <clipPath id="disc"><circle cx="32" cy="32" r="28"/></clipPath>
   </defs>
-  <g clip-path="url(#tile)">
-    <rect width="64" height="64" fill="#171614"/>
-    <circle cx="32" cy="29" r="11" fill="url(#sun)"/>
-    <path d="M0 44C13 35 25 34 37 40c8 4 16 4 27-2v26H0z" fill="#7d5d1f"/>
-    <path d="M0 53c15-8 29-7 41-1 8 4 15 3 23-1v13H0z" fill="#c9a24d"/>
+  <circle cx="32" cy="32" r="31" fill="#0a0a0a"/>
+  <g clip-path="url(#disc)">
+    <rect width="64" height="64" fill="url(#sky)"/>
+    <circle cx="32" cy="34" r="15" fill="url(#sun)"/>
+    <g clip-path="url(#sunclip)"><rect x="10" y="33" width="44" height="1.6" fill="#1c1c1c"/>
+    <rect x="10" y="37" width="44" height="2" fill="#1c1c1c"/>
+    <rect x="10" y="41.4" width="44" height="2.6" fill="#1c1c1c"/></g>
+    <path d="M0 47 C10 42 18 41 26 44 C34 47 44 43 64 38 V64 H0Z" fill="#5c4813"/>
+    <path d="M0 64 V53 C9 50 17 46 25 42 C29 46 35 50 42 52 C50 54 57 53 64 51 V64Z" fill="#f3e5ab"/>
+    <path d="M25 42 C29 46 35 50 42 52 C50 54 57 53 64 51 V64 H36 C33 57 29 49 25 42Z" fill="#b8962e"/>
   </g>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="url(#ring)" stroke-width="2.2"/>
+  <path d="M47 13 l1 2.6 2.6 1 -2.6 1 -1 2.6 -1 -2.6 -2.6 -1 2.6 -1z" fill="#ffe6a8"/>
 </svg>

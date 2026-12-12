@@ -6,10 +6,10 @@ import {
   Heart,
   Menu,
   MessageCircle,
-  Plane,
   Search,
   ShoppingBag,
   Tag,
+  Truck,
   User,
   X,
 } from 'lucide-react';
@@ -35,6 +35,12 @@ export function SiteHeader({
 }) {
   const t = useTranslations('nav');
   const skip = useTranslations()('skip');
+  const landing = useTranslations('landing.nav');
+  const anchors = [
+    { href: '/#adventures', label: landing('adventures') },
+    { href: '/#packages', label: landing('packages') },
+    { href: '/#gallery', label: landing('gallery') },
+  ];
   const top = useTranslations('topbar');
   const locale = useLocale();
   const pathname = usePathname();
@@ -87,10 +93,10 @@ export function SiteHeader({
   const whatsapp = whatsappHref(useSiteSettings());
 
   return (
-    <header className="sticky top-0 z-40 bg-brand-700 text-white shadow-[0_1px_0_rgba(255,255,255,0.06)]">
+    <header className="sticky top-0 z-40 border-b border-desert-gold/20 bg-dusk/85 text-white backdrop-blur-xl">
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-full focus:bg-white focus:px-3 focus:py-2 focus:text-ink"
+        className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-full focus:bg-surface focus:px-3 focus:py-2 focus:text-ink"
       >
         {skip}
       </a>
@@ -105,7 +111,7 @@ export function SiteHeader({
             {top('fixed')}
           </li>
           <li className="inline-flex items-center gap-1.5">
-            <Plane className="h-3.5 w-3.5 text-accent" aria-hidden />
+            <Truck className="h-3.5 w-3.5 text-accent" aria-hidden />
             {top('airport')}
           </li>
         </ul>
@@ -126,9 +132,18 @@ export function SiteHeader({
               {text(category.name, locale)}
             </Link>
           ))}
+          {anchors.map((anchor) => (
+            <Link
+              key={anchor.href}
+              href={anchor.href}
+              className="whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10"
+            >
+              {anchor.label}
+            </Link>
+          ))}
           <Link
             href="/why-us/safety"
-            className="whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10"
+            className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm hover:bg-white/10 min-[1500px]:inline"
           >
             {t('why')}
           </Link>
@@ -158,10 +173,10 @@ export function SiteHeader({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('search')}
-            className="h-9 w-36 rounded-full border border-white/15 min-[1700px]:w-48 bg-white/10 ps-9 pe-3 text-sm text-white placeholder:text-white/50 focus:bg-white focus:text-ink focus:outline-none"
+            className="h-9 w-36 rounded-full border border-white/15 min-[1700px]:w-48 bg-white/10 ps-9 pe-3 text-sm text-white placeholder:text-white/50 focus:bg-surface focus:text-ink focus:outline-none"
           />
           {hits.length > 0 ? (
-            <ul className="absolute end-0 z-50 mt-2 w-72 rounded-2xl border border-sand-300 bg-white p-2 text-ink shadow-card">
+            <ul className="absolute end-0 z-50 mt-2 w-72 rounded-2xl border border-sand-300 bg-surface p-2 text-ink shadow-card">
               {hits.map((hit) => (
                 <li key={hit.slug}>
                   <Link
@@ -223,7 +238,7 @@ export function SiteHeader({
             <User className="h-4 w-4" aria-hidden />
           </Link>
           <a
-            className="ms-1 hidden h-9 items-center gap-1.5 rounded-full bg-cta px-3 text-sm font-semibold text-ink hover:bg-cta-hover sm:inline-flex xl:max-[1699px]:w-9 xl:max-[1699px]:justify-center xl:max-[1699px]:px-0"
+            className="ms-1 hidden h-9 items-center gap-1.5 rounded-full bg-cta px-3 text-sm font-semibold text-jet hover:bg-cta-hover sm:inline-flex xl:max-[1699px]:w-9 xl:max-[1699px]:justify-center xl:max-[1699px]:px-0"
             href={whatsapp}
             aria-label={t('whatsapp')}
           >
@@ -236,7 +251,7 @@ export function SiteHeader({
         </div>
       </div>
       {open ? (
-        <div className="fixed inset-0 z-50 bg-brand-700 p-6 xl:hidden">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-dusk p-6 xl:hidden">
           <button className="mb-6" aria-label={t('close')} onClick={() => setOpen(false)}>
             <X />
           </button>
@@ -244,6 +259,11 @@ export function SiteHeader({
             {categories.map((category) => (
               <Link key={category.slug} href={`/${category.slug}`} onClick={() => setOpen(false)}>
                 {text(category.name, locale)}
+              </Link>
+            ))}
+            {anchors.map((anchor) => (
+              <Link key={anchor.href} href={anchor.href} onClick={() => setOpen(false)}>
+                {anchor.label}
               </Link>
             ))}
             <Link href="/why-us/safety" onClick={() => setOpen(false)}>

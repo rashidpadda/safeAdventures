@@ -23,12 +23,16 @@ export function ProductCard({
   const vehicle = product.vehicle;
   const chauffeur = product.type === 'chauffeur';
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-sand-300 bg-white shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
+    <article className="gold-hover group flex h-full flex-col overflow-hidden rounded-3xl border border-sand-300 bg-surface shadow-card transition hover:-translate-y-0.5 hover:border-gold hover:shadow-glow">
       <Link href={href} className="relative block aspect-[16/10] overflow-hidden bg-brand-700">
         <ExperiencePhoto
           kind={product.imageKey}
           title={text(product.title, locale)}
           className="transition duration-500 group-hover:scale-105"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-jet/45 via-transparent to-jet/15"
         />
         <div className="absolute inset-x-0 top-0 flex flex-wrap gap-2 p-3">
           {product.badges
@@ -75,12 +79,14 @@ export function ProductCard({
             <MapPin className="h-4 w-4 text-gold-dark" aria-hidden />
             {text(product.cityName, locale)}
           </li>
-          <li className="inline-flex items-center gap-1.5">
-            <Star className="h-4 w-4 fill-gold text-gold" aria-hidden />
-            {product.ratingAvg.toFixed(1)}
-            <span className="sr-only">, </span>
-            <span>({t('reviews', { count: product.ratingCount })})</span>
-          </li>
+          {product.ratingCount > 0 ? (
+            <li className="inline-flex items-center gap-1.5">
+              <Star className="h-4 w-4 fill-gold text-gold" aria-hidden />
+              {product.ratingAvg.toFixed(1)}
+              <span className="sr-only">, </span>
+              <span>({t('reviews', { count: product.ratingCount })})</span>
+            </li>
+          ) : null}
           {product.confirmationType === 'instant' ? (
             <li className="inline-flex items-center gap-1.5">
               <Zap className="h-4 w-4 text-gold-dark" aria-hidden />

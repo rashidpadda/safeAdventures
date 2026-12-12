@@ -1,6 +1,6 @@
 /**
  * Live site without card payments: "reserve now, pay on the day". Covers TC-39.
- * Also TC-40: the UAE-wide fleet.
+ * Also TC-40: the site sells desert adventures only.
  */
 import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
@@ -21,13 +21,13 @@ describe('Pay on the day', () => {
   it('TC-39 checkout confirms at once, marks payment due, and cancelling refunds nothing', async () => {
     expect((await client().get('/checkout/options')).body).toEqual({ provider: 'pay_on_arrival' });
 
-    const product = (await client().get('/catalog/products/airport-transfer-executive-sedan')).body;
+    const product = (await client().get('/catalog/products/buggy-1000cc-two-seat')).body;
     const browser = client();
     const item = {
       productId: product.id,
       variantId: product.variants[0].id,
       date: nextWeekday(4),
-      slot: '10:00',
+      slot: '08:00',
       pax: { adult: 2, child: 0, infant: 0 },
       addons: [],
     };
@@ -59,24 +59,15 @@ describe('Pay on the day', () => {
     expect(cancelled.body).toEqual({ status: 'cancelled', refundMinor: 0 });
   });
 
-  it('TC-40 cars and airport transfers cover all emirates, including the new SUVs', async () => {
-    const cars = (await client().get('/catalog/products?category=car-with-driver&pageSize=50')).body
-      .items as { slug: string; cityName: { en: string }; vehicle?: { model: { en: string } } }[];
-    const models = cars.map((car) => car.vehicle?.model.en);
-    expect(models).toEqual(
-      expect.arrayContaining([
-        'Nissan Patrol',
-        'Toyota Land Cruiser',
-        'Range Rover Vogue',
-        'Toyota Camry',
-        'Rolls-Royce Ghost',
-      ]),
-    );
-    expect(new Set(cars.map((car) => car.cityName.en))).toEqual(new Set(['All emirates']));
-    const airport = (await client().get('/catalog/products/airport-transfer-luxury-suv')).body;
-    expect(airport.cityName.en).toBe('All emirates');
-    expect(airport.addons.map((addon: { name: { en: string } }) => addon.name.en)).toContain(
-      'Intercity trip to another emirate',
-    );
+  it('TC-40 the site sells desert adventures only', async () => {
+    const categories = (await client().get('/catalog/categories')).body as { slug: string }[];
+    expect(categories.map((row) => row.slug)).toEqual(['desert-safaris']);
+    const all = (await client().get('/catalog/products?pageSize=60')).body.items as {
+      categorySlug: string;
+    }[];
+    expect(all.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(all.map((row) => row.categorySlug))).toEqual(new Set(['desert-safaris']));
+    expect((await client().get('/catalog/products/executive-sedan-with-driver')).status).toBe(404);
+    expect((await client().get('/catalog/products?featured=chauffeur')).status).toBe(400);
   });
 });

@@ -2,6 +2,9 @@
  * End-to-end API tests. Each block maps to a case in docs/TEST_CASES.md (TC-xx).
  * Boots the real AppModule on in-memory MongoDB with the seeded catalog and the dev payment adapter.
  */
+import { getModelToken } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
+import { Product as ProductDoc } from '../schemas';
 import {
   ADMIN,
   Client,
@@ -48,7 +51,8 @@ function selection(
 
 const safari = (pax: Parameters<typeof selection>[2], extra?: Parameters<typeof selection>[3]) =>
   selection('golden-hour-dune-safari', 'shared', pax, extra);
-const driverOnly = () => selection('driver-for-your-car', '3h', { adult: 1 }, { slot: '08:00' });
+/** The camel trek is switched to on-request confirmation in beforeAll. */
+const onRequest = () => selection('sunset-camel-trek', 'shared', { adult: 1 }, { slot: '16:00' });
 
 /** Guest books and pays one item through the dev adapter. */
 async function book(
@@ -86,10 +90,15 @@ async function login(email: string, password: string) {
 
 beforeAll(async () => {
   t = await startApp();
+  const productModel = t.app.get<Model<ProductDoc>>(getModelToken(ProductDoc.name));
+  await productModel.updateOne(
+    { slug: 'sunset-camel-trek' },
+    { $set: { confirmationType: 'on_request' } },
+  );
   for (const slug of [
     'golden-hour-dune-safari',
     'red-dune-buggy-session',
-    'driver-for-your-car',
+    'sunset-camel-trek',
     'private-majlis-camp',
   ]) {
     const res = await client().get(`/catalog/products/${slug}`);
@@ -158,11 +167,24 @@ describe('Catalog', () => {
       (await client().get(`/catalog/products?category=desert-safaris&${query}`)).body.items.map(
         (row: { slug: string }) => row.slug,
       );
-    const sharjah = await client().get('/catalog/products?category=desert-safaris&city=sharjah');
-    expect(sharjah.body.total).toBe(0);
+    expect(await slugs('city=sharjah')).toEqual(['fossil-rock-4x4-trip']);
     expect(await slugs('city=dubai')).toContain('golden-hour-dune-safari');
     expect(await slugs('maxPrice=20000')).not.toContain('golden-hour-dune-safari');
     expect(await slugs('kind=private')).toContain('golden-hour-dune-safari');
+  });
+
+  it('TC-04 desert cards carry their section, price basis and chips', async () => {
+    const res = await client().get('/catalog/products?category=desert-safaris&pageSize=60');
+    expect(res.body.total).toBeGreaterThanOrEqual(30);
+    const buggy = res.body.items.find(
+      (row: { slug: string }) => row.slug === 'buggy-1000cc-two-seat',
+    );
+    expect(buggy.safari).toMatchObject({
+      section: 'buggy',
+      basis: { en: 'Per buggy · 2 guests' },
+    });
+    expect(buggy.safari.tags.length).toBeGreaterThan(1);
+    for (const row of res.body.items) expect(row.safari?.section).toBeTruthy();
   });
 
   it('TC-04 rejects an invalid sort or page size', async () => {
@@ -406,9 +428,9 @@ const shared: {
   email?: string;
   orderId?: string;
   total?: number;
-  driverId?: string;
-  driverRef?: string;
-  driverEmail?: string;
+  onRequestId?: string;
+  onRequestRef?: string;
+  onRequestEmail?: string;
   customerEmail?: string;
 } = {};
 
@@ -556,20 +578,20 @@ describe('Guest checkout', () => {
 
   it('TC-16 on-request product is paid, not confirmed, and WELCOME10 does not apply under AED 200', async () => {
     const browser = client();
-    const email = `driver.${Date.now()}@example.com`;
-    const { start, paid } = await book(browser, driverOnly(), email, 'WELCOME10');
+    const email = `camel.${Date.now()}@example.com`;
+    const { start, paid } = await book(browser, onRequest(), email, 'WELCOME10');
     expect(start.totals).toMatchObject({
-      subtotalMinor: 18000,
+      subtotalMinor: 15900,
       discountMinor: 0,
-      totalMinor: 18000,
+      totalMinor: 15900,
     });
     expect(paid.status).toBe('paid');
     const mail = t.mail.sent.find((row) => row.reference === start.reference)!;
     expect(mail.heading).toBe('Payment received. Awaiting confirmation.');
     Object.assign(shared, {
-      driverId: start.orderId,
-      driverRef: start.reference,
-      driverEmail: email,
+      onRequestId: start.orderId,
+      onRequestRef: start.reference,
+      onRequestEmail: email,
     });
   });
 
@@ -894,12 +916,12 @@ describe('Customer cancel (TC-24)', () => {
     expect(res.body).toEqual({ status: 'refunded', refundMinor: 22410 });
   });
 
-  it('refunds the on-request driver order in full while still awaiting confirmation', async () => {
-    const email = shared.driverEmail!;
-    const res = await client().post(`/orders/${shared.driverId}/cancel`, { email });
-    expect(res.body).toEqual({ status: 'refunded', refundMinor: 18000 });
+  it('refunds the on-request order in full while still awaiting confirmation', async () => {
+    const email = shared.onRequestEmail!;
+    const res = await client().post(`/orders/${shared.onRequestId}/cancel`, { email });
+    expect(res.body).toEqual({ status: 'refunded', refundMinor: 15900 });
     const lookup = await client().get(
-      `/orders/lookup?email=${email}&reference=${shared.driverRef}`,
+      `/orders/lookup?email=${email}&reference=${shared.onRequestRef}`,
     );
     expect(lookup.body.status).toBe('refunded');
   });

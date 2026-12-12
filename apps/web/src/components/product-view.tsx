@@ -65,9 +65,11 @@ export async function ProductView({
                 {card('hours', { hours: Math.max(1, Math.round(product.durationMinutes / 60)) })}
               </Chip>
             )}
-            <Chip icon={Star}>
-              {product.ratingAvg.toFixed(1)} ({card('reviews', { count: product.ratingCount })})
-            </Chip>
+            {product.ratingCount > 0 ? (
+              <Chip icon={Star}>
+                {product.ratingAvg.toFixed(1)} ({card('reviews', { count: product.ratingCount })})
+              </Chip>
+            ) : null}
             <Chip icon={Languages}>
               {product.languages.map((code) => code.toUpperCase()).join(' · ')}
             </Chip>
@@ -184,7 +186,7 @@ export async function ProductView({
               {product.faqs.map((faq) => (
                 <details
                   key={faq.q.en}
-                  className="mt-3 rounded-2xl border border-sand-300 bg-white p-4"
+                  className="mt-3 rounded-2xl border border-sand-300 bg-surface p-4"
                 >
                   <summary className="cursor-pointer font-semibold">{text(faq.q, locale)}</summary>
                   <p className="mt-2 text-ink-muted">{text(faq.a, locale)}</p>
@@ -210,7 +212,7 @@ export async function ProductView({
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-sand-300 bg-sand-50 p-3 md:hidden">
         <button
           form="booking-form"
-          className="h-12 w-full rounded-full bg-cta font-semibold text-ink"
+          className="h-12 w-full rounded-full bg-cta font-semibold text-jet"
           type="submit"
         >
           {book('add')}
@@ -222,7 +224,7 @@ export async function ProductView({
 
 function Chip({ icon: Icon, children }: { icon: typeof Users; children: React.ReactNode }) {
   return (
-    <li className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white px-3 py-1.5 text-ink">
+    <li className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-surface px-3 py-1.5 text-ink">
       <Icon className="h-4 w-4 text-gold-dark" aria-hidden />
       {children}
     </li>

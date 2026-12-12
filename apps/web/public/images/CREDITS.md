@@ -33,5 +33,50 @@ All photos are from Unsplash under the Unsplash License (free for commercial use
 | range-rover.jpg       | Maaz Khan                | https://unsplash.com/photos/bf202N_PZs8                                                                  |
 | camry.jpg             | Kevin Bonilla            | https://unsplash.com/photos/YPfnvLc3bbQ                                                                  |
 | rolls-royce.jpg       | Martin Katler            | https://unsplash.com/photos/YI-9-n4232c                                                                  |
+| quad-bike.jpg         | Nils                     | https://images.unsplash.com/photo-1627760444690-59f0a5fccee6                                             |
+| falconry.jpg          | Carrie Borden            | https://unsplash.com/photos/falcon-on-leather-falconry-glove-0bR3Gzolrs8                                 |
+| desert-dinner.jpg     | Rafael Peier             | https://unsplash.com/photos/stone-path-between-illuminated-desert-tents-7bRInFHJxF8                      |
+| lantern-camp.jpg      | Danai Tsoutreli          | https://images.unsplash.com/photo-1675782888858-26968285cbd7                                             |
+| sunrise-dunes.jpg     | Zetong Li                | https://unsplash.com/photos/the-sun-is-shining-over-the-sand-dunes-9G8K_nycv7s                           |
+| hatta.jpg             | Abed Ismail              | https://unsplash.com/photos/a-picture-of-a-mountain-with-the-word-hatta-on-it-B0epvDXqr_E                |
+| dune-convoy.jpg       | Abdul Haseeb M M         | https://images.unsplash.com/photo-1746571302826-01ea78eaaaf3                                             |
+| campfire.jpg          | Amirreza                 | https://unsplash.com/photos/a-group-of-people-sitting-around-a-campfire-at-night-Y3cihWw1aIo             |
+
+| dirt-bike.jpg | Valentina Schick | https://unsplash.com/photos/person-riding-dirt-bike-on-dunes-s7Yu0zRjkWI |
+| fat-bike.jpg | Bernd Dittrich | https://unsplash.com/photos/a-person-riding-a-bike-in-the-desert-ZnVVeGvRp9I |
+| horse-riding.jpg | 86 media | https://unsplash.com/photos/a-person-riding-a-horse-on-a-dirt-field-K8enPcZFTGE |
+| oryx.jpg | Pauline Bernfeld | https://unsplash.com/photos/an-arabian-oryx-grazing-in-a-dry-arid-landscape-Hk7kRdvH2Uc |
+| paramotor.jpg | Filippo Molinari | https://unsplash.com/photos/a-paraglider-soaring-through-a-clear-blue-sky-hlvd4wDFOH0 |
+| skydiving.jpg | Kamil Pietrzak | https://unsplash.com/photos/a-group-of-people-skydiving-GTwV1mnV1aA |
+| helicopter.jpg | Winston Tjia | https://unsplash.com/photos/a-helicopter-on-a-runway-5VmZXWf29iQ |
+| henna.jpg | Eddy Lee | https://unsplash.com/photos/a-woman-with-her-hands-painted-with-henna-hutwDZusaII |
+| arabic-costume.jpg | Artur Aldyrkhanov | https://unsplash.com/photos/man-in-white-tunic-standing-in-front-of-mansion-8tRnihUNcw8 |
+| coffee-dates.jpg | L Photography | https://unsplash.com/photos/dates-in-a-woven-basket-with-arabic-coffee-pot-URncnSvN6Kw |
+| shisha.jpg | REDPIXELFILMS | https://unsplash.com/photos/people-gathered-around-a-table-with-a-hookah-pipe-uc7EF8flteE |
+| bbq-grill.jpg | heino eisner | https://unsplash.com/photos/person-grilling-various-foods-on-a-barbecue-at-night-khQjg9Vw06g |
+| belly-dance.jpg | Jason Peter | https://unsplash.com/photos/female-belly-dancer-performing-L9tlXv983dQ |
+| fire-show.jpg | quentin touvard | https://unsplash.com/photos/a-person-twirls-flaming-torches-at-night-fknpKffNfws |
+| glamping.jpg | Tommaso Ubezio | https://unsplash.com/photos/luxury-desert-camp-with-tents-and-domes-among-red-mountains-LbQQAIA4roU |
+| desert-campfire.jpg | Alex Moliski | https://unsplash.com/photos/a-campfire-in-the-middle-of-a-desert-at-night-JvB7LC3591c |
+| camel-caravan.jpg | Abhijith Pn | https://unsplash.com/photos/camel-caravan-traversing-desert-dunes-at-sunset-V7IrIHMzBjc |
+| dune-cars.jpg | Joana Abreu | https://images.unsplash.com/photo-1753703986266-51475563b4b0 |
+| stargazing.jpg | naraa .in.ub | https://unsplash.com/photos/a-tent-in-the-middle-of-a-field-with-the-milky-in-the-background-jx4NjD2xhEQ |
+| dune-meditation.jpg | Paul Pastourmatzis | https://unsplash.com/photos/brown-sand-under-blue-sky-during-daytime-cce2Okx2nTY |
+| sand-slide.jpg | Jorge Otero | https://images.unsplash.com/photo-1715876068166-51cffcbb0405 |
 
 Photos show the type of experience or vehicle class. Replace them with your own photography when you have it.
+
+## Videos (apps/web/public/videos)
+
+Pexels License and Pixabay Content License, free for commercial use. Re-encoded to 720p, trimmed, no audio. trailer.mp4 is a cut of the clips below.
+
+| File                  | Creator          | Source                                                                               |
+| --------------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| hero-dune-bashing.mp4 | LolaMonty        | https://pixabay.com/videos/off-road-desert-uae-279507/                               |
+| aerial-dunes.mp4      | Walid Ahmad      | https://www.pexels.com/video/33418729/                                               |
+| quad-bikes.mp4        | Aamir Somewhere  | https://www.pexels.com/video/18762628/                                               |
+| buggies.mp4           | Magda Ehlers     | https://www.pexels.com/video/35004215/                                               |
+| dune-drone.mp4        | Anton Lukin      | https://www.pexels.com/video/34162311/                                               |
+| camels-sunset.mp4     | Andrew Dy        | https://www.pexels.com/video/camels-silhouetted-against-desert-sunset-37197408/      |
+| camp-lanterns.mp4     | Shoot With Riyas | https://www.pexels.com/video/a-footage-of-hanging-blue-petromax-lights-9386035/      |
+| starry-night.mp4      | Alex Moliski     | https://www.pexels.com/video/the-night-sky-above-a-desert-with-a-few-stars-27952578/ |

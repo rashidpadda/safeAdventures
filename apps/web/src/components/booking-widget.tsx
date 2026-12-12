@@ -84,7 +84,7 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
 
   if (!product.bookable || !variant) {
     return (
-      <aside className="rounded-3xl border border-sand-300 bg-white p-5 shadow-card">
+      <aside className="rounded-3xl border border-sand-300 bg-surface p-5 shadow-card">
         <p className="text-ink">{t('offline')}</p>
         <Button asChild className="mt-4" variant="primary">
           <a href={whatsapp}>{t('ask')}</a>
@@ -101,7 +101,7 @@ export function BookingWidget({ product, currency }: { product: Detail; currency
   return (
     <form
       id="booking-form"
-      className="rounded-3xl border border-sand-300 bg-white p-5 shadow-card"
+      className="rounded-3xl border border-sand-300 bg-surface p-5 shadow-card"
       onSubmit={async (event) => {
         event.preventDefault();
         setPending(true);

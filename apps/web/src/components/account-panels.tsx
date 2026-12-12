@@ -306,7 +306,7 @@ export function OrderView({ reference, email }: { reference: string; email: stri
       ) : null}
       <ul className="mt-6 space-y-3">
         {order.items.map((item) => (
-          <li key={item.id} className="rounded-3xl border border-sand-300 bg-white p-4">
+          <li key={item.id} className="rounded-3xl border border-sand-300 bg-surface p-4">
             <p className="font-semibold">{locale === 'ar' ? item.title.ar : item.title.en}</p>
             <p className="text-sm text-ink-muted">
               {item.date} · {item.slot} GST
@@ -395,11 +395,11 @@ export function AdminView() {
     <div className="mx-auto max-w-5xl px-4 py-12">
       <h1 className="font-display text-5xl">{t('title')}</h1>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <article className="rounded-3xl bg-white p-5">
+        <article className="rounded-3xl bg-surface p-5">
           <p className="text-sm text-ink-muted">{t('today')}</p>
           <p className="font-display text-4xl">{data.bookingsToday}</p>
         </article>
-        <article className="rounded-3xl bg-white p-5">
+        <article className="rounded-3xl bg-surface p-5">
           <p className="text-sm text-ink-muted">{t('revenue')}</p>
           <p className="font-display text-4xl">
             {formatMoney(data.revenueTodayMinor, 'AED', locale)}
@@ -407,7 +407,7 @@ export function AdminView() {
         </article>
       </div>
       <h2 className="mt-8 font-display text-3xl">{t('orders')}</h2>
-      <ul className="mt-3 divide-y divide-sand-300 rounded-3xl bg-white">
+      <ul className="mt-3 divide-y divide-sand-300 rounded-3xl bg-surface">
         {orders.map((order) => (
           <li
             key={order.id}
@@ -417,7 +417,7 @@ export function AdminView() {
               {order.reference} · {order.email} · {order.status}
             </span>
             <button
-              className="text-brand-500"
+              className="text-gold"
               onClick={async () => {
                 await fetch(`/v1/admin/orders/${order.id}/cancel`, {
                   method: 'POST',

@@ -4,7 +4,7 @@ Use these to walk every flow that ships in this slice. Admin stays inside the sa
 
 ## Automated coverage
 
-`pnpm test` runs the automated suite. [apps/api/src/e2e/flows.spec.ts](../apps/api/src/e2e/flows.spec.ts) boots the real API on in-memory MongoDB and checks the API side of TC-01 to TC-05 and TC-07 to TC-32 (each test name carries its TC number), and [apps/api/src/e2e/admin-cms.spec.ts](../apps/api/src/e2e/admin-cms.spec.ts) covers TC-33 to TC-38, [apps/api/src/e2e/pay-on-arrival.spec.ts](../apps/api/src/e2e/pay-on-arrival.spec.ts) covers TC-39 and TC-40, plus seat holds, sold-out slots, double payment confirmation and account deletion. The screen-only checks still need a person: the cookie notice, RTL layout, the USD display (TC-06), the calendar link, and how the pages look.
+`pnpm test` runs the automated suite. [apps/api/src/e2e/flows.spec.ts](../apps/api/src/e2e/flows.spec.ts) boots the real API on in-memory MongoDB and checks the API side of TC-01 to TC-05 and TC-07 to TC-32 (each test name carries its TC number), and [apps/api/src/e2e/admin-cms.spec.ts](../apps/api/src/e2e/admin-cms.spec.ts) covers TC-33 to TC-38, TC-41 and TC-42, [apps/api/src/e2e/pay-on-arrival.spec.ts](../apps/api/src/e2e/pay-on-arrival.spec.ts) covers TC-39 and TC-40, plus seat holds, sold-out slots, double payment confirmation and account deletion. The screen-only checks still need a person: the cookie notice, RTL layout, the USD display (TC-06), the calendar link, and how the pages look.
 
 ## Before you start
 
@@ -275,13 +275,12 @@ These are optional if you already passed the screens above. Use http://localhost
 
 ## 8. Airport transfers and admin editing
 
-### TC-33 Airport pick-up and drop-off
+### TC-33 Safari pickup note
 
-1. Open **Airport transfers** from the menu. Check 6 cars, each with a one-way and a return price (Lexus ES 300h: AED 150.00 one way, AED 280.00 return).
-2. Open the Lexus. The booking box offers **Airport pick-up (one way)**, **Airport drop-off (one way)**, and **Return: pick-up and drop-off**, with times every two hours around the clock.
-3. Book a pick-up for 3 passengers at 22:00. At checkout put a flight number in **Pickup address, hotel, or flight number**, then pay.
+1. Open **Classic Evening Safari** and book 2 adults.
+2. At checkout write your hotel in **Pickup address or hotel**, then pay.
 
-**Expected:** Total AED 150.00 for the car. The order shows the flight number. The home page hero has a third choice, **Airport transfer**, and an airport section with **Book an airport transfer**.
+**Expected:** The order and the confirmation email show the pickup note.
 
 ### TC-34 Admin editing is for admins only
 
@@ -331,20 +330,27 @@ Run the live site without `STRIPE_SECRET_KEY` (or with `PAYMENT_PROVIDER=pay_on_
 
 With `STRIPE_SECRET_KEY` set, the button reads **Continue to secure payment** and opens Stripe's payment page. After paying you return to the booking page and the booking is confirmed by the `checkout.session.completed` webhook.
 
-### TC-40 Cars and transfers across the UAE
+### TC-40 Desert adventures only
 
-1. Open **Rent a car with driver**.
+1. Open the menu, the home page and `/en/car-with-driver`.
 
-**Expected:** The list includes Toyota Camry, Nissan Patrol, Toyota Land Cruiser, Range Rover Vogue, and Rolls-Royce Ghost, each with its photo. Every card shows **All emirates** and a **Trip to another emirate** price. Airport transfers list Dubai (DXB, DWC), Abu Dhabi (AUH), and Sharjah (SHJ).
+**Expected:** Only desert adventures are offered. The car and airport pages return "not found", and no car or transfer appears in search.
 
-### TC-41 Service chooser on opening
+## 10. Content managed from the admin
 
-1. Open the home page in a new browser window.
-2. Press **Esc**, then reload the page.
-3. In a new window, choose **Car with driver**.
-4. Admin, **Site and sections**: untick **Service chooser when the site opens**, save, and open the home page in a new window.
+### TC-41 Home page content and wording
 
-**Expected:** The chooser shows the services that are switched on, with their starting prices. Esc, the close button, a click outside, or **Skip** closes it, and it does not open again in that window. Choosing a service opens its page. After step 4 it no longer appears.
+1. Admin, **Home page content** tab: change the hero video, set your own figures under the hero, hide one adventure, change another adventure's photo and thrill level, add an extra adventure, hide one package, replace the gallery with your own photos (upload one), and write your own questions. Save.
+2. **Website text** tab: search for "CHOOSE YOUR THRILL", change the English and Arabic wording, and save. Then try removing `{count}` from "{count} adventures".
+
+**Expected:** Within about 30 seconds the home page shows every change in English and Arabic. Hidden cards and packages are gone, the extra adventure appears under its tab, and the gallery shows only your photos. Wording that drops a placeholder such as `{count}` is refused with a message. **Reset** on any item brings back the built-in content.
+
+### TC-42 Journal articles
+
+1. Admin, **Journal** tab: write a new article in English and Arabic, save, and open it on the website.
+2. Edit its title, then delete it.
+
+**Expected:** The article appears in the journal list and opens at its web address. The edit shows on the website, and after deleting it the address returns "not found".
 
 ## Result log
 
@@ -383,12 +389,13 @@ With `STRIPE_SECRET_KEY` set, the button reads **Continue to secure payment** an
 | TC-30 Google sign-in not live                |             |       |
 | TC-31 Checkout without a cart                |             |       |
 | TC-32 Admin route is role gated              |             |       |
-| TC-33 Airport pick-up and drop-off           |             |       |
+| TC-33 Safari pickup note                     |             |       |
 | TC-34 Admin editing is admin only            |             |       |
 | TC-35 Change a price                         |             |       |
 | TC-36 Hide, duplicate, delete                |             |       |
 | TC-37 Switch a service off                   |             |       |
 | TC-38 Site settings and sections             |             |       |
 | TC-39 Pay on the day                         |             |       |
-| TC-40 Cars and transfers across the UAE      |             |       |
-| TC-41 Service chooser on opening             |             |       |
+| TC-40 Desert adventures only                 |             |       |
+| TC-41 Home page content and wording          |             |       |
+| TC-42 Journal articles                       |             |       |

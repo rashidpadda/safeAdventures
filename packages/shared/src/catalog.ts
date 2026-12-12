@@ -1,6 +1,16 @@
 import type { CancellationPolicy } from './cancellation';
 import type { Localized, ProductType } from './constants';
 import type { PriceRule } from './pricing';
+import {
+  L,
+  bringDesert,
+  depot,
+  freeDay,
+  safety,
+  sharedVariant,
+  vehicleVariant,
+} from './catalog-kit';
+import { desertProducts } from './desert-catalog';
 
 export interface SeedCategory {
   slug: string;
@@ -81,127 +91,37 @@ export interface SeedProduct {
     /** Price lines on the car card. Each reads the live price of one variant. */
     prices: { label: Localized; variantSlug: string }[];
   };
+  /** Desert products only: where the product sits on the desert page and what its card shows. */
+  safari?: SafariCardInfo;
   order: number;
   variants: SeedVariant[];
   addons: SeedAddon[];
 }
 
-const L = (en: string, ar: string): Localized => ({ en, ar });
+/** Sections of the desert safaris page, in display order. */
+export const SAFARI_SECTIONS = [
+  'evening',
+  'morning',
+  'buggy',
+  'quad',
+  'overnight',
+  'private',
+  'camel',
+  'balloon',
+  'dinner',
+  'trips',
+] as const;
+export type SafariSection = (typeof SAFARI_SECTIONS)[number];
 
-const ages = {
-  adult: { min: 12, max: 99 },
-  child: { min: 3, max: 11 },
-  infant: { min: 0, max: 2 },
-};
-
-const depot = {
-  lat: 25.1865,
-  lng: 55.2638,
-  text: L('safeAdventures office, Business Bay, Dubai', 'مكتب سيف أدفنتشرز، الخليج التجاري، دبي'),
-};
-
-const safety = [
-  L(
-    'A named lead counts every guest before each movement.',
-    'يعد قائد الرحلة الضيوف بالاسم قبل كل انتقال.',
-  ),
-  L(
-    'Vehicles are checked the morning of departure, including belts and water.',
-    'تُفحص المركبات صباح المغادرة، بما في ذلك الأحزمة والماء.',
-  ),
-  L(
-    'A first-aid kit and a charged phone stay with the lead.',
-    'تبقى حقيبة إسعافات أولية وهاتف مشحون مع قائد الرحلة.',
-  ),
-];
-
-function moneyRule(
-  paxType: PriceRule['paxType'],
-  amountMinor: number,
-  priority = 0,
-  extra: Partial<PriceRule> = {},
-): PriceRule {
-  return { paxType, amountMinor, priority, ...extra };
+export interface SafariCardInfo {
+  section: SafariSection;
+  /** Short label on the photo, such as "Best value". */
+  label?: Localized;
+  /** What the price buys, such as "Per buggy · 2 guests". */
+  basis: Localized;
+  /** Short facts shown as chips, such as "1000cc" or "Hotel pickup". */
+  tags: Localized[];
 }
-
-function sharedVariant(options: {
-  slug: string;
-  en: string;
-  ar: string;
-  adult: number;
-  child: number;
-  infant?: number;
-  slots: string[];
-  capacity?: number;
-  cutoffMinutes?: number;
-  minPax?: number;
-  maxPax?: number;
-  allowChild?: boolean;
-  allowInfant?: boolean;
-  weekend?: boolean;
-}): SeedVariant {
-  const rules = [
-    moneyRule('adult', options.adult),
-    moneyRule('child', options.child),
-    moneyRule('infant', options.infant ?? 0),
-  ];
-  if (options.weekend) {
-    rules.push(
-      moneyRule('adult', Math.round((options.adult * 115) / 100), 5, { daysOfWeek: [5, 6] }),
-      moneyRule('child', Math.round((options.child * 115) / 100), 5, { daysOfWeek: [5, 6] }),
-    );
-  }
-  return {
-    slug: options.slug,
-    name: L(options.en, options.ar),
-    kind: 'shared',
-    minPax: options.minPax ?? 1,
-    maxPax: options.maxPax ?? 6,
-    allowChild: options.allowChild ?? true,
-    allowInfant: options.allowInfant ?? true,
-    ageRules: options.allowChild === false ? { ...ages, adult: { min: 16, max: 99 } } : ages,
-    slots: options.slots,
-    capacity: options.capacity ?? 12,
-    cutoffMinutes: options.cutoffMinutes ?? 180,
-    priceRules: rules,
-  };
-}
-
-function vehicleVariant(options: {
-  slug: string;
-  en: string;
-  ar: string;
-  kind: 'private' | 'vip';
-  amountMinor: number;
-  minPax: number;
-  maxPax: number;
-  slots: string[];
-  capacity?: number;
-}): SeedVariant {
-  return {
-    slug: options.slug,
-    name: L(options.en, options.ar),
-    kind: options.kind,
-    minPax: options.minPax,
-    maxPax: options.maxPax,
-    allowChild: true,
-    allowInfant: true,
-    ageRules: ages,
-    slots: options.slots,
-    capacity: options.capacity ?? 4,
-    cutoffMinutes: 240,
-    priceRules: [moneyRule('vehicle', options.amountMinor)],
-  };
-}
-
-const freeDay: CancellationPolicy & { summary: Localized } = {
-  kind: 'free_until_hours',
-  hours: 24,
-  summary: L(
-    'Free cancellation until 24 hours before the start time.',
-    'إلغاء مجاني حتى ٢٤ ساعة قبل موعد البداية.',
-  ),
-};
 
 export const seedCities: SeedCity[] = [
   { slug: 'uae', name: L('All emirates', 'جميع الإمارات') },
@@ -209,6 +129,12 @@ export const seedCities: SeedCity[] = [
   { slug: 'abu-dhabi', name: L('Abu Dhabi', 'أبوظبي') },
   { slug: 'sharjah', name: L('Sharjah', 'الشارقة') },
 ];
+
+/**
+ * Services the site no longer sells. The seed switches these categories off in existing databases;
+ * an admin can switch them back on.
+ */
+export const RETIRED_CATEGORY_SLUGS = ['car-with-driver', 'airport-transfers'];
 
 export const seedCategories: SeedCategory[] = [
   {
@@ -220,549 +146,6 @@ export const seedCategories: SeedCategory[] = [
       'Evening and morning safaris, private camps, buggies, and camel treks in the UAE desert, each with a safety briefing.',
       'سفاري مسائي وصباحي ومخيمات خاصة وباغي ورحلات جمال في صحراء الإمارات، مع إحاطة سلامة في كل رحلة.',
     ),
-  },
-  {
-    slug: 'car-with-driver',
-    group: 'chauffeur',
-    order: 2,
-    name: L('Rent a car with driver', 'استئجار سيارة مع سائق'),
-    description: L(
-      'Chauffeur-driven sedans, SUVs, vans, and buses in all seven emirates, in 5 or 10 hour packages, or a driver for your own car.',
-      'سيارات سيدان ودفع رباعي وفانات وحافلات مع سائق في الإمارات السبع، بباقات ٥ أو ١٠ ساعات، أو سائق لسيارتك الخاصة.',
-    ),
-  },
-  {
-    slug: 'airport-transfers',
-    group: 'chauffeur',
-    order: 3,
-    name: L('Airport transfers', 'التوصيل من وإلى المطار'),
-    description: L(
-      'Fixed-price pick-up and drop-off at Dubai (DXB, DWC), Abu Dhabi (AUH), and Sharjah (SHJ) airports. Your driver tracks the flight and meets you in arrivals with a name sign.',
-      'استلام وتوصيل بسعر ثابت في مطارات دبي (الدولي وآل مكتوم) وأبوظبي والشارقة. يتابع السائق رحلتك ويستقبلك في صالة الوصول بلوحة باسمك.',
-    ),
-  },
-];
-
-const bringDesert = [
-  L('Closed shoes with a heel strap.', 'حذاء مغلق بحزام للكعب.'),
-  L('A light layer for the air-conditioned ride back.', 'طبقة خفيفة لطريق العودة في التكييف.'),
-  L('Any personal medicine in its original pack.', 'أي دواء شخصي في علبته الأصلية.'),
-  L('Sunglasses. We carry spare water.', 'نظارات شمس. نوفر ماء إضافياً.'),
-];
-
-const dubaiCentre = {
-  lat: 25.1972,
-  lng: 55.2744,
-  text: L(
-    'Pickup at your address, hotel, or the airport anywhere in the UAE. The driver calls on arrival.',
-    'الاستلام من عنوانك أو فندقك أو المطار في أي مكان في الإمارات. يتصل السائق عند الوصول.',
-  ),
-};
-
-const pickupSlots = ['06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'];
-
-const chauffeurSafety = [
-  L(
-    'UAE-licensed drivers with background checks.',
-    'سائقون مرخّصون في الإمارات مع التحقق من الخلفية.',
-  ),
-  L(
-    'Vehicles serviced on schedule and fully insured.',
-    'مركبات تخضع للصيانة الدورية ومؤمّنة بالكامل.',
-  ),
-  L('Child seats on request at no charge.', 'مقاعد أطفال عند الطلب دون رسوم.'),
-];
-
-const chauffeurBring = [
-  L(
-    'Your pickup address and a reachable phone number.',
-    'عنوان الاستلام ورقم هاتف يمكن الوصول إليه.',
-  ),
-  L('Flight number for airport pickups.', 'رقم الرحلة عند الاستلام من المطار.'),
-];
-
-const chauffeurSteps = [
-  {
-    title: L('Book online', 'احجز عبر الإنترنت'),
-    body: L('Pick the package, date, and pickup time.', 'اختر الباقة والتاريخ ووقت الاستلام.'),
-  },
-  {
-    title: L('Driver details', 'بيانات السائق'),
-    body: L(
-      'Name, photo, and plate sent 12 hours ahead.',
-      'الاسم والصورة ورقم اللوحة قبل ١٢ ساعة.',
-    ),
-  },
-  {
-    title: L('Pickup', 'الاستلام'),
-    body: L(
-      'The driver waits 15 minutes free, 60 at the airport.',
-      'ينتظر السائق ١٥ دقيقة مجاناً، و٦٠ دقيقة في المطار.',
-    ),
-  },
-  {
-    title: L('Your day', 'يومك'),
-    body: L('Stops as you like within the hours booked.', 'توقفات كما تشاء ضمن الساعات المحجوزة.'),
-  },
-];
-
-const outsideDubai = (priceMinor: number): SeedAddon => ({
-  slug: 'outside-dubai',
-  name: L('Intercity trip to another emirate', 'رحلة بين المدن إلى إمارة أخرى'),
-  priceMinor,
-  perPax: false,
-  maxQty: 1,
-});
-
-function chauffeurProduct(o: {
-  slug: string;
-  order: number;
-  imageKey: string;
-  en: string;
-  ar: string;
-  modelEn: string;
-  modelAr: string;
-  classEn: string;
-  classAr: string;
-  seats: number;
-  luggage: number;
-  fiveHours: number;
-  tenHours: number;
-  extraHour: number;
-  outsideDubai: number;
-  fleet: number;
-  rating: number;
-  reviews: number;
-  badges: string[];
-}): SeedProduct {
-  return {
-    slug: o.slug,
-    type: 'chauffeur',
-    categorySlug: 'car-with-driver',
-    citySlug: 'uae',
-    title: L(o.en, o.ar),
-    summary: L(
-      `${o.modelEn} or similar. Up to ${o.seats} passengers and ${o.luggage} bags, with a uniformed driver, fuel, and tolls within the pickup emirate included.`,
-      `${o.modelAr} أو ما يماثلها. حتى ${o.seats} ركاب و${o.luggage} حقائب، مع سائق بزي رسمي والوقود ورسوم الطرق داخل إمارة الاستلام.`,
-    ),
-    description: L(
-      `${/^[aeiou]/i.test(o.classEn) ? 'An' : 'A'} ${o.classEn.toLowerCase()} with a professional driver for airport runs, meetings, shopping, or a day around the city, anywhere in the UAE. Choose a 5 or 10 hour package; extra hours are added at a fixed hourly rate.`,
-      `${o.classAr} مع سائق محترف لرحلات المطار والاجتماعات والتسوق أو يوم في المدينة، في أي مكان في الإمارات. اختر باقة ٥ أو ١٠ ساعات؛ تُضاف الساعات الإضافية بسعر ثابت.`,
-    ),
-    highlights: [
-      L('Fixed price, no meter.', 'سعر ثابت دون عداد.'),
-      L('Free 60 minute wait at the airport.', 'انتظار مجاني ٦٠ دقيقة في المطار.'),
-      L('Water and phone chargers in every car.', 'ماء وشواحن هواتف في كل سيارة.'),
-    ],
-    itinerary: chauffeurSteps,
-    inclusions: [
-      L('Uniformed, licensed driver.', 'سائق مرخّص بزي رسمي.'),
-      L(
-        'Fuel and road tolls within the pickup emirate.',
-        'الوقود ورسوم الطرق داخل إمارة الاستلام.',
-      ),
-      L('Bottled water and Wi-Fi.', 'مياه معبأة وإنترنت لاسلكي.'),
-    ],
-    exclusions: [
-      L('Parking fees at venues.', 'رسوم المواقف في الأماكن.'),
-      L(
-        'Trips to another emirate unless the intercity option is added.',
-        'الرحلات إلى إمارة أخرى ما لم يُضف خيار الرحلة بين المدن.',
-      ),
-    ],
-    whatToBring: chauffeurBring,
-    importantInfo: [
-      L(
-        'Photos show the vehicle class; the exact model may differ.',
-        'تعرض الصور فئة المركبة وقد يختلف الطراز بالتحديد.',
-      ),
-    ],
-    safetyStandards: chauffeurSafety,
-    meetingPoint: dubaiCentre,
-    pickupZones: [
-      L(
-        'Anywhere in the UAE: Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, and Umm Al Quwain',
-        'أي مكان في الإمارات: دبي وأبوظبي والشارقة وعجمان ورأس الخيمة والفجيرة وأم القيوين',
-      ),
-    ],
-    badges: o.badges,
-    durationMinutes: 300,
-    languages: ['en', 'ar', 'hi', 'ur'],
-    confirmationType: 'instant',
-    cancellation: freeDay,
-    faqs: [
-      {
-        q: L('What if I need more time?', 'ماذا لو احتجت وقتاً أطول؟'),
-        a: L(
-          'Add extra hours at checkout, or tell the driver on the day and pay the hourly rate.',
-          'أضف ساعات إضافية عند الدفع، أو أخبر السائق في اليوم نفسه وادفع السعر بالساعة.',
-        ),
-      },
-      {
-        q: L('Is the airport waiting time free?', 'هل وقت الانتظار في المطار مجاني؟'),
-        a: L(
-          'Yes, the first 60 minutes after landing are free.',
-          'نعم، أول ٦٠ دقيقة بعد الهبوط مجانية.',
-        ),
-      },
-    ],
-    seoTitle: L(`${o.en} in the UAE`, `${o.ar} في الإمارات`),
-    seoDescription: L(
-      `${o.modelEn} or similar with a professional driver in Dubai, Abu Dhabi, and across the UAE. 5 and 10 hour packages.`,
-      `${o.modelAr} مع سائق محترف في دبي وأبوظبي وجميع الإمارات. باقات ٥ و١٠ ساعات.`,
-    ),
-    ratingAvg: o.rating,
-    ratingCount: o.reviews,
-    featuredGroup: 'chauffeur',
-    imageKey: o.imageKey,
-    order: o.order,
-    vehicle: {
-      model: L(o.modelEn, o.modelAr),
-      className: L(o.classEn, o.classAr),
-      seats: o.seats,
-      luggage: o.luggage,
-      prices: [
-        { label: L('10 hours', '١٠ ساعات'), variantSlug: '10h' },
-        { label: L('5 hours', '٥ ساعات'), variantSlug: '5h' },
-      ],
-    },
-    variants: [
-      vehicleVariant({
-        slug: '5h',
-        en: '5 hours',
-        ar: '٥ ساعات',
-        kind: 'private',
-        amountMinor: o.fiveHours,
-        minPax: 1,
-        maxPax: o.seats,
-        slots: pickupSlots,
-        capacity: o.fleet,
-      }),
-      vehicleVariant({
-        slug: '10h',
-        en: '10 hours',
-        ar: '١٠ ساعات',
-        kind: 'private',
-        amountMinor: o.tenHours,
-        minPax: 1,
-        maxPax: o.seats,
-        slots: pickupSlots,
-        capacity: o.fleet,
-      }),
-    ],
-    addons: [
-      {
-        slug: 'extra-hour',
-        name: L('Extra hour', 'ساعة إضافية'),
-        priceMinor: o.extraHour,
-        perPax: false,
-        maxQty: 5,
-      },
-      outsideDubai(o.outsideDubai),
-    ],
-  };
-}
-
-/** Airport slots: every two hours, around the clock. The driver follows the flight's real time. */
-const airportSlots = [
-  '00:00',
-  '02:00',
-  '04:00',
-  '06:00',
-  '08:00',
-  '10:00',
-  '12:00',
-  '14:00',
-  '16:00',
-  '18:00',
-  '20:00',
-  '22:00',
-];
-
-const airportSteps = [
-  {
-    title: L('Book online', 'احجز عبر الإنترنت'),
-    body: L(
-      'Pick pick-up, drop-off, or return, then add your flight number at checkout.',
-      'اختر الاستلام أو التوصيل أو الذهاب والعودة، ثم أضف رقم رحلتك عند الدفع.',
-    ),
-  },
-  {
-    title: L('We track your flight', 'نتابع رحلتك'),
-    body: L(
-      'If the flight is early or late, the driver adjusts at no charge.',
-      'إذا تقدمت الرحلة أو تأخرت، يعدّل السائق موعده دون رسوم.',
-    ),
-  },
-  {
-    title: L('Meet and greet', 'الاستقبال'),
-    body: L(
-      'Your driver waits in arrivals with a name sign and helps with bags.',
-      'ينتظرك السائق في صالة الوصول بلوحة باسمك ويساعدك في الحقائب.',
-    ),
-  },
-  {
-    title: L('Straight to your door', 'مباشرة إلى بابك'),
-    body: L(
-      'Direct to your hotel or home. Water and phone chargers on board.',
-      'مباشرة إلى فندقك أو منزلك. ماء وشواحن هواتف في السيارة.',
-    ),
-  },
-];
-
-const childSeat: SeedAddon = {
-  slug: 'child-seat',
-  name: L('Child seat', 'مقعد طفل'),
-  priceMinor: 0,
-  perPax: false,
-  maxQty: 2,
-};
-
-function airportProduct(o: {
-  slug: string;
-  order: number;
-  imageKey: string;
-  modelEn: string;
-  modelAr: string;
-  classEn: string;
-  classAr: string;
-  seats: number;
-  luggage: number;
-  oneWay: number;
-  roundTrip: number;
-  outsideDubai: number;
-  fleet: number;
-  rating: number;
-  reviews: number;
-  badges: string[];
-}): SeedProduct {
-  const variant = (slug: string, en: string, ar: string, amountMinor: number) =>
-    vehicleVariant({
-      slug,
-      en,
-      ar,
-      kind: 'private',
-      amountMinor,
-      minPax: 1,
-      maxPax: o.seats,
-      slots: airportSlots,
-      capacity: o.fleet,
-    });
-  return {
-    slug: o.slug,
-    type: 'chauffeur',
-    categorySlug: 'airport-transfers',
-    citySlug: 'uae',
-    title: L(`Airport transfer, ${o.modelEn}`, `توصيل المطار، ${o.modelAr}`),
-    summary: L(
-      `${o.modelEn} or similar for up to ${o.seats} passengers and ${o.luggage} bags. Meet and greet in arrivals, flight tracking, and 60 minutes free waiting.`,
-      `${o.modelAr} أو ما يماثلها لحتى ${o.seats} ركاب و${o.luggage} حقائب. استقبال في صالة الوصول ومتابعة الرحلة و٦٠ دقيقة انتظار مجاناً.`,
-    ),
-    description: L(
-      `A fixed-price ride between a UAE airport (DXB, DWC, AUH, or SHJ) and any address in the same emirate, in ${/^[aeiou]/i.test(o.classEn) ? 'an' : 'a'} ${o.classEn.toLowerCase()}. Book a pick-up when you land, a drop-off for your departure, or both as a return. Tolls and parking at the airport are included.`,
-      `رحلة بسعر ثابت بين أحد مطارات الإمارات (دبي الدولي أو آل مكتوم أو أبوظبي أو الشارقة) وأي عنوان في الإمارة نفسها، في ${o.classAr}. احجز استلاماً عند وصولك أو توصيلاً لمغادرتك أو الاثنين معاً. رسوم الطرق ومواقف المطار مشمولة.`,
-    ),
-    highlights: [
-      L('Meet and greet with a name sign.', 'استقبال بلوحة باسمك.'),
-      L('Flight tracking, so delays cost nothing.', 'متابعة الرحلة، فلا يكلفك التأخير شيئاً.'),
-      L('60 minutes free waiting after landing.', '٦٠ دقيقة انتظار مجانية بعد الهبوط.'),
-    ],
-    itinerary: airportSteps,
-    inclusions: [
-      L('Uniformed, licensed driver.', 'سائق مرخّص بزي رسمي.'),
-      L('Airport parking, Salik tolls, and fuel.', 'مواقف المطار ورسوم سالك والوقود.'),
-      L('Child seats on request at no charge.', 'مقاعد أطفال عند الطلب دون رسوم.'),
-    ],
-    exclusions: [
-      L('Extra stops on the way.', 'التوقفات الإضافية في الطريق.'),
-      L(
-        'Addresses in another emirate unless the intercity option is added.',
-        'العناوين في إمارة أخرى ما لم يُضف خيار الرحلة بين المدن.',
-      ),
-    ],
-    whatToBring: chauffeurBring,
-    importantInfo: [
-      L(
-        'Add your flight number and address at checkout. For pick-ups, choose the time slot closest to your landing time; the driver follows the real arrival time.',
-        'أضف رقم رحلتك وعنوانك عند الدفع. للاستلام اختر أقرب موعد لوقت هبوطك؛ يتابع السائق وقت الوصول الفعلي.',
-      ),
-      L(
-        'Photos show the vehicle class; the exact model may differ.',
-        'تعرض الصور فئة المركبة وقد يختلف الطراز بالتحديد.',
-      ),
-    ],
-    safetyStandards: chauffeurSafety,
-    meetingPoint: {
-      lat: 25.2532,
-      lng: 55.3657,
-      text: L(
-        'Arrivals hall at your airport for pick-ups; your address for drop-offs.',
-        'صالة الوصول في مطارك للاستلام؛ عنوانك للتوصيل.',
-      ),
-    },
-    pickupZones: [
-      L(
-        'Dubai International (DXB) and Al Maktoum (DWC), Abu Dhabi (AUH), and Sharjah (SHJ) airports',
-        'مطار دبي الدولي ومطار آل مكتوم ومطار أبوظبي ومطار الشارقة',
-      ),
-    ],
-    badges: o.badges,
-    durationMinutes: 60,
-    languages: ['en', 'ar', 'hi', 'ur'],
-    confirmationType: 'instant',
-    cancellation: freeDay,
-    faqs: [
-      {
-        q: L('What if my flight is late?', 'ماذا لو تأخرت رحلتي؟'),
-        a: L(
-          'We track the flight, so the driver arrives for the real landing time at no extra cost.',
-          'نتابع الرحلة، فيصل السائق في وقت الهبوط الفعلي دون تكلفة إضافية.',
-        ),
-      },
-      {
-        q: L('Where do I meet the driver?', 'أين ألتقي بالسائق؟'),
-        a: L(
-          'In the arrivals hall after customs, holding a sign with your name. The driver also messages you on WhatsApp.',
-          'في صالة الوصول بعد الجمارك، يحمل لوحة باسمك. ويراسلك السائق أيضاً عبر واتساب.',
-        ),
-      },
-    ],
-    seoTitle: L(`UAE airport transfer, ${o.modelEn}`, `توصيل المطار في الإمارات، ${o.modelAr}`),
-    seoDescription: L(
-      `Fixed-price pick-up and drop-off at DXB, DWC, AUH, and SHJ in a ${o.modelEn} or similar, with meet and greet.`,
-      `استلام وتوصيل بسعر ثابت في مطارات دبي وأبوظبي والشارقة بسيارة ${o.modelAr} أو ما يماثلها، مع الاستقبال.`,
-    ),
-    ratingAvg: o.rating,
-    ratingCount: o.reviews,
-    imageKey: o.imageKey,
-    order: o.order,
-    vehicle: {
-      model: L(o.modelEn, o.modelAr),
-      className: L(o.classEn, o.classAr),
-      seats: o.seats,
-      luggage: o.luggage,
-      prices: [
-        { label: L('one way', 'اتجاه واحد'), variantSlug: 'pick-up' },
-        { label: L('return', 'ذهاب وعودة'), variantSlug: 'return' },
-      ],
-    },
-    variants: [
-      variant('pick-up', 'Airport pick-up (one way)', 'استلام من المطار (اتجاه واحد)', o.oneWay),
-      variant('drop-off', 'Airport drop-off (one way)', 'توصيل إلى المطار (اتجاه واحد)', o.oneWay),
-      variant('return', 'Return: pick-up and drop-off', 'ذهاب وعودة: استلام وتوصيل', o.roundTrip),
-    ],
-    addons: [childSeat, outsideDubai(o.outsideDubai)],
-  };
-}
-
-const airportFleet: Parameters<typeof airportProduct>[0][] = [
-  {
-    slug: 'airport-transfer-executive-sedan',
-    order: 30,
-    imageKey: 'sedan',
-    modelEn: 'Lexus ES 300h',
-    modelAr: 'لكزس ES 300h',
-    classEn: 'Executive sedan',
-    classAr: 'سيدان تنفيذية',
-    seats: 4,
-    luggage: 3,
-    oneWay: 15000,
-    roundTrip: 28000,
-    outsideDubai: 10000,
-    fleet: 6,
-    rating: 4.9,
-    reviews: 318,
-    badges: ['bestseller', 'free_cancellation'],
-  },
-  {
-    slug: 'airport-transfer-luxury-sedan',
-    order: 31,
-    imageKey: 's-class',
-    modelEn: 'Mercedes-Benz S-Class',
-    modelAr: 'مرسيدس-بنز الفئة S',
-    classEn: 'Luxury sedan',
-    classAr: 'سيدان فاخرة',
-    seats: 4,
-    luggage: 3,
-    oneWay: 40000,
-    roundTrip: 75000,
-    outsideDubai: 20000,
-    fleet: 3,
-    rating: 4.9,
-    reviews: 74,
-    badges: ['top_rated', 'free_cancellation'],
-  },
-  {
-    slug: 'airport-transfer-luxury-suv',
-    order: 32,
-    imageKey: 'suv',
-    modelEn: 'Cadillac Escalade',
-    modelAr: 'كاديلاك إسكاليد',
-    classEn: 'Luxury SUV',
-    classAr: 'دفع رباعي فاخرة',
-    seats: 6,
-    luggage: 5,
-    oneWay: 30000,
-    roundTrip: 55000,
-    outsideDubai: 15000,
-    fleet: 4,
-    rating: 4.8,
-    reviews: 102,
-    badges: ['free_cancellation'],
-  },
-  {
-    slug: 'airport-transfer-luxury-van',
-    order: 33,
-    imageKey: 'van',
-    modelEn: 'Mercedes-Benz V-Class',
-    modelAr: 'مرسيدس-بنز الفئة V',
-    classEn: 'Luxury van',
-    classAr: 'فان فاخر',
-    seats: 7,
-    luggage: 6,
-    oneWay: 25000,
-    roundTrip: 45000,
-    outsideDubai: 15000,
-    fleet: 4,
-    rating: 4.8,
-    reviews: 88,
-    badges: ['free_cancellation'],
-  },
-  {
-    slug: 'airport-transfer-economy-mpv',
-    order: 34,
-    imageKey: 'staria',
-    modelEn: 'Hyundai Staria',
-    modelAr: 'هيونداي ستاريا',
-    classEn: 'Economy MPV',
-    classAr: 'حافلة عائلية اقتصادية',
-    seats: 7,
-    luggage: 5,
-    oneWay: 18000,
-    roundTrip: 32000,
-    outsideDubai: 10000,
-    fleet: 5,
-    rating: 4.7,
-    reviews: 131,
-    badges: ['free_cancellation'],
-  },
-  {
-    slug: 'airport-transfer-minibus',
-    order: 35,
-    imageKey: 'sprinter',
-    modelEn: 'Mercedes-Benz Sprinter',
-    modelAr: 'مرسيدس-بنز سبرينتر',
-    classEn: 'Luxury minibus',
-    classAr: 'حافلة صغيرة فاخرة',
-    seats: 14,
-    luggage: 12,
-    oneWay: 35000,
-    roundTrip: 65000,
-    outsideDubai: 20000,
-    fleet: 2,
-    rating: 4.7,
-    reviews: 45,
-    badges: ['free_cancellation'],
   },
 ];
 
@@ -891,6 +274,16 @@ export const seedProducts: SeedProduct[] = [
     ratingCount: 126,
     featuredGroup: 'desert',
     imageKey: 'dune-bashing',
+    safari: {
+      section: 'evening',
+      basis: L('Per person · shared 4×4', 'للشخص · سيارة دفع رباعي مشتركة'),
+      tags: [
+        L('Safety briefing', 'إحاطة سلامة'),
+        L('Marked dune drive', 'قيادة على كثبان محددة'),
+        L('Camp dinner', 'عشاء المخيم'),
+        L('Lahbab dunes', 'كثبان لهباب'),
+      ],
+    },
     order: 1,
     variants: [
       sharedVariant({
@@ -1016,6 +409,16 @@ export const seedProducts: SeedProduct[] = [
     ratingCount: 64,
     featuredGroup: 'desert',
     imageKey: 'desert-camp',
+    safari: {
+      section: 'private',
+      label: L('Private camp', 'مخيم خاص'),
+      basis: L('Per car · up to 6 guests', 'للسيارة · حتى ٦ ضيوف'),
+      tags: [
+        L('Private 4×4', 'سيارة دفع رباعي خاصة'),
+        L('Private host', 'مضيف خاص'),
+        L('Seated dinner', 'عشاء جلوسي'),
+      ],
+    },
     order: 2,
     variants: [
       vehicleVariant({
@@ -1122,6 +525,17 @@ export const seedProducts: SeedProduct[] = [
     ratingCount: 88,
     featuredGroup: 'desert',
     imageKey: 'dune-buggy',
+    safari: {
+      section: 'buggy',
+      label: L('Self-drive loop', 'حلقة قيادة ذاتية'),
+      basis: L('Per driver', 'لكل سائق'),
+      tags: [
+        L('90 mins', '٩٠ دقيقة'),
+        L('Marked loop', 'حلقة محددة'),
+        L('Driver 16+', 'السائق ١٦+'),
+        L('Helmet and goggles', 'خوذة ونظارات'),
+      ],
+    },
     order: 3,
     variants: [
       sharedVariant({
@@ -1227,6 +641,16 @@ export const seedProducts: SeedProduct[] = [
     ratingCount: 64,
     featuredGroup: 'desert',
     imageKey: 'sandboarding',
+    safari: {
+      section: 'morning',
+      basis: L('Per person · shared 4×4', 'للشخص · سيارة دفع رباعي مشتركة'),
+      tags: [
+        L('Hotel pickup', 'توصيل من الفندق'),
+        L('Dune drive', 'قيادة على الكثبان'),
+        L('Sandboarding coach', 'مدرب تزلج'),
+        L('Breakfast', 'فطور'),
+      ],
+    },
     order: 4,
     variants: [
       sharedVariant({
@@ -1306,6 +730,16 @@ export const seedProducts: SeedProduct[] = [
     ratingCount: 41,
     featuredGroup: 'desert',
     imageKey: 'camel',
+    safari: {
+      section: 'camel',
+      label: L('Sunset', 'الغروب'),
+      basis: L('Per person', 'للشخص'),
+      tags: [
+        L('45 mins trek', '٤٥ دقيقة مسير'),
+        L('Handler-led', 'بقيادة مرافق'),
+        L('Coffee and dates', 'قهوة وتمر'),
+      ],
+    },
     order: 5,
     variants: [
       sharedVariant({
@@ -1320,382 +754,7 @@ export const seedProducts: SeedProduct[] = [
     ],
     addons: [],
   },
-  chauffeurProduct({
-    slug: 'toyota-camry-with-driver',
-    order: 9,
-    imageKey: 'camry',
-    en: 'Toyota Camry with driver',
-    ar: 'تويوتا كامري مع سائق',
-    modelEn: 'Toyota Camry',
-    modelAr: 'تويوتا كامري',
-    classEn: 'Standard sedan',
-    classAr: 'سيدان قياسية',
-    seats: 4,
-    luggage: 3,
-    fiveHours: 25000,
-    tenHours: 45000,
-    extraHour: 5000,
-    outsideDubai: 10000,
-    fleet: 8,
-    rating: 4.7,
-    reviews: 168,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'nissan-patrol-with-driver',
-    order: 13,
-    imageKey: 'patrol',
-    en: 'Nissan Patrol with driver',
-    ar: 'نيسان باترول مع سائق',
-    modelEn: 'Nissan Patrol',
-    modelAr: 'نيسان باترول',
-    classEn: 'Premium SUV',
-    classAr: 'دفع رباعي فاخرة',
-    seats: 7,
-    luggage: 5,
-    fiveHours: 50000,
-    tenHours: 80000,
-    extraHour: 9000,
-    outsideDubai: 15000,
-    fleet: 6,
-    rating: 4.9,
-    reviews: 241,
-    badges: ['bestseller', 'free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'toyota-land-cruiser-with-driver',
-    order: 13,
-    imageKey: 'land-cruiser',
-    en: 'Toyota Land Cruiser with driver',
-    ar: 'تويوتا لاند كروزر مع سائق',
-    modelEn: 'Toyota Land Cruiser',
-    modelAr: 'تويوتا لاند كروزر',
-    classEn: 'Premium SUV',
-    classAr: 'دفع رباعي فاخرة',
-    seats: 7,
-    luggage: 5,
-    fiveHours: 50000,
-    tenHours: 80000,
-    extraHour: 9000,
-    outsideDubai: 15000,
-    fleet: 5,
-    rating: 4.8,
-    reviews: 176,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'range-rover-with-driver',
-    order: 13,
-    imageKey: 'range-rover',
-    en: 'Range Rover Vogue with driver',
-    ar: 'رينج روفر فوغ مع سائق',
-    modelEn: 'Range Rover Vogue',
-    modelAr: 'رينج روفر فوغ',
-    classEn: 'Luxury SUV',
-    classAr: 'دفع رباعي فاخرة جداً',
-    seats: 4,
-    luggage: 4,
-    fiveHours: 90000,
-    tenHours: 150000,
-    extraHour: 16000,
-    outsideDubai: 20000,
-    fleet: 3,
-    rating: 4.8,
-    reviews: 64,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'rolls-royce-ghost-with-driver',
-    order: 11,
-    imageKey: 'rolls-royce',
-    en: 'Rolls-Royce Ghost with driver',
-    ar: 'رولز رويس غوست مع سائق',
-    modelEn: 'Rolls-Royce Ghost',
-    modelAr: 'رولز رويس غوست',
-    classEn: 'VIP sedan',
-    classAr: 'سيدان كبار الشخصيات',
-    seats: 3,
-    luggage: 3,
-    fiveHours: 250000,
-    tenHours: 400000,
-    extraHour: 40000,
-    outsideDubai: 30000,
-    fleet: 1,
-    rating: 5.0,
-    reviews: 19,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'executive-sedan-with-driver',
-    order: 10,
-    imageKey: 'sedan',
-    en: 'Lexus ES 300h with driver',
-    ar: 'لكزس ES 300h مع سائق',
-    modelEn: 'Lexus ES 300h',
-    modelAr: 'لكزس ES 300h',
-    classEn: 'Executive sedan',
-    classAr: 'سيدان تنفيذية',
-    seats: 4,
-    luggage: 3,
-    fiveHours: 35000,
-    tenHours: 60000,
-    extraHour: 7000,
-    outsideDubai: 10000,
-    fleet: 6,
-    rating: 4.8,
-    reviews: 212,
-    badges: ['bestseller', 'free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'first-class-sedan-with-driver',
-    order: 11,
-    imageKey: 's-class',
-    en: 'Mercedes-Benz S-Class with driver',
-    ar: 'مرسيدس-بنز الفئة S مع سائق',
-    modelEn: 'Mercedes-Benz S-Class',
-    modelAr: 'مرسيدس-بنز الفئة S',
-    classEn: 'Luxury sedan',
-    classAr: 'سيدان فاخرة',
-    seats: 4,
-    luggage: 3,
-    fiveHours: 90000,
-    tenHours: 150000,
-    extraHour: 18000,
-    outsideDubai: 20000,
-    fleet: 3,
-    rating: 4.9,
-    reviews: 87,
-    badges: ['top_rated', 'free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'bmw-7-series-with-driver',
-    order: 12,
-    imageKey: 'bmw',
-    en: 'BMW 7 Series with driver',
-    ar: 'بي إم دبليو الفئة السابعة مع سائق',
-    modelEn: 'BMW 7 Series',
-    modelAr: 'بي إم دبليو الفئة السابعة',
-    classEn: 'Luxury sedan',
-    classAr: 'سيدان فاخرة',
-    seats: 4,
-    luggage: 3,
-    fiveHours: 85000,
-    tenHours: 140000,
-    extraHour: 17000,
-    outsideDubai: 20000,
-    fleet: 2,
-    rating: 4.8,
-    reviews: 41,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'luxury-suv-with-driver',
-    order: 13,
-    imageKey: 'suv',
-    en: 'Cadillac Escalade with driver',
-    ar: 'كاديلاك إسكاليد مع سائق',
-    modelEn: 'Cadillac Escalade',
-    modelAr: 'كاديلاك إسكاليد',
-    classEn: 'Luxury SUV',
-    classAr: 'دفع رباعي فاخرة',
-    seats: 6,
-    luggage: 5,
-    fiveHours: 70000,
-    tenHours: 110000,
-    extraHour: 14000,
-    outsideDubai: 15000,
-    fleet: 4,
-    rating: 4.8,
-    reviews: 129,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'business-van-with-driver',
-    order: 14,
-    imageKey: 'van',
-    en: 'Mercedes-Benz V-Class with driver',
-    ar: 'مرسيدس-بنز الفئة V مع سائق',
-    modelEn: 'Mercedes-Benz V-Class',
-    modelAr: 'مرسيدس-بنز الفئة V',
-    classEn: 'Luxury van',
-    classAr: 'فان فاخر',
-    seats: 7,
-    luggage: 6,
-    fiveHours: 40000,
-    tenHours: 70000,
-    extraHour: 8000,
-    outsideDubai: 15000,
-    fleet: 4,
-    rating: 4.7,
-    reviews: 96,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'hyundai-staria-with-driver',
-    order: 15,
-    imageKey: 'staria',
-    en: 'Hyundai Staria with driver',
-    ar: 'هيونداي ستاريا مع سائق',
-    modelEn: 'Hyundai Staria',
-    modelAr: 'هيونداي ستاريا',
-    classEn: 'Economy MPV',
-    classAr: 'حافلة عائلية اقتصادية',
-    seats: 7,
-    luggage: 5,
-    fiveHours: 30000,
-    tenHours: 50000,
-    extraHour: 6000,
-    outsideDubai: 10000,
-    fleet: 5,
-    rating: 4.7,
-    reviews: 64,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'minibus-with-driver',
-    order: 16,
-    imageKey: 'sprinter',
-    en: 'Mercedes-Benz Sprinter with driver',
-    ar: 'مرسيدس-بنز سبرينتر مع سائق',
-    modelEn: 'Mercedes-Benz Sprinter',
-    modelAr: 'مرسيدس-بنز سبرينتر',
-    classEn: 'Luxury minibus',
-    classAr: 'حافلة صغيرة فاخرة',
-    seats: 14,
-    luggage: 12,
-    fiveHours: 60000,
-    tenHours: 95000,
-    extraHour: 12000,
-    outsideDubai: 20000,
-    fleet: 2,
-    rating: 4.6,
-    reviews: 38,
-    badges: ['free_cancellation'],
-  }),
-  chauffeurProduct({
-    slug: 'toyota-coaster-with-driver',
-    order: 17,
-    imageKey: 'coaster',
-    en: 'Toyota Coaster with driver',
-    ar: 'تويوتا كوستر مع سائق',
-    modelEn: 'Toyota Coaster',
-    modelAr: 'تويوتا كوستر',
-    classEn: 'Economy bus',
-    classAr: 'حافلة اقتصادية',
-    seats: 22,
-    luggage: 15,
-    fiveHours: 70000,
-    tenHours: 110000,
-    extraHour: 13000,
-    outsideDubai: 25000,
-    fleet: 2,
-    rating: 4.6,
-    reviews: 27,
-    badges: ['free_cancellation'],
-  }),
-  {
-    slug: 'driver-for-your-car',
-    type: 'chauffeur',
-    categorySlug: 'car-with-driver',
-    citySlug: 'uae',
-    title: L('Driver for your own car', 'سائق لسيارتك الخاصة'),
-    summary: L(
-      'A licensed, uniformed driver for your own car, by the hour. Confirmed once we have checked your car insurance covers a hired driver.',
-      'سائق مرخّص بزي رسمي لسيارتك الخاصة بالساعة. يُؤكَّد الحجز بعد التحقق من أن تأمين سيارتك يغطي سائقاً مستأجراً.',
-    ),
-    description: L(
-      'Keep your own car and let one of our drivers take the wheel: school runs, a long day of meetings, an evening out, or a drive to Abu Dhabi. Bookings are on request because we confirm your insurance and match a driver who knows your car type.',
-      'احتفظ بسيارتك ودع أحد سائقينا يتولى القيادة: توصيل المدرسة أو يوم طويل من الاجتماعات أو سهرة أو رحلة إلى أبوظبي. الحجز عند الطلب لأننا نتحقق من التأمين ونختار سائقاً يعرف نوع سيارتك.',
-    ),
-    highlights: [
-      L(
-        'UAE-licensed, background-checked drivers.',
-        'سائقون مرخّصون في الإمارات وتم التحقق من خلفياتهم.',
-      ),
-      L('Automatic and manual cars.', 'سيارات أوتوماتيكية ويدوية.'),
-      L('3, 5, or 10 hour blocks.', 'باقات ٣ أو ٥ أو ١٠ ساعات.'),
-    ],
-    itinerary: chauffeurSteps,
-    inclusions: [
-      L('Licensed driver in uniform.', 'سائق مرخّص بزي رسمي.'),
-      L('Driver details sent 12 hours ahead.', 'إرسال بيانات السائق قبل ١٢ ساعة.'),
-    ],
-    exclusions: [
-      L('Fuel, Salik tolls, and parking for your car.', 'الوقود ورسوم سالك والمواقف لسيارتك.'),
-      L('Insurance cover for a hired driver.', 'تغطية التأمين لسائق مستأجر.'),
-    ],
-    whatToBring: chauffeurBring,
-    importantInfo: [
-      L(
-        'Your car insurance must cover any licensed driver.',
-        'يجب أن يغطي تأمين سيارتك أي سائق مرخّص.',
-      ),
-    ],
-    safetyStandards: chauffeurSafety,
-    meetingPoint: dubaiCentre,
-    pickupZones: [L('Anywhere in the UAE', 'أي مكان في الإمارات')],
-    badges: ['free_cancellation'],
-    durationMinutes: 180,
-    languages: ['en', 'ar', 'hi', 'ur'],
-    confirmationType: 'on_request',
-    cancellation: freeDay,
-    faqs: [
-      {
-        q: L('Can the driver go to another emirate?', 'هل يمكن للسائق الذهاب إلى إمارة أخرى؟'),
-        a: L(
-          'Yes. Add the intercity option and tell us the destination at checkout.',
-          'نعم. أضف خيار الرحلة بين المدن وأخبرنا بالوجهة عند الدفع.',
-        ),
-      },
-    ],
-    seoTitle: L('Hire a driver for your own car in the UAE', 'استأجر سائقاً لسيارتك في الإمارات'),
-    seoDescription: L(
-      'Licensed drivers for your own car anywhere in the UAE, by the hour.',
-      'سائقون مرخّصون لسيارتك الخاصة في أي مكان في الإمارات بالساعة.',
-    ),
-    ratingAvg: 4.8,
-    ratingCount: 153,
-    featuredGroup: 'chauffeur',
-    imageKey: 'chauffeur',
-    order: 18,
-    variants: [
-      vehicleVariant({
-        slug: '3h',
-        en: '3 hours',
-        ar: '٣ ساعات',
-        kind: 'private',
-        amountMinor: 18000,
-        minPax: 1,
-        maxPax: 7,
-        slots: pickupSlots,
-        capacity: 10,
-      }),
-      vehicleVariant({
-        slug: '5h',
-        en: '5 hours',
-        ar: '٥ ساعات',
-        kind: 'private',
-        amountMinor: 27500,
-        minPax: 1,
-        maxPax: 7,
-        slots: pickupSlots,
-        capacity: 10,
-      }),
-      vehicleVariant({
-        slug: '10h',
-        en: '10 hours',
-        ar: '١٠ ساعات',
-        kind: 'private',
-        amountMinor: 45000,
-        minPax: 1,
-        maxPax: 7,
-        slots: pickupSlots,
-        capacity: 10,
-      }),
-    ],
-    addons: [outsideDubai(15000)],
-  },
-  ...airportFleet.map(airportProduct),
+  ...desertProducts,
 ];
 
 export const seedPromos = [

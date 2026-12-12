@@ -42,21 +42,18 @@ export const seedPosts: SeedPost[] = [
     },
   },
   {
-    slug: 'five-or-ten-hours-with-a-driver',
-    title: {
-      en: 'Five or ten hours with a driver?',
-      ar: 'خمس ساعات أم عشر مع سائق؟',
-    },
+    slug: 'what-to-wear-on-a-desert-safari',
+    title: { en: 'What to wear on a desert safari', ar: 'ماذا ترتدي في سفاري الصحراء' },
     excerpt: {
-      en: 'How to pick a chauffeur package in Dubai without paying for hours you will not use.',
-      ar: 'كيف تختار باقة السائق في دبي دون دفع ساعات لن تستخدمها.',
+      en: 'Light layers, closed shoes, and a scarf for the sand. Here is why each one matters.',
+      ar: 'ملابس خفيفة وحذاء مغلق ووشاح للرمال. إليك سبب أهمية كل منها.',
     },
-    category: { en: 'Chauffeur', ar: 'السائق الخاص' },
-    publishedAt: '2026-11-20',
-    relatedProductSlugs: ['executive-sedan-with-driver', 'business-van-with-driver'],
+    category: { en: 'Planning', ar: 'التخطيط' },
+    publishedAt: '2026-12-01',
+    relatedProductSlugs: ['classic-evening-safari', 'buggy-1000cc-two-seat'],
     body: {
-      en: 'Five hours covers an airport arrival plus a hotel check-in and one meeting, or a mall and dinner evening. Ten hours suits a full day of meetings or a trip to Abu Dhabi and back. If you are unsure, book five and add extra hours at the fixed hourly rate; the driver can extend on the day. Trips outside Dubai need the outside-Dubai option so the driver can plan fuel and tolls.',
-      ar: 'تكفي خمس ساعات لوصول من المطار مع تسجيل الدخول في الفندق واجتماع واحد، أو أمسية تسوق وعشاء. تناسب عشر ساعات يوماً كاملاً من الاجتماعات أو رحلة إلى أبوظبي والعودة. إذا لم تكن متأكداً، احجز خمس ساعات وأضف ساعات إضافية بالسعر الثابت؛ يمكن للسائق التمديد في اليوم نفسه. تحتاج الرحلات خارج دبي إلى خيار خارج دبي ليخطط السائق للوقود والرسوم.',
+      en: 'Wear light, breathable clothes that cover your shoulders, and bring a warm layer from November to March, because the desert cools fast after sunset. Closed shoes are better than sandals: the sand is hot in the afternoon and gets into everything. Sunglasses and a scarf keep sand out of your eyes and mouth on buggies and quads. Leave large bags at the hotel, and keep your phone in a zipped pocket during dune bashing.',
+      ar: 'ارتدِ ملابس خفيفة تسمح بمرور الهواء وتغطي الكتفين، واحضر طبقة دافئة من نوفمبر إلى مارس لأن الصحراء تبرد بسرعة بعد الغروب. الحذاء المغلق أفضل من الصندل: الرمال حارة بعد الظهر وتدخل في كل شيء. النظارات الشمسية والوشاح يحميان العينين والفم من الرمال على الباغي والدراجات الرباعية. اترك الحقائب الكبيرة في الفندق، واحفظ هاتفك في جيب مغلق أثناء التطعيس.',
     },
   },
 ];

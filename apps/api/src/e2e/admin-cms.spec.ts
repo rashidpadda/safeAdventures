@@ -1,6 +1,6 @@
 /**
- * Admin content management and airport transfers, end to end against an in-memory database.
- * Covers TC-33 to TC-38 in docs/TEST_CASES.md.
+ * Admin content management and safari pickup notes, end to end against an in-memory database.
+ * Covers TC-33 to TC-38 and TC-41 to TC-42 in docs/TEST_CASES.md.
  */
 import { ADMIN, Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
@@ -32,53 +32,23 @@ afterAll(async () => {
   await t?.close();
 });
 
-describe('Airport transfers', () => {
-  it('TC-33 airport transfers are a service with one-way and return prices on each car', async () => {
-    const categories = await client().get('/catalog/categories');
-    expect(categories.body.map((row: { slug: string }) => row.slug)).toContain('airport-transfers');
-    const list = await client().get('/catalog/products?category=airport-transfers&pageSize=50');
-    expect(list.body.total).toBe(6);
-    const sedan = list.body.items.find(
-      (row: { slug: string }) => row.slug === 'airport-transfer-executive-sedan',
-    );
-    expect(sedan.vehicle.prices.map((line: { amountMinor: number }) => line.amountMinor)).toEqual([
-      15000, 28000,
-    ]);
-    expect(sedan.vehicle.outsideDubaiMinor).toBe(10000);
-
-    const detail = await client().get('/catalog/products/airport-transfer-executive-sedan');
-    expect(detail.body.variants.map((row: { slug: string }) => row.slug)).toEqual([
-      'pick-up',
-      'drop-off',
-      'return',
-    ]);
-    const pickUp = detail.body.variants[0];
-    const quote = await client().post('/pricing/quote', {
-      productId: detail.body.id,
-      variantId: pickUp.id,
-      date: DAY,
-      slot: '22:00',
-      pax: { adult: 3, child: 0, infant: 0 },
-      addons: [],
-    });
-    expect(quote.body.quote.totalMinor).toBe(15000);
-  });
-
-  it('TC-33 an airport pick-up can be booked and paid with the flight number', async () => {
-    const detail = await client().get('/catalog/products/airport-transfer-economy-mpv');
+describe('Safari pickup', () => {
+  it('TC-33 an evening safari can be booked and paid with a pickup note', async () => {
+    const detail = await client().get('/catalog/products/classic-evening-safari');
+    expect(detail.body.safari.section).toBe('evening');
     const browser = client();
     const add = await browser.post('/cart/items', {
       productId: detail.body.id,
       variantId: detail.body.variants[0].id,
       date: DAY,
-      slot: '04:00',
-      pax: { adult: 5, child: 0, infant: 0 },
+      slot: '14:30',
+      pax: { adult: 2, child: 1, infant: 0 },
       addons: [],
     });
     expect(add.status).toBe(201);
     const start = await browser.post('/checkout/start', {
-      ...contact('airport@example.com'),
-      pickup: 'EK 202, landing 04:10, to Palm Jumeirah',
+      ...contact('pickup@example.com'),
+      pickup: 'Hotel lobby, Dubai Marina',
     });
     expect(start.status).toBe(201);
     const paid = await browser.post('/payments/dev/confirm', { paymentId: start.body.payment.id });
@@ -100,54 +70,51 @@ describe('Admin content management', () => {
     expect((await customer.post('/admin/assets', { dataUrl: 'x' })).status).toBe(403);
   });
 
-  it('TC-35 a price change in admin shows on the car card, the quote and the from price', async () => {
-    const sedan = await editable('executive-sedan-with-driver');
-    const tenHours = sedan.variants.find((row: { slug: string }) => row.slug === '10h');
-    const outside = sedan.addons.find((row: { slug: string }) => row.slug === 'outside-dubai');
-    const res = await admin.patch(`/admin/catalog/products/${sedan.id}`, {
-      title: { en: 'Lexus ES 300h with chauffeur', ar: 'لكزس ES 300h مع سائق' },
-      vehicle: {
-        model: { en: 'Lexus ES 300h', ar: 'لكزس ES 300h' },
-        className: { en: 'Executive sedan', ar: 'سيدان تنفيذية' },
-        seats: 4,
-        luggage: 2,
-      },
-      variants: [{ id: tenHours.id, prices: { vehicle: 55000 } }],
-      addons: [{ id: outside.id, name: outside.name, priceMinor: 12000 }],
+  it('TC-35 a price change in admin shows on the card, the quote and the product page', async () => {
+    const buggy = await editable('buggy-1000cc-two-seat');
+    const long = buggy.variants.find((row: { slug: string }) => row.slug === '120');
+    const photo = buggy.addons.find((row: { slug: string }) => row.slug === 'photo');
+    const res = await admin.patch(`/admin/catalog/products/${buggy.id}`, {
+      title: { en: '1000cc buggy, two hours', ar: 'باغي ١٠٠٠ سي سي، ساعتان' },
+      variants: [{ id: long.id, prices: { vehicle: 155000 } }],
+      addons: [{ id: photo.id, name: photo.name, priceMinor: 9000 }],
     });
     expect(res.status).toBe(200);
 
-    const list = await client().get('/catalog/products?category=car-with-driver&pageSize=50');
+    const list = await client().get('/catalog/products?category=desert-safaris&pageSize=60');
     const card = list.body.items.find(
-      (row: { slug: string }) => row.slug === 'executive-sedan-with-driver',
+      (row: { slug: string }) => row.slug === 'buggy-1000cc-two-seat',
     );
-    expect(card.title.en).toBe('Lexus ES 300h with chauffeur');
-    expect(card.vehicle.luggage).toBe(2);
-    expect(card.vehicle.prices[0].amountMinor).toBe(55000);
-    expect(card.vehicle.outsideDubaiMinor).toBe(12000);
+    expect(card.title.en).toBe('1000cc buggy, two hours');
+    expect(card.safari.section).toBe('buggy');
+
+    const detail = await client().get('/catalog/products/buggy-1000cc-two-seat');
+    expect(
+      detail.body.addons.find((row: { priceMinor: number }) => row.priceMinor === 9000),
+    ).toBeTruthy();
 
     const quote = await client().post('/pricing/quote', {
-      productId: sedan.id,
-      variantId: tenHours.id,
+      productId: buggy.id,
+      variantId: long.id,
       date: DAY,
-      slot: '10:00',
+      slot: '08:00',
       pax: { adult: 2, child: 0, infant: 0 },
       addons: [],
     });
-    expect(quote.body.quote.totalMinor).toBe(55000);
+    expect(quote.body.quote.totalMinor).toBe(155000);
   });
 
   it('TC-35 bad input is refused with a clear message', async () => {
-    const sedan = await editable('executive-sedan-with-driver');
-    const patch = (body: unknown) => admin.patch(`/admin/catalog/products/${sedan.id}`, body);
+    const buggy = await editable('buggy-1000cc-turbo');
+    const patch = (body: unknown) => admin.patch(`/admin/catalog/products/${buggy.id}`, body);
     expect((await patch({ title: { en: '', ar: 'x' } })).status).toBe(400);
     expect((await patch({ status: 'live' })).status).toBe(400);
     expect((await patch({ slug: 'Has Spaces' })).status).toBe(400);
     expect((await patch({ slug: 'golden-hour-dune-safari' })).status).toBe(400);
     expect(
-      (await patch({ variants: [{ id: sedan.variants[0].id, prices: { vehicle: -5 } }] })).status,
+      (await patch({ variants: [{ id: buggy.variants[0].id, prices: { vehicle: -5 } }] })).status,
     ).toBe(400);
-    expect((await patch({ variants: [{ id: sedan.variants[0].id, slots: ['8am'] }] })).status).toBe(
+    expect((await patch({ variants: [{ id: buggy.variants[0].id, slots: ['8am'] }] })).status).toBe(
       400,
     );
   });
@@ -184,32 +151,25 @@ describe('Admin content management', () => {
 
   it('TC-37 switching a service off hides it from the menu, listings and product pages', async () => {
     const categories = await admin.get('/admin/catalog/categories');
-    const airport = categories.body.find(
-      (row: { slug: string }) => row.slug === 'airport-transfers',
-    );
+    const desert = categories.body.find((row: { slug: string }) => row.slug === 'desert-safaris');
     expect(
-      (await admin.patch(`/admin/catalog/categories/${airport._id}`, { enabled: false })).status,
+      (await admin.patch(`/admin/catalog/categories/${desert._id}`, { enabled: false })).status,
     ).toBe(200);
     const menu = await client().get('/catalog/categories');
-    expect(menu.body.map((row: { slug: string }) => row.slug)).not.toContain('airport-transfers');
-    const list = await client().get('/catalog/products?category=airport-transfers');
+    expect(menu.body.map((row: { slug: string }) => row.slug)).not.toContain('desert-safaris');
+    const list = await client().get('/catalog/products?category=desert-safaris');
     expect(list.body.total).toBe(0);
-    const all = await client().get('/catalog/products?pageSize=50');
-    expect(
-      all.body.items.some(
-        (row: { categorySlug: string }) => row.categorySlug === 'airport-transfers',
-      ),
-    ).toBe(false);
-    expect((await client().get('/catalog/products/airport-transfer-luxury-suv')).status).toBe(404);
+    expect((await client().get('/catalog/products/golden-hour-dune-safari')).status).toBe(404);
 
-    await admin.patch(`/admin/catalog/categories/${airport._id}`, {
+    await admin.patch(`/admin/catalog/categories/${desert._id}`, {
       enabled: true,
-      name: { en: 'Airport pick-up and drop-off', ar: 'الاستقبال والتوصيل من المطار' },
+      name: { en: 'Desert adventures', ar: 'مغامرات الصحراء' },
     });
     const back = await client().get('/catalog/categories');
-    expect(
-      back.body.find((row: { slug: string }) => row.slug === 'airport-transfers').name.en,
-    ).toBe('Airport pick-up and drop-off');
+    expect(back.body.find((row: { slug: string }) => row.slug === 'desert-safaris').name.en).toBe(
+      'Desert adventures',
+    );
+    expect((await client().get('/catalog/products/golden-hour-dune-safari')).status).toBe(200);
   });
 
   it('TC-38 site settings and photo uploads', async () => {
@@ -229,14 +189,27 @@ describe('Admin content management', () => {
         title: { en: 'Dubai, your way.', ar: '' },
         body: { en: '', ar: '' },
       },
-      sections: { faq: false, places: false },
+      sections: { faq: false, gallery: false },
+      reviewLinks: { google: 'https://g.page/r/example', tripadvisor: '', getyourguide: '' },
+      social: { instagram: 'https://instagram.com/example' },
     });
     expect(saved.status).toBe(200);
     const live = await client().get('/site/settings');
     expect(live.body.contact.whatsapp).toBe('971551234567');
     expect(live.body.announcement.enabled).toBe(false);
     expect(live.body.hero.title.en).toBe('Dubai, your way.');
-    expect(live.body.sections).toMatchObject({ faq: false, places: false, fleet: true });
+    expect(live.body.sections).toMatchObject({ faq: false, gallery: false, packages: true });
+    expect(live.body.reviewLinks).toEqual({
+      google: 'https://g.page/r/example',
+      tripadvisor: '',
+      getyourguide: '',
+    });
+    expect(live.body.social.instagram).toBe('https://instagram.com/example');
+    expect(live.body.social.tiktok).toBe('');
+    expect(
+      (await admin.send('PUT', '/admin/site', { reviewLinks: { google: 'javascript:alert(1)' } }))
+        .status,
+    ).toBe(400);
 
     expect(
       (await admin.send('PUT', '/admin/site', { contact: { email: 'not-an-email' } })).status,
@@ -255,12 +228,125 @@ describe('Admin content management', () => {
       (await admin.post('/admin/assets', { dataUrl: 'data:text/html;base64,PGI+' })).status,
     ).toBe(400);
 
-    const suv = await editable('luxury-suv-with-driver');
+    const quad = await editable('quad-bike-session');
     expect(
-      (await admin.patch(`/admin/catalog/products/${suv.id}`, { imageKey: upload.body.url }))
+      (await admin.patch(`/admin/catalog/products/${quad.id}`, { imageKey: upload.body.url }))
         .status,
     ).toBe(200);
-    const detail = await client().get('/catalog/products/luxury-suv-with-driver');
+    const detail = await client().get('/catalog/products/quad-bike-session');
     expect(detail.body.imageKey).toBe(upload.body.url);
+  });
+
+  it('TC-41 home page photos, lists and wording are edited in the admin', async () => {
+    const base = (await admin.get('/admin/site')).body;
+    expect(base.home.stats).toEqual([]);
+    expect(base.text).toEqual({});
+
+    const home = {
+      videos: { hero: 'buggies', trailer: '', cta: 'https://cdn.example.com/camels.mp4' },
+      stats: [{ value: 1200, decimals: 0, suffix: '+', label: { en: 'Guests this year', ar: '' } }],
+      adventures: {
+        skydiving: { hidden: true, image: '', thrill: null, productSlug: '' },
+        quad: { hidden: false, image: 'dune-buggy', thrill: 5, productSlug: 'quad-bike-session' },
+        'bad key!': { hidden: true },
+      },
+      customAdventures: [
+        {
+          id: 'sunset-yoga',
+          name: { en: 'Sunset yoga', ar: 'يوغا الغروب' },
+          desc: { en: 'Stretch on the dunes.', ar: '' },
+          duration: { en: '1 hr', ar: '' },
+          image: 'dune-meditation',
+          group: 'night',
+          family: true,
+          thrill: 0,
+          productSlug: '',
+        },
+      ],
+      packages: { vip: { hidden: true, image: '', productSlug: '', popular: null } },
+      gallery: [
+        { image: 'balloon', category: 'sunset', tall: true, alt: { en: 'Balloons', ar: '' } },
+      ],
+      faq: [{ q: { en: 'Is it fun?', ar: '' }, a: { en: 'Very.', ar: '' } }],
+    };
+    const text = {
+      'landing.faq.title': { en: 'YOUR QUESTIONS', ar: 'أسئلتكم' },
+      'landing.adventures.count': { en: '{count} trips', ar: '' },
+      'landing.cta.title': { en: '', ar: '' },
+    };
+    const saved = await admin.send('PUT', '/admin/site', { ...base, home, text });
+    expect(saved.status).toBe(200);
+
+    const live = (await client().get('/site/settings')).body;
+    expect(live.home.videos.hero).toBe('buggies');
+    expect(live.home.stats[0]).toMatchObject({ value: 1200, suffix: '+' });
+    expect(Object.keys(live.home.adventures).sort()).toEqual(['quad', 'skydiving']);
+    expect(live.home.adventures.quad.thrill).toBe(5);
+    expect(live.home.customAdventures[0].name.en).toBe('Sunset yoga');
+    expect(live.home.packages.vip.hidden).toBe(true);
+    expect(live.home.gallery).toHaveLength(1);
+    expect(live.home.faq[0].a.en).toBe('Very.');
+    // Empty wording is dropped, so the built-in text shows.
+    expect(Object.keys(live.text).sort()).toEqual([
+      'landing.adventures.count',
+      'landing.faq.title',
+    ]);
+
+    const bad = async (patch: object) =>
+      (await admin.send('PUT', '/admin/site', { ...base, ...patch })).status;
+    expect(await bad({ home: { videos: { hero: 'javascript:alert(1)' } } })).toBe(400);
+    expect(await bad({ home: { stats: [{ value: -1, label: { en: 'x', ar: '' } }] } })).toBe(400);
+    expect(
+      await bad({
+        home: { gallery: [{ image: 'x', category: 'space', alt: { en: 'x', ar: '' } }] },
+      }),
+    ).toBe(400);
+    expect(
+      await bad({
+        home: {
+          customAdventures: [
+            { name: { en: 'x', ar: '' }, image: 'camel', group: 'sky', thrill: 9 },
+          ],
+        },
+      }),
+    ).toBe(400);
+    expect(await bad({ text: { '<script>': { en: 'x', ar: '' } } })).toBe(400);
+    expect((await client().send('PUT', '/admin/site', { ...base, home })).status).toBe(401);
+  });
+
+  it('TC-42 journal articles are written, edited and removed in the admin', async () => {
+    expect((await client().get('/admin/posts')).status).toBe(401);
+    const article = {
+      slug: 'best-time-for-dunes',
+      title: { en: 'The best time for the dunes', ar: 'أفضل وقت للكثبان' },
+      excerpt: { en: 'Morning or evening?', ar: '' },
+      body: { en: 'Evenings are cooler from October.', ar: '' },
+      category: { en: 'Planning', ar: '' },
+      publishedAt: '2026-12-01',
+      relatedProductSlugs: ['classic-evening-safari'],
+    };
+    const created = await admin.post('/admin/posts', article);
+    expect(created.status).toBe(201);
+    expect((await admin.post('/admin/posts', article)).status).toBe(400);
+    expect((await admin.post('/admin/posts', { ...article, slug: 'Bad Slug' })).status).toBe(400);
+
+    expect((await client().get('/blog/best-time-for-dunes')).body.title.en).toBe(
+      'The best time for the dunes',
+    );
+    const edited = await admin.patch(`/admin/posts/${created.body._id}`, {
+      ...article,
+      title: { en: 'When to ride the dunes', ar: '' },
+    });
+    expect(edited.status).toBe(200);
+    expect((await client().get('/blog/best-time-for-dunes')).body.title.en).toBe(
+      'When to ride the dunes',
+    );
+    expect(
+      (await admin.patch(`/admin/posts/${created.body._id}`, { ...article, publishedAt: 'soon' }))
+        .status,
+    ).toBe(400);
+
+    expect((await admin.send('DELETE', `/admin/posts/${created.body._id}`)).status).toBe(200);
+    expect((await client().get('/blog/best-time-for-dunes')).status).toBe(404);
   });
 });
