@@ -760,7 +760,14 @@
         "desert-campfire": "Campfire under desert rocks",
         "dune-convoy": "4x4 convoy crossing the dunes",
         "desert-dinner": "Lantern-lit camp path",
-        "desert-footprints": "Footprints in the sand at golden hour"
+        "desert-footprints": "Footprints in the sand at golden hour",
+        "falconry": "Falcon perched on a handler’s glove",
+        "coffee-dates": "Arabic coffee and dates at the camp",
+        "camel": "Camel standing on the desert sand",
+        "belly-dance": "Belly dancer performing at the camp",
+        "bbq-grill": "BBQ grill at the camp dinner",
+        "henna": "Henna design painted on a hand",
+        "oryx": "Arabian oryx grazing in the desert"
       }
     },
     "safety": {

@@ -409,6 +409,13 @@ export const GALLERY: { image: string; category: Exclude<GalleryTab, 'all'>; tal
   { image: 'dune-convoy', category: 'adventure', tall: true },
   { image: 'desert-dinner', category: 'camp' },
   { image: 'desert-footprints', category: 'sunset' },
+  { image: 'falconry', category: 'adventure', tall: true },
+  { image: 'coffee-dates', category: 'camp' },
+  { image: 'camel', category: 'sunset' },
+  { image: 'belly-dance', category: 'night', tall: true },
+  { image: 'bbq-grill', category: 'camp' },
+  { image: 'henna', category: 'camp', tall: true },
+  { image: 'oryx', category: 'adventure', tall: true },
 ];
 
 export const TIMELINE_STEPS = 10;

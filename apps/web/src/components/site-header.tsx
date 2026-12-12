@@ -116,11 +116,14 @@ export function SiteHeader({
           </li>
         </ul>
       </div>
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-[1800px] items-center gap-3 px-4 py-3 lg:px-6">
         <Link href="/" aria-label="safeAdventures" className="shrink-0">
           <BrandLogo />
         </Link>
-        <nav className="ms-4 hidden items-center gap-0.5 xl:flex" aria-label={t('experiences')}>
+        <nav
+          className="ms-4 hidden min-w-0 items-center gap-0.5 overflow-hidden xl:flex"
+          aria-label={t('experiences')}
+        >
           {categories.map((category) => (
             <Link
               key={category.slug}
