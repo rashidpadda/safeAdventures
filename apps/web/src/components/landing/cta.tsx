@@ -33,7 +33,7 @@ export function LandingCta() {
           {t('lead')}
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:mt-11 sm:flex-row sm:justify-center sm:gap-3.5">
-          <Button asChild variant="light" size="lg">
+          <Button asChild size="lg">
             <a href="#packages">{t('check')}</a>
           </Button>
           <Button asChild variant="whatsapp" size="lg">
