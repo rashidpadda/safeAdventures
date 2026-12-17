@@ -6,9 +6,9 @@ import { PRODUCT_EXTRA_PHOTOS } from '@/content/desert';
 import { text } from '@/lib/locale';
 import { BookingWidget } from './booking-widget';
 import { MobileBookBar } from './mobile-book-bar';
-import { ProductCard } from './product-card';
 import { ProductGallery } from './product-gallery';
 import { ProductHeader } from './product-header';
+import { ProductRelated } from './product-related';
 import { ProductSection } from './product-section';
 import { ProductTabs, type ProductTab } from './product-tabs';
 
@@ -235,21 +235,12 @@ export async function ProductView({
           <BookingWidget product={product} currency={currency} />
         </div>
       </div>
-      {hasRelated ? (
-        <section id="related" aria-labelledby="related-title" className="mt-16 scroll-mt-32">
-          <h2
-            id="related-title"
-            className="text-[26px] font-extrabold tracking-tight text-ink lg:text-4xl"
-          >
-            {t('related')}
-          </h2>
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            {product.related.map((item) => (
-              <ProductCard key={item.slug} product={item} locale={locale} currency={currency} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <ProductRelated
+        items={product.related}
+        categorySlug={product.categorySlug}
+        locale={locale}
+        currency={currency}
+      />
       <MobileBookBar fromMinor={product.fromPriceMinor} currency={currency} whatsappMessage={title}>
         <BookingWidget product={product} currency={currency} layout="sheet" />
       </MobileBookBar>
