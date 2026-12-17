@@ -174,7 +174,7 @@ export function PackageCard({
         </p>
         <h3 className={cn('font-bold tracking-tight text-ink', v.title)}>
           {stacked ? (
-            <Link href={href} className="hover:underline">
+            <Link href={href} className="-my-2.5 block py-2.5 hover:underline">
               {name}
             </Link>
           ) : (

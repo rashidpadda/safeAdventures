@@ -36,7 +36,7 @@ export function ListingHeader({
             <li>
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center hover:underline lg:min-h-0"
+                className="inline-flex min-h-11 min-w-11 items-center hover:underline xl:min-h-0 xl:min-w-0"
               >
                 {t('home')}
               </Link>
