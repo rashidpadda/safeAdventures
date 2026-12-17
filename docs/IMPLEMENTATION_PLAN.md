@@ -422,23 +422,48 @@ Risks: Stripe: keep whatever `CheckoutForm` does today (hosted redirect), restyl
 
 ### M7 Confirmation / order
 
-Boards: `Confirmation.dc.html`, `ConfirmationMobile.dc.html`.
-Route: `src/app/[locale]/orders/[reference]/page.tsx` + `OrderView` in `account-panels.tsx` (lines 261-334).
-Board: stepper at 4 "Booked", H1 "You are booked, {name}.", payment received + email, big BOOKING REFERENCE, QR (works offline), Download voucher, Add to calendar, Share with your group, "Your trips" cards (pickup, pax, date, status), "What happens next" (3 items), Payment summary (promo, paid, card last4, VAT included), Download tax invoice, "Need to change something?" (WhatsApp, Manage booking), "While you are in Dubai" cross-sell cards.
+Boards (read at 1440 and 390 before every task; the boards win): `Confirmation.dc.html`, `ConfirmationMobile.dc.html`.
+Route: `src/app/[locale]/orders/[reference]/page.tsx` + `OrderView` in `account-panels.tsx` (lines ~261-334).
 
-Existing: order lookup, voucher PDF (`/v1/vouchers/:code/pdf`), calendar link (manual TC mentions), QR in voucher. Missing: tax invoice download (Q7 and API task), share, last4 display (needs payment data; show only if returned).
+Board sections, in order (D = desktop, M = mobile; corrected after a board audit):
 
-Tasks:
+1. Stepper band (`checkout-steps.tsx`, `current=4`): steps 1 to 3 DONE (dark check circles, filled connectors), step 4 current (terracotta number + "Booked"). M: only "Booked" label shows.
+2. Hero on an ivory band: green round tick icon on the start side; H1 "You are booked, {first name}." and under it "Payment received. We sent the voucher to {email}." (email in bold). M: the tick sits above or beside the H1 as on the board; same text.
+3. D: two columns. Start column (wide): (a) reference card: QR on the start side, then "BOOKING REFERENCE", the reference in large type ("SA-48217"), the line "Show this QR code to your driver at pickup. It works offline, so no need for a printout.", then three buttons in a row: orange "Download voucher", grey "Add to calendar", grey "Share with your group". M: same card stacked; shorter line "Show this at pickup. It works offline too."; the three buttons stacked full width.
+4. "Your trips" card. D: title and, on the end side, "Pickup from <address>" (single hotel); each trip is a row: photo, title + guests ("2 adults, 1 child"), "Date" label + value, "Pickup" label + "time, hotel", green "Confirmed" pill at the end. M: no "Pickup from" line; each trip stacks: title, "Confirmed" pill, then Date / Pickup / Guests as label-value pairs.
+5. D: end column: (a) "What happens next" card with three icon rows: Check your email, Your driver messages you, Bring the basics; (b) "Payment" card: Trips amount, Promo line (negative, green), divider, "Paid" total (large), Card ("Visa •••• 4242"), "VAT included" amount, "Download tax invoice" link; (c) dark "Need to change something?" card with the sentence, a green "WhatsApp us" button and a grey "Manage booking" button. M: the same three cards stacked in this order after the trips: What happens next, Payment, Need to change something.
+6. D ONLY: "WHILE YOU ARE IN DUBAI" kicker, H2 "Guests who booked these also loved", "See all safaris ->" link, three full package cards (the M3 `package-card`). The mobile board has NO cross-sell section: hide it below `md`.
 
-- M7-T1: extract `OrderView` into its own file. Files: `src/components/order-view.tsx` (new, moved code from `account-panels.tsx`), `src/components/account-panels.tsx` (remove it, re-export to avoid breaking imports).
-- M7-T2: hero + reference + QR. Files: `src/components/order-confirmation-hero.tsx` (new: name, email, reference with Copy button 44px, QR image from existing voucher code endpoint or data URL; if no QR endpoint for web, generate using existing server QR in voucher: Developer checks; do not add a client QR dependency without Tech Lead OK), `src/components/order-view.tsx`.
-- M7-T3: trips + next steps + payment panel. Files: `src/components/order-trips.tsx`, `src/components/order-next-steps.tsx` (new, static).
-- M7-T4: actions: add to calendar (.ics generated client side from order data, `src/lib/ics.ts`), share (Web Share API with fallback copy link), tax invoice button (disabled with tooltip "coming soon" until API exists: Q7). Files: `src/lib/ics.ts`, `src/lib/ics.test.ts` (node test: valid VCALENDAR, Dubai TZ `Asia/Dubai`, escaping), `src/components/order-actions.tsx`.
-- M7-T5: copy + cross-sell. Files: msg; cross-sell uses `package-card` (put in `order-view.tsx` only if <= 3 files else separate task).
+Corrections made to the earlier plan text: the earlier text said "5-step confirmation" (a typo; the board's stepper has 4 steps with 1 to 3 done), omitted the end-column order, and did not say the cross-sell is desktop only or that the mobile trip card has a different arrangement.
 
-Acceptance: after dev-adapter checkout the page shows reference matching `SA-` format, trips match order, QR scannable (decode with `jsqr` in test or check image present and non-empty), voucher link downloads a PDF (200, `application/pdf`), `.ics` downloads and parses, copy reference works, share falls back on desktop; refreshing the page keeps content (lookup by reference + email query as today); wrong email shows a friendly error not a stack trace; stepper step 4; `/ar` mirrored with reference and times in LTR spans; G1..G10.
-Tests: `ics.test.ts`, Playwright `e2e/confirmation.spec.ts` (@api).
-Risk: board shows "Paid ... Visa 4242" and a 5-step confirmation of two trips (multi-item orders): the order model supports multiple items; test with a 2-item cart.
+Defaults until the owner answers (switchable in one constant or flag):
+
+- "Payment received": only when the order is actually paid (stripe or dev adapter paid). For pay on arrival or unpaid orders use "Your booking is confirmed. Pay when you are picked up." (no extra conditions, Q6). Never show "Paid" or a card line for an unpaid order.
+- Card line ("Visa •••• 4242"): only if the order payload returns brand and last4; otherwise omit the row. Never fake it.
+- "Download tax invoice" (Q7): hidden until the API exists; do not show a disabled link.
+- "Your driver messages you ..." (Q13/Q26): omit that row; the next-steps card shows the remaining rows. "Bring the basics": use the product's `whatToBring` (first items) when available; otherwise omit the row. "Check your email": show only if the voucher email is really sent for this order (Developer verifies in the API and reports); otherwise reword to "Your voucher is ready to download."
+- "Need to change something?" (Q11): text "Cancel for free until <date, time>, or message us any time." from the product policy (never "change the date"); buttons: WhatsApp us (site-settings link) and "Manage booking" linking to the existing find-booking / order lookup route.
+- Cross-sell title: neutral "More safaris you might like" (the board's "Guests who booked these also loved" is an unverified claim). Show products from the catalog that are not in the order, in catalog order, up to 3.
+- QR: from the existing voucher code endpoint or the order data; do not add a client QR dependency without Tech Lead approval.
+- Share: Web Share API with a copy-link fallback. Copy-reference button >= 44px.
+- Pickup address shown only if the order stores it.
+
+Tasks (each <= 3 files; order T1 to T5):
+
+- M7-T1: extract `OrderView`. Files: `src/components/order-view.tsx` (new, moved code), `src/components/account-panels.tsx` (remove it; re-export to keep imports working).
+- M7-T2: hero + reference card. Files: `src/components/order-confirmation-hero.tsx` (new: tick, H1, email line, reference card with QR, copy button, the three action buttons laid out as items 2 and 3), `src/components/order-view.tsx` (compose).
+- M7-T3: trips + side cards. Files: `src/components/order-trips.tsx` (items 4, D and M arrangements), `src/components/order-side-cards.tsx` (new: What happens next, Payment, Need to change; item 5).
+- M7-T4: actions. Files: `src/lib/ics.ts`, `src/lib/ics.test.ts` (valid VCALENDAR, `Asia/Dubai`, escaping, one event per trip), `src/components/order-actions.tsx` (voucher download, add to calendar, share).
+- M7-T5: cross-sell + copy. Files: `src/components/order-cross-sell.tsx` (D only), `messages/en.json`, `messages/ar.json`.
+
+Acceptance (against the boards at 1440 and 390):
+
+- After a dev-adapter checkout: stepper step 4 with 1 to 3 done; H1 with the first name; reference in `SA-` format matching the order; trips match the order (also test a 2-item cart); QR present and non-empty; voucher link returns 200 `application/pdf`; `.ics` downloads and parses; copy reference works; share falls back on desktop; refresh keeps content (lookup by reference + email as today); a wrong email shows a friendly error, never a stack trace.
+- 1440: layout as items 3 to 6 with the two-column arrangement and the dark "Need to change" card; the cross-sell shows 3 cards. 390: single column in the order given; no cross-sell; actions stacked.
+- No claim appears that the defaults above forbid; unpaid orders never show "Paid" or card data.
+- `/ar` mirrored; reference, times, last4 and email in LTR spans; G1..G10.
+Tests: `ics.test.ts`; Playwright `e2e/confirmation.spec.ts` (@api for the real order; layout and states at 5 widths x 2 locales with a mocked order).
+Risk: the order model supports multiple items; payment brand and last4 may not be in the payload; the voucher email may not be sent in the dev adapter.
 
 ### M8 Contact + Find booking
 
