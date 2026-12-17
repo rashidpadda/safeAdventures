@@ -99,6 +99,16 @@ body {
   font-family: var(--font-ui);
 }
 
+/* Visible keyboard focus everywhere (skip link included). */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+footer :focus-visible {
+  outline-color: var(--white);
+}
+
 ::selection {
   background: var(--peach);
   color: var(--ink);
