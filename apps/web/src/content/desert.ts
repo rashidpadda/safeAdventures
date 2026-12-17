@@ -471,3 +471,6 @@ export const SAFETY_ITEMS = [
 export const FAQ_COUNT = 8;
 /** Questions the home page shows (indexes into `landing.faq.items`), in board order. */
 export const FAQ_HOME = [0, 1, 2, 3, 6] as const;
+
+/** Rows in the listing's compare table (board shows six). Change the count here. */
+export const COMPARE_MAX = 6;

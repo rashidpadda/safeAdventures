@@ -1,12 +1,10 @@
 import type { CurrencyCode, Localized } from '@safeadventures/shared';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { categoryChip } from '@/lib/listing-filters';
+import { COMPARE_MAX } from '@/content/desert';
+import { CHIP_KEYS, categoryChip } from '@/lib/listing-filters';
 import { Price } from './price';
 import type { ListingEntry } from './listing-state';
-
-/** The table compares the first few safaris in catalog order (board: six). Change the count here. */
-const COMPARE_MAX = 6;
 
 const pick = (value: Localized, locale: string) =>
   (locale === 'ar' ? value.ar : value.en) || value.en;
@@ -19,6 +17,20 @@ function formatSlot(slot: string, locale: string) {
     minute: m === '00' || m === '0' ? undefined : '2-digit',
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(1970, 0, 1, Number(h), Number(m))));
+}
+
+/**
+ * Rows: the first product of each trip type (catalog order of the types in CHIP_KEYS) come first,
+ * then the remaining products in catalog order, up to COMPARE_MAX. Deterministic for a given catalog.
+ */
+export function compareRows(entries: readonly ListingEntry[]): ListingEntry[] {
+  const chipped = entries.filter((entry) => categoryChip(entry) !== null);
+  const firsts = CHIP_KEYS.flatMap((key) => {
+    const first = chipped.find((entry) => categoryChip(entry) === key);
+    return first ? [first] : [];
+  });
+  const rest = chipped.filter((entry) => !firsts.includes(entry));
+  return [...firsts, ...rest].slice(0, COMPARE_MAX);
 }
 
 /**
@@ -37,7 +49,7 @@ export function CompareTable({
 }) {
   const t = useTranslations('category.compare');
   const card = useTranslations('category.card');
-  const rows = entries.filter((entry) => categoryChip(entry) !== null).slice(0, COMPARE_MAX);
+  const rows = compareRows(entries);
   if (rows.length < 2) return null;
   const head =
     'px-5 py-3.5 text-start text-xs font-bold uppercase tracking-[0.06em] text-ink-muted rtl:tracking-normal';
