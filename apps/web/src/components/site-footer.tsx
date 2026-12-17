@@ -39,7 +39,7 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
             <Link href="/" aria-label="Safe Adventures" className="inline-block">
               <BrandLogo tone="light" size="lg" tagline={nav('tagline')} />
             </Link>
-            <p className="mt-5 max-w-xs text-sm leading-[1.8]">{t('about')}</p>
+            <p className="mt-5 max-w-xs text-sm leading-[1.8]">{t('aboutBrand')}</p>
             {socials.length ? (
               <ul className="mt-4 flex gap-2" aria-label={land('footer.social')}>
                 {socials.map((key) => {
@@ -105,9 +105,10 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
 
         <p className="mt-6 text-xs leading-relaxed text-white/60">
           {t('licenceLine', {
-            dtcm: placeholder('dtcm'),
-            trn: placeholder('trn'),
-            address: placeholder('address'),
+            // Isolate the Latin tokens so brackets stay intact inside Arabic text.
+            dtcm: `\u2066${placeholder('dtcm')}\u2069`,
+            trn: `\u2066${placeholder('trn')}\u2069`,
+            address: `\u2066${placeholder('address')}\u2069`,
           })}
         </p>
 

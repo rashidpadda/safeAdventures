@@ -25,7 +25,18 @@
     "close": "Close menu",
     "english": "English",
     "arabic": "العربية",
-    "contact": "Contact"
+    "contact": "Contact",
+    "desertSafaris": "Desert safaris",
+    "experiencesLink": "Experiences",
+    "whyUs": "Why us",
+    "journal": "Journal",
+    "signIn": "Sign in",
+    "bookNow": "Book now",
+    "openMenu": "Open menu",
+    "menuTitle": "Menu",
+    "mainNav": "Main",
+    "tagline": "Dubai desert safari",
+    "chatWhatsapp": "Chat on WhatsApp"
   },
   "groups": {
     "desert": "Desert safaris"
@@ -343,7 +354,11 @@
     "chip_licensed": "Licensed",
     "chip_fixed": "Fixed price",
     "chip_card": "Card",
-    "chip_cash": "Cash"
+    "chip_cash": "Cash",
+    "aboutBrand": "Adventure, done safely. Desert safaris with hotel pickup, licensed by Dubai Tourism (DTCM).",
+    "safaris": "Safaris",
+    "company": "Company",
+    "licenceLine": "Licensed by Dubai Tourism (DTCM), licence no. {dtcm}. TRN {trn}. Registered office: {address}."
   },
   "consent": {
     "body": "We use a currency cookie and a booking cookie to run the site. We do not use advertising trackers.",
@@ -365,7 +380,9 @@
   "topbar": {
     "support": "24/7 support on WhatsApp",
     "fixed": "Fixed prices in AED, no surprises",
-    "airport": "Free hotel pickup in Dubai"
+    "airport": "Free hotel pickup in Dubai",
+    "free": "Free hotel pickup and free cancellation up to 24 hours on most safaris",
+    "freeShort": "Free hotel pickup · free cancellation on most safaris"
   },
   "landing": {
     "preloader": "Preparing Your Adventure...",
