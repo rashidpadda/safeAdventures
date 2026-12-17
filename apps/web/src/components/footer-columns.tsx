@@ -22,7 +22,7 @@ export function FooterColumn({
 }
 
 const linkClass =
-  'inline-flex min-h-11 items-center text-white/80 transition-colors hover:text-white hover:underline';
+  'inline-flex min-h-11 min-w-11 items-center text-white/80 transition-colors hover:text-white hover:underline';
 
 export function FooterLink({
   href,
