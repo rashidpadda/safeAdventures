@@ -467,20 +467,48 @@ Risk: the order model supports multiple items; payment brand and last4 may not b
 
 ### M8 Contact + Find booking
 
-Boards: `Contact.dc.html`, `ContactMobile.dc.html`, `FindBooking.dc.html`, `FindBookingMobile.dc.html`.
-Routes: `src/app/[locale]/contact/page.tsx` (existing, uses `MessageForm`), `src/app/[locale]/find-booking/page.tsx` (`FindBookingForm`).
-Contact board: H1 "Talk to a real person, any time of day.", reply-time chips (WhatsApp 5 min, Phone right away, Email 2 hours), four contact cards (WhatsApp +971 50 418 2276, Call +971 4 321 7745 8am to 10pm, Email hello@safeadventures.ae, Visit us Al Quoz Industrial Area 3), message form (topic select, name, email, message), "Before you write" FAQ. All contact details in the board are treated as placeholders until confirmed (Q8); render through `site-settings` so the owner can edit in the admin CMS, falling back to bracket tokens.
-Find booking board: two-column: "What you can do" list and form (reference "SA-...", email), "Have an account? Log in".
+Boards (read at 1440 and 390 before every task; the boards win): `Contact.dc.html`, `ContactMobile.dc.html`, `FindBooking.dc.html`, `FindBookingMobile.dc.html`.
+Routes: `src/app/[locale]/contact/page.tsx` (uses `MessageForm`), `src/app/[locale]/find-booking/page.tsx` (`FindBookingForm` in `account-panels.tsx`).
 
-Tasks:
+CONTACT board sections, in order (D = desktop, M = mobile; corrected after a board audit):
 
-- M8-T1: contact cards + chips. Files: `src/components/contact-cards.tsx` (new, values from `useSiteSettings`/server settings), `src/app/[locale]/contact/page.tsx`.
-- M8-T2: message form restyle. Files: `src/components/message-form.tsx` (`MessageForm` only; use `ui/field`, topic select; keep `POST /v1/contact`; success and error states), `src/components/contact-faq.tsx` (new).
-- M8-T3: find booking. Files: `src/components/account-panels.tsx` (`FindBookingForm` restyle; reference input uppercase auto, `SA-` hint, inline errors), `src/app/[locale]/find-booking/page.tsx` (info panel and login prompt), `src/components/find-booking-help.tsx` (new, "What you can do").
-- M8-T4: copy. msg only.
+1. Peach hero band: breadcrumb "Home / Contact", kicker "WE ARE HERE 24/7", H1, lead. D: H1 "Talk to a real person, any time of day." (two lines) and a three-line lead; on the end side a "USUAL REPLY TIME" card with three rows (coloured dot, channel, time: WhatsApp 5 min, Phone Right away, Email 2 hours). M: shorter H1 "Talk to a real person, any time." and shorter lead; NO reply-time card.
+2. D: a row of four contact cards (icon tile, title, value, one grey line, a full-width button): WhatsApp (green "Chat on WhatsApp"), Call us ("Call now"), Email ("Write an email"), Visit us ("Get directions"). M: a large green "Chat on WhatsApp" button with "Usually replies in 5 minutes" under it, then three compact rows: Call us, Email, Visit us (value only).
+3. "Send us a message" card (heading, reply-time line), topic pills ("What is it about?": New booking, Change or cancel, Group or company trip, Something else; one active, dark), then fields: Full name, Email, Phone or WhatsApp, Safari date (if booked), Message (textarea), checkbox "Reply to me on WhatsApp instead", orange "Send message ->" button. D: two columns for the field pairs. M: single column.
+4. Side column (D, to the end of the form) / stacked after the form (M): (a) office card: a stylised map block with a pin, "Safe Adventures office", the address line, "Directions" button; (b) dark "Already booked?" card with the sentence and an orange "Find my booking" button (links to find-booking); (c) "Free pickup from" card with area chips (Dubai Marina, JBR, Palm Jumeirah, Downtown, Business Bay, Al Barsha, Deira, Sharjah (+AED 50)). M order after the form: Already booked, office card, free pickup, quick answers.
+5. "QUICK ANSWERS / Before you write" with a short lead and an "All questions ->" link (D only) and a 3-item accordion (first open). M: heading then the accordion, no "All questions" button.
 
-Acceptance: WhatsApp/phone/email links are `wa.me`, `tel:`, `mailto:` and >= 44px; phone numbers render LTR in `/ar`; form validates (email, required), submits (API up: success message; API down: error, not crash), double submit prevented; reference lookup success navigates to the order page; not found shows friendly message; honeypot/anti-spam existing behaviour retained; G1..G10.
-Tests: Playwright `e2e/contact.spec.ts`, `e2e/find-booking.spec.ts` (@api for success).
+FIND BOOKING board sections:
+
+1. D: two columns on an ivory page. Start: breadcrumb, kicker "NO ACCOUNT NEEDED", H1 "Find your booking", lead, "What you can do" with five icon rows (Change the date, Change pickup, Add or remove guests, Get your voucher, Cancel). End: a white form card (Booking reference with hint "Starts with SA-. It is in your confirmation email and on your voucher.", "Email used for the booking", orange "Find booking" with search icon, "Have an account? Log in to see all your bookings."), under it a grey "Lost your reference?" card with a green "Ask on WhatsApp" button.
+2. M: single column in this order: kicker, H1, short lead ("Use the reference and email from your confirmation."), form card, then "What you can do" list, then the "Lost your reference?" card. The mobile list is below the form (desktop has it beside).
+
+Corrections made to the earlier plan text: Contact has a hero reply-time card (D only), topic pills, extra fields (phone, safari date, reply on WhatsApp), an office/map card, an "Already booked?" card, a "Free pickup from" card and a quick-answers accordion; the mobile order and the large WhatsApp button differ from desktop; Find booking has a "Lost your reference?" card, and the "What you can do" list moves below the form on mobile.
+
+Defaults until the owner answers (switchable in one constant or flag):
+
+- Q8 contact values: phone, WhatsApp, email, address and hours come from `site-settings` / `lib/placeholders.ts` bracket tokens; reply-time chips ("5 min", "Right away", "2 hours"), "Usually replies in 5 minutes" and the opening-hours lines are claims: render them only if the settings/constant provides them; otherwise hide the reply-time card and the line. No invented hours.
+- Map: no embedded map or map image. The office card shows the address (from settings) and a "Directions" link built from it; if no address is configured the card is hidden. No `[OFFICE ADDRESS]` token is shown to customers without the `data-placeholder` marker.
+- "Free pickup from" chips and the "Sharjah (+AED 50)" surcharge (Q30, new): hide the whole card until the owner confirms the pickup areas and any surcharge.
+- Quick answers: reuse the home FAQ source (first 3 items), not invented copy.
+- Find booking "What you can do" (Q11, Q7): show only what the site supports today: "Get your voucher" (without "tax invoice") and "Cancel" if the order page offers cancellation (Developer verifies and reports); "Change the date", "Change pickup" and "Add or remove guests" are replaced by one row "Change something? Message us on WhatsApp." until Q11 is answered.
+- Contact message contract: keep `POST /v1/contact` and its DTO. Developer checks the DTO. Fields the API does not accept (topic, phone, safari date, WhatsApp-reply flag) are folded into the message body as short labelled lines (e.g. "Topic: Change or cancel / Phone: ... / Safari date: ... / Reply on WhatsApp: yes"). No API change.
+- Honeypot and rate-limit behaviour stay as today.
+
+Tasks (each <= 3 files; order T1, T2, T3, T4, T5):
+
+- M8-T1: hero + contact cards. Files: `src/components/contact-cards.tsx` (new: reply-time card, four D cards / M large WhatsApp button + compact rows; values from site settings), `src/app/[locale]/contact/page.tsx`.
+- M8-T2: message form. Files: `src/components/message-form.tsx` (topic pills, new fields, WhatsApp-reply checkbox, labelled-lines folding, success/error, double-submit guard; use `ui/field`), `src/lib/contact-message.ts` + `src/lib/contact-message.test.ts` (pure builder of the folded message body; 2 files, so message-form.tsx is task T2a and the helper T2b done first).
+- M8-T3: side cards + FAQ. Files: `src/components/contact-aside.tsx` (office card, Already booked, free-pickup card per the defaults), `src/components/contact-faq.tsx` (quick answers, Radix Accordion, >= 44px triggers).
+- M8-T4: find booking. Files: `src/components/account-panels.tsx` (`FindBookingForm` restyle: reference auto-uppercase with `SA-` hint, inline errors, search icon), `src/app/[locale]/find-booking/page.tsx` (two-column D, M order as above, Lost-your-reference card), `src/components/find-booking-help.tsx` (new: "What you can do" list per the defaults).
+- M8-T5: copy. `messages/en.json`, `messages/ar.json`.
+
+Acceptance (against the boards at 1440 and 390):
+
+- Contact 1440: peach hero with the reply-time card (only if configured), four cards, form + side column, quick answers. 390: hero, large WhatsApp button, compact rows, form, then Already booked, office, quick answers in that order; no reply-time card.
+- WhatsApp/phone/email links are `wa.me`, `tel:`, `mailto:` and >= 44px; phone numbers LTR in `/ar`; topic pills are a radio group (keyboard); the form validates (email, required), submits (API up: success; API down: friendly error, no crash), prevents double submit, keeps the honeypot; the folded message body contains the extra fields.
+- Find booking 1440: two columns; 390: form first, list below; the reference auto-uppercases; success navigates to the order page; not found shows a friendly message; the list shows only supported actions; `/ar` mirrored; G1..G10.
+Tests: `contact-message.test.ts`; Playwright `e2e/contact.spec.ts`, `e2e/find-booking.spec.ts` (@api for the real lookup; layout at 5 widths x 2 locales without the API).
 
 ### M9 Why us + Legal, Privacy, Terms
 
@@ -654,6 +682,7 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 27. Cart upsells: the board shows "Private photographer AED 250", "Front-row seats at camp AED 60" and "Upgrade to a private 4x4 + AED 441". Are these real add-ons/options, with those prices, and may customers add them from the cart (API support needed)? Default: section hidden.
 28. Promo wording: board shows the "FIRSTTRIP" code and message "AED 50 off your first booking is applied." Is there a first-booking promo and what are the real codes/messages? Default: generic neutral message.
 29. Checkout travellers: the board shows saved travellers and "Add a traveller" for signed-in users. Needs an account/traveller API and your rules (what is stored, consent). Default: off; per-guest name rows as today.
+30. Pickup areas: the Contact board lists "Free pickup from Dubai Marina, JBR, Palm Jumeirah, Downtown, Business Bay, Al Barsha, Deira, Sharjah (+AED 50)". Confirm the areas and the Sharjah surcharge (a price). Default: card hidden.
 
 ---
 
