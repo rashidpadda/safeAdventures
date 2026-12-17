@@ -96,11 +96,7 @@ export function OrderView({ reference, email }: { reference: string; email: stri
           <div className="grid min-w-0 gap-5">
             <ReferenceCard
               reference={order.reference}
-              qr={
-                voucher?.qrData ? (
-                  <OrderQr data={voucher.qrData} reference={order.reference} />
-                ) : null
-              }
+              qr={voucher?.qrData ? <OrderQr data={voucher.qrData} /> : null}
               actions={<OrderActions order={order} email={email} />}
             />
             <OrderTrips order={order} />
