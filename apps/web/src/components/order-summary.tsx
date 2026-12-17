@@ -5,8 +5,20 @@ import { ArrowRight, Tag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { Link } from '@/i18n/routing';
+import { ExperiencePhoto } from './experience-photo';
 import { cn } from '@/lib/cn';
 import { Button } from './ui/button';
+
+/** A trip in the "Your trips" variant (checkout). */
+export interface SummaryTrip {
+  id: string;
+  title: string;
+  /** Photo key. */
+  image: string | null;
+  /** Date and guests, already formatted. */
+  meta: string;
+  totalMinor: number;
+}
 
 export interface SummaryTotals {
   subtotalMinor: number;
@@ -29,6 +41,8 @@ export function OrderSummary({
   onApplyPromo,
   onRemovePromo,
   checkout,
+  trips,
+  editHref,
   className,
 }: {
   totals: SummaryTotals;
@@ -41,6 +55,9 @@ export function OrderSummary({
   onRemovePromo?: () => void;
   /** Go to checkout button; `desktopOnly` hides it below lg (phones have the sticky bar). */
   checkout?: { href: string; desktopOnly?: boolean };
+  /** "Your trips" variant: lists the trips with an Edit cart link above the totals. */
+  trips?: readonly SummaryTrip[];
+  editHref?: string;
   className?: string;
 }) {
   const t = useTranslations('cart.summary');
@@ -63,7 +80,35 @@ export function OrderSummary({
         className,
       )}
     >
-      <h2 className="text-xl font-extrabold text-ink">{t('title')}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xl font-extrabold text-ink">{trips ? t('tripsTitle') : t('title')}</h2>
+        {trips && editHref ? (
+          <Link
+            href={editHref}
+            className="inline-flex min-h-11 items-center text-sm font-bold text-terracotta-deep hover:underline"
+          >
+            {t('editCart')}
+          </Link>
+        ) : null}
+      </div>
+      {trips ? (
+        <ul className="mt-3 grid gap-3.5">
+          {trips.map((trip) => (
+            <li key={trip.id} className="flex gap-3">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-ink">
+                {trip.image ? <ExperiencePhoto kind={trip.image} title="" sizes="56px" /> : null}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[15px] font-bold leading-snug text-ink">{trip.title}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-ink-muted">{trip.meta}</p>
+              </div>
+              <p className="whitespace-nowrap text-[15px] font-bold text-ink">
+                {money(trip.totalMinor)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {onApplyPromo ? (
         <div className="mt-[18px]">
@@ -132,7 +177,12 @@ export function OrderSummary({
         </div>
       ) : null}
 
-      <dl className="mt-[18px] grid gap-2.5 text-[15px] text-ink">
+      <dl
+        className={cn(
+          'grid gap-2.5 text-[15px] text-ink',
+          trips ? 'mt-4 border-t border-line pt-4' : 'mt-[18px]',
+        )}
+      >
         <div className="flex justify-between gap-3">
           <dt>{t('subtotal')}</dt>
           <dd className="font-bold">{money(totals.subtotalMinor)}</dd>

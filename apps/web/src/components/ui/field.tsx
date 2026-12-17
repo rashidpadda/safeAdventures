@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 
 /** Shared control look: 48px high, 16px text (so phones do not zoom on focus), ring instead of border. */
 export const controlClass =
-  'block h-12 w-full rounded-[14px] bg-surface px-3.5 text-base font-medium text-ink shadow-[0_0_0_1.5px_var(--line-strong)] placeholder:text-ink-muted/70 focus-visible:shadow-[0_0_0_2px_var(--ink)] focus-visible:outline-none aria-[invalid=true]:shadow-[0_0_0_2px_var(--danger)]';
+  'block scroll-mb-32 h-12 w-full rounded-[14px] bg-surface px-3.5 text-base font-medium text-ink shadow-[0_0_0_1.5px_var(--line-strong)] placeholder:text-ink-muted/70 focus-visible:shadow-[0_0_0_2px_var(--ink)] focus-visible:outline-none aria-[invalid=true]:shadow-[0_0_0_2px_var(--danger)]';
 
 /** What a control needs to be wired to its label, hint and error. */
 export interface FieldControlProps {
