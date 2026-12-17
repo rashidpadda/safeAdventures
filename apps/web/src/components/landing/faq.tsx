@@ -9,6 +9,9 @@ import { useSiteSettings, WhatsAppLink } from '@/components/site-settings';
 import { Button } from '@/components/ui/button';
 import { SectionHeading } from './heading';
 
+/** Home shows at most this many questions, even when the CMS holds more (matches the board). */
+const FAQ_HOME_MAX = 5;
+
 /** "Good to know": Radix accordion, keyboard operable, 56px triggers. First item opens on desktop only. */
 export function LandingFaq() {
   const t = useTranslations('landing.faq');
@@ -24,7 +27,7 @@ export function LandingFaq() {
     (locale === 'ar' ? value.ar : value.en) || value.en;
   // Questions written in the admin replace the built-in ones.
   const items = home.faq.length
-    ? home.faq.map((item) => ({ q: pick(item.q), a: pick(item.a) }))
+    ? home.faq.slice(0, FAQ_HOME_MAX).map((item) => ({ q: pick(item.q), a: pick(item.a) }))
     : FAQ_HOME.map((i) => ({
         q: t(`items.${i}.q`),
         a: t(`items.${i}.a`),
