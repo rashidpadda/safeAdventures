@@ -982,5 +982,151 @@
       "check": "Check availability",
       "whatsapp": "Ask on WhatsApp"
     }
+  },
+  "category": {
+    "chips": {
+      "label": "Trip type",
+      "all": "All safaris",
+      "evening": "Evening",
+      "morning": "Morning",
+      "overnight": "Overnight",
+      "private": "Private",
+      "balloon": "Balloon",
+      "adventure": "Adventure"
+    },
+    "filters": {
+      "title": "Filters",
+      "clear": "Clear all",
+      "tripType": "Trip type",
+      "price": "Price per person",
+      "priceMin": "Minimum price",
+      "priceMax": "Maximum price",
+      "duration": "Duration",
+      "style": "Style",
+      "good": "Good to have",
+      "rating": "Rating"
+    },
+    "durations": {
+      "short": "Up to 4 hours",
+      "half": "4 to 7 hours",
+      "overnight": "Overnight"
+    },
+    "styles": {
+      "shared": "Shared",
+      "private": "Private",
+      "vip": "VIP"
+    },
+    "toggles": {
+      "freeCancellation": "Free cancellation",
+      "instant": "Instant confirmation",
+      "hotelPickup": "Hotel pickup"
+    },
+    "ratings": {
+      "r45": "4.5 ★ and up",
+      "r40": "4.0 ★ and up"
+    },
+    "help": {
+      "title": "Not sure which one?",
+      "text": "Tell us who is coming and we will pick for you in 5 minutes.",
+      "cta": "Ask on WhatsApp",
+      "message": "Hi, I need help choosing a desert safari."
+    },
+    "sheet": {
+      "show": "Show {count, plural, one {# safari} other {# safaris}}",
+      "close": "Close filters"
+    },
+    "toolbar": {
+      "active": "{count, plural, one {# filter} other {# filters}} active"
+    },
+    "sort": {
+      "label": "Sort",
+      "options": {
+        "recommended": "Recommended",
+        "priceAsc": "Price: low to high",
+        "priceDesc": "Price: high to low",
+        "rating": "Rating",
+        "duration": "Duration"
+      }
+    },
+    "trip": {
+      "any": "Any date",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "button": "Change date and guests",
+      "dialogTitle": "Date and guests",
+      "close": "Close",
+      "date": "Date",
+      "guestsLabel": "Guests",
+      "fewer": "Fewer guests",
+      "more": "More guests",
+      "apply": "Apply"
+    },
+    "tags": {
+      "list": "Active filters",
+      "remove": "Remove filter: {label}",
+      "any": "Any",
+      "price": "{min} to {max}"
+    },
+    "results": {
+      "count": "{count, plural, one {# safari} other {# safaris}}",
+      "for": "for {day} · {guests}",
+      "empty": "No safaris match these filters.",
+      "emptyClear": "Clear all filters",
+      "seenAll": "You have seen all {count, plural, one {# safari} other {# safaris}}. Looking for quad bikes or buggies?",
+      "seeAll": "See all {total} experiences"
+    },
+    "card": {
+      "popular": "Most popular",
+      "hrs": "{value} hrs",
+      "mins": "{value} min",
+      "pickup": "Pickup {time}",
+      "reviews": "({count} reviews)",
+      "more": "+{count} more included",
+      "from": "From",
+      "vat": "VAT included",
+      "check": "Check availability",
+      "save": "Save to wishlist",
+      "saved": "Saved to wishlist"
+    },
+    "header": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "h1": "Desert safaris in Dubai",
+      "lead": "Ways to see the red dunes, with a licensed driver and hotel pickup. Free cancellation up to 24 hours before pickup on most safaris, 72 hours on balloon and overnight trips.",
+      "leadMobile": "Hotel pickup and free cancellation on most safaris.",
+      "ratingLine": "[RATING] · [REVIEW COUNT] reviews",
+      "ratingValue": "[RATING] ★",
+      "reviewsLabel": "[REVIEW COUNT] Google reviews",
+      "guestsValue": "[GUESTS]+",
+      "guestsLabel": "guests since [YEAR]",
+      "lowestLabel": "lowest price, per person"
+    },
+    "compare": {
+      "kicker": "Side by side",
+      "title": "Compare the {count} safaris",
+      "lead": "All prices include VAT.",
+      "package": "Package",
+      "time": "Time out",
+      "pickup": "Pickup",
+      "from": "From, per person"
+    },
+    "guide": {
+      "kicker": "Before you book",
+      "title": "Which safari is right for us?",
+      "lead": "First time in the desert? Most guests start with the Evening Safari. With small children, ask us about a gentler route.",
+      "items": {
+        "change": {
+          "q": "Can I change my date?",
+          "a": "Yes, free of charge up to 24 hours before pickup, if the new date has seats."
+        },
+        "pickup": {
+          "q": "Where do you pick up from?",
+          "a": "We collect you from hotels and homes across Dubai in a 4x4. Each safari page lists its pickup zones."
+        },
+        "weather": {
+          "q": "What if the weather is bad?",
+          "a": "Message us on WhatsApp and we will help you move your safari to another day."
+        }
+      }
+    }
   }
 }
