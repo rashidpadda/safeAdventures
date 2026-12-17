@@ -13,7 +13,11 @@ export function LandingTimeline() {
   const t = useTranslations('landing.timeline');
   const h = useTranslations('home.timeline');
   return (
-    <section id="itinerary" aria-labelledby="timeline-title" className="bg-ivory py-14 sm:py-20">
+    <section
+      id="itinerary"
+      aria-labelledby="timeline-title"
+      className="bg-stone py-14 sm:py-20 xl:py-[120px]"
+    >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
         <SectionHeading
           id="timeline-title"
@@ -21,30 +25,35 @@ export function LandingTimeline() {
           title={h('title')}
           lead={h('lead')}
         />
-        <ol className="mt-10 grid gap-x-8 gap-y-0 md:grid-cols-2">
-          {HIGHLIGHTS.map((step) => (
-            <li
-              key={step}
-              className="relative flex gap-4 border-s-2 border-line pb-8 ps-6 last:border-transparent last:pb-0 md:last:border-line md:[&:nth-last-child(2)]:border-transparent"
-            >
-              <span
-                aria-hidden
-                className="absolute -start-[7px] top-1.5 h-3 w-3 rounded-full bg-terracotta"
-              />
-              <div className="min-w-0">
-                <p className="text-sm font-bold tabular-nums text-terracotta-deep" dir="ltr">
-                  <span className="inline-block">{t(`steps.${step}.time`)}</span>
+        <div className="relative mt-9 xl:mt-20">
+          {/* Horizontal rail through the dots, desktop only. */}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-[9px] hidden h-px bg-teal/70 xl:block"
+          />
+          <ol className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-6 xl:gap-7">
+            {HIGHLIGHTS.map((step) => (
+              <li
+                key={step}
+                className="relative min-w-0 pb-7 ps-11 before:absolute before:inset-y-3 before:start-[9px] before:w-px before:bg-teal/70 last:pb-0 last:before:hidden md:before:hidden xl:pb-0 xl:ps-0"
+              >
+                <span
+                  aria-hidden
+                  className="absolute start-0 top-1 block h-[19px] w-[19px] rounded-full bg-teal shadow-[0_0_0_5px_var(--stone)] xl:relative xl:top-0 xl:shadow-[0_0_0_6px_var(--stone)]"
+                />
+                <p className="text-[22px] font-bold leading-[1.15] tracking-tight text-ink xl:mt-7 xl:text-[26px]">
+                  <bdi dir="ltr">{t(`steps.${step}.time`)}</bdi>
                 </p>
-                <p className="mt-1 text-[17px] font-semibold leading-snug text-ink">
+                <p className="mt-1.5 text-sm leading-[1.6] text-ink/80 xl:mt-3 xl:text-[15px]">
                   {t(`steps.${step}.title`)}
                 </p>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </div>
         <Link
           href={`${productHref('classic-evening-safari')}#itinerary`}
-          className="mt-8 inline-flex min-h-11 items-center gap-2 text-base font-bold text-terracotta-deep hover:underline"
+          className="mt-9 inline-flex min-h-11 items-center gap-3 border-b border-teal pb-1.5 text-sm font-semibold text-teal xl:mt-16 xl:text-[15px]"
         >
           {h('full', { count: TIMELINE_STEPS })}
           <ArrowRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
