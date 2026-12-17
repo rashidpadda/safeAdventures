@@ -28,8 +28,8 @@ import {
   DURATION_KEYS,
   RATING_KEYS,
   SORT_KEYS,
+  availableToggles,
   STYLE_KEYS,
-  TOGGLE_KEYS,
   toggleValue,
   type ActiveFilter,
   type ChipKey,
@@ -333,7 +333,8 @@ function SidebarGroup({
 /** Desktop sidebar (from lg): groups, then the dark "Not sure which one?" card. */
 export function ListingSidebar({ currency }: { currency: CurrencyCode }) {
   const t = useTranslations('category');
-  const { filters, setFilters, counts, clearAll, tags, priceBounds } = useListing();
+  const { filters, setFilters, counts, clearAll, tags, priceBounds, entries } = useListing();
+  const toggleKeys = availableToggles(entries);
   const flip = <K extends 'durations' | 'styles' | 'ratings' | 'toggles'>(
     group: K,
     value: string,
@@ -383,7 +384,7 @@ export function ListingSidebar({ currency }: { currency: CurrencyCode }) {
         ))}
       </SidebarGroup>
       <SidebarGroup id="good" title={t('filters.good')}>
-        {TOGGLE_KEYS.map((key) => (
+        {toggleKeys.map((key) => (
           <SwitchRow
             key={key}
             label={t(`toggles.${key}`)}
@@ -571,7 +572,8 @@ function SortSelect({ className }: { className?: string }) {
 /** Phone toolbar (below lg): Filters button with a count badge, sort, trip button, results line, and the sheet. */
 export function ListingToolbar({ currency }: { currency: CurrencyCode }) {
   const t = useTranslations('category');
-  const { filters, setFilters, counts, clearAll, tags, visible } = useListing();
+  const { filters, setFilters, counts, clearAll, tags, visible, entries } = useListing();
+  const toggleKeys = availableToggles(entries);
   const { text } = useTripSummary();
   const [open, setOpen] = useState(false);
   const flip = <K extends 'durations' | 'styles'>(group: K, value: string) =>
@@ -676,7 +678,7 @@ export function ListingToolbar({ currency }: { currency: CurrencyCode }) {
                   </div>
                 </div>
                 <div className="border-t border-line pt-2">
-                  {TOGGLE_KEYS.map((key) => (
+                  {toggleKeys.map((key) => (
                     <SwitchRow
                       key={key}
                       label={t(`toggles.${key}`)}

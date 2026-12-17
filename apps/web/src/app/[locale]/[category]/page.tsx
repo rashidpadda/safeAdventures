@@ -16,6 +16,7 @@ import { SafariGuide } from '@/components/safari-guide';
 import { SafariCard } from '@/components/safari-card';
 import { apiGet, sampleCards, sampleCategories, sampleCities, type Card } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
+import { seedHasHotelPickup } from '@/lib/listing-filters';
 import { text } from '@/lib/locale';
 
 /** The one category the board layout is built for. */
@@ -251,14 +252,6 @@ async function SafariSections({
 /** Seed lookup so listing cards can show inclusions, the first pickup time and hotel pickup. */
 const SEED_BY_SLUG = new Map(seedProducts.map((product) => [product.slug, product]));
 
-/**
- * Hotel pickup is real only when the catalog lists a pickup zone that is not a "no pickup" note
- * (one product lists "No hotel pickup on this session."). Q22: change the rule here.
- */
-function hasHotelPickup(zones: { en: string }[]): boolean {
-  return zones.some((zone) => !/^no\b/i.test(zone.en.trim()));
-}
-
 /** Catalog card + seed details -> the serialisable entry the listing filters and cards use. */
 function toEntry(card: Card): ListingEntry {
   const seed = SEED_BY_SLUG.get(card.slug);
@@ -279,7 +272,7 @@ function toEntry(card: Card): ListingEntry {
     pickup: seed?.variants.flatMap((variant) => variant.slots)[0] ?? null,
     includes: seed?.inclusions.length ? seed.inclusions : (card.safari?.tags ?? []),
     // Only products known to the seed say anything about pickup; others leave it undefined.
-    hotelPickup: seed ? hasHotelPickup(seed.pickupZones) : undefined,
+    hotelPickup: seed ? seedHasHotelPickup(seed) : undefined,
   };
 }
 
