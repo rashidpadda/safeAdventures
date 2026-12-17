@@ -62,6 +62,7 @@ export function SafariCard({
           currency={currency}
           locale={locale}
           className="text-2xl font-bold text-gold-dark"
+          trim
         />
         <p className="mt-1 text-sm text-ink-muted">{text(safari.basis, locale)}</p>
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={t('includes')}>

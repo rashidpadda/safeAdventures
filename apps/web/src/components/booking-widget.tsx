@@ -164,9 +164,9 @@ export function BookingWidget({
         </div>
         <p className="text-[28px] font-extrabold leading-none tracking-[-0.02em] text-ink">
           {quote?.ok ? (
-            formatMoney(quote.totalMinor, 'AED', locale)
+            formatMoney(quote.totalMinor, 'AED', locale, { trimWhole: true })
           ) : (
-            <Price amountMinor={variant.fromPriceMinor} currency={currency} locale={locale} />
+            <Price amountMinor={variant.fromPriceMinor} currency={currency} locale={locale} trim />
           )}
         </p>
       </div>
@@ -174,7 +174,9 @@ export function BookingWidget({
       {currency !== 'AED' && quote?.ok ? (
         <p className="text-xs text-ink-muted">
           {t('about', {
-            amount: formatMoney(convertFromAedMinor(quote.totalMinor, currency), currency, locale),
+            amount: formatMoney(convertFromAedMinor(quote.totalMinor, currency), currency, locale, {
+              trimWhole: true,
+            }),
           })}
         </p>
       ) : null}
@@ -317,7 +319,12 @@ export function BookingWidget({
               <p className="leading-tight">
                 <span className="block text-[13px] font-medium text-ink-muted">{t('from')}</span>
                 <span className="mt-1.5 block text-[28px] font-extrabold tracking-[-0.02em] text-ink">
-                  <Price amountMinor={product.fromPriceMinor} currency={currency} locale={locale} />
+                  <Price
+                    amountMinor={product.fromPriceMinor}
+                    currency={currency}
+                    locale={locale}
+                    trim
+                  />
                 </span>
                 <span className="mt-1 block text-xs text-ink-muted">
                   {t('perGuest')} · {t('vat')}
@@ -373,6 +380,7 @@ export function BookingWidget({
                         amountMinor={item.fromPriceMinor}
                         currency={currency}
                         locale={locale}
+                        trim
                       />
                     </span>
                   </label>
@@ -464,7 +472,12 @@ export function BookingWidget({
                     <span className="font-semibold text-ink">{text(addon.name, locale)}</span>
                   </span>
                   <span className="shrink-0 text-ink-muted">
-                    <Price amountMinor={addon.priceMinor} currency={currency} locale={locale} />
+                    <Price
+                      amountMinor={addon.priceMinor}
+                      currency={currency}
+                      locale={locale}
+                      trim
+                    />
                   </span>
                 </label>
               ))}
