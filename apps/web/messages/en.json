@@ -966,6 +966,12 @@
     },
     "faq": {
       "title": "Good to know."
+    },
+    "cta": {
+      "title": "The dunes are calling. Will you answer?",
+      "lead": "Pick your safari, see the live price, and confirm in two minutes. Or ask us anything first.",
+      "check": "Check availability",
+      "whatsapp": "Ask on WhatsApp"
     }
   }
 }
