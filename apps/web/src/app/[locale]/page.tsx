@@ -1,13 +1,13 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LandingAdventures } from '@/components/landing/adventures';
 import { LandingCta } from '@/components/landing/cta';
-import { LandingGallery } from '@/components/landing/gallery';
+import { LandingFaq } from '@/components/landing/faq';
 import { LandingHero } from '@/components/landing/hero';
-import { LandingIntro } from '@/components/landing/intro';
 import { LandingPackages } from '@/components/landing/packages';
-import { LandingShowcase } from '@/components/landing/showcase';
+import { LandingReviews } from '@/components/landing/reviews';
 import { LandingTimeline } from '@/components/landing/timeline';
-import { LandingFaq, LandingSafety, LandingTestimonials } from '@/components/landing/trust';
+import { LandingSafety } from '@/components/landing/trust';
+import { LandingTrustStrip } from '@/components/landing/trust-strip';
 import type { PriceMap } from '@/components/landing/types';
 import { apiGet, sampleCards, type Card } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
@@ -26,7 +26,7 @@ async function desertPrices(): Promise<PriceMap> {
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('landing.hero');
+  const t = await getTranslations('home.hero');
   const [prices, settings, currency] = await Promise.all([
     desertPrices(),
     getSiteSettings(),
@@ -41,14 +41,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         subtitle={pick(settings.hero.body, locale, t('subtitle'))}
         {...priceProps}
       />
-      {on.intro ? <LandingIntro /> : null}
-      {on.adventures ? <LandingAdventures {...priceProps} /> : null}
+      <LandingTrustStrip />
       {on.packages ? <LandingPackages {...priceProps} /> : null}
+      {on.adventures ? <LandingAdventures {...priceProps} /> : null}
       {on.timeline ? <LandingTimeline /> : null}
-      {on.showcase ? <LandingShowcase /> : null}
-      {on.gallery ? <LandingGallery /> : null}
+      {on.testimonials ? <LandingReviews /> : null}
       {on.safety ? <LandingSafety /> : null}
-      {on.testimonials ? <LandingTestimonials /> : null}
       {on.faq ? <LandingFaq /> : null}
       {on.cta ? <LandingCta /> : null}
     </>
