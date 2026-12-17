@@ -2,6 +2,14 @@
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { createContext, useContext } from 'react';
+
+const BookingSheetContext = createContext<{ close: () => void } | null>(null);
+
+/** Lets content inside the sheet close it ("Keep browsing"); null when not inside a sheet. */
+export function useBookingSheet() {
+  return useContext(BookingSheetContext);
+}
 
 /**
  * Bottom sheet shell for booking on phones: drag handle, title, close button and a content area
@@ -42,7 +50,9 @@ export function BookingSheet({
               <X className="h-5 w-5" aria-hidden />
             </Dialog.Close>
           </div>
-          <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+          <BookingSheetContext.Provider value={{ close: () => onOpenChange(false) }}>
+            <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+          </BookingSheetContext.Provider>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

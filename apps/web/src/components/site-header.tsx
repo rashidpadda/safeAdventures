@@ -67,13 +67,18 @@ export function SiteHeader({
     return () => window.removeEventListener('sa-wishlist', readWish);
   }, []);
 
+  // Refresh the cart count on navigation and whenever something is added without leaving the page.
   useEffect(() => {
-    void fetch('/v1/cart', { credentials: 'include' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((cart) => {
-        if (cart?.items) setCounts((current) => ({ ...current, cart: cart.items.length }));
-      })
-      .catch(() => undefined);
+    const readCart = () =>
+      void fetch('/v1/cart', { credentials: 'include' })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((cart) => {
+          if (cart?.items) setCounts((current) => ({ ...current, cart: cart.items.length }));
+        })
+        .catch(() => undefined);
+    readCart();
+    window.addEventListener('sa-cart', readCart);
+    return () => window.removeEventListener('sa-cart', readCart);
   }, [pathname]);
 
   return (
