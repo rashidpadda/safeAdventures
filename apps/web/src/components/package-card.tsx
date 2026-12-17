@@ -81,11 +81,11 @@ export function PackageCard({
         clock: 'block',
         title: 'mt-3 text-xl leading-snug',
         list: 'grid',
-        foot: 'mt-auto pt-5',
+        foot: 'mt-auto flex-nowrap pt-5',
         label: 'block text-[13px] font-medium text-ink-muted',
         price: 'mt-1.5 block text-2xl leading-none',
         vat: 'block',
-        cta: 'inline-flex',
+        cta: 'inline-flex h-[46px] px-[18px] text-sm',
         side: 'hidden',
       }
     : {
