@@ -81,7 +81,7 @@ export function ListingHeader({
               <div className="flex flex-col">
                 <dt className={label + ' order-2'}>{t('lowestLabel')}</dt>
                 <dd className={stat + ' order-1'}>
-                  <Price amountMinor={lowestPriceMinor} currency={currency} locale={locale} />
+                  <Price amountMinor={lowestPriceMinor} currency={currency} locale={locale} trim />
                 </dd>
               </div>
             ) : null}

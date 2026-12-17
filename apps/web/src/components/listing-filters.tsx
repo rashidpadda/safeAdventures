@@ -254,7 +254,9 @@ function PriceControl({ currency, showBounds }: { currency: CurrencyCode; showBo
   const low = filters.priceMin === null ? min : Math.max(filters.priceMin / 100, min);
   const high = filters.priceMax === null ? max : Math.min(filters.priceMax / 100, max);
   const money = (aed: number) =>
-    formatMoney(convertFromAedMinor(aed * 100, currency), currency, locale).replace(/\.00$/, '');
+    formatMoney(convertFromAedMinor(aed * 100, currency), currency, locale, {
+      trimWhole: true,
+    }).replace(/\.00$/, '');
   return (
     <div>
       <RangeSlider
@@ -722,7 +724,9 @@ function PriceGroup({ currency }: { currency: CurrencyCode }) {
   const { filters, priceBounds } = useListing();
   if (!priceBounds) return null;
   const money = (aed: number) =>
-    formatMoney(convertFromAedMinor(aed * 100, currency), currency, locale).replace(/\.00$/, '');
+    formatMoney(convertFromAedMinor(aed * 100, currency), currency, locale, {
+      trimWhole: true,
+    }).replace(/\.00$/, '');
   const low = filters.priceMin === null ? priceBounds[0] : filters.priceMin / 100;
   const high = filters.priceMax === null ? priceBounds[1] : filters.priceMax / 100;
   return (
@@ -773,7 +777,9 @@ export function ListingResults({ currency }: { currency: CurrencyCode }) {
     if (tag.group === 'rating') return t(`ratings.r${tag.value.replace('.', '')}`);
     if (tag.group === 'toggle') return t(`toggles.${tag.value}`);
     const money = (aed: number) =>
-      formatMoney(convertFromAedMinor(aed, currency), currency, locale).replace(/\.00$/, '');
+      formatMoney(convertFromAedMinor(aed, currency), currency, locale, {
+        trimWhole: true,
+      }).replace(/\.00$/, '');
     return t('tags.price', {
       min: filters.priceMin === null ? t('tags.any') : money(filters.priceMin),
       max: filters.priceMax === null ? t('tags.any') : money(filters.priceMax),

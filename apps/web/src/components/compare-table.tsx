@@ -106,7 +106,12 @@ export function CompareTable({
                   {entry.pickup ? formatSlot(entry.pickup, locale) : '—'}
                 </td>
                 <td className="px-5 py-4 text-end font-extrabold whitespace-nowrap">
-                  <Price amountMinor={entry.fromPriceMinor} currency={currency} locale={locale} />
+                  <Price
+                    amountMinor={entry.fromPriceMinor}
+                    currency={currency}
+                    locale={locale}
+                    trim
+                  />
                 </td>
               </tr>
             ))}
