@@ -248,7 +248,16 @@ Technical decisions:
 - Sort options: Recommended (catalog `order`), Price low to high, Price high to low, Rating, Duration.
 - Rating filter counts and "Most popular" pill: pill = highest `ratingCount` among products with ratingCount >= 1 in the list, or `safari.label`; real data only.
 
-Tasks (each <= 3 files; order T2, T1, T3, T4, T5, T6):
+Defaults until the owner answers Q21 to Q26 (coordinator decision; each must be switchable in one place: one content constant in `src/content/desert.ts` or a `data-placeholder` marker):
+
+- Q21: chips Evening, Morning, Overnight, Private, Balloon, Adventure (buggy and quad = Adventure); camel, dinner, trips only under "All".
+- Q22: "Hotel pickup" filter and card line only where the catalog says so (`pickupZones.length > 0`); "Instant confirmation" from `confirmationType`.
+- Q23: no Food column; Car column only if derived from variant kind is reliable, else omit it too.
+- Q24: no per-product reviews and no Reviews tab (M4-T8 skipped).
+- Q25: header stats rendered as bracket placeholders with `data-placeholder` (same method as M2); never invent figures.
+- Q26: omit the "driver messages you" sentence.
+
+Tasks (each <= 3 files; order T2, T1, T3a, T3b, T4, T5, T6):
 
 - M3-T2 (first): listing filter logic. Files: `src/lib/listing-filters.ts` (pure: `categoryChip`, duration bucket (<=240 min, 241 to 420, overnight = >= 720), style from variants, toggles, rating, price range over the lowest adult price, sort, counts per option, active-filter list), `src/lib/listing-filters.test.ts`.
 - M3-T1: card. Files: `src/components/package-card.tsx`, `src/components/package-card-skeleton.tsx`. Board card as item 9 above; heart uses the existing wish component.
