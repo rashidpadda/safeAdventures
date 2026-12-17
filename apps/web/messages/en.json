@@ -487,6 +487,7 @@
     "copied": "Copied",
     "showShort": "Show this QR code at pickup. Download the voucher to keep it on your phone.",
     "showLong": "Show this QR code to your driver at pickup. Download the voucher to keep it on your phone.",
+    "showReference": "Show this reference at pickup.",
     "qrLabel": "Booking QR code",
     "voucherN": "Download voucher {number}",
     "share": "Share with your group",

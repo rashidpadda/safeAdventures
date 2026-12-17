@@ -146,8 +146,15 @@ export function ReferenceCard({
           </p>
           {showHint ? (
             <p className="mt-3 text-[14.5px] leading-relaxed text-ink-muted">
-              <span className="sm:hidden">{t('showShort')}</span>
-              <span className="hidden sm:inline">{t('showLong')}</span>
+              {/* Without a QR (no vouchers yet) there is nothing to download: say the reference instead. */}
+              {qr ? (
+                <>
+                  <span className="sm:hidden">{t('showShort')}</span>
+                  <span className="hidden sm:inline">{t('showLong')}</span>
+                </>
+              ) : (
+                t('showReference')
+              )}
             </p>
           ) : null}
         </div>
