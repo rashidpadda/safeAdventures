@@ -230,7 +230,7 @@ export function CartView() {
             </Link>
           </div>
 
-          <aside className="mt-6 grid gap-4 lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:mt-0">
+          <aside className="mt-6 grid grid-cols-1 gap-4 lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:mt-0">
             {summary}
             <ul className="grid gap-4 px-1 lg:rounded-2xl lg:bg-surface lg:p-[22px] lg:shadow-card lg:ring-1 lg:ring-line">
               <li className="flex gap-3">
