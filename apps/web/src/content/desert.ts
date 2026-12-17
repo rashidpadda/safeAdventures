@@ -11,6 +11,24 @@ export const HERO_STATS = [
   { key: 'years', value: 10, decimals: 0, suffix: '+' },
 ] as const;
 
+/**
+ * Hero tiles: each one links to a catalog product. Names and details come from the existing
+ * `landing.packages.items` / `landing.adventures.items` messages; prices come from the catalog.
+ */
+export const HERO_TILES: {
+  key: string;
+  from: 'packages' | 'adventures';
+  image: string;
+  slug: string;
+}[] = [
+  { key: 'evening', from: 'packages', image: 'dune-cars', slug: 'classic-evening-safari' },
+  { key: 'morning', from: 'packages', image: 'sunrise-dunes', slug: 'private-morning-safari' },
+  { key: 'overnight', from: 'packages', image: 'glamping', slug: 'overnight-desert-camp' },
+  { key: 'quad', from: 'adventures', image: 'quad-bike', slug: 'quad-bike-session' },
+  { key: 'duneBashing', from: 'adventures', image: 'dune-bashing', slug: 'classic-evening-safari' },
+  { key: 'vip', from: 'packages', image: 'desert-dinner', slug: 'vip-evening-safari' },
+];
+
 export const ADVENTURE_TABS = [
   'all',
   'extreme',
@@ -63,8 +81,14 @@ export const PACKAGE_KEYS = [
 ] as const;
 export type PackageKey = (typeof PACKAGE_KEYS)[number];
 
+/** "Who is coming?" filter chips on the home packages. `all` is not a tag. */
+export const AUDIENCES = ['family', 'couples', 'thrill', 'luxury', 'overnight'] as const;
+export type Audience = (typeof AUDIENCES)[number];
+
 export const PACKAGES: {
   key: PackageKey;
+  /** Which guests the package suits (drives the filter chips). */
+  audiences: Audience[];
   slug: string;
   image: string;
   popular?: boolean;
@@ -72,12 +96,14 @@ export const PACKAGES: {
 }[] = [
   {
     key: 'morning',
+    audiences: ['couples', 'thrill'],
     slug: 'private-morning-safari',
     image: 'sunrise-dunes',
     icons: ['clock', 'car', 'board', 'camel', 'bike'],
   },
   {
     key: 'evening',
+    audiences: ['family', 'couples', 'thrill'],
     slug: 'classic-evening-safari',
     image: 'dune-cars',
     popular: true,
@@ -96,24 +122,28 @@ export const PACKAGES: {
   },
   {
     key: 'overnight',
+    audiences: ['couples', 'luxury', 'overnight'],
     slug: 'overnight-desert-camp',
     image: 'glamping',
     icons: ['moon', 'tent', 'star', 'sunrise', 'coffee'],
   },
   {
     key: 'vip',
+    audiences: ['couples', 'luxury'],
     slug: 'vip-evening-safari',
     image: 'desert-dinner',
     icons: ['car', 'crown', 'utensils', 'camera'],
   },
   {
     key: 'balloon',
+    audiences: ['couples', 'luxury'],
     slug: 'balloon-safari-combo',
     image: 'balloon',
     icons: ['balloon', 'bird', 'coffee', 'car'],
   },
   {
     key: 'extreme',
+    audiences: ['thrill'],
     slug: 'extreme-adrenaline-pack',
     image: 'dune-buggy',
     icons: ['gauge', 'bike', 'board', 'car'],
