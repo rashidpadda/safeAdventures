@@ -3,6 +3,8 @@
 import type { CancellationPolicy, Localized } from '@safeadventures/shared';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Link } from '@/i18n/routing';
+import { Button } from './ui/button';
 import { CheckoutSteps } from './checkout-steps';
 import { FindBookingForm } from './account-panels';
 import { OrderCrossSell } from './order-cross-sell';
@@ -87,27 +89,46 @@ export function OrderView({ reference, email }: { reference: string; email: stri
   const first = order.items[0];
   const firstName = (order.contact?.name ?? '').trim().split(/\s+/)[0] ?? '';
   const voucher = order.vouchers[0];
+  // Only a booked order is "Booked": anything else stays on the payment step with no pickup actions.
+  const booked = order.status === 'paid' || order.status === 'confirmed';
+  const retry = order.status === 'pending_payment' || order.status === 'failed';
   return (
     <>
-      <CheckoutSteps current={4} />
+      <CheckoutSteps current={booked ? 4 : 3} />
       <OrderHero order={order} firstName={firstName} email={order.email ?? email} />
       <div className="mx-auto max-w-[1320px] px-5 pb-16 pt-8 sm:px-10 lg:pt-10">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8">
           <div className="grid min-w-0 gap-5">
             <ReferenceCard
               reference={order.reference}
-              qr={voucher?.qrData ? <OrderQr data={voucher.qrData} /> : null}
-              actions={<OrderActions order={order} email={email} />}
+              showHint={booked}
+              qr={booked && voucher?.qrData ? <OrderQr data={voucher.qrData} /> : null}
+              actions={
+                booked ? (
+                  <OrderActions order={order} email={email} />
+                ) : (
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    {retry ? (
+                      <Button asChild variant="primary" className="h-12 w-full sm:w-auto">
+                        <Link href="/checkout">{t('backToCheckout')}</Link>
+                      </Button>
+                    ) : null}
+                    <Button asChild variant="soft" className="h-12 w-full sm:w-auto">
+                      <Link href="/find-booking">{t('findBooking')}</Link>
+                    </Button>
+                  </div>
+                )
+              }
             />
             <OrderTrips order={order} />
           </div>
           <div className="grid min-w-0 gap-5">
-            <NextStepsCard order={order} email={order.email ?? email} />
+            {booked ? <NextStepsCard order={order} email={order.email ?? email} /> : null}
             <PaymentCard order={order} />
             <NeedChangeCard order={order} />
           </div>
         </div>
-        {first ? <OrderCrossSell order={order} /> : null}
+        {first && booked ? <OrderCrossSell order={order} /> : null}
       </div>
     </>
   );

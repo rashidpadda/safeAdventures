@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
+import { Check, Clock3, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { ORDER_EMAIL_SENT } from '@/content/desert';
@@ -44,9 +44,13 @@ export function OrderHero({
     if (isPaidOnline(order)) {
       sentence = ORDER_EMAIL_SENT
         ? t.rich('paidSent', { email: () => email_ })
-        : t.rich('paidReady', { email: () => email_ });
+        : order.vouchers.length
+          ? t.rich('paidReady', { email: () => email_ })
+          : t.rich('paidPlain', { email: () => email_ });
     } else {
-      sentence = t.rich('confirmedPayLater', { email: () => email_ });
+      sentence = order.vouchers.length
+        ? t.rich('confirmedPayLater', { email: () => email_ })
+        : t.rich('confirmedPayLaterPlain', { email: () => email_ });
     }
   }
   return (
@@ -56,7 +60,11 @@ export function OrderHero({
           aria-hidden
           className={`grid h-14 w-14 shrink-0 place-items-center rounded-full lg:h-[72px] lg:w-[72px] ${booked ? 'bg-success/15 text-success' : 'bg-stone text-ink-muted'}`}
         >
-          <Check className="h-7 w-7 lg:h-9 lg:w-9" strokeWidth={2.5} />
+          {booked ? (
+            <Check className="h-7 w-7 lg:h-9 lg:w-9" strokeWidth={2.5} />
+          ) : (
+            <Clock3 className="h-7 w-7 lg:h-9 lg:w-9" strokeWidth={2} />
+          )}
         </span>
         <div className="min-w-0">
           <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink [text-wrap:balance] lg:text-[46px]">
@@ -78,10 +86,13 @@ export function ReferenceCard({
   reference,
   qr,
   actions,
+  showHint = true,
 }: {
   reference: string;
   qr: ReactNode;
   actions: ReactNode;
+  /** The pickup hint belongs to booked orders only. */
+  showHint?: boolean;
 }) {
   const t = useTranslations('order');
   const [copied, setCopied] = useState(false);
@@ -133,10 +144,12 @@ export function ReferenceCard({
               {copied ? t('copied') : t('copy')}
             </button>
           </p>
-          <p className="mt-3 text-[14.5px] leading-relaxed text-ink-muted">
-            <span className="sm:hidden">{t('showShort')}</span>
-            <span className="hidden sm:inline">{t('showLong')}</span>
-          </p>
+          {showHint ? (
+            <p className="mt-3 text-[14.5px] leading-relaxed text-ink-muted">
+              <span className="sm:hidden">{t('showShort')}</span>
+              <span className="hidden sm:inline">{t('showLong')}</span>
+            </p>
+          ) : null}
         </div>
       </div>
       <div className="mt-6">{actions}</div>

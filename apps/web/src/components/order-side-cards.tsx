@@ -52,17 +52,19 @@ export function NextStepsCard({ order, email }: { order: OrderData; email: strin
   return (
     <Card title={t('nextTitle')}>
       <ul className="mt-4 grid gap-4">
-        <li className={row}>
-          <Mail className={icon} aria-hidden />
-          <span>
-            <span className="block text-[15px] font-bold text-ink">
-              {ORDER_EMAIL_SENT ? t('nextEmail') : t('nextVoucher')}
+        {ORDER_EMAIL_SENT || order.vouchers.length ? (
+          <li className={row}>
+            <Mail className={icon} aria-hidden />
+            <span>
+              <span className="block text-[15px] font-bold text-ink">
+                {ORDER_EMAIL_SENT ? t('nextEmail') : t('nextVoucher')}
+              </span>
+              <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-muted">
+                {ORDER_EMAIL_SENT ? t('nextEmailText', { email }) : t('nextVoucherText')}
+              </span>
             </span>
-            <span className="mt-0.5 block text-[13.5px] leading-snug text-ink-muted">
-              {ORDER_EMAIL_SENT ? t('nextEmailText', { email }) : t('nextVoucherText')}
-            </span>
-          </span>
-        </li>
+          </li>
+        ) : null}
         {bring ? (
           <li className={row}>
             <Backpack className={icon} aria-hidden />
