@@ -330,7 +330,9 @@
       "totalDue": "Total due",
       "vat": "Includes {percent}% VAT, {amount}",
       "checkout": "Go to checkout",
-      "charged": "You will be charged in AED. No booking fees."
+      "charged": "You will be charged in AED. No booking fees.",
+      "tripsTitle": "Your trips",
+      "editCart": "Edit cart"
     },
     "upsell": {
       "title": "Make it even better",
@@ -361,7 +363,7 @@
     "retry": "Try again"
   },
   "checkout": {
-    "title": "Checkout",
+    "title": "Your details",
     "contact": "Contact",
     "name": "Full name",
     "email": "Email",
@@ -379,9 +381,75 @@
     "dev": "Test mode: no card is charged.",
     "stripe": "You will pay by card on a secure Stripe page. Your booking is confirmed as soon as payment goes through.",
     "failed": "We could not start checkout. Check the cart and try again.",
-    "reserve": "Confirm booking",
+    "reserve": "Reserve",
     "working": "Please wait…",
-    "arrival": "No payment now. Confirm your booking and pay on the day in cash or by card to your driver or guide."
+    "arrival": "No payment now. Confirm your booking and pay on the day in cash or by card to your driver or guide.",
+    "subtitle": "Takes about 2 minutes.",
+    "subtitleShort": "Takes about 2 minutes.",
+    "showSummary": "Show order summary",
+    "hideSummary": "Hide order summary",
+    "loading": "Loading your checkout…",
+    "backToCart": "Back to your cart",
+    "released": "Some seats are no longer available.",
+    "errorsTitle": "{count, plural, one {Please fix 1 thing} other {Please fix # things}}",
+    "sections": {
+      "contactTitle": "Contact details",
+      "contactSub": "Where we send your voucher and updates.",
+      "travelTitle": "Who is travelling",
+      "travelSub": "The lead traveller shows ID at pickup.",
+      "pickupTitle": "Pickup",
+      "pickupSub": "Your driver collects you here for each trip.",
+      "paymentTitle": "Payment",
+      "paymentSub": "Choose how you pay."
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "emailHint": "We send your voucher here.",
+      "phone": "Phone with country code",
+      "country": "Country code",
+      "first": "First name",
+      "last": "Last name",
+      "guestAdult": "Adult",
+      "guestChild": "Child",
+      "guestNumber": "Guest {number}",
+      "pickup": "Pickup address or hotel",
+      "pickupHint": "Your hotel or address in Dubai",
+      "trips": "Your trips",
+      "requests": "Special requests (optional)"
+    },
+    "payment": {
+      "cardTitle": "Pay now by card",
+      "cardText": "You will pay by card on a secure Stripe page. Your booking is confirmed as soon as payment goes through.",
+      "devTitle": "Test payment",
+      "devText": "Test mode: no card is charged.",
+      "arrivalTitle": "Pay on the day",
+      "arrivalText": "Pay when you are picked up. No payment now.",
+      "brands": "Cards accepted",
+      "terms": "I agree to the <terms>booking terms</terms> and the <cancellation>cancellation policy</cancellation>."
+    },
+    "errors": {
+      "required": "This is required",
+      "email": "Enter a valid email address",
+      "phone": "Enter a valid phone number",
+      "tooLong": "This is too long",
+      "terms": "Please agree to continue"
+    },
+    "errorFields": {
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "leadFirst": "First name",
+      "leadLast": "Last name",
+      "pickup": "Pickup",
+      "requests": "Special requests",
+      "terms": "Terms"
+    },
+    "bar": {
+      "summary": "{count, plural, one {# trip} other {# trips}} · VAT included",
+      "pay": "Pay securely",
+      "working": "Please wait…"
+    }
   },
   "order": {
     "title": "Booking {reference}",
