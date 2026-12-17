@@ -36,7 +36,16 @@ function firstPickup(product: Detail): string | null {
  * rating, Save (desktop; phones have the heart on the photo) and the facts row. Everything comes
  * from the product; the rating line shows only when there are ratings.
  */
-export function ProductHeader({ product, locale }: { product: Detail; locale: string }) {
+export function ProductHeader({
+  product,
+  locale,
+  gallery,
+}: {
+  product: Detail;
+  locale: string;
+  /** The photos: placed under the title on desktop and right under the back link on phones. */
+  gallery: React.ReactNode;
+}) {
   const t = useTranslations('product.header');
   const label = useTranslations('product.cancellationLabel');
   const title = text(product.title, locale);
@@ -83,8 +92,8 @@ export function ProductHeader({ product, locale }: { product: Detail; locale: st
     'inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold uppercase leading-none tracking-[0.06em] rtl:tracking-normal';
 
   return (
-    <header>
-      <nav aria-label={t('breadcrumb')} className="hidden lg:block">
+    <header className="flex flex-col">
+      <nav aria-label={t('breadcrumb')} className="order-1 hidden lg:block">
         <ol className="flex items-center gap-2 text-[13px] font-medium text-ink-muted">
           <li>
             <Link href="/" className="hover:underline">
@@ -109,30 +118,33 @@ export function ProductHeader({ product, locale }: { product: Detail; locale: st
       </nav>
       <Link
         href={`/${product.categorySlug}`}
-        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink lg:hidden"
+        className="order-1 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-ink lg:hidden"
       >
         <ChevronRight className="h-4 w-4 rotate-180 rtl:rotate-0" aria-hidden />
         {category}
       </Link>
 
-      <ul className="mt-3 flex flex-wrap gap-2 lg:mt-6">
-        <li className={`${badge} bg-peach text-terracotta-deep`}>
-          {text(product.categoryName, locale)}
-        </li>
-        {policy.free ? (
-          <li className={`${badge} bg-success/10 text-success`}>
-            <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
-            {t('freeCancellation')}
+      <div className="order-3 mt-5 lg:order-2 lg:mt-6">
+        {/* badges */}
+        <ul className="flex flex-wrap gap-2">
+          <li className={`${badge} bg-peach text-terracotta-deep`}>
+            {text(product.categoryName, locale)}
           </li>
-        ) : null}
-        {product.confirmationType === 'instant' ? (
-          <li className={`${badge} hidden bg-stone text-ink lg:inline-flex`}>
-            {t('instantConfirmation')}
-          </li>
-        ) : null}
-      </ul>
+          {policy.free ? (
+            <li className={`${badge} bg-success/10 text-success`}>
+              <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
+              {t('freeCancellation')}
+            </li>
+          ) : null}
+          {product.confirmationType === 'instant' ? (
+            <li className={`${badge} hidden bg-stone text-ink lg:inline-flex`}>
+              {t('instantConfirmation')}
+            </li>
+          ) : null}
+        </ul>
+      </div>
 
-      <div className="mt-4 flex flex-col gap-4 lg:mt-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+      <div className="order-4 mt-4 flex flex-col gap-4 lg:order-3 lg:mt-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <div className="min-w-0 max-w-[760px]">
           <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink [text-wrap:balance] lg:text-[48px] lg:leading-[1.08]">
             {title}
@@ -158,7 +170,9 @@ export function ProductHeader({ product, locale }: { product: Detail; locale: st
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-3 lg:mt-7 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))] lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line-strong lg:bg-surface/60">
+      <div className="order-2 mt-2 lg:order-4 lg:mt-11">{gallery}</div>
+
+      <dl className="order-5 mt-6 grid grid-cols-2 gap-3 lg:mt-7 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))] lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line-strong lg:bg-surface/60">
         {facts.map((fact) => {
           const Icon = fact.icon;
           return (

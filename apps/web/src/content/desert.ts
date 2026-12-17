@@ -474,3 +474,10 @@ export const FAQ_HOME = [0, 1, 2, 3, 6] as const;
 
 /** Rows in the listing's compare table (board shows six). Change the count here. */
 export const COMPARE_MAX = 6;
+
+/**
+ * Extra photos for a product's gallery, by product slug (keys of public/images). The catalog holds
+ * one photo per product, so this ships empty and the gallery shows that single photo. Add a slug
+ * here only with photos that really show that product.
+ */
+export const PRODUCT_EXTRA_PHOTOS: Record<string, readonly string[]> = {};
