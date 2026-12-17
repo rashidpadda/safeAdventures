@@ -9,8 +9,9 @@ import { CookieBanner } from '@/components/cookie-banner';
 import { FloatingWhatsApp } from '@/components/landing/effects';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { TopBar } from '@/components/top-bar';
 import { SiteSettingsProvider } from '@/components/site-settings';
-import { getSiteSettings, pick } from '@/lib/site';
+import { getSiteSettings } from '@/lib/site';
 import '../globals.css';
 
 const sans = Plus_Jakarta_Sans({
@@ -68,9 +69,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider messages={messages}>
           <SiteSettingsProvider value={settings}>
-            {settings.announcement.enabled ? (
-              <Announcement text={settings.announcement.text} locale={locale} />
-            ) : null}
+            <TopBar announcement={settings.announcement} locale={locale} />
             <SiteHeader categories={navCategories} currency={currency} />
             <main id="content">{children}</main>
             <SiteFooter categories={navCategories} currency={currency} />
@@ -81,20 +80,5 @@ export default async function LocaleLayout({
         </NextIntlClientProvider>
       </body>
     </html>
-  );
-}
-
-async function Announcement({
-  text,
-  locale,
-}: {
-  text: { en: string; ar: string };
-  locale: string;
-}) {
-  const t = await getTranslations();
-  return (
-    <p className="bg-dusk px-4 py-2 text-center text-xs tracking-wide text-desert-gold">
-      {pick(text, locale, t('announcement'))}
-    </p>
   );
 }
