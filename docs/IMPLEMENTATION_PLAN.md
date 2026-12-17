@@ -374,22 +374,51 @@ Risk: money display must use existing `Price`/currency; upsell prices from API o
 
 ### M6 Checkout
 
-Boards: `Checkout.dc.html`, `CheckoutMobile.dc.html`.
-Route: `src/app/[locale]/checkout/page.tsx`, `CheckoutForm` in `cart-checkout.tsx` (lines ~152-306), Stripe via existing flow, dev adapter, pay on arrival.
-Board: stepper at 2, H1 "Your details", timer, four numbered cards: Contact details (name, email, phone with country code), Who is travelling (traveller rows, Edit, Add a traveller; uses saved travellers for logged in users), Pickup (address/hotel, per-trip time, special requests), Payment (Pay now by card via Stripe page; "Pay on the day, only for trips in the next 30 days"), terms checkbox, Pay button; right column "Your trips" summary.
+Boards (read at 1440 and 390 before every task; the boards win): `Checkout.dc.html`, `CheckoutMobile.dc.html`.
+Route: `src/app/[locale]/checkout/page.tsx`, `CheckoutForm` in `cart-checkout.tsx` (reads `/v1/checkout/options`; posts contact, otherTravellers, pickup; redirects to Stripe or the dev/arrival flow).
 
-Tasks:
+Board sections, in order (D = desktop, M = mobile; corrected after a board audit):
 
-- M6-T1: form field kit. Files: `src/components/ui/field.tsx` (new: label, hint, error, 48px input, select, textarea, checkbox, radio card; used by all forms in M6 to M12), `src/components/ui/phone-field.tsx` (country select + number; keep current validation; country list small and static).
-- M6-T2: sections 1 to 3. Files: `src/components/checkout-sections.tsx` (new: `ContactSection`, `TravellersSection`, `PickupSection` presentational with RHF `register`), `src/components/cart-checkout.tsx` (wire).
-- M6-T3: payment section. Files: `src/components/checkout-payment.tsx` (new: card vs pay-on-the-day radio cards, shown only if `/v1/checkout/options` allows; dev adapter notice "local booking uses the dev payment adapter" when applicable; terms checkbox links to `/legal/terms` and `/legal/cancellation`), `src/components/cart-checkout.tsx`.
-- M6-T4: page layout + mobile pay bar. Files: `src/app/[locale]/checkout/page.tsx`, `src/components/order-summary.tsx` (reuse; collapsible on mobile), `src/components/checkout-pay-bar.tsx` (sticky bottom with total and Pay 52px).
-- M6-T5: validation and error states. Files: `src/lib/checkout-schema.ts` (zod schema extracted/kept; do not change server contract), `src/lib/checkout-schema.test.ts` (node test: required fields, email, phone, at least one adult, terms), `src/components/cart-checkout.tsx` (error summary with focus management).
-- M6-T6: copy. msg only.
+1. Stepper band (shared `checkout-steps.tsx`, `current=2`): step 1 is DONE (dark filled circle with a check, connector line filled dark), step 2 is current (terracotta circle + label), 3 and 4 grey. M: only the current label shows.
+2. H1 "Your details" + subline. D: "Takes about 2 minutes. You can change pickup details later." M: "Takes about 2 minutes."
+3. Hold banner (same component as the cart; Q5 default: no countdown unless an `expiresAt` exists).
+4. M ONLY: a collapsed "Show order summary" row with the total on the end side (expands to the summary).
+5. Four numbered cards (dark numbered circle, title, grey subline):
+   - 1 Contact details: Full name, Email (hint "We send your voucher here."), Phone with country code (flag + code select, then number; hint about the driver). D: name and email in two columns, phone below.
+   - 2 Who is travelling: "The lead traveller shows ID at pickup."; First name, Last name; then traveller rows (initials avatar, name, "Adult" / "Child, age 7", Edit link); "+ Add a traveller" link.
+   - 3 Pickup: "Pickup address or hotel" input (with a tick state when valid), hint line, a read-only list of the trips with date and time ("Evening Safari   9 Jan 2027 · 2:30 pm"), "Special requests (optional)" textarea.
+   - 4 Payment: two radio cards. "Pay now by card" (selected: terracotta border and peach fill, brand badges on the end, one explanatory line); "Pay on the day" (no payment now, pay the driver). Then the terms checkbox: "I agree to the booking terms and the cancellation policy." with both words as links.
+6. D: full-width orange button INSIDE the form: lock icon + "Continue to secure payment · AED 3,047", with the note "You will pay on a secure Stripe page, then come back here." underneath. M: no in-form button; instead a fixed bottom pay bar: total on the start side with "2 trips · VAT included" under it, orange "Pay securely" button (52px) on the end side.
+7. D: end column: sticky "Your trips" card ("Edit cart" link, per trip: thumbnail, title, date and guests, line total; then Subtotal, promo line, Hotel pickup line, Total due with the VAT line), then the same reassurance card as the cart. M: reassurance rows appear after the last card; the summary lives in the collapsed row of item 4.
 
-Acceptance: stepper shows step 2; all fields have labels, inputs >= 48px high with 16px font (prevents iOS zoom); keyboard order logical; errors announced (`aria-live`) and focus moves to first invalid field; country code select works; logged in user can pick saved travellers; guest checkout with dev adapter completes and redirects to confirmation with reference (TC-13 flow unchanged); pay-on-arrival option visible only when API says so, with the owner's wording (Q6); Stripe test mode (when keys exist) redirects and returns; hold expiry state shows "seats released" message and link back to the cart; sticky pay bar never covers the focused input (scroll-into-view padding); G1..G10.
-Tests: `checkout-schema.test.ts`; Playwright `e2e/checkout.spec.ts` (@api: guest checkout with dev adapter; validation errors without API).
-Risks: Stripe in checkout (hosted redirect or Elements?): keep whatever `CheckoutForm` does today, only restyle; never touch the amount (server recomputes). Phone input with country code must submit E.164 as today. Card UI shown on the board ("VISA MC Pay") is decorative; do not collect card data on our page unless Stripe Elements is already used.
+Corrections made to the earlier plan text: the board has a done/current stepper, a read-only per-trip list inside Pickup (not per-trip inputs), a lead-traveller first/last plus traveller rows with Edit, a collapsed summary row on mobile (the earlier text said the summary collapses; it is a separate row, and the bottom bar shows total + "Pay securely", not an in-form button), and the button label changes by provider (see defaults). The "decorative card logos" are brand marks on the board.
+
+Defaults until the owner answers (switchable in one constant or flag):
+
+- Q6 pay on the day: show the option ONLY when `/v1/checkout/options` allows it; copy must not state "30 days", "cash or card" or any condition until the owner answers (use "Pay when you are picked up. No payment now." only if the API allows). Hidden otherwise.
+- Q13/Q26: omit "Your driver will message you here on the day" and "You can change pickup details later" (Q11).
+- Q22: omit "Free pickup area. Same hotel for both trips." validation line (no pickup-zone check exists); keep a neutral hint "Your hotel or address in Dubai".
+- Q29 (new) travellers: the API takes `contact` plus `otherTravellers` (first and last names, one per extra guest). Default: keep the existing per-guest name rows, styled as the board rows (initials avatar, type label from the cart pax: Adult / Child with age if known, an Edit that focuses the inputs); "Add a traveller" and saved travellers for signed-in users are OFF (they need account API, see M11). First and last name under "Who is travelling" is the LEAD traveller and defaults from the contact full name if empty (no contract change: the contact name stays the source).
+- Button label by provider: stripe: "Continue to secure payment · total"; dev: "Reserve · total" (current behaviour); arrival: "Reserve · total". The Stripe note shows only for the stripe provider.
+- Card brand marks: do not add logo assets; render neutral text chips ("Visa", "Mastercard", "Apple Pay", "Google Pay") only when the provider is stripe. Replace with logos only if the owner supplies licensed assets.
+- Money: never touch the amount; the server recomputes. Prices in the summary keep two decimals (same rule as the cart).
+
+Tasks (each <= 3 files; order T1, T2, T3, T4, T5, T6):
+
+- M6-T1: field kit. Files: `src/components/ui/field.tsx` (label, hint, error, 48px input with 16px font, select, textarea, checkbox, radio card), `src/components/ui/phone-field.tsx` (country select + number; small static list; keeps E.164 as today).
+- M6-T2: sections 1 to 3. Files: `src/components/checkout-sections.tsx` (`ContactSection`, `TravellersSection`, `PickupSection`; presentational), `src/components/cart-checkout.tsx` (wire only).
+- M6-T3: payment section. Files: `src/components/checkout-payment.tsx` (radio cards per provider and options, terms checkbox linking `/legal/terms` and `/legal/cancellation`), `src/components/cart-checkout.tsx`.
+- M6-T4: layout + summary + pay bar. Files: `src/app/[locale]/checkout/page.tsx`, `src/components/order-summary.tsx` (add the "Your trips" variant: no promo input, read-only promo line, no checkout button), `src/components/checkout-pay-bar.tsx` (M fixed bar; D in-form button + note stay in `cart-checkout.tsx`, so T4 may touch `cart-checkout.tsx` instead of the page only if needed: keep to 3 files, split if not).
+- M6-T5: validation. Files: `src/lib/checkout-schema.ts`, `src/lib/checkout-schema.test.ts`, `src/components/cart-checkout.tsx` (error summary with focus management). Do not change the server contract.
+- M6-T6: copy. `messages/en.json`, `messages/ar.json`.
+
+Acceptance (against the boards at 1440 and 390):
+
+- Stepper at step 2 with step 1 done; all fields have labels; inputs >= 48px high with 16px font; logical tab order; errors in an `aria-live` region and focus moves to the first invalid field; country select works; phone submits E.164 as today; guest checkout with the dev adapter completes and lands on confirmation with the reference (TC-13 unchanged); pay-on-the-day option visible only when the API says so; Stripe redirects when keys exist; a released hold shows "seats released" with a link to the cart.
+- 1440: card order and content as items 5 to 7; sticky "Your trips" card; in-form button with the provider label. 390: collapsed "Show order summary" row opens the summary; fixed pay bar (total, "2 trips · VAT included", 52px "Pay securely") never covers the focused input, the footer or the cookie banner; no in-form button.
+- `/ar` mirrored (steps, arrows, phone field stays LTR, prices legible); G1..G10.
+Tests: `checkout-schema.test.ts`; Playwright `e2e/checkout.spec.ts` (guest dev-adapter checkout is @api; validation errors and layout at 5 widths x 2 locales without the API using a mocked cart).
+Risks: Stripe: keep whatever `CheckoutForm` does today (hosted redirect), restyle only, never collect card data on our page; sticky pay bar vs on-screen keyboard (use `dvh`, scroll-padding).
 
 ### M7 Confirmation / order
 
@@ -599,6 +628,7 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 26. Product pickup line "Your driver messages you the evening before" (booking sheet): real service? (see Q13). Also the mobile day chips show the next four days: confirm no blackout/cutoff rules beyond the existing availability API.
 27. Cart upsells: the board shows "Private photographer AED 250", "Front-row seats at camp AED 60" and "Upgrade to a private 4x4 + AED 441". Are these real add-ons/options, with those prices, and may customers add them from the cart (API support needed)? Default: section hidden.
 28. Promo wording: board shows the "FIRSTTRIP" code and message "AED 50 off your first booking is applied." Is there a first-booking promo and what are the real codes/messages? Default: generic neutral message.
+29. Checkout travellers: the board shows saved travellers and "Add a traveller" for signed-in users. Needs an account/traveller API and your rules (what is stored, consent). Default: off; per-guest name rows as today.
 
 ---
 
