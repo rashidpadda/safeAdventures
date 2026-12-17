@@ -1123,7 +1123,8 @@
         "priceDesc": "Price: high to low",
         "rating": "Rating",
         "duration": "Duration"
-      }
+      },
+      "prefix": "Sort:"
     },
     "trip": {
       "any": "Any date",

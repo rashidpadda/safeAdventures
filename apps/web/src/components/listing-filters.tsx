@@ -550,10 +550,13 @@ function SortSelect({ className }: { className?: string }) {
       )}
     >
       <span className="sr-only">{t('label')}</span>
+      <span aria-hidden className="hidden ps-4 text-ink-muted lg:inline">
+        {t('prefix')}
+      </span>
       <select
         value={sort}
         onChange={(event) => setSort(event.target.value as SortKey)}
-        className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-xl bg-transparent ps-4 pe-9 font-semibold"
+        className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-xl bg-transparent pe-9 ps-4 font-semibold lg:ps-1.5"
       >
         {SORT_KEYS.map((key) => (
           <option key={key} value={key}>
