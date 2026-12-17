@@ -23,6 +23,19 @@ async function desertPrices(): Promise<PriceMap> {
   return Object.fromEntries(items.map((item) => [item.slug, item.fromPriceMinor]));
 }
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'meta' });
+  return {
+    title: t('title'),
+    description: t('description'),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { en: '/en', ar: '/ar' },
+    },
+  };
+}
+
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
