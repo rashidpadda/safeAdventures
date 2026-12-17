@@ -123,7 +123,7 @@ export function CartLine({
           <div className="min-w-0">
             {href ? (
               <h2 className="text-xl font-bold leading-snug text-ink">
-                <Link href={href} className="hover:underline">
+                <Link href={href} className="-my-2.5 block py-2.5 hover:underline">
                   {title}
                 </Link>
               </h2>

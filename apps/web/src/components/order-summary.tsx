@@ -154,7 +154,7 @@ export function OrderSummary({
             {t('vat', { percent: VAT_RATE_BPS / 100, amount: money(totals.taxMinor) })}
           </p>
         </div>
-        <p className="text-[28px] font-extrabold leading-none tracking-[-0.02em] text-ink">
+        <p className="whitespace-nowrap text-[28px] font-extrabold leading-none tracking-[-0.02em] text-ink">
           {money(totals.totalMinor)}
         </p>
       </div>
