@@ -1,12 +1,23 @@
-import { SAFARI_SECTIONS, type CurrencyCode } from '@safeadventures/shared';
+import { SAFARI_SECTIONS, seedProducts, type CurrencyCode } from '@safeadventures/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ExperiencePhoto } from '@/components/experience-photo';
 import { ProductCard } from '@/components/product-card';
+import {
+  ListingChips,
+  ListingResults,
+  ListingSidebar,
+  ListingToolbar,
+} from '@/components/listing-filters';
+import { ListingHeader } from '@/components/listing-header';
+import { ListingProvider, type ListingEntry } from '@/components/listing-state';
 import { SafariCard } from '@/components/safari-card';
 import { apiGet, sampleCards, sampleCategories, sampleCities, type Card } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
 import { text } from '@/lib/locale';
+
+/** The one category the board layout is built for. */
+const DESERT_CATEGORY = 'desert-safaris';
 
 export default async function CategoryPage({
   params,
@@ -20,6 +31,8 @@ export default async function CategoryPage({
   setRequestLocale(locale);
   const known = sampleCategories().some((item) => item.slug === category);
   if (!known) notFound();
+  // The board layout is designed for desert safaris only; other categories keep the generic list.
+  if (category === DESERT_CATEGORY) return <DesertListing locale={locale} query={query} />;
   const t = await getTranslations('listing');
   const currency = await currentCurrency();
   const categoryName = sampleCategories().find((item) => item.slug === category);
@@ -230,5 +243,86 @@ async function SafariSections({
         </section>
       ) : null}
     </div>
+  );
+}
+
+/** Seed lookup so listing cards can show inclusions, the first pickup time and hotel pickup. */
+const SEED_BY_SLUG = new Map(seedProducts.map((product) => [product.slug, product]));
+
+/**
+ * Hotel pickup is real only when the catalog lists a pickup zone that is not a "no pickup" note
+ * (one product lists "No hotel pickup on this session."). Q22: change the rule here.
+ */
+function hasHotelPickup(zones: { en: string }[]): boolean {
+  return zones.some((zone) => !/^no\b/i.test(zone.en.trim()));
+}
+
+/** Catalog card + seed details -> the serialisable entry the listing filters and cards use. */
+function toEntry(card: Card): ListingEntry {
+  const seed = SEED_BY_SLUG.get(card.slug);
+  return {
+    slug: card.slug,
+    title: card.title,
+    imageKey: card.imageKey,
+    categorySlug: card.categorySlug,
+    durationMinutes: card.durationMinutes,
+    fromPriceMinor: card.fromPriceMinor,
+    ratingAvg: card.ratingAvg,
+    ratingCount: card.ratingCount,
+    confirmationType: card.confirmationType,
+    freeCancellation: card.freeCancellation,
+    kinds: card.kinds,
+    safari: card.safari ? { section: card.safari.section } : null,
+    label: card.safari?.label,
+    pickup: seed?.variants.flatMap((variant) => variant.slots)[0] ?? null,
+    includes: seed?.inclusions.length ? seed.inclusions : (card.safari?.tags ?? []),
+    // Only products known to the seed say anything about pickup; others leave it undefined.
+    hotelPickup: seed ? hasHotelPickup(seed.pickupZones) : undefined,
+  };
+}
+
+/** `?date=YYYY-MM-DD&pax=N` from the product page or a shared link. */
+function tripFromQuery(query: Record<string, string | undefined>) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(query.date ?? '') ? (query.date as string) : '';
+  const pax = Math.round(Number(query.pax));
+  return { date, pax: pax >= 1 && pax <= 20 ? pax : 2 };
+}
+
+/** Desert safaris: peach band, filters, stacked cards (board: Category and CategoryMobile). */
+async function DesertListing({
+  locale,
+  query,
+}: {
+  locale: string;
+  query: Record<string, string | undefined>;
+}) {
+  const currency = (await currentCurrency()) as CurrencyCode;
+  const live = await apiGet<{ items: Card[]; total: number }>(
+    `/v1/catalog/products?${new URLSearchParams({ category: DESERT_CATEGORY, pageSize: '60' })}`,
+  );
+  const cards =
+    live?.items ?? sampleCards().filter((item) => item.categorySlug === DESERT_CATEGORY);
+  const entries = cards.map(toEntry);
+  const name = sampleCategories().find((item) => item.slug === DESERT_CATEGORY);
+  const trip = tripFromQuery(query);
+  const lowest = entries.length ? Math.min(...entries.map((entry) => entry.fromPriceMinor)) : 0;
+  return (
+    <ListingProvider entries={entries} initialDate={trip.date} initialPax={trip.pax}>
+      <ListingHeader
+        title={name ? text(name.name, locale) : DESERT_CATEGORY}
+        lowestPriceMinor={lowest || undefined}
+        currency={currency}
+        locale={locale}
+      >
+        <ListingChips />
+      </ListingHeader>
+      <div className="mx-auto max-w-[1320px] px-5 pb-16 pt-4 sm:px-10 lg:pt-10">
+        <ListingToolbar currency={currency} />
+        <div className="mt-4 lg:mt-0 lg:grid lg:grid-cols-[272px_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <ListingSidebar currency={currency} />
+          <ListingResults currency={currency} />
+        </div>
+      </div>
+    </ListingProvider>
   );
 }
