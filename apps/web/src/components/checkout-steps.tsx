@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import { Fragment } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
@@ -30,7 +31,11 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
                     aria-hidden
                     className={cn(
                       'h-0.5 min-w-3 flex-1 rounded-full',
-                      number <= current ? 'bg-terracotta' : 'bg-line-strong',
+                      number < current
+                        ? 'bg-ink'
+                        : number === current
+                          ? 'bg-terracotta'
+                          : 'bg-line-strong',
                     )}
                   />
                 ) : null}
@@ -46,11 +51,11 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
                       on
                         ? 'bg-terracotta text-white'
                         : done
-                          ? 'bg-peach text-terracotta-deep'
+                          ? 'bg-ink text-white'
                           : 'bg-stone text-ink-muted',
                     )}
                   >
-                    {number}
+                    {done ? <Check className="h-4 w-4" strokeWidth={3} aria-hidden /> : number}
                   </span>
                   <span
                     className={cn(
