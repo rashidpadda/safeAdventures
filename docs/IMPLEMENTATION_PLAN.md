@@ -3,7 +3,7 @@
 Author: Tech Lead. Status: ready for hand-over to Developer and Tester agents.
 Branch: one working branch, never merged by the agents. Commit per task (conventional commits, repo has commitlint).
 
-Board folder (read-only reference): `/tmp/claude-0/s/077860152984/scratchpad/canvas/project/*.dc.html`. `canvas.json` was NOT present in the local copy; the board list below comes from the file names. Ignore `Style`, `ConceptA/B/C`. Board images use `/_blob/<id>`; keep using the repo photos in `apps/web/public/images` (via `photoSrc` in `apps/web/src/lib/media.ts`).
+Board folder (read-only reference): `docs/design/boards/*.dc.html` (open with Playwright; the boards win over any plan wording). `canvas.json` was NOT present in the local copy; the board list below comes from the file names. Ignore `Style`, `ConceptA/B/C`. Board images use `/_blob/<id>`; keep using the repo photos in `apps/web/public/images` (via `photoSrc` in `apps/web/src/lib/media.ts`).
 
 ---
 
@@ -220,47 +220,113 @@ Acceptance (Tester):
 
 ### M3 Category / safaris listing
 
-Boards: `Category.dc.html`, `CategoryMobile.dc.html`.
-Routes: `src/app/[locale]/[category]/page.tsx` (existing, 234 lines, with API filters: city, price, style; the board is designed for `/desert-safaris`).
-Board content: breadcrumb, H1 "Desert safaris in Dubai", rating/guests/lowest-price stats, category chips with counts (All safaris, Evening, Morning, Overnight, Private, Balloon, Adventure), sidebar filters desktop (price range slider AED 100 to 900, duration, style Shared/Private/VIP, good-to-have toggles, rating), bottom-sheet filters on mobile, sort, results count with date/guests summary, package cards, "Compare the six safaris" table, "Not sure which one?" WhatsApp panel, "Which safari is right for us?" guide.
+Boards (read at 1440 and 390 before every task; the boards win over this text): `Category.dc.html` (1440), `CategoryMobile.dc.html` (390; shows two states side by side: LIST and FILTERS OPEN).
+Routes: `src/app/[locale]/[category]/page.tsx` (existing, 234 lines, API filters city/price/style). The board is designed for the desert safaris category only.
 
-Existing: server-side filtering (`catalog.filters.ts` with city/price/style, tested in API), `ProductCard`/`SafariCard`. Reuse API params; additional filters (duration bucket, free cancellation, instant confirmation, hotel pickup, rating) are applied client-side on the returned list unless the API already supports them (Developer checks `catalog.filters.ts` first; do NOT change API in Phase 1 without Tech Lead approval).
+Board sections, in order (corrected after a board audit; items marked D = desktop only, M = mobile only):
 
-Tasks:
+1. Breadcrumb "Home / Desert safaris" on a peach band (D and M).
+2. H1 "Desert safaris in Dubai" + lead. D: lead is a 3-line paragraph (24 h / 72 h cancellation wording). M: one short line "Free hotel pickup and free cancellation on all six." (copy differs by breakpoint: two message keys).
+3. Stats. D: three stats at the end side of the band: "4.9 ★ / 1,284 Google reviews", "180,000+ / guests since 2014", "AED 129 / lowest price, per person". M: ONE line "★ 4.9 · 1,284 reviews"; the other two stats and the "guests" figure are NOT shown on mobile.
+4. Category chips with counts (All safaris 6, Evening 2, Morning 1, Overnight 1, Private 1, Balloon 1, Adventure 1) in the band under the lead. M: same chips, one horizontally scrollable row (clipped at the edge, no wrap). Counts are computed from data.
+5. D: two-column body, 272px sidebar + results. Sidebar order: "Filters" + "Clear all"; Price per person (dual slider + two AED inputs, 100 to 900); Duration checkboxes with counts (Up to 4 hours, 4 to 7 hours, Overnight); Style checkboxes with counts (Shared, Private, VIP); Good to have toggles (Free cancellation, Instant confirmation, Hotel pickup); Rating checkboxes with counts (4.5 and up, 4.0 and up); then the dark "Not sure which one?" card with a green "Ask on WhatsApp" button INSIDE the sidebar (it is not a panel below the list). Each group header has a collapse chevron.
+6. D results header: "6 safaris for Fri, 9 Jan · 3 guests" on the start side; on the end side a date+guests button ("Fri, 9 Jan · 3 guests") and "Sort: Recommended" select. Below it a row of removable active-filter tags (x on each). Cards: 3-column grid.
+7. M toolbar (under the chips): "Filters" button with an orange count badge, "Recommended" sort select, and a square calendar icon button (date/guests). Then "6 safaris · Fri, 9 Jan · 3 guests". Cards: ONE column. There is no active-tag row and no sidebar on mobile.
+8. M filter sheet (FILTERS OPEN state): bottom sheet with drag handle, X close, centred title "Filters", "Clear all"; groups are pill toggles, not checkboxes: Trip type (Evening, Morning, Overnight, Private, Balloon, Adventure), Price per person ("AED 100 - 900" + slider), Duration pills, Style pills, then three toggle rows (Free cancellation, Instant confirmation, Hotel pickup); sticky orange "Show 4 safaris" button. The mobile sheet has NO Rating group (desktop only).
+9. Package card (both breakpoints): photo with heart (wishlist) at the top end, optional pill at the top start ("Most popular" with star on Evening, "Private" on VIP); meta line "clock 4 hrs · seat Pickup 8 AM"; title; "star 4.9 (386 reviews)"; divider; three check-marked inclusions and a fourth line that is either "+N more included" or a short optional line (e.g. "Quad bike optional") rendered without a tick; footer: "From" / "AED 549" / "VAT included" on the start, orange "Check availability" pill on the end.
+10. D only, below the grid: centred line "You have seen all 6 safaris. Looking for quad bikes or buggies? See all 28 experiences" (link). Then "SIDE BY SIDE / Compare the six safaris" table (columns Package, Time out, Pickup, Food, Car, From per person; six rows). The compare table is NOT on the mobile board: hide it below `md` (do not build stacked cards).
+11. Both: "BEFORE YOU BOOK / Which safari is right for us?" with a short paragraph and a 3-item accordion (Can I change my date? open by default on D, "Where do you pick up from?", "What if the weather is bad?"). D: heading left, accordion right (two columns). M: stacked, with the dark "Not sure which one?" card + WhatsApp button placed ABOVE this section (the sidebar card moves into the flow).
 
-- M3-T1: promote `package-card.tsx` (from M2) to final board card (image, badges "Most popular", hours/pickup line, rating, includes list with "+N more included", from-price with VAT included, "Check availability" button). Files: `src/components/package-card.tsx`, `src/components/package-card-skeleton.tsx` (loading state).
-- M3-T2: listing filter logic. Files: `src/lib/listing-filters.ts` (pure: duration bucket, style, toggles, rating, price range, sort), `src/lib/listing-filters.test.ts`.
-- M3-T3: filter UI. Files: `src/components/listing-filters.tsx` (sidebar on lg, `Dialog` bottom sheet on <lg with sticky "Show N safaris" button 48px; chips row for categories), `src/components/range-slider.tsx` (accessible dual slider, touch-friendly 44px thumbs).
-- M3-T4: page. Files: `src/app/[locale]/[category]/page.tsx`, `src/components/listing-header.tsx` (breadcrumb, H1, stats).
-- M3-T5: comparison table + advice. Files: `src/components/compare-table.tsx` (table desktop; stacked cards mobile, no horizontal page overflow; if horizontal scroll is used it is inside its own container with fade hint), `src/components/safari-guide.tsx` ("Which safari is right for us?" and WhatsApp panel).
-- M3-T6: copy. msg only.
+Corrections made to the earlier plan text: the earlier text put the WhatsApp panel at the bottom and gave mobile a stacked compare table and a rating filter; the boards do not. "Guide" is an accordion, not an article. The board has a date/guests control and removable filter tags, which the earlier text omitted.
 
-Acceptance: sidebar visible at 1440, hidden at 390 with a "Filters" button >= 44px opening a sheet; applying filters updates count and list; "Clear all" resets; empty state "no safaris match" with clear button; sort works; price slider min/max keyboard operable; compare table readable at 390 without page overflow; category page for other categories (existing `/[category]` slugs like airport transfers if still routed) does not crash; `/ar` mirrored; G1..G10.
-Tests: `listing-filters.test.ts`; Playwright `e2e/category.spec.ts` (filter, sheet, clear, empty state, overflow).
-Risk: board shows 6 safaris, repo seed has more products per category; chip counts must be computed from data, never hard-coded.
+Existing: `[category]/page.tsx` filters server-side by city/price/style. Seed products carry `variants[].kind` (shared/private/vip), `variants[].slots` (pickup times), `durationMinutes`, `ratingAvg`, `ratingCount`, `confirmationType`, `cancellation` (kind, hours), `safari.section` (evening, morning, buggy, quad, overnight, private, camel, balloon, dinner, trips), `safari.tags`. All board filters except "hotel pickup" can be derived from these on the client (hotel pickup: derive from `pickupZones.length > 0`, Q22). Do NOT change the API in Phase 1 without Tech Lead approval.
+
+Technical decisions:
+
+- Chip to data mapping lives in ONE pure function `categoryChip(product)`: Evening = section evening; Morning = morning; Overnight = overnight; Private = private; Balloon = balloon; Adventure = buggy or quad. Sections camel, dinner and trips have no chip: they appear under "All" only (Q21).
+- Date and guests control: it only carries `date` and `pax` as query params to the product page ("Check availability" link keeps them) and shows the summary text; it does not filter by availability (no list-availability API). Default: no date selected, the summary line is "Any date · 2 guests" until set.
+- Sort options: Recommended (catalog `order`), Price low to high, Price high to low, Rating, Duration.
+- Rating filter counts and "Most popular" pill: pill = highest `ratingCount` among products with ratingCount >= 1 in the list, or `safari.label`; real data only.
+
+Defaults until the owner answers Q21 to Q26 (coordinator decision; each must be switchable in one place: one content constant in `src/content/desert.ts` or a `data-placeholder` marker):
+
+- Q21: chips Evening, Morning, Overnight, Private, Balloon, Adventure (buggy and quad = Adventure); camel, dinner, trips only under "All".
+- Q22: "Hotel pickup" filter and card line only where the catalog says so (`pickupZones.length > 0`); "Instant confirmation" from `confirmationType`.
+- Q23: no Food column; Car column only if derived from variant kind is reliable, else omit it too.
+- Q24: no per-product reviews and no Reviews tab (M4-T8 skipped).
+- Q25: header stats rendered as bracket placeholders with `data-placeholder` (same method as M2); never invent figures.
+- Q26: omit the "driver messages you" sentence.
+
+Tasks (each <= 3 files; order T2, T1, T3a, T3b, T4, T5, T6):
+
+- M3-T2 (first): listing filter logic. Files: `src/lib/listing-filters.ts` (pure: `categoryChip`, duration bucket (<=240 min, 241 to 420, overnight = >= 720), style from variants, toggles, rating, price range over the lowest adult price, sort, counts per option, active-filter list), `src/lib/listing-filters.test.ts`.
+- M3-T1: card. Files: `src/components/package-card.tsx`, `src/components/package-card-skeleton.tsx`. Board card as item 9 above; heart uses the existing wish component.
+- M3-T3a: range slider. Files: `src/components/range-slider.tsx` (two thumbs, keyboard, 44px touch area, logical positioning for RTL).
+- M3-T3b: filter UI. Files: `src/components/listing-filters.tsx` (D sidebar with collapsible groups and the WhatsApp card; M Dialog bottom sheet with pill groups, "Show N safaris" 48px sticky button, count badge on the trigger), `src/components/listing-active-tags.tsx` (D removable tags row).
+- M3-T4: page. Files: `src/app/[locale]/[category]/page.tsx`, `src/components/listing-header.tsx` (peach band: breadcrumb, H1, lead, stats D/M variants, chips). The "Check availability" link and date/guests control sit in the page and header files (date button may be a small inline component in `listing-header.tsx`).
+- M3-T5: compare + guide. Files: `src/components/compare-table.tsx` (D only, `hidden md:block`; real data columns: time out = duration, pickup = first slot, food/car from variant kind and inclusions, see Q23), `src/components/safari-guide.tsx` (heading + accordion, Radix Accordion, triggers >= 44px).
+- M3-T6: copy. `messages/en.json`, `messages/ar.json` (Arabic wording: owner approval, Q12).
+
+Acceptance (all measured against the boards at 1440 and 390):
+
+- 1440: peach band with breadcrumb, H1, three stats at the end side and chip row; 272px sidebar visible with the group order in item 5 and the dark WhatsApp card; 3-column grid; removable tags row; date/guests and sort controls. Chips show counts computed from data (change the seed and the counts change). At 1024 sidebar stays visible only if >= lg, else the "Filters" button.
+- 390: no sidebar; toolbar shows "Filters" (>= 44px) with a count badge, sort, calendar button (>= 44px); one-column cards; the sheet has the groups in item 8 (no Rating), "Show N safaris" shows the live count; X and "Clear all" work; Esc closes; no compare table; WhatsApp card above "Which safari is right for us?".
+- Applying filters updates count, list and tags; "Clear all" resets; empty state with a clear button; each sort option reorders (unit tested); slider min/max operable by keyboard; counts per option update with the other active filters.
+- Categories other than desert-safaris (still routed, Q1) render without the board layout and do not crash.
+- `/ar` mirrored (sidebar on the right, chevrons mirrored, slider fills from the right); G1..G10.
+Tests: `listing-filters.test.ts`; Playwright `e2e/category.spec.ts` (filter, sheet, clear, empty state, overflow x5 widths x2 locales).
+Risk: board shows 6 safaris, seed has about 20 products; chip and filter counts must come from data, never hard-coded. Do not copy board prices, names or review counts into code.
 
 ### M4 Product page
 
-Boards: `Product.dc.html`, `ProductMobile.dc.html`.
+Boards (read at 1440 and 390 before every task; the boards win): `Product.dc.html` (1440), `ProductMobile.dc.html` (390; three states side by side: A product page, B booking sheet three steps, C added to cart).
 Route: `src/app/[locale]/[category]/[slug]/page.tsx`, `src/components/product-view.tsx` (232 lines), `src/components/booking-widget.tsx` (274 lines).
-Board content: breadcrumb, badges (Free cancellation, Instant confirmation), H1, rating/reviews, Save and Show all photos, gallery (grid desktop, swipe mobile with counter), facts row (Pickup, Duration, Guides speak, Cancellation), sticky tab nav (Overview, Itinerary, What is included, Good to know), overview and highlights, itinerary list, included/not included, "Good to know" (important information, what to bring, meeting point map), more safaris, sticky booking card (desktop) and sticky mobile bar + booking sheet.
 
-Existing: all data and sections (JSON-LD, itinerary, inclusions, FAQ, map, cancellation, related) are rendered; `BookingWidget` does quote/availability/add to cart with variants, date, slot, pax, add-ons; mobile sticky bar exists (`md:hidden`). Changes are visual plus a mobile booking sheet.
+Board sections, in order (D = desktop, M = mobile):
 
-Tasks:
+1. D: breadcrumb with arrow separators "Home -> Desert safaris -> <product>". M: NO breadcrumb; a back link "<- Desert safaris" above the gallery.
+2. Badge row: category pill ("EVENING SAFARI"), "FREE CANCELLATION" (with tick), D also "INSTANT CONFIRMATION". M shows only the first two.
+3. H1 + one-line summary. D: rating line "star 4.8 · 412 reviews" and a "Save" pill button on the end side of the summary row. M: rating line below the summary; there is NO Save text button; the heart sits on the gallery photo.
+4. Gallery. D: ONE large image on the start side + TWO stacked images on the end side (not a 1+4 grid), with "Show all photos" button inside the large image bottom end. M: one full-width swipeable image with the heart over it; the board shows no counter or dots (a small "1/N" counter is allowed as an accessibility addition by the Tech Lead; it is not compared against the board).
+5. Facts row, four items with icons: PICKUP "From 14:30", DURATION "About 7 hours", GUIDES SPEAK "English · Arabic", CANCELLATION "Free until 24 hours before" (M: "Free until 24h before"). D: one row of four in a bordered strip. M: 2x2 grid of cards.
+6. Tab nav (sticky). D: pills Overview, Itinerary, What is included, Good to know, More safaris (5, no Reviews). M: pills Overview, Itinerary, Included, Good to know, Reviews (horizontal scroll, clipped at the edge; there is no "More safaris" tab).
+7. Overview: H2 "A full evening in the red dunes." + paragraph + three highlight cards (icon + one sentence; D three columns, M stacked rows).
+8. Itinerary: H2 "How the evening unfolds." vertical timeline of five steps with teal dots and a connecting line (title + one sentence).
+9. What is included: H2; two cards, INCLUDED (ticks, five items) and NOT INCLUDED (dashes, grey card). D side by side, M stacked.
+10. Good to know: H2 + accordion rows: Important information (open by default, two paragraphs), What to bring, Meeting point and pickup zones, Safety standards, Cancellation policy, plus product FAQ rows (e.g. "Can we skip the dune drive?"). The map lives inside "Meeting point and pickup zones", not as a separate section.
+11. M ONLY: "What guests say." block: big rating "4.8", "412 reviews for this safari", three review cards (initial avatar, name, country · month, source badge Google or Tripadvisor, trip tag). The desktop board has NO reviews block (Q3, Q24).
+12. "More safaris you might like." D: heading + "See all six packages ->" link, three simple cards (photo, title, "From AED X"). M: the same cards, TWO only, stacked or short row, no "see all" link shown.
+13. D booking card, sticky in the end column from the tab row down (spans overview to itinerary height): header "From AED 129 / guest, VAT included" + green "Free cancellation" tag; step 1 "Choose your option" (radio cards: variant name, sub line, price; Shared 4x4 seat, Private 4x4 per vehicle); step 2 "Pick a date and time" (DATE select, PICKUP TIME select); step 3 "Who is coming?" (Adults 12+, Children 3 to 11, Infants 0 to 2 free; circular 44px -/+ steppers); dashed "Add extras: quad bike, photo set / from AED 75" row; summary lines ("2 adults x AED 129 ... AED 258", "Hotel pickup Free"); "Total VAT included AED 258"; orange "Add to cart"; outline "Ask a question on WhatsApp"; footnote "Secure checkout · Instant confirmation".
+14. M sticky bottom bar (state A): "FROM AED 129" on the start side, orange "Check availability" pill (with arrow icon) and a round green WhatsApp button. It sits above the footer's end and must not cover the cookie banner.
+15. M booking sheet (state B): bottom sheet with handle, title "Book your safari", X; step 1 options; step 2 "Pick a date" = four day chips (THU 17, FRI 18, SAT 19, SUN 20) + dashed "More" calendar button, then the line "Pickup from 14:30. Your driver messages you the evening before." (Q13); step 3 guests with steppers (list scrolls inside the sheet, total stays pinned); sticky footer "Total / 2 adults x AED 129, VAT included / AED 258" with orange "Add to cart" and a round green WhatsApp button. Add-ons row is inside the scroll area.
+16. M added-to-cart sheet (state C, not in the earlier plan): sheet "Added to your cart" with tick; mini card (thumbnail, product title, "Shared 4x4 seat · Sat 19 Dec · 14:30", "2 adults", AED 258); orange "Go to checkout"; underlined "Keep browsing safaris"; divider; green full-width "Questions? Ask on WhatsApp". D has no such sheet on the board: after "Add to cart" on desktop keep the current behaviour (header cart count increments); the Developer may reuse the same sheet on desktop (technical decision: yes, reuse it on all breakpoints, one component).
 
-- M4-T1: gallery. Files: `src/components/product-gallery.tsx` (new: desktop 1+4 grid, mobile snap carousel with "1/8" counter, "Show all photos" lightbox using Radix Dialog), `src/components/experience-photo.tsx` (adjust only if needed).
-- M4-T2: header block + facts + tabs. Files: `src/components/product-header.tsx` (new: badges, H1, rating, Save via existing `save-wish.tsx`, facts row), `src/components/product-tabs.tsx` (sticky anchor nav with scrollspy; horizontally scrollable on mobile, 44px).
-- M4-T3: content sections. Files: `src/components/product-view.tsx` (compose; restyle overview, itinerary, included, good to know, FAQ using Accordion, map, cancellation copy "Free until 24 hours before" driven by the product's policy, not hard-coded 24h), `src/components/product-section.tsx` (new section wrapper with anchor ids and scroll margin below sticky header+tabs).
-- M4-T4: desktop booking card. Files: `src/components/booking-widget.tsx` (restyle only: terracotta Book now, steps variant, date, slot, pax steppers 44px, add-ons, live quote), `src/components/pax-stepper.tsx` (new reusable +/- control, 44px buttons, aria-live value).
-- M4-T5: mobile sticky bar + sheet. Files: `src/components/mobile-book-bar.tsx` (new: fixed bottom, "From AED X" and "Check availability", respects safe-area inset, hides WhatsApp floating button and does not cover content: page gets bottom padding), `src/components/booking-widget.tsx` (accept `layout='sheet'`; open inside Dialog bottom sheet on <lg, internal scroll, sticky total + CTA).
-- M4-T6: related products. Files: `src/components/product-related.tsx` (new, "More safaris you might like", reuse `package-card`), `src/app/[locale]/[category]/[slug]/page.tsx`.
-- M4-T7: product copy. msg only.
-- M4-T8: reviews block (only if review data exists, see Q3). Files: `src/components/product-reviews.tsx`. If owner has no review source yet, task is skipped and the rating line renders only when ratingCount > 0.
+Corrections made to the earlier plan text: gallery is 1 large + 2 stacked, not 1+4; M has a back link, no breadcrumb, no Save button, no "More safaris" tab but a Reviews tab; the desktop tab names are "What is included" (D) / "Included" (M); reviews exist on the mobile board only; the date step is day chips on mobile and a select on desktop; an added-to-cart sheet exists; the map is inside an accordion row; the facts row is a 2x2 grid on mobile; "Save" is a heart on mobile.
 
-Acceptance: at 390 gallery swipes, counter updates; sticky mobile bar always visible, does not overlap footer or cookie banner (Tester scrolls to bottom); opening the sheet allows choosing date/slot/pax and shows live quote identical to desktop (compare numbers against `/v1/pricing/quote` response; TC-07/08/09/11 totals unchanged: AED 672.00, 572.70, 899.00, 324.00 on the seeded Golden Hour product if API present); infant adds 0; Book now adds to cart and header cart count increments; tab nav scrolls to the right section and highlights; "Save" toggles and updates header count; cancellation text shows product-specific hours (24 vs 72); no overflow; 44px targets; JSON-LD still valid (parse and check `@type` Product); map iframe not overflowing at 320; `/ar` mirrored; G1..G10.
-Tests: Playwright `e2e/product.spec.ts` (@api for quote totals), unit test for any new pure helper (e.g. cancellation label function if extracted: `src/lib/cancellation-label.ts` + test, added to T3 only if it fits 3 files; else its own task M4-T3b).
-Risk: overlaying sticky header + sticky tabs + sticky mobile bar on 320 height screens; iOS 100vh issues (use `dvh`).
+Existing: all data and sections (JSON-LD, itinerary, inclusions, FAQ, map, cancellation, related) are rendered today; `BookingWidget` does quote/availability/add to cart with variants, date, slot, pax, add-ons; the mobile sticky bar exists (`md:hidden`). Seed products have `languages`, `durationMinutes`, `confirmationType`, `cancellation.hours`, `variants[].slots`, `highlights`, `itinerary`, `inclusions`, `exclusions`, `whatToBring`, `importantInfo`, `safetyStandards`, `pickupZones`, `faqs`, `ratingAvg`, `ratingCount`.
+
+Tasks (each <= 3 files; M4-T3b and T5b are splits):
+
+- M4-T1: gallery. Files: `src/components/product-gallery.tsx` (D 1+2 grid, M snap carousel, "Show all photos" lightbox with Radix Dialog), `src/components/experience-photo.tsx` (only if needed).
+- M4-T2: header + facts + tabs. Files: `src/components/product-header.tsx` (back link M / breadcrumb D, badges, H1, summary, rating, Save D via `save-wish.tsx`, facts row with D strip / M 2x2), `src/components/product-tabs.tsx` (sticky; D tab set and M tab set differ: pass the list from the page; scrollspy; 44px).
+- M4-T3a: sections. Files: `src/components/product-view.tsx` (compose items 7 to 10 and 12), `src/components/product-section.tsx` (anchor ids, scroll margin below sticky header + tabs).
+- M4-T3b: pure helper. Files: `src/lib/cancellation-label.ts` + `src/lib/cancellation-label.test.ts` ("Free until 24 hours before" / short "24h before" variant driven by the product policy: free_until_hours, partial, non_refundable).
+- M4-T4: desktop booking card. Files: `src/components/booking-widget.tsx` (restyle to item 13; logic unchanged), `src/components/pax-stepper.tsx` (new: 44px circular -/+, aria-live value, min/max).
+- M4-T5a: mobile bar. Files: `src/components/mobile-book-bar.tsx` (item 14; safe-area inset; page bottom padding; hides the floating WhatsApp button), `src/components/booking-sheet.tsx` (Dialog bottom sheet shell: handle, title, X, scroll area, pinned footer).
+- M4-T5b: sheet content. Files: `src/components/booking-widget.tsx` (`layout='sheet'`: day chips + More calendar, pinned total + CTA, round WhatsApp button), `src/components/added-to-cart-sheet.tsx` (item 16).
+- M4-T6: related. Files: `src/components/product-related.tsx` (item 12, simple cards: photo, title, "From AED X"; NOT the full package card), `src/app/[locale]/[category]/[slug]/page.tsx`.
+- M4-T7: copy. `messages/en.json`, `messages/ar.json`.
+- M4-T8: reviews block (M only per board; only when review data exists, Q3, Q24). Files: `src/components/product-reviews.tsx`. If the owner has no review source, skip: the rating line renders only when `ratingCount > 0`, and the "Reviews" tab is omitted with it.
+
+Acceptance (against the boards at 1440 and 390):
+
+- 1440: gallery 1 large + 2 stacked with "Show all photos" opening a lightbox; facts strip of four; tabs (5 pills, D set) highlight on scroll and scroll to the section; sticky booking card with steps 1 to 3, extras row, totals, "Add to cart" and WhatsApp; related row of three simple cards with "See all six packages".
+- 390: back link (no breadcrumb); gallery swipes; 2x2 facts; tab row scrolls inside its own container (M tab set incl. Reviews only when reviews exist); sticky bar "FROM AED X / Check availability / WhatsApp" always visible, does not overlap footer or cookie banner (Tester scrolls to bottom); the sheet has day chips + More, guests steppers, pinned total, "Add to cart"; after adding, the "Added to your cart" sheet shows product, option, date, pax, total, "Go to checkout", "Keep browsing safaris", WhatsApp; header cart count increments.
+- Live quote in sheet equals desktop and `/v1/pricing/quote` (TC-07/08/09/11 totals unchanged: AED 672.00, 572.70, 899.00, 324.00 on the seeded Golden Hour product, API present); infant adds 0.
+- Cancellation texts use the product's hours (24 vs 72), never hard-coded; "Save" (D) / heart (M) toggles and updates the header count.
+- JSON-LD valid (`@type` Product); map iframe inside the accordion does not overflow at 320; no overflow; 44px targets; `/ar` mirrored; G1..G10.
+Tests: Playwright `e2e/product.spec.ts` (@api for quote totals); unit test `cancellation-label.test.ts`.
+Risk: sticky header + sticky tabs + sticky mobile bar on short screens; iOS 100vh (use `dvh`); a Dialog sheet inside a page with a sticky bar: the bar must hide while the sheet is open.
 
 ### M5 Cart
 
@@ -502,12 +568,18 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 18. WhatsApp default message text and the business hours for support ("24/7") claims.
 19. Quick-booking form: the old WhatsApp quick-booking form was removed from home (board has none). Do you want any quick-booking form elsewhere on the site?
 20. Home package audience tags (Family/Couples/Thrill-seekers/Luxury/Overnight) and hero tab to product mapping (incl. a distinct dune-bashing product) need owner confirmation.
+21. Category chips: which products appear under "All safaris" on the desert page? The seed has about 20 desert products (buggies, quads, camel, dinner, trips) but the board shows exactly six safaris and chips Evening, Morning, Overnight, Private, Balloon, Adventure. Proposed default: chips Evening, Morning, Overnight, Private, Balloon, Adventure (buggy and quad = Adventure); camel, dinner and trips products show under "All" only. Is that right, and should the page headline say "Six ways" (count is data driven; copy must not hard-code the number)?
+22. Filters "Hotel pickup" and "Instant confirmation": confirm every safari includes free hotel pickup (we derive it from pickup zones) and that `confirmationType = instant` is the source for "Instant confirmation".
+23. Compare table columns "Food" and "Car": the catalog has no food field. Provide a one-line food value per product (BBQ buffet, Not included, ...) or accept deriving "Car" from the variant kind and dropping "Food"?
+24. Product reviews: the mobile board shows three review cards (Sophie M., Priya S., Ahmed K.) and "412 reviews for this safari"; the desktop board shows none. Real per-product reviews and counts (source Google/Tripadvisor)? Until answered the block is omitted and the rating line shows only when `ratingCount > 0`.
+25. Category stats "180,000+ guests since 2014" and "4.9 ★ / 1,284 Google reviews" (desktop header) are not in the catalog: confirm values or drop (see Q3).
+26. Product pickup line "Your driver messages you the evening before" (booking sheet): real service? (see Q13). Also the mobile day chips show the next four days: confirm no blackout/cutoff rules beyond the existing availability API.
 
 ---
 
 ## 10. Task count (Phase 1)
 
-M0: 4, M1: 11, M2: 10 (T4 split into T4/T4b, T9 may split), M3: 6, M4: 8, M5: 5, M6: 6, M7: 5, M8: 4, M9: 5, M10: 4, M11: 5, M12: 4, M13: 5. Total about 82 tasks, each <= 3 files.
+M0: 4, M1: 11, M2: 10 (T4 split into T4/T4b, T9 may split), M3: 7, M4: 11, M5: 5, M6: 6, M7: 5, M8: 4, M9: 5, M10: 4, M11: 5, M12: 4, M13: 5. Total about 82 tasks, each <= 3 files.
 
 ## 11. Kick-off order for the Developer
 
