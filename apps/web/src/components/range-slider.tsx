@@ -46,7 +46,7 @@ export function RangeSlider({
       />
       <div
         aria-hidden
-        className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-terracotta"
+        className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-ink"
         style={{ insetInlineStart: `${start}%`, insetInlineEnd: `${100 - end}%` }}
       />
       <input
