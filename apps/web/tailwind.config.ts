@@ -9,6 +9,33 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // New design system (boards): ink, ivory, terracotta, peach, WhatsApp.
+        ink: {
+          DEFAULT: tone('--ink'),
+          muted: tone('--ink-muted'),
+          deep: tone('--ink-deep'),
+        },
+        ivory: tone('--ivory'),
+        stone: tone('--stone'),
+        line: tone('--line'),
+        peach: tone('--peach'),
+        terracotta: {
+          DEFAULT: tone('--terracotta'),
+          deep: tone('--terracotta-deep'),
+        },
+        whatsapp: {
+          DEFAULT: tone('--whatsapp'),
+          ink: tone('--whatsapp-ink'),
+          hover: tone('--whatsapp-hover'),
+        },
+        amber: tone('--amber'),
+        mint: tone('--mint'),
+        surface: tone('--surface'),
+        success: tone('--success'),
+        warning: tone('--warning'),
+        danger: tone('--danger'),
+        // Legacy names, re-pointed to the new palette in globals.css (admin and
+        // not-yet-migrated pages). Removed in M13.
         brand: {
           50: tone('--brand-50'),
           500: tone('--brand-500'),
@@ -28,11 +55,6 @@ const config: Config = {
           100: tone('--sand-100'),
           300: tone('--sand-300'),
         },
-        ink: {
-          DEFAULT: tone('--ink'),
-          muted: tone('--ink-muted'),
-        },
-        surface: tone('--surface'),
         jet: tone('--jet'),
         charcoal: tone('--charcoal'),
         'royal-gold': tone('--royal-gold'),
@@ -43,19 +65,18 @@ const config: Config = {
         dusk: tone('--dusk'),
         night: tone('--night'),
         ember: tone('--ember'),
-        success: tone('--success'),
-        warning: tone('--warning'),
-        danger: tone('--danger'),
       },
       fontFamily: {
-        display: ['var(--font-display)', 'var(--font-kufi)', 'sans-serif'],
-        poster: ['var(--font-poster)', 'var(--font-kufi)', 'sans-serif'],
-        body: ['var(--font-body)', 'var(--font-arabic)', 'sans-serif'],
-        kufi: ['var(--font-kufi)', 'var(--font-arabic)', 'sans-serif'],
+        sans: ['var(--font-ui)'],
+        // Legacy aliases: the old display/poster faces (Anton, Bebas) are gone.
+        display: ['var(--font-ui)'],
+        poster: ['var(--font-ui)'],
+        body: ['var(--font-ui)'],
+        kufi: ['var(--font-ui)'],
       },
       boxShadow: {
-        card: '0 18px 44px rgba(40, 30, 5, 0.10)',
-        glow: '0 0 40px -8px rgba(212, 175, 55, 0.55)',
+        card: '0 0 0 1px #efe5d6, 0 18px 34px -26px rgba(16, 42, 44, 0.45)',
+        glow: '0 12px 24px -12px rgba(210, 97, 44, 0.8)',
       },
     },
   },
