@@ -1,23 +1,25 @@
 'use client';
 
-import { formatMoney } from '@safeadventures/shared';
+import { formatMoney, type CancellationPolicy, type Localized } from '@safeadventures/shared';
+import { ArrowLeft, Lock, MessageCircle, ShieldCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { FormEvent, useEffect, useState } from 'react';
 import { Link, useRouter } from '@/i18n/routing';
-import { text } from '@/lib/locale';
+import { cancelUntil } from '@/lib/cancel-until';
+import { CartEmpty } from './cart-empty';
+import { CartLine, type CartLineItem } from './cart-line';
+import { CartUpsells, type UpsellOffer } from './cart-upsells';
+import { CheckoutSteps } from './checkout-steps';
+import { HoldTimer } from './hold-timer';
+import { OrderSummary } from './order-summary';
+import { useSiteSettings, whatsappHref } from './site-settings';
 import { Button } from './ui/button';
 
-interface CartItem {
-  id: string;
-  title: { en: string; ar: string } | null;
-  variantName: { en: string; ar: string } | null;
-  date: string;
-  slot: string;
-  categorySlug: string | null;
-  productSlug: string | null;
-  quote: { ok: boolean; subtotalMinor: number };
-  availability: { bookable: boolean };
-}
+type CartItem = CartLineItem & {
+  productId: string;
+  variantId: string;
+  addons: { id: string; qty: number }[];
+};
 
 interface CartPayload {
   items: CartItem[];
@@ -25,11 +27,23 @@ interface CartPayload {
   totals: { subtotalMinor: number; discountMinor: number; taxMinor: number; totalMinor: number };
 }
 
+/** What the cart needs from each booked product: its cancellation policy and add-ons. */
+interface ProductInfo {
+  policy?: CancellationPolicy;
+  addons: { id: string; name: Localized; priceMinor: number; perPax: boolean }[];
+}
+
+/** Upsells stay off until the owner approves them (Q27). */
+const UPSELLS_ON = process.env.NEXT_PUBLIC_CART_UPSELLS === 'true';
+
 export function CartView() {
   const t = useTranslations('cart');
   const locale = useLocale();
+  const settings = useSiteSettings();
   const [cart, setCart] = useState<CartPayload | null>(null);
-  const [code, setCode] = useState('');
+  const [info, setInfo] = useState<Record<string, ProductInfo>>({});
+  const [promoInvalid, setPromoInvalid] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
 
   async function reload() {
     const response = await fetch('/v1/cart', { credentials: 'include' });
@@ -40,112 +54,248 @@ export function CartView() {
     void reload();
   }, []);
 
+  // The cart payload has no policy or add-ons: read them once per booked product.
+  const slugs = [
+    ...new Set((cart?.items ?? []).map((item) => item.productSlug).filter(Boolean)),
+  ].join(',');
+  useEffect(() => {
+    for (const slug of slugs.split(',').filter(Boolean)) {
+      if (info[slug]) continue;
+      void fetch(`/v1/catalog/products/${slug}`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then(
+          (
+            product: { cancellation?: CancellationPolicy; addons?: ProductInfo['addons'] } | null,
+          ) => {
+            if (product)
+              setInfo((current) => ({
+                ...current,
+                [slug]: { policy: product.cancellation, addons: product.addons ?? [] },
+              }));
+          },
+        )
+        .catch(() => undefined);
+    }
+    // `info` is only read to skip slugs that are already loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slugs]);
+
+  // Phones have a sticky bar here: the floating WhatsApp button steps aside.
+  useEffect(() => {
+    document.body.setAttribute('data-book-bar', '');
+    return () => document.body.removeAttribute('data-book-bar');
+  }, []);
+
   if (!cart) return null;
   if (cart.items.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16">
-        <h1 className="font-display text-5xl">{t('title')}</h1>
-        <p className="mt-4 text-ink-muted">{t('empty')}</p>
-        <Button asChild className="mt-6" variant="cta">
-          <Link href="/desert-safaris">{t('browse')}</Link>
-        </Button>
-      </div>
+      <>
+        <CheckoutSteps current={1} />
+        <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-10 lg:py-16">
+          <h1 className="sr-only">{t('title')}</h1>
+          <CartEmpty browseHref="/desert-safaris" />
+        </div>
+      </>
     );
   }
 
+  const seats = cart.items.reduce(
+    (sum, item) => (item.quote.ok ? sum + item.pax.adult + item.pax.child : sum),
+    0,
+  );
+  const hasDeadline = cart.items.some((item) => {
+    const policy = info[item.productSlug ?? '']?.policy;
+    return cancelUntil(policy, item.date, item.slot) !== null;
+  });
+  const offers: UpsellOffer[] = UPSELLS_ON
+    ? cart.items.flatMap((item) =>
+        (info[item.productSlug ?? '']?.addons ?? [])
+          .filter((addon) => !item.addons.some((chosen) => chosen.id === addon.id))
+          .map((addon) => ({
+            itemId: item.id,
+            addonId: addon.id,
+            name: addon.name,
+            priceMinor: addon.priceMinor,
+            perPax: addon.perPax,
+          })),
+      )
+    : [];
+  const whatsappNumber = settings.contact.whatsapp;
+
+  async function removeItem(id: string) {
+    setBusy(id);
+    await fetch(`/v1/cart/items/${id}`, { method: 'DELETE', credentials: 'include' });
+    await reload();
+    window.dispatchEvent(new Event('sa-cart'));
+    setBusy(null);
+  }
+
+  async function applyPromo(code: string) {
+    setBusy('promo');
+    const response = await fetch('/v1/cart/promo', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    setPromoInvalid(!response.ok);
+    await reload();
+    setBusy(null);
+  }
+
+  async function removePromo() {
+    setBusy('promo');
+    await fetch('/v1/cart/promo', { method: 'DELETE', credentials: 'include' });
+    setPromoInvalid(false);
+    await reload();
+    setBusy(null);
+  }
+
+  async function addOffer(offer: UpsellOffer) {
+    const item = cart?.items.find((row) => row.id === offer.itemId);
+    if (!item) return;
+    setBusy(`${offer.itemId}:${offer.addonId}`);
+    await fetch(`/v1/cart/items/${item.id}`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        productId: item.productId,
+        variantId: item.variantId,
+        date: item.date,
+        slot: item.slot,
+        pax: item.pax,
+        addons: [...item.addons, { id: offer.addonId, qty: 1 }],
+      }),
+    });
+    await reload();
+    setBusy(null);
+  }
+
+  const summary = (
+    <OrderSummary
+      totals={cart.totals}
+      promoCode={cart.promoCode}
+      promoInvalid={promoInvalid}
+      promoBusy={busy === 'promo'}
+      onApplyPromo={(code) => void applyPromo(code)}
+      onRemovePromo={() => void removePromo()}
+      checkout={{ href: '/checkout', desktopOnly: true }}
+    />
+  );
+
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12 lg:grid-cols-[1fr_20rem]">
-      <div>
-        <h1 className="font-display text-5xl">{t('title')}</h1>
-        <ul className="mt-6 space-y-4">
-          {cart.items.map((item) => (
-            <li key={item.id} className="rounded-3xl border border-sand-300 bg-surface p-5">
-              {item.productSlug && item.categorySlug ? (
-                <Link
-                  href={`/${item.categorySlug}/${item.productSlug}`}
-                  className="font-display text-2xl"
-                >
-                  {text(item.title ?? undefined, locale)}
-                </Link>
-              ) : (
-                <p className="font-display text-2xl">{text(item.title ?? undefined, locale)}</p>
-              )}
+    <>
+      <CheckoutSteps current={1} />
+      <div className="mx-auto max-w-[1320px] px-5 pb-0 pt-8 sm:px-10 lg:pb-24 lg:pt-10">
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+              <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[44px]">
+                {t('title')}
+              </h1>
               <p className="text-sm text-ink-muted">
-                {text(item.variantName ?? undefined, locale)} · {item.date} · {item.slot}
+                {t('count', { trips: cart.items.length, seats })}
               </p>
-              {!item.quote.ok || !item.availability.bookable ? (
-                <p className="mt-2 text-sm text-danger">{t('unavailable')}</p>
-              ) : (
-                <p className="mt-2">{formatMoney(item.quote.subtotalMinor, 'AED', locale)}</p>
-              )}
-              <button
-                className="mt-3 text-sm text-gold"
-                onClick={async () => {
-                  await fetch(`/v1/cart/items/${item.id}`, {
-                    method: 'DELETE',
-                    credentials: 'include',
-                  });
-                  await reload();
-                }}
-              >
-                {t('remove')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <aside className="h-fit rounded-3xl border border-sand-300 bg-surface p-5">
-        <form
-          className="flex gap-2"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            await fetch('/v1/cart/promo', {
-              method: 'POST',
-              credentials: 'include',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ code }),
-            });
-            await reload();
-          }}
+            </div>
+            <div className="mt-5">
+              <HoldTimer />
+            </div>
+            <ul className="mt-5 grid gap-4">
+              {cart.items.map((item) => {
+                const product = info[item.productSlug ?? ''];
+                const names: Record<string, Localized> = Object.fromEntries(
+                  (product?.addons ?? []).map((addon) => [addon.id, addon.name]),
+                );
+                return (
+                  <li key={item.id}>
+                    <CartLine
+                      item={item}
+                      policy={product?.policy}
+                      addonNames={names}
+                      removing={busy === item.id}
+                      onRemove={() => void removeItem(item.id)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+            <CartUpsells offers={offers} busyKey={busy} onAdd={(offer) => void addOffer(offer)} />
+            <Link
+              href="/desert-safaris"
+              className="mt-6 hidden min-h-11 items-center gap-2 text-[15px] font-bold text-terracotta-deep hover:underline lg:inline-flex"
+            >
+              <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+              {t('keepBrowsing')}
+            </Link>
+          </div>
+
+          <aside className="mt-6 grid gap-4 lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:mt-0">
+            {summary}
+            <ul className="grid gap-4 px-1 lg:rounded-2xl lg:bg-surface lg:p-[22px] lg:shadow-card lg:ring-1 lg:ring-line">
+              <li className="flex gap-3">
+                <Lock className="h-5 w-5 shrink-0 text-success" aria-hidden />
+                <span>
+                  <span className="block text-[15px] font-bold text-ink">
+                    {t('reassure.secure')}
+                  </span>
+                  <span className="mt-0.5 block text-[13px] text-ink-muted">
+                    {t('reassure.secureText')}
+                  </span>
+                </span>
+              </li>
+              {hasDeadline ? (
+                <li className="flex gap-3">
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-success" aria-hidden />
+                  <span>
+                    <span className="block text-[15px] font-bold text-ink">
+                      {t('reassure.cancel')}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] text-ink-muted">
+                      {t('reassure.cancelText')}
+                    </span>
+                  </span>
+                </li>
+              ) : null}
+              <li className="flex gap-3">
+                <MessageCircle className="h-5 w-5 shrink-0 text-success" aria-hidden />
+                <span>
+                  <span className="block text-[15px] font-bold text-ink">{t('reassure.help')}</span>
+                  <span className="mt-0.5 block text-[13px] text-ink-muted">
+                    {t('reassure.helpText')}{' '}
+                    <a
+                      href={whatsappHref(settings)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      dir="ltr"
+                      className="font-semibold underline"
+                    >
+                      +{whatsappNumber}
+                    </a>
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+
+        <div
+          data-testid="cart-bar"
+          className="sticky z-30 -mx-5 mt-6 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 shadow-[0_-8px_24px_-12px_rgba(16,42,44,0.25)] sm:-mx-10 sm:px-10 lg:hidden [[data-scroll-locked]_&]:hidden"
+          style={{ bottom: 'var(--banner-h, 0px)' }}
         >
-          <label className="sr-only" htmlFor="promo">
-            {t('promo')}
-          </label>
-          <input
-            id="promo"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            placeholder={cart.promoCode ?? t('promo')}
-            className="h-11 flex-1 rounded-full border border-sand-300 px-3"
-          />
-          <Button type="submit" size="sm">
-            {t('apply')}
+          <p className="min-w-0 leading-none">
+            <span className="block text-xl font-extrabold text-ink">
+              {formatMoney(cart.totals.totalMinor, 'AED', locale)}
+            </span>
+            <span className="mt-1.5 block text-xs text-ink-muted">{t('bar.includes')}</span>
+          </p>
+          <Button asChild variant="primary" className="h-12 shrink-0 px-5">
+            <Link href="/checkout">{t('bar.checkout')}</Link>
           </Button>
-        </form>
-        <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between">
-            <dt>{t('subtotal')}</dt>
-            <dd>{formatMoney(cart.totals.subtotalMinor, 'AED', locale)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt>{t('discount')}</dt>
-            <dd>{formatMoney(cart.totals.discountMinor, 'AED', locale)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt>{t('vat')}</dt>
-            <dd>{formatMoney(cart.totals.taxMinor, 'AED', locale)}</dd>
-          </div>
-          <div className="flex justify-between text-base font-semibold">
-            <dt>{t('total')}</dt>
-            <dd>{formatMoney(cart.totals.totalMinor, 'AED', locale)}</dd>
-          </div>
-        </dl>
-        <p className="mt-2 text-sm text-ink-muted">{t('aed')}</p>
-        <Button asChild variant="cta" className="mt-4 w-full">
-          <Link href="/checkout">{t('checkout')}</Link>
-        </Button>
-      </aside>
-    </div>
+        </div>
+      </div>
+    </>
   );
 }
 
