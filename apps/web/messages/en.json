@@ -348,13 +348,17 @@
     },
     "bar": {
       "includes": "Includes VAT",
-      "checkout": "Go to checkout"
+      "checkout": "Go to checkout",
+      "includesCancel": "Includes VAT · free cancellation"
     },
     "emptyState": {
       "title": "Your cart is empty",
       "text": "The desert can wait, but the good slots do not. Pick a safari to get started.",
       "browse": "Browse safaris"
-    }
+    },
+    "loading": "Loading your cart…",
+    "loadFailed": "We could not load your cart. Please try again.",
+    "retry": "Try again"
   },
   "checkout": {
     "title": "Checkout",

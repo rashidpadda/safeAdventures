@@ -44,10 +44,18 @@ export function CartView() {
   const [info, setInfo] = useState<Record<string, ProductInfo>>({});
   const [promoInvalid, setPromoInvalid] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
+  // `failed` is set when the cart could not be read; the first load shows a loading state.
+  const [failed, setFailed] = useState(false);
 
   async function reload() {
-    const response = await fetch('/v1/cart', { credentials: 'include' });
-    if (response.ok) setCart(await response.json());
+    try {
+      const response = await fetch('/v1/cart', { credentials: 'include' });
+      if (!response.ok) throw new Error(String(response.status));
+      setCart(await response.json());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
   }
 
   useEffect(() => {
@@ -86,7 +94,38 @@ export function CartView() {
     return () => document.body.removeAttribute('data-book-bar');
   }, []);
 
-  if (!cart) return null;
+  if (!cart) {
+    return (
+      <>
+        <CheckoutSteps current={1} />
+        <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-10 lg:py-16">
+          <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[44px]">
+            {t('title')}
+          </h1>
+          {failed ? (
+            <div
+              role="alert"
+              className="mt-6 max-w-[560px] rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line"
+            >
+              <p className="text-[15px] leading-relaxed text-ink">{t('loadFailed')}</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button type="button" variant="primary" onClick={() => void reload()}>
+                  {t('retry')}
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/desert-safaris">{t('keepBrowsing')}</Link>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <p role="status" className="mt-6 text-[15px] text-ink-muted">
+              {t('loading')}
+            </p>
+          )}
+        </div>
+      </>
+    );
+  }
   if (cart.items.length === 0) {
     return (
       <>
@@ -288,7 +327,9 @@ export function CartView() {
             <span className="block text-xl font-extrabold text-ink">
               {formatMoney(cart.totals.totalMinor, 'AED', locale)}
             </span>
-            <span className="mt-1.5 block text-xs text-ink-muted">{t('bar.includes')}</span>
+            <span className="mt-1.5 block text-xs text-ink-muted">
+              {hasDeadline ? t('bar.includesCancel') : t('bar.includes')}
+            </span>
           </p>
           <Button asChild variant="primary" className="h-12 shrink-0 px-5">
             <Link href="/checkout">{t('bar.checkout')}</Link>
