@@ -42,7 +42,7 @@ export function MobileBookBar({
     <>
       <div
         data-testid="mobile-book-bar"
-        className="sticky z-30 -mx-5 mt-8 flex items-center gap-3 border-t border-line bg-surface px-5 py-3 shadow-[0_-8px_24px_-12px_rgba(16,42,44,0.25)] sm:-mx-10 sm:px-10 lg:hidden [[data-scroll-locked]_&]:hidden"
+        className="sticky z-30 -mx-5 mt-8 flex items-center gap-2 border-t border-line bg-surface px-4 py-3 min-[360px]:gap-3 min-[360px]:px-5 shadow-[0_-8px_24px_-12px_rgba(16,42,44,0.25)] sm:-mx-10 sm:px-10 lg:hidden [[data-scroll-locked]_&]:hidden"
         style={{ bottom: 'var(--banner-h, 0px)' }}
       >
         <p className="min-w-0 flex-1 leading-none">
@@ -53,13 +53,13 @@ export function MobileBookBar({
             amountMinor={fromMinor}
             currency={currency}
             locale={locale}
-            className="mt-1.5 block whitespace-nowrap text-xl font-extrabold text-ink"
+            className="mt-1.5 block whitespace-nowrap text-[15px] font-extrabold text-ink min-[360px]:text-xl"
           />
         </p>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex h-12 items-center justify-center gap-2.5 rounded-full bg-terracotta px-6 text-[15px] font-bold text-white shadow-glow transition-colors hover:bg-terracotta-deep"
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-terracotta px-3.5 text-sm font-bold text-white min-[360px]:gap-2.5 min-[360px]:px-5 min-[360px]:text-[15px] shadow-glow transition-colors hover:bg-terracotta-deep"
         >
           {t('check')}
           <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
@@ -69,7 +69,7 @@ export function MobileBookBar({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t('whatsapp')}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-whatsapp text-whatsapp-ink"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-whatsapp min-[360px]:h-12 min-[360px]:w-12 text-whatsapp-ink"
         >
           <MessageCircle className="h-6 w-6" aria-hidden />
         </a>

@@ -35,7 +35,7 @@ export function BookingSheet({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/50 motion-safe:animate-[fade-in_0.2s_ease-out]" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] max-h-[92dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-card focus:outline-none lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-card focus:outline-none lg:hidden"
         >
           <span
             aria-hidden
