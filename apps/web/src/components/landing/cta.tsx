@@ -8,9 +8,8 @@ import { PACKAGES } from '@/content/desert';
 import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import { useSiteSettings, whatsappHref, WhatsAppLink } from '@/components/site-settings';
-import { SandParticles } from './effects';
+import { Button } from '@/components/ui/button';
 import { productHref } from './types';
-import { BackgroundVideo } from './video';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -207,16 +206,13 @@ function QuickBooking() {
         )}
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          className="btn-heat inline-flex h-12 items-center gap-2 rounded-full px-6 font-display uppercase tracking-wider"
-        >
+        <Button type="submit">
           <MessageCircle className="h-5 w-5" aria-hidden />
           {t('send')}
-        </button>
+        </Button>
         <Link
           href={productHref(pkg.slug)}
-          className="text-sm font-semibold text-desert-gold underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-amber underline-offset-4 hover:underline"
         >
           {t('online')}
         </Link>
@@ -230,37 +226,26 @@ function QuickBooking() {
 
 export function LandingCta() {
   const t = useTranslations('landing.cta');
-  const video = useSiteSettings().home.videos.cta || 'camels-sunset';
   return (
-    <section
-      id="book"
-      aria-labelledby="cta-title"
-      className="relative isolate scroll-mt-20 overflow-hidden bg-dusk py-24 text-white"
-    >
-      <div className="absolute inset-0 -z-20">
-        <BackgroundVideo name={video} />
-      </div>
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,10,10,0.78),rgba(10,10,10,0.2))] rtl:bg-[linear-gradient(270deg,rgba(10,10,10,0.78),rgba(10,10,10,0.2))]"
-      />
-      <SandParticles className="-z-10" density={50} />
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 lg:grid-cols-2">
+    <section id="book" aria-labelledby="cta-title" className="bg-ink py-14 text-white sm:py-20">
+      <div className="mx-auto grid max-w-[1320px] items-center gap-10 px-5 sm:px-10 lg:grid-cols-2 lg:gap-14">
         <div>
-          <h2 id="cta-title" className="font-display text-5xl uppercase leading-[0.95] md:text-7xl">
+          <h2
+            id="cta-title"
+            className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] [text-wrap:balance] sm:text-5xl"
+          >
             {t('title')}
           </h2>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <a
-              href="#packages"
-              className="btn-heat inline-flex h-14 items-center rounded-full px-8 font-display text-lg uppercase tracking-wider"
-            >
-              {t('book')}
-            </a>
-            <WhatsAppLink className="inline-flex h-14 items-center gap-2 rounded-full bg-[#25D366] px-7 font-display text-lg uppercase tracking-wider text-jet transition hover:scale-105">
-              <MessageCircle className="h-5 w-5" aria-hidden />
-              {t('whatsapp')}
-            </WhatsAppLink>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <a href="#packages">{t('book')}</a>
+            </Button>
+            <Button asChild variant="whatsapp" size="lg">
+              <WhatsAppLink>
+                <MessageCircle className="h-5 w-5" aria-hidden />
+                {t('whatsapp')}
+              </WhatsAppLink>
+            </Button>
           </div>
         </div>
         <QuickBooking />
