@@ -469,3 +469,5 @@ export const SAFETY_ITEMS = [
 ] as const;
 
 export const FAQ_COUNT = 8;
+/** Questions the home page shows (indexes into `landing.faq.items`), in board order. */
+export const FAQ_HOME = [0, 1, 2, 3, 6] as const;

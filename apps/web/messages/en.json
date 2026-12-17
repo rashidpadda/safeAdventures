@@ -972,7 +972,9 @@
       "title": "Adventure with confidence."
     },
     "faq": {
-      "title": "Good to know."
+      "title": "Good to know.",
+      "lead": "Cannot find your answer? We reply on WhatsApp, any hour of the day.",
+      "ask": "Ask on WhatsApp"
     },
     "cta": {
       "title": "The dunes are calling. Will you answer?",
