@@ -1,15 +1,15 @@
 'use client';
 
-import { Clock3, MessageCircle } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { cn } from '@/lib/cn';
 import type { Localized } from '@safeadventures/shared';
-import { ADVENTURES, type Adventure, type Booking } from '@/content/desert';
+import { ADVENTURES, PACKAGES, type Adventure, type Booking } from '@/content/desert';
 import { Price } from '@/components/price';
 import { useSiteSettings, WhatsAppLink } from '@/components/site-settings';
-import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
-import { AdventureChip } from './adventure-chip';
+import { AdventureTile } from './adventure-tile';
 import { SectionHeading } from './heading';
 import { productHref, type PriceProps } from './types';
 
@@ -65,103 +65,142 @@ function useAdventures(): AdventureView[] {
   return [...builtIn, ...extra];
 }
 
+/** Experiences shown in the mosaic first, in board order. The rest open under "See all". */
+const FEATURED = [
+  'duneBashing',
+  'camel',
+  'quad',
+  'sandboarding',
+  'fireShow',
+  'falconry',
+  'stargazing',
+  'henna',
+  'balloon',
+];
+/** Desktop grid placement per featured tile (12 columns, 290px rows). */
+const SPAN: Record<string, string> = {
+  duneBashing: 'lg:col-span-5 lg:row-span-2',
+  camel: 'lg:col-span-4',
+  quad: 'lg:col-span-3',
+  sandboarding: 'lg:col-span-3',
+  fireShow: 'lg:col-span-4',
+  falconry: 'lg:col-span-3',
+  stargazing: 'lg:col-span-3',
+  henna: 'lg:col-span-3',
+  balloon: 'lg:col-span-3 max-lg:col-span-2',
+};
+
 export function LandingAdventures({ prices, currency }: PriceProps) {
   const t = useTranslations('home.adventures');
   const a = useTranslations('landing.adventures');
   const pk = useTranslations('landing.packages.items');
   const locale = useLocale();
   const items = useAdventures();
-  const [selected, setSelected] = useState<string | null>(null);
-  const item = items.find((entry) => entry.key === selected) ?? null;
-  const booking = item?.booking;
-  const price = booking?.kind === 'product' ? prices[booking.slug] : undefined;
+  const [all, setAll] = useState(false);
+
+  const featured = FEATURED.flatMap((key) => items.find((entry) => entry.key === key) ?? []);
+  const rest = items.filter((entry) => !featured.includes(entry));
+  const packageName = (slug: string) => {
+    const pkg = PACKAGES.find((item) => item.slug === slug);
+    return pkg ? pk(`${pkg.key}.name`) : null;
+  };
+
+  /** Label from real data only: package it is part of, a separate price, or "on request". */
+  const labelOf = (booking: Booking): ReactNode => {
+    if (booking.kind === 'included') return t('inPackage', { name: pk(`${booking.pkg}.name`) });
+    if (booking.kind === 'product') {
+      const own = packageName(booking.slug);
+      if (own) return t('inPackage', { name: own });
+      const price = prices[booking.slug];
+      return price ? (
+        <>
+          {t('separately')} {'\u00b7'}{' '}
+          <Price amountMinor={price} currency={currency} locale={locale} />
+        </>
+      ) : (
+        t('separately')
+      );
+    }
+    return a('request');
+  };
+
+  const tile = (entry: AdventureView, index: number, big: boolean) => {
+    const { booking } = entry;
+    const href = booking.kind === 'request' ? null : productHref(booking.slug);
+    return (
+      <AdventureTile
+        key={entry.key}
+        image={entry.image}
+        name={entry.name}
+        label={labelOf(booking)}
+        big={big}
+        className={big || index < FEATURED.length ? SPAN[entry.key] : undefined}
+        render={(inner, className) =>
+          href ? (
+            <Link href={href} className={className}>
+              {inner}
+            </Link>
+          ) : (
+            <WhatsAppLink message={a('askMessage', { name: entry.name })} className={className}>
+              {inner}
+            </WhatsAppLink>
+          )
+        }
+      />
+    );
+  };
+
   return (
     <section
       id="adventures"
       aria-labelledby="adventures-title"
-      className="bg-surface py-14 sm:py-20"
+      className="bg-ink-deep py-16 text-white sm:py-24 lg:py-[120px]"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
-        {/* The count comes from the data, never hard-coded. */}
-        <SectionHeading
-          id="adventures-title"
-          kicker={t('kicker')}
-          title={t('title', { count: items.length })}
-          lead={t('lead')}
-        />
-        <ul className="mt-8 flex flex-wrap gap-2" aria-label={t('chipsLabel')}>
-          {items.map((entry) => (
-            <li key={entry.key}>
-              <AdventureChip
-                label={entry.name}
-                selected={selected === entry.key}
-                controls="adventure-detail"
-                onSelect={() => setSelected(selected === entry.key ? null : entry.key)}
-              />
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          {/* Both counts come from the data, never hard-coded. */}
+          <SectionHeading
+            id="adventures-title"
+            dark
+            kicker={t('kicker')}
+            title={t('title', { count: items.length, ways: PACKAGES.length })}
+          />
+          <button
+            type="button"
+            aria-expanded={all}
+            aria-controls="adventures-more"
+            onClick={() => setAll((v) => !v)}
+            className="inline-flex h-[52px] shrink-0 items-center gap-3 self-start rounded-full border border-white/30 px-6 text-sm font-medium transition-colors hover:bg-white/10"
+          >
+            {all ? t('fewer') : t('seeAll', { count: items.length })}
+            <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </button>
+        </div>
+        <p className="mt-3.5 text-[15px] leading-[1.7] text-white/75 lg:hidden">{t('lead')}</p>
+        <ul
+          aria-label={t('chipsLabel')}
+          className="mt-7 grid grid-cols-2 gap-3 lg:mt-16 lg:auto-rows-[290px] lg:grid-cols-12 lg:gap-5"
+        >
+          {featured.map((entry, i) => (
+            <li key={entry.key} className={cn('contents')}>
+              {tile(entry, i, entry.key === 'duneBashing')}
             </li>
           ))}
         </ul>
-        <div
-          id="adventure-detail"
-          aria-live="polite"
-          className="mt-6 rounded-2xl bg-ivory p-5 shadow-card sm:p-6"
-        >
-          {item && booking ? (
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <h3 className="text-xl font-bold text-ink">{item.name}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-muted">{item.desc}</p>
-                {item.duration ? (
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal">
-                    <Clock3 className="h-3.5 w-3.5" aria-hidden />
-                    {item.duration}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex shrink-0 flex-col gap-3 sm:items-end">
-                {booking.kind === 'included' ? (
-                  <>
-                    <p className="text-sm font-semibold text-ink">
-                      {a('included', { name: pk(`${booking.pkg}.name`) })}
-                    </p>
-                    <Button asChild size="sm">
-                      <Link href={productHref(booking.slug)}>{t('seePackage')}</Link>
-                    </Button>
-                  </>
-                ) : booking.kind === 'product' ? (
-                  <>
-                    {price ? (
-                      <p className="text-sm font-semibold text-ink-muted">
-                        {a('from')}{' '}
-                        <Price
-                          amountMinor={price}
-                          currency={currency}
-                          locale={locale}
-                          className="text-lg font-extrabold text-ink"
-                        />
-                      </p>
-                    ) : null}
-                    <Button asChild size="sm">
-                      <Link href={productHref(booking.slug)}>{a('book')}</Link>
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm font-semibold text-ink-muted">{a('request')}</p>
-                    <Button asChild variant="whatsapp" size="sm">
-                      <WhatsAppLink message={a('askMessage', { name: item.name })}>
-                        <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
-                        {a('ask')}
-                      </WhatsAppLink>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          ) : (
-            <p className="text-[15px] font-medium text-ink-muted">{t('hint')}</p>
-          )}
-        </div>
+        {all ? (
+          <ul
+            id="adventures-more"
+            className="mt-3 grid grid-cols-2 gap-3 lg:mt-5 lg:grid-cols-4 lg:gap-5"
+          >
+            {rest.map((entry, i) => (
+              <li key={entry.key} className="contents">
+                {tile(entry, FEATURED.length + i, false)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span id="adventures-more" hidden />
+        )}
       </div>
     </section>
   );

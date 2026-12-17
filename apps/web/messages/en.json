@@ -944,11 +944,15 @@
     },
     "adventures": {
       "kicker": "What you will do",
-      "title": "{count} things to do in the desert.",
+      "title": "{count} things to do. {ways} ways to book them.",
       "lead": "Most are included in a package. Tap one to see which.",
       "chipsLabel": "Desert experiences",
       "hint": "Tap an experience to see how to book it.",
-      "seePackage": "See the package"
+      "seePackage": "See the package",
+      "seeAll": "See all {count} experiences",
+      "fewer": "Show fewer",
+      "inPackage": "In {name}",
+      "separately": "Book separately"
     },
     "timeline": {
       "title": "Your evening, hour by hour.",
