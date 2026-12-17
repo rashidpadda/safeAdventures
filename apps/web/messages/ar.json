@@ -158,8 +158,66 @@
     "trustLicensed": "مشغّل مرخص",
     "trustCancel": "قاعدة إلغاء واضحة",
     "trustSecure": "دفع آمن",
-    "save": "حفظ في المفضلة",
-    "saved": "محفوظ"
+    "save": "حفظ",
+    "saved": "محفوظ",
+    "onThisPage": "في هذه الصفحة",
+    "header": {
+      "breadcrumb": "مسار التنقل",
+      "home": "الرئيسية",
+      "pickup": "الاستلام",
+      "pickupFrom": "من {time}",
+      "duration": "المدة",
+      "durationAbout": "حوالي {hours, plural, one {ساعة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "guides": "لغة المرشدين",
+      "cancellation": "الإلغاء",
+      "freeCancellation": "إلغاء مجاني",
+      "instantConfirmation": "تأكيد فوري",
+      "rating": "{avg} · {count, plural, one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}"
+    },
+    "cancellationLabel": {
+      "freeUntil": "مجاني حتى {hours} ساعة قبل الموعد",
+      "freeUntilShort": "مجاني حتى {hours} ساعة قبل",
+      "partial": "استرداد {percent}% حتى {hours} ساعة قبل الموعد",
+      "partialShort": "استرداد {percent}% حتى {hours} ساعة قبل",
+      "nonRefundable": "غير قابل للاسترداد",
+      "unknown": "راجع سياسة الإلغاء"
+    },
+    "gallery": {
+      "label": "الصور",
+      "photoOf": "الصورة {current} من {total}",
+      "save": "أضف إلى المفضلة",
+      "saved": "محفوظة في المفضلة",
+      "showAll": "عرض كل الصور",
+      "allPhotos": "كل الصور",
+      "close": "إغلاق الصور"
+    },
+    "tabs": {
+      "overview": "نظرة عامة",
+      "itinerary": "البرنامج",
+      "included": "ما يشمله السعر",
+      "includedShort": "المشمول",
+      "know": "مفيد معرفته",
+      "related": "رحلات أخرى"
+    },
+    "bar": {
+      "from": "من",
+      "check": "تحقق من التوفر",
+      "whatsapp": "اسألنا عبر واتساب",
+      "sheetTitle": "احجز رحلتك",
+      "close": "إغلاق الحجز"
+    },
+    "added": {
+      "title": "تمت الإضافة إلى السلة",
+      "close": "إغلاق",
+      "checkout": "المتابعة إلى الدفع",
+      "browse": "تصفح المزيد من الرحلات",
+      "whatsapp": "أسئلة؟ اسألنا عبر واتساب"
+    },
+    "relatedBlock": {
+      "title": "رحلات أخرى قد تعجبك",
+      "from": "من",
+      "all": "عرض كل الرحلات"
+    }
   },
   "booking": {
     "title": "اختاروا المغادرة",
@@ -199,7 +257,26 @@
     },
     "package": "الباقة",
     "pickupTime": "وقت الاستلام",
-    "passengers": "الركاب"
+    "passengers": "الركاب",
+    "from": "من",
+    "perGuest": "للضيف",
+    "perVehicle": "للمركبة",
+    "vat": "شامل الضريبة",
+    "freeCancellation": "إلغاء مجاني",
+    "step1": "اختر خيارك",
+    "step2": "اختر التاريخ والوقت",
+    "step3": "من سيرافقك؟",
+    "agesUp": "من عمر {min} فأكثر",
+    "infantFree": "الأعمار {min}–{max} · مجاناً",
+    "fewer": "تقليل {type}",
+    "more": "زيادة {type}",
+    "addToCart": "أضف إلى السلة",
+    "secure": "دفع آمن",
+    "instant": "تأكيد فوري",
+    "moreDates": "المزيد",
+    "paxAdults": "{count, plural, one {بالغ واحد} two {بالغان} few {# بالغين} many {# بالغًا} other {# بالغ}}",
+    "paxChildren": "{count, plural, one {طفل واحد} two {طفلان} few {# أطفال} many {# طفلًا} other {# طفل}}",
+    "paxInfants": "{count, plural, one {رضيع واحد} two {رضيعان} few {# رضع} many {# رضيعًا} other {# رضيع}}"
   },
   "cart": {
     "title": "سلتكم",

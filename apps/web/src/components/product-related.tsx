@@ -22,7 +22,7 @@ export async function ProductRelated({
   locale: string;
   currency: CurrencyCode;
 }) {
-  const t = await getTranslations('product.related');
+  const t = await getTranslations('product.relatedBlock');
   if (!items.length) return null;
   return (
     <section id="related" aria-labelledby="related-title" className="mt-16 scroll-mt-32 lg:mt-24">

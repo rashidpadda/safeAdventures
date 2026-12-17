@@ -158,8 +158,66 @@
     "trustLicensed": "Licensed operator",
     "trustCancel": "Clear cancellation rule",
     "trustSecure": "Secure payment",
-    "save": "Save to wishlist",
-    "saved": "Saved"
+    "save": "Save",
+    "saved": "Saved",
+    "onThisPage": "On this page",
+    "header": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "pickup": "Pickup",
+      "pickupFrom": "From {time}",
+      "duration": "Duration",
+      "durationAbout": "About {hours, plural, one {# hour} other {# hours}}",
+      "guides": "Guides speak",
+      "cancellation": "Cancellation",
+      "freeCancellation": "Free cancellation",
+      "instantConfirmation": "Instant confirmation",
+      "rating": "{avg} · {count, plural, one {# review} other {# reviews}}"
+    },
+    "cancellationLabel": {
+      "freeUntil": "Free until {hours} hours before",
+      "freeUntilShort": "Free until {hours}h before",
+      "partial": "{percent}% refund until {hours} hours before",
+      "partialShort": "{percent}% back until {hours}h before",
+      "nonRefundable": "Non-refundable",
+      "unknown": "See the cancellation policy"
+    },
+    "gallery": {
+      "label": "Photos",
+      "photoOf": "Photo {current} of {total}",
+      "save": "Save to wishlist",
+      "saved": "Saved to wishlist",
+      "showAll": "Show all photos",
+      "allPhotos": "All photos",
+      "close": "Close photos"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "itinerary": "Itinerary",
+      "included": "What is included",
+      "includedShort": "Included",
+      "know": "Good to know",
+      "related": "More safaris"
+    },
+    "bar": {
+      "from": "From",
+      "check": "Check availability",
+      "whatsapp": "Ask on WhatsApp",
+      "sheetTitle": "Book your safari",
+      "close": "Close booking"
+    },
+    "added": {
+      "title": "Added to your cart",
+      "close": "Close",
+      "checkout": "Go to checkout",
+      "browse": "Keep browsing safaris",
+      "whatsapp": "Questions? Ask on WhatsApp"
+    },
+    "relatedBlock": {
+      "title": "More safaris you might like",
+      "from": "From",
+      "all": "See all safaris"
+    }
   },
   "booking": {
     "title": "Choose a departure",
@@ -199,7 +257,26 @@
     },
     "package": "Package",
     "pickupTime": "Pickup time",
-    "passengers": "Passengers"
+    "passengers": "Passengers",
+    "from": "From",
+    "perGuest": "per guest",
+    "perVehicle": "per vehicle",
+    "vat": "VAT included",
+    "freeCancellation": "Free cancellation",
+    "step1": "Choose your option",
+    "step2": "Pick a date and time",
+    "step3": "Who is coming?",
+    "agesUp": "Ages {min}+",
+    "infantFree": "Ages {min}–{max} · free",
+    "fewer": "Fewer {type}",
+    "more": "More {type}",
+    "addToCart": "Add to cart",
+    "secure": "Secure checkout",
+    "instant": "Instant confirmation",
+    "moreDates": "More",
+    "paxAdults": "{count, plural, one {# adult} other {# adults}}",
+    "paxChildren": "{count, plural, one {# child} other {# children}}",
+    "paxInfants": "{count, plural, one {# infant} other {# infants}}"
   },
   "cart": {
     "title": "Your cart",
