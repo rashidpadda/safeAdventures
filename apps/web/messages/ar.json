@@ -256,7 +256,8 @@
       "BLOCKED": "هذا التاريخ مغلق.",
       "CUTOFF": "انتهى وقت إغلاق الحجز.",
       "SOLD_OUT": "هذا الوقت نفد.",
-      "INSUFFICIENT": "المقاعد المتبقية لا تكفي المجموعة."
+      "INSUFFICIENT": "المقاعد المتبقية لا تكفي المجموعة.",
+      "GENERIC": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
     },
     "package": "الباقة",
     "pickupTime": "وقت الاستلام",
@@ -279,7 +280,8 @@
     "moreDates": "المزيد",
     "paxAdults": "{count, plural, one {بالغ واحد} two {بالغان} few {# بالغين} many {# بالغًا} other {# بالغ}}",
     "paxChildren": "{count, plural, one {طفل واحد} two {طفلان} few {# أطفال} many {# طفلًا} other {# طفل}}",
-    "paxInfants": "{count, plural, one {رضيع واحد} two {رضيعان} few {# رضع} many {# رضيعًا} other {# رضيع}}"
+    "paxInfants": "{count, plural, one {رضيع واحد} two {رضيعان} few {# رضع} many {# رضيعًا} other {# رضيع}}",
+    "pickTime": "اختر وقتاً"
   },
   "cart": {
     "title": "سلتكم",

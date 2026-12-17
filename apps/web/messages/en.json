@@ -256,7 +256,8 @@
       "BLOCKED": "That date is closed.",
       "CUTOFF": "The booking cutoff has passed.",
       "SOLD_OUT": "That time is sold out.",
-      "INSUFFICIENT": "Not enough seats left for this group."
+      "INSUFFICIENT": "Not enough seats left for this group.",
+      "GENERIC": "Something went wrong. Please try again."
     },
     "package": "Package",
     "pickupTime": "Pickup time",
@@ -279,7 +280,8 @@
     "moreDates": "More",
     "paxAdults": "{count, plural, one {# adult} other {# adults}}",
     "paxChildren": "{count, plural, one {# child} other {# children}}",
-    "paxInfants": "{count, plural, one {# infant} other {# infants}}"
+    "paxInfants": "{count, plural, one {# infant} other {# infants}}",
+    "pickTime": "Pick a time"
   },
   "cart": {
     "title": "Your cart",

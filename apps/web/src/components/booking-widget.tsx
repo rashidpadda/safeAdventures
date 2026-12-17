@@ -7,7 +7,7 @@ import {
   type CurrencyCode,
 } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Detail } from '@/lib/catalog';
 import { text } from '@/lib/locale';
 import { MessageCircle } from 'lucide-react';
@@ -15,6 +15,7 @@ import { cancellationLabel } from '@/lib/cancellation-label';
 import { cn } from '@/lib/cn';
 import { AddedToCartSheet, type AddedSummary } from './added-to-cart-sheet';
 import { useBookingSheet } from './booking-sheet';
+import { addToCartError, resolveSlot, slotProblem } from '@/lib/booking-slot';
 import { fitPax, paxBounds } from '@/lib/pax-limits';
 import { PaxStepper } from './pax-stepper';
 import { Price } from './price';
@@ -59,6 +60,9 @@ export function BookingWidget({
   );
   const [reason, setReason] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Set when Add to cart is pressed without a usable time.
+  const [slotError, setSlotError] = useState<'none' | 'pick' | null>(null);
+  const firstSlot = useRef<HTMLInputElement | null>(null);
   const chauffeur = product.type === 'chauffeur';
   const variant = product.variants.find((item) => item.id === variantId) ?? product.variants[0];
 
@@ -121,6 +125,19 @@ export function BookingWidget({
     [days, date, needed],
   );
 
+  // Times the visitor can choose now: the open ones for the picked date, else the option's own.
+  const slotTimes = date ? openSlots.map((item) => item.time) : (variant?.slots ?? []);
+  const slotKey = slotTimes.join(',');
+  useEffect(() => {
+    // One offered time is chosen for the visitor; a time that is no longer offered is dropped.
+    const next = resolveSlot(slotTimes, slot);
+    if (next === slot) return;
+    setSlot(next);
+    setSlotError(null);
+    if (next) void price({ variantId, date, slot: next, pax, addons });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slotKey, slot]);
+
   if (!product.bookable || !variant) {
     return (
       <aside className="rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line">
@@ -132,10 +149,11 @@ export function BookingWidget({
     );
   }
 
+  // One message key for whatever went wrong; "sold out" only when the API said so.
   const errorKey =
-    reason && ['BLOCKED', 'CUTOFF', 'SOLD_OUT', 'INSUFFICIENT'].includes(reason)
-      ? reason
-      : quote?.errors?.[0];
+    reason || quote?.errors?.length
+      ? addToCartError({ availability: { reason }, errors: quote?.errors })
+      : null;
   /** Picking a date resets the time and loads availability once. */
   function pickDate(next: string) {
     setDate(next);
@@ -274,6 +292,13 @@ export function BookingWidget({
         }
         onSubmit={async (event) => {
           event.preventDefault();
+          const problem = slotProblem(slotTimes, slot);
+          if (problem) {
+            // No request: ask for a time (or say there is none) and move focus to the choice.
+            setSlotError(problem);
+            firstSlot.current?.focus();
+            return;
+          }
           setPending(true);
           const response = await fetch('/v1/cart/items', {
             method: 'POST',
@@ -307,7 +332,7 @@ export function BookingWidget({
             });
           } else {
             const data = await response.json().catch(() => ({}));
-            setReason(data.availability?.reason ?? data.errors?.[0] ?? 'SOLD_OUT');
+            setReason(addToCartError(data));
           }
         }}
       >
@@ -397,25 +422,30 @@ export function BookingWidget({
               <legend className="text-[13px] font-semibold text-ink-muted">
                 {chauffeur ? t('pickupTime') : t('slot')}
               </legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {(date
-                  ? openSlots
-                  : variant.slots.map((time) => ({ time, bookable: true, remaining: 1 }))
-                ).map((item) => (
-                  <label key={item.time} className="cursor-pointer">
+              <div
+                role="radiogroup"
+                aria-label={chauffeur ? t('pickupTime') : t('slot')}
+                aria-invalid={slotError ? true : undefined}
+                aria-describedby={slotError ? `${uid}-slot-error` : undefined}
+                className="mt-2 flex flex-wrap gap-2"
+              >
+                {slotTimes.map((time, index) => (
+                  <label key={time} className="cursor-pointer">
                     <input
+                      ref={index === 0 ? firstSlot : undefined}
                       className="peer sr-only"
                       type="radio"
                       name={`${uid}-slot`}
-                      value={item.time}
-                      checked={slot === item.time}
+                      value={time}
+                      checked={slot === time}
                       onChange={() => {
-                        setSlot(item.time);
-                        void price({ variantId, date, slot: item.time, pax, addons });
+                        setSlot(time);
+                        setSlotError(null);
+                        void price({ variantId, date, slot: time, pax, addons });
                       }}
                     />
                     <span className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-semibold text-ink shadow-[0_0_0_1.5px_var(--line-strong)] peer-checked:bg-ink peer-checked:text-white peer-checked:shadow-none peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
-                      {item.time}
+                      {time}
                     </span>
                   </label>
                 ))}
@@ -423,6 +453,15 @@ export function BookingWidget({
                   <p className="text-sm text-ink-muted">{t('noSlots')}</p>
                 ) : null}
               </div>
+              {slotError ? (
+                <p
+                  id={`${uid}-slot-error`}
+                  role="alert"
+                  className="mt-2 text-sm font-medium text-danger"
+                >
+                  {slotError === 'pick' ? t('pickTime') : t('noSlots')}
+                </p>
+              ) : null}
             </fieldset>
           </div>
 
