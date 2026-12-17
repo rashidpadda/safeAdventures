@@ -75,7 +75,12 @@ export default async function LocaleLayout({
             <SiteFooter categories={navCategories} currency={currency} />
             <CookieBanner />
             <FloatingWhatsApp />
-            <div aria-hidden className="film-grain" />
+            <div
+              aria-hidden
+              className="pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden"
+            >
+              <div className="film-grain" />
+            </div>
           </SiteSettingsProvider>
         </NextIntlClientProvider>
       </body>
