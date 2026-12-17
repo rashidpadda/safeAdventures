@@ -109,7 +109,7 @@ export function ListingChips({ className }: { className?: string }) {
                 )}
               >
                 {t(key ?? 'all')}
-                <span className="ms-2 opacity-60">{count}</span>
+                <span className="ms-2 hidden opacity-60 sm:inline">{count}</span>
               </button>
             </li>
           );

@@ -5,6 +5,9 @@ import { categoryChip } from '@/lib/listing-filters';
 import { Price } from './price';
 import type { ListingEntry } from './listing-state';
 
+/** The table compares the first few safaris in catalog order (board: six). Change the count here. */
+const COMPARE_MAX = 6;
+
 const pick = (value: Localized, locale: string) =>
   (locale === 'ar' ? value.ar : value.en) || value.en;
 
@@ -34,7 +37,7 @@ export function CompareTable({
 }) {
   const t = useTranslations('category.compare');
   const card = useTranslations('category.card');
-  const rows = entries.filter((entry) => categoryChip(entry) !== null);
+  const rows = entries.filter((entry) => categoryChip(entry) !== null).slice(0, COMPARE_MAX);
   if (rows.length < 2) return null;
   const head =
     'px-5 py-3.5 text-start text-xs font-bold uppercase tracking-[0.06em] text-ink-muted rtl:tracking-normal';
