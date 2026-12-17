@@ -1,7 +1,7 @@
 'use client';
 
 import { SOCIAL_NETWORKS, type CurrencyCode } from '@safeadventures/shared';
-import { Facebook, Instagram, Music2, Youtube } from 'lucide-react';
+import { Facebook, Instagram, MessageCircle, Music2, Youtube } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { PACKAGES } from '@/content/desert';
@@ -9,6 +9,7 @@ import { placeholder } from '@/lib/placeholders';
 import { BrandLogo } from './brand-logo';
 import { CurrencySwitcher } from './currency-switcher';
 import { FooterAnchor, FooterColumn, FooterLink } from './footer-columns';
+import { Button } from './ui/button';
 import { LanguageSwitch } from './language-switch';
 import { useSiteSettings, whatsappHref } from './site-settings';
 
@@ -95,6 +96,14 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
               {settings.contact.email}
             </FooterAnchor>
             <li className="py-2 text-white/80">{address}</li>
+            <li className="pt-3 lg:hidden">
+              <Button asChild variant="whatsapp" size="lg" className="w-full">
+                <a href={whatsappHref(settings)} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="h-5 w-5" aria-hidden />
+                  {nav('chatWhatsapp')}
+                </a>
+              </Button>
+            </li>
           </FooterColumn>
         </div>
 
