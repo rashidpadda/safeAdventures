@@ -34,6 +34,27 @@ for (const locale of locales) {
       expect(await page.locator('html').getAttribute('dir')).toBe(locale === 'ar' ? 'rtl' : 'ltr');
     });
 
+    test('every card keeps its Check availability button and price inside the card', async ({
+      page,
+    }) => {
+      await open(page, locale);
+      const list = cards(page);
+      const count = await list.count();
+      for (let i = 0; i < count; i++) {
+        const card = (await list.nth(i).boundingBox())!;
+        const cta = list.nth(i).locator('a[aria-label]:visible').last();
+        const box = (await cta.boundingBox())!;
+        expect(box.x, `card ${i} button left`).toBeGreaterThanOrEqual(card.x - 1);
+        expect(box.x + box.width, `card ${i} button right`).toBeLessThanOrEqual(
+          card.x + card.width + 1,
+        );
+        const price = (await list.nth(i).locator('p.leading-none').first().boundingBox())!;
+        expect(price.x + price.width, `card ${i} price right`).toBeLessThanOrEqual(
+          card.x + card.width + 1,
+        );
+      }
+    });
+
     test('chip counts come from the data and picking a chip filters the list', async ({ page }) => {
       await open(page, locale);
       const chips = page.getByRole('navigation').locator('button[aria-pressed]');
