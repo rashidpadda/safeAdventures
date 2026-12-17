@@ -211,6 +211,37 @@ for (const locale of locales) {
       await expect.poll(() => refreshed).toBe(true);
     });
 
+    test('an unreachable cart API shows a message with Try again, not an empty page', async ({
+      page,
+    }) => {
+      await page
+        .context()
+        .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+      await page.route('**/v1/cart', (route) => route.abort());
+      await gotoLocale(page, '/cart', locale);
+      const alert = page.getByRole('alert').filter({ hasText: /\S/ });
+      await expect(alert).toBeVisible();
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(alert.getByRole('button')).toBeVisible();
+      expect((await alert.getByRole('button').boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await assertNoOverflow(page, `cart error ${locale}`);
+      // Trying again works once the API answers.
+      await page.unroute('**/v1/cart');
+      await page.route('**/v1/cart', (route) =>
+        route.fulfill({
+          json: {
+            id: null,
+            currency: 'AED',
+            promoCode: null,
+            items: [],
+            totals: { subtotalMinor: 0, discountMinor: 0, taxMinor: 0, totalMinor: 0 },
+          },
+        }),
+      );
+      await alert.getByRole('button').click();
+      await expect(alert).toHaveCount(0);
+    });
+
     test('empty cart: calm state with a link to the safaris', async ({ page }) => {
       await open(page, locale, true);
       await expect(page.locator('main a[href*="desert-safaris"]').first()).toBeVisible();

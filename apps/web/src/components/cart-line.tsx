@@ -176,32 +176,34 @@ export function CartLine({
           </p>
         )}
 
-        {cancellation ? (
-          <p
-            className={`mt-3.5 flex items-center gap-1.5 text-sm font-medium ${free ? 'text-success' : 'text-ink-muted'}`}
-          >
-            {free ? <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden /> : null}
-            {cancellation}
-          </p>
-        ) : null}
-
-        <div className="mt-2 flex items-center justify-between gap-4 border-t border-line pt-1 lg:border-0 lg:pt-0">
-          <div className="flex items-center gap-[18px]">
-            {href ? (
-              <Link href={href} className={action}>
-                <Pencil className="h-4 w-4" aria-hidden />
-                {t('edit')}
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={onRemove}
-              disabled={removing}
-              className={`${action} text-ink-muted disabled:opacity-50`}
+        <div className="lg:mt-3 lg:flex lg:items-center lg:justify-between lg:gap-4">
+          {cancellation ? (
+            <p
+              className={`mt-3.5 flex min-w-0 items-center gap-1.5 lg:mt-0 text-sm font-medium ${free ? 'text-success' : 'text-ink-muted'}`}
             >
-              <Trash2 className="h-4 w-4" aria-hidden />
-              {t('remove')}
-            </button>
+              {free ? <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden /> : null}
+              {cancellation}
+            </p>
+          ) : null}
+
+          <div className="mt-2 flex items-center justify-between gap-4 border-t border-line pt-1 lg:mt-0 lg:shrink-0 lg:border-0 lg:pt-0">
+            <div className="flex items-center gap-[18px]">
+              {href ? (
+                <Link href={href} className={action}>
+                  <Pencil className="h-4 w-4" aria-hidden />
+                  {t('edit')}
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                onClick={onRemove}
+                disabled={removing}
+                className={`${action} text-ink-muted disabled:opacity-50`}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden />
+                {t('remove')}
+              </button>
+            </div>
           </div>
           {ok ? (
             <p className="whitespace-nowrap text-lg font-extrabold text-ink lg:hidden">
