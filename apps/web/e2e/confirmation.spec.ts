@@ -161,6 +161,19 @@ for (const locale of locales) {
       await assertNoOverflow(page, `confirmation missing ${locale}`);
     });
 
+    test('the booking QR is drawn from the voucher text and is labelled', async ({ page }) => {
+      await open(page, locale, order());
+      const qr = page.locator('[data-qr="ready"]');
+      await expect(qr).toBeVisible();
+      await expect(qr.locator('svg')).toHaveCount(1);
+      expect(await qr.locator('svg path').count()).toBeGreaterThan(0);
+      await expect(qr).toHaveAttribute('aria-label', /Booking QR code|رمز QR/);
+      const box = (await qr.boundingBox())!;
+      expect(box.width).toBeGreaterThan(100);
+      // The offline promise is not made.
+      expect(await page.locator('main').innerText()).not.toMatch(/offline|printout|دون إنترنت/i);
+    });
+
     test('copy reference works and is at least 44px', async ({ page, context }) => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
       await open(page, locale, order());
