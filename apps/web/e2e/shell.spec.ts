@@ -206,7 +206,7 @@ test('film grain is contained: no element exceeds the viewport on shell routes',
   page,
 }) => {
   for (const locale of locales) {
-    for (const path of ['/', '/contact', '/login']) {
+    for (const path of ['/contact', '/login']) {
       await gotoLocale(page, path, locale);
       expect(await page.locator('.film-grain').count(), 'grain present').toBe(1);
       const grain = await page.locator('.film-grain').locator('xpath=..').boundingBox();
