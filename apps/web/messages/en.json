@@ -523,7 +523,11 @@
       "kicker": "While you are in Dubai",
       "title": "More safaris you might like",
       "all": "See all safaris"
-    }
+    },
+    "paidPlain": "Payment received. Booking email: <email></email>.",
+    "confirmedPayLaterPlain": "Your booking is confirmed. Pay when you are picked up.",
+    "backToCheckout": "Back to checkout",
+    "findBooking": "Find my booking"
   },
   "auth": {
     "loginTitle": "Log in",

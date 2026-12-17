@@ -153,6 +153,30 @@ for (const locale of locales) {
       expect(await page.locator('main').innerText()).not.toMatch(/\bPaid\b|المدفوع/);
     });
 
+    test('a pending order is not shown as booked: no step 4, no pickup actions, a way back', async ({
+      page,
+    }) => {
+      await open(page, locale, order({ status: 'pending_payment' }));
+      await expect(page.locator('nav ol > li[aria-current="step"] span').first()).toHaveText('3');
+      await expect(page.getByRole('button', { name: /add to calendar|إلى التقويم/i })).toHaveCount(
+        0,
+      );
+      await expect(
+        page.getByRole('button', { name: /share with your group|شارك مع مجموعتك/i }),
+      ).toHaveCount(0);
+      await expect(page.locator('a[href*="/v1/vouchers/"]')).toHaveCount(0);
+      await expect(page.locator('[data-qr]')).toHaveCount(0);
+      await expect(page.locator('main a[href*="/checkout"]').first()).toBeVisible();
+      expect(await page.locator('main').innerText()).not.toMatch(/Show this QR|أظهر رمز QR/);
+    });
+
+    test('a confirmed order without vouchers does not promise a download', async ({ page }) => {
+      await open(page, locale, order({ vouchers: [] }));
+      const body = await page.locator('main').innerText();
+      expect(body).not.toMatch(/ready to download|جاهزة للتنزيل|Download it above|نزّلها من الأعلى/);
+      await expect(page.locator('a[href*="/v1/vouchers/"]')).toHaveCount(0);
+    });
+
     test('a wrong email shows a friendly message, not an error page', async ({ page }) => {
       await open(page, locale, null, 'wrong@example.com');
       const alert = page.getByRole('alert').filter({ hasText: /\S/ });

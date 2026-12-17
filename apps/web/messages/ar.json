@@ -523,7 +523,11 @@
       "kicker": "أثناء وجودك في دبي",
       "title": "رحلات أخرى قد تعجبك",
       "all": "عرض كل الرحلات"
-    }
+    },
+    "paidPlain": "تم استلام الدفع. بريد الحجز: <email></email>.",
+    "confirmedPayLaterPlain": "تم تأكيد حجزك. ادفع عند الاستلام.",
+    "backToCheckout": "العودة إلى الدفع",
+    "findBooking": "ابحث عن حجزي"
   },
   "auth": {
     "loginTitle": "دخول",
