@@ -218,15 +218,21 @@ function Hourglass({ fill: raw }: { fill: number }) {
   );
 }
 
-/** WhatsApp button fixed to the corner of every page. */
+/**
+ * WhatsApp button fixed to the bottom end corner of every page. Sits above the cookie banner
+ * (`--banner-h`) and the iOS home indicator, and hides on phones when a page shows a sticky book
+ * bar (the page sets `data-book-bar` on <body>).
+ */
 export function FloatingWhatsApp() {
   const t = useTranslations('landing.nav');
   return (
     <WhatsAppLink
       aria-label={t('whatsappFloat')}
-      className="group fixed bottom-5 end-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-jet shadow-[0_10px_30px_-6px_rgba(37,211,102,0.7)] transition hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desert-gold"
+      className="group fixed end-4 z-50 grid h-14 w-14 place-items-center rounded-full bg-whatsapp text-whatsapp-ink shadow-[0_10px_30px_-6px_rgba(37,211,102,0.7)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink [[data-book-bar]_&]:max-lg:hidden"
+      style={{
+        bottom: 'calc(1rem + var(--banner-h, 0px) + env(safe-area-inset-bottom, 0px))',
+      }}
     >
-      <span aria-hidden className="pulse-ring absolute inset-0 rounded-full" />
       <MessageCircle className="relative h-7 w-7" aria-hidden />
     </WhatsAppLink>
   );
