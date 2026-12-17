@@ -130,7 +130,7 @@ export async function ProductView({
                     ) : null}
                     <span
                       aria-hidden
-                      className="relative z-10 mt-1.5 h-4 w-4 shrink-0 rounded-full bg-teal ring-4 ring-background"
+                      className="relative z-10 mt-1.5 h-4 w-4 shrink-0 rounded-full bg-teal ring-4 ring-surface"
                     />
                     <div className="min-w-0">
                       <p className="text-base font-bold text-ink">{text(step.title, locale)}</p>

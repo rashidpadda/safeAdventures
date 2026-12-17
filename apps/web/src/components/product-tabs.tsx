@@ -43,7 +43,7 @@ export function ProductTabs({ tabs, label }: { tabs: readonly ProductTab[]; labe
   return (
     <nav
       aria-label={label}
-      className="sticky top-[var(--header-h)] z-30 -mx-5 border-b border-line bg-background px-5 sm:-mx-10 sm:px-10 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0"
+      className="sticky top-[var(--header-h)] z-30 -mx-5 border-b border-line bg-surface px-5 sm:-mx-10 sm:px-10 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0"
     >
       <ul className="no-scrollbar flex gap-2.5 overflow-x-auto py-3 lg:flex-wrap lg:overflow-visible">
         {tabs.map((tab) => {
