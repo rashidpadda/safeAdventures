@@ -200,7 +200,9 @@ export function BookingWidget({
         </p>
       ) : null}
       {errorKey ? (
-        <p className="mt-2 text-sm text-danger">{t(`errors.${errorKey}` as 'errors.SOLD_OUT')}</p>
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {t(`errors.${errorKey}` as 'errors.SOLD_OUT')}
+        </p>
       ) : null}
     </div>
   );
