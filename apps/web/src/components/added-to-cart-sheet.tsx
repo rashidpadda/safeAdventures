@@ -88,7 +88,7 @@ export function AddedToCartSheet({
                     {summary.paxText}
                   </p>
                   <p className="mt-1.5 text-base font-extrabold text-ink">
-                    {formatMoney(summary.totalMinor, 'AED', locale)}
+                    {formatMoney(summary.totalMinor, 'AED', locale, { trimWhole: true })}
                   </p>
                 </div>
               </div>

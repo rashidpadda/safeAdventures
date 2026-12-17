@@ -54,6 +54,7 @@ export function MobileBookBar({
             currency={currency}
             locale={locale}
             className="mt-1.5 block whitespace-nowrap text-[15px] font-extrabold text-ink min-[360px]:text-xl"
+            trim
           />
         </p>
         <button

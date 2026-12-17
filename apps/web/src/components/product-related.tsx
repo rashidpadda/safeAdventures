@@ -66,6 +66,7 @@ export async function ProductRelated({
                     currency={currency}
                     locale={locale}
                     className="font-extrabold text-ink"
+                    trim
                   />
                 </span>
               </span>
