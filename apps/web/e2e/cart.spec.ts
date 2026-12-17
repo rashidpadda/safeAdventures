@@ -44,11 +44,13 @@ function cartPayload(promo: string | null) {
   ];
   const subtotal = items.reduce((sum, item) => sum + item.quote.subtotalMinor, 0);
   const discount = promo === 'WELCOME10' ? Math.round(subtotal / 10) : 0;
+  // ZERO is accepted but earns nothing (a minimum spend is not reached).
+  const accepted = promo === 'WELCOME10' || promo === 'ZERO';
   const total = subtotal - discount;
   return {
     id: 'c1',
     currency: 'AED',
-    promoCode: discount ? promo : null,
+    promoCode: accepted ? promo : null,
     items,
     totals: {
       subtotalMinor: subtotal,
@@ -86,7 +88,7 @@ async function open(page: Page, locale: Locale, empty = false) {
     if (route.request().method() === 'DELETE') promo = null;
     else {
       const code = String(route.request().postDataJSON()?.code ?? '').toUpperCase();
-      if (code !== 'WELCOME10')
+      if (code !== 'WELCOME10' && code !== 'ZERO')
         return route.fulfill({ status: 400, json: { message: 'PROMO_INVALID' } });
       promo = code;
     }
@@ -167,6 +169,27 @@ for (const locale of locales) {
         .filter({ has: page.locator(':scope') })
         .first();
       await expect(remove).toBeVisible();
+    });
+
+    test('a code that earns nothing says it is saved, shows no AED 0 line and keeps the total', async ({
+      page,
+    }) => {
+      await open(page, locale);
+      const total = page.locator('aside dl').locator('xpath=following-sibling::div[1]');
+      const before = await total.innerText();
+      await page.locator('#promo').fill('zero');
+      await page.locator('#promo').press('Enter');
+      await expect(page.locator('#promo')).toHaveCount(0);
+      const note = page
+        .locator('aside')
+        .getByText(/ZERO/)
+        .filter({ hasText: /\S{6,}/ })
+        .first();
+      await expect(note).toBeVisible();
+      // Neutral wording: no "applied", no discount amount.
+      expect(await note.innerText()).not.toMatch(/AED\s*0|applied|تم تطبيق/i);
+      expect(await total.innerText()).toBe(before);
+      await expect(page.locator('aside dl')).not.toContainText(/−/);
     });
 
     test('removing a line updates the count', async ({ page }) => {
@@ -250,36 +273,61 @@ for (const locale of locales) {
   });
 }
 
-// Needs the API (MONGO_MEMORY=true) and `E2E_API=1`: real promo totals. Not run in this sandbox.
-test('@api promo NOPE leaves the total; WELCOME10 takes 10 percent off', async ({ page }) => {
-  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+// The @api tests need the API (MONGO_MEMORY=true) and `E2E_API=1`. WELCOME10 only discounts from
+// AED 200: one adult (AED 129) is below it, two adults (AED 258) are above it.
+async function seedCart(page: Page, adults: number) {
   await page
     .context()
     .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
   const api = page.context().request;
   const detail = await (await api.get('/v1/catalog/products/classic-evening-safari')).json();
   const variant = detail.variants[0];
-  const date = new Date(Date.now() + 5 * 86400_000).toISOString().slice(0, 10);
   const added = await api.post('/v1/cart/items', {
     data: {
       productId: detail.id,
       variantId: variant.id,
-      date,
+      date: new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10),
       slot: variant.slots[0],
-      pax: { adult: 1, child: 0, infant: 0 },
+      pax: { adult: adults, child: 0, infant: 0 },
       addons: [],
     },
   });
   expect(added.ok()).toBe(true);
   await gotoLocale(page, '/cart', 'en');
+}
+
+test('@api promo NOPE is not valid and leaves the total', async ({ page }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await seedCart(page, 2);
   const total = page.locator('aside dl').locator('xpath=following-sibling::div[1]');
   const before = await total.innerText();
   await page.locator('#promo').fill('NOPE');
   await page.locator('#promo').press('Enter');
   await expect(page.getByText('Code not valid')).toBeVisible();
   expect(await total.innerText()).toBe(before);
+});
+
+test('@api WELCOME10 below the minimum is saved without changing the total', async ({ page }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await seedCart(page, 1);
+  const total = page.locator('aside dl').locator('xpath=following-sibling::div[1]');
+  const before = await total.innerText();
+  await page.locator('#promo').fill('WELCOME10');
+  await page.locator('#promo').press('Enter');
+  await expect(page.getByText(/WELCOME10 is saved/)).toBeVisible();
+  await expect(page.getByText(/WELCOME10 applied/)).toHaveCount(0);
+  expect(await total.innerText()).toBe(before);
+  await expect(page.locator('aside dl')).not.toContainText(/−/);
+});
+
+test('@api WELCOME10 at or above the minimum takes 10 percent off', async ({ page }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await seedCart(page, 2);
+  const total = page.locator('aside dl').locator('xpath=following-sibling::div[1]');
+  const before = await total.innerText();
   await page.locator('#promo').fill('WELCOME10');
   await page.locator('#promo').press('Enter');
   await expect(page.getByText(/Code WELCOME10 applied/)).toBeVisible();
   expect(await total.innerText()).not.toBe(before);
+  await expect(page.locator('aside dl')).toContainText(/−/);
 });
