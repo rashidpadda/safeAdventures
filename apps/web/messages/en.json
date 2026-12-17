@@ -940,7 +940,10 @@
       "from": "From, per person",
       "vatIncluded": "VAT included",
       "check": "Check availability",
-      "empty": "No packages match this filter."
+      "empty": "No packages match this filter.",
+      "save": "Save to wishlist",
+      "saved": "Saved to wishlist",
+      "compare": "Compare all packages"
     },
     "adventures": {
       "kicker": "What you will do",
