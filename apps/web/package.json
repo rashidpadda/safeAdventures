@@ -6,10 +6,10 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start --port 3000",
-    "lint": "eslint src",
-    "typecheck": "tsc --noEmit --pretty false",
-    "test": "node --test \"src/**/*.test.ts\"",
-    "e2e": "playwright test --trace off",
+    "lint": "pnpm --filter @safeadventures/shared build && eslint src",
+    "typecheck": "pnpm --filter @safeadventures/shared build && tsc --noEmit --pretty false",
+    "test": "pnpm --filter @safeadventures/shared build && node --test \"src/**/*.test.ts\"",
+    "e2e": "pnpm --filter @safeadventures/shared build && playwright test --trace off",
     "e2e:install": "playwright install chromium"
   },
   "dependencies": {
