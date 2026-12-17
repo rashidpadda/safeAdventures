@@ -138,6 +138,16 @@ for (const locale of locales) {
     await expect(footer).toContainText('[DTCM NO.]');
     await expect(footer).toContainText('[TRN]');
     await expect(footer).toContainText('[OFFICE ADDRESS]');
+    // Tokens are LTR-isolated so the brackets stay intact in Arabic.
+    for (const token of ['[DTCM NO.]', '[TRN]', '[OFFICE ADDRESS]']) {
+      const bdi = footer.locator('bdi[dir="ltr"]', { hasText: token });
+      await expect(bdi).toHaveCount(1);
+      expect(await bdi.innerText()).toBe(token);
+    }
+    // Phones get the green WhatsApp button in the footer.
+    const chat = footer.getByRole('link', { name: /chat on whatsapp|تحدّث عبر واتساب/i });
+    await expect(chat).toBeVisible();
+    expect((await chat.boundingBox())!.height).toBeGreaterThanOrEqual(48);
     await assertNoOverflow(page, `${locale} footer`);
     await assertTapTargets(page, 'footer');
   });

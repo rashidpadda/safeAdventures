@@ -113,11 +113,12 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-white/60">
-          {t('licenceLine', {
-            // Isolate the Latin tokens so brackets stay intact inside Arabic text.
-            dtcm: `\u2066${placeholder('dtcm')}\u2069`,
-            trn: `\u2066${placeholder('trn')}\u2069`,
-            address: `\u2066${placeholder('address')}\u2069`,
+          {t.rich('licenceLine', {
+            // Each token is an LTR-isolated element so brackets stay intact inside Arabic text.
+            tok: (chunks) => <bdi dir="ltr">{chunks}</bdi>,
+            dtcm: placeholder('dtcm'),
+            trn: placeholder('trn'),
+            address: placeholder('address'),
           })}
         </p>
 

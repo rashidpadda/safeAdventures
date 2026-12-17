@@ -358,7 +358,7 @@
     "aboutBrand": "Adventure, done safely. Desert safaris with hotel pickup, licensed by Dubai Tourism (DTCM).",
     "safaris": "Safaris",
     "company": "Company",
-    "licenceLine": "Licensed by Dubai Tourism (DTCM), licence no. {dtcm}. TRN {trn}. Registered office: {address}."
+    "licenceLine": "Licensed by Dubai Tourism (DTCM), licence no. <tok>{dtcm}</tok>. TRN <tok>{trn}</tok>. Registered office: <tok>{address}</tok>."
   },
   "consent": {
     "body": "We use a currency cookie and a booking cookie to run the site. We do not use advertising trackers.",
