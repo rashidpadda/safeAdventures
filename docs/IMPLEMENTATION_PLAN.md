@@ -512,22 +512,53 @@ Tests: `contact-message.test.ts`; Playwright `e2e/contact.spec.ts`, `e2e/find-bo
 
 ### M9 Why us + Legal, Privacy, Terms
 
-Boards: `WhyUs`, `WhyUsMobile`, `Legal`, `LegalMobile`, `Privacy`, `PrivacyMobile`, `Terms`, `TermsMobile`.
-Routes: `why-us/[topic]` (topics today: safety, culture, nature, innovation, partners; board tabs: Safety, Culture, Nature, How we book, Travel agents), `legal/[slug]` (today: terms, privacy, cookies, cancellation, guidelines; boards: Terms of use, Privacy, Cookies, Cancellation and refunds, What to wear and bring).
-Decisions: add `how-we-book` slug (maps to `innovation`? No: keep `innovation` as alias route redirect) and rename `partners` to display "Travel agents" linking to `/trade`; keep old slugs working via redirect or alias. Legal body text is LEGAL TEXT: the Developer copies board wording only as placeholder starter copy, flagged "starter copy, pending legal review" in a code comment, and the pages show the `Last updated` date from a constant. Final legal text, licence number "DTCM licence no. 1029384" (board) is a placeholder: render `[DTCM NO.]` (Q9). Nothing is invented.
+Boards (read at 1440 and 390 before every task; the boards win): `WhyUs.dc.html`, `WhyUsMobile.dc.html`, `Legal.dc.html`, `LegalMobile.dc.html`, `Privacy.dc.html`, `PrivacyMobile.dc.html`, `Terms.dc.html`, `TermsMobile.dc.html`.
+Routes: `why-us/[topic]` (today: safety, culture, nature, innovation, partners; board tabs: Safety, Culture, Nature, How we book, Travel agents), `legal/[slug]` (today: terms, privacy, cookies, cancellation, guidelines; board nav: Terms of use, Privacy, Cookies, Cancellation and refunds, What to wear and bring).
 
-Existing: pages render one paragraph per topic from messages. New layout needs structured content: sections with headings and TOC.
-Technical decision: store long-form pages as typed content objects in `src/content/pages/<name>.ts` (`{ id, title: {en,ar}, sections: [{id, heading:{en,ar}, paragraphs:[{en,ar}] , list?}] }`), rendered by a shared `LongFormPage` component. Reason: avoids 600 more message keys and lets the admin CMS `text-overrides` stay unaffected. (Product rule 7 allows `{ en, ar }` stored copy.)
+WHY US board (only the SAFETY topic is designed; D = desktop, M = mobile):
 
-Tasks:
+1. Peach hero band: breadcrumb "Home / Why us / Safety", the tab pills (Safety dark/active, Culture, Nature, How we book, Travel agents; M: one horizontally scrollable row), then two columns: kicker "WHY SAFE ADVENTURES · SAFETY", H1 "Safety first, on every single trip.", lead, two buttons (orange "Book a safari ->", green "Ask us anything"); on the end side a big photo with a white badge card "Licensed by Dubai Tourism / DTCM licence no. ...". M: single column, shorter lead, badge "Licensed by Dubai Tourism (DTCM)" under the buttons.
+2. Stats strip card, four stats: "12 years in the Dubai desert", "180,000+ guests since 2014", "4.9 star from 1,284 Google reviews", "24/7 live support on WhatsApp". M: 2x2.
+3. "WHAT WE DO / Six rules on every trip": six cards (icon, title, sentence): named trip lead, first aid in every car, cars checked every day, drivers with 5+ years, we watch the weather, every car on GPS. D: 3 columns. M: one column.
+4. "YOUR EVENING, STEP BY STEP / What happens, and when": a five-step timeline with times (3:15 pm Hotel pickup, 4:00 pm Safety briefing, 4:20 pm Dune drive, 6:00 pm Camp and dinner, 9:30 pm Back at your hotel).
+5. "GOOD TO KNOW / The dune drive is not for everyone": callout with a lead and a four-item list (pregnant guests, back or neck problems, recent surgery or heart conditions, children under 3 on the dune drive).
+6. Social proof row: a testimonial card (stars, quote, initials, name, trip, month, source) and a trust list (DTCM licence, Insured, Tripadvisor, Google rating).
+7. "More about how we work": four topic cards (Nature, Culture, How we book, Travel agents) each with a sentence and "Read more".
+8. The other topics (Culture, Nature, How we book, Travel agents) are NOT designed on the boards: they reuse the SAME shell (hero band, tabs, topic cards) with the existing topic text, in the structure: hero + one prose section; no invented stats or rules.
 
-- M9-T1: long-form layout. Files: `src/components/long-form.tsx` (new: two-column: sticky TOC + content on lg, collapsible TOC on mobile, "In short" callout, last updated, read time, "Need help? WhatsApp" card, sibling-page nav "LEGAL: Terms, Privacy, Cookies, Cancellation, What to wear"), `src/lib/long-form.ts` (types + `readMinutes()` + `src/lib/long-form.test.ts`). 3 files.
-- M9-T2: legal content + route. Files: `src/content/pages/legal.ts` (cancellation, terms, privacy, cookies, guidelines from boards `Legal`, `Terms`, `Privacy`, as placeholders), `src/app/[locale]/legal/[slug]/page.tsx`.
-- M9-T3: why-us route + components. Files: `src/app/[locale]/why-us/[topic]/page.tsx`, `src/components/why-us.tsx` (hero with stats, "Six rules on every trip" grid, "What happens, and when" timeline, "The dune drive is not for everyone" callout, "More about how we work" topic cards, final CTA), `src/content/pages/why-us.ts`.
-- M9-T4: copy for chrome. msg only (nav labels, headings, tab names, "In short", "Last updated", "min read").
-- M9-T5: redirects/metadata. Files: `src/app/[locale]/why-us/page.tsx` (new redirect to `/why-us/safety`), `src/app/sitemap.ts` (add pages), `next.config` untouched.
+LEGAL / PRIVACY / TERMS boards (one shared layout; the three boards differ only in content):
 
-Acceptance: each why-us tab and legal slug renders at 390/1440; TOC links scroll to headings and highlight; old slugs (`innovation`, `partners`) do not 404; unknown slug 404 page styled; measure text width <= 75ch; tables (if any) scroll inside container; no placeholder invented numbers: Tester greps for digits sequences in licence context and expects only bracket tokens; `/ar` pages render right-to-left with Arabic headings (Arabic legal text may be marked "translation pending" if owner has no Arabic legal copy: Q12); `lang`/metadata titles set; G1..G10.
+1. Peach hero band: breadcrumb "Home / Legal / <page>", H1 (e.g. "Cancellation and refunds"), "Last updated <date> · N min read".
+2. D: THREE columns. Start: sticky "LEGAL" nav (five links, active = dark pill with chevron) and a "Need help? We answer 24/7 on WhatsApp" card with a green phone/WhatsApp button. Centre: "In short" peach callout with three bullets, then numbered sections ("1. Free cancellation" ...), the cancellation page has a table. End: sticky "ON THIS PAGE" list of the section links. M: legal nav is a horizontal list at the top; the "In short" callout; then a "Jump to a section" collapsible list; then the sections; no help card on the board.
+3. Privacy and Terms use the same shell with their own section lists (Terms: Who we are, Booking and prices, Paying, Changes and cancellation, Health and safety, Pickup and timings, ...; Privacy: What we keep, Who we share it with, Where it is stored, Your rights, Offers and newsletters, Children, Who is responsible).
+
+Corrections made to the earlier plan text: Legal is a three-column layout (nav + content + "On this page"), the "In short" callout, "Last updated" and "min read" lines and a data table exist; on mobile the TOC is a "Jump to a section" list after the callout and the sibling nav is at the top. Why us: only Safety is designed; the earlier text implied every tab had its own board content. The tab set on the board is Safety, Culture, Nature, How we book, Travel agents.
+
+Defaults until the owner answers (switchable in one constant or flag; coordinator may change them):
+
+- Q9/Q31 LEGAL BODY TEXT (new, blocking T2): the board bodies contain binding commitments that are business and legal decisions (refund periods "5 to 10 business days", "30 minutes", 50% partial refunds, "Tabby", "15-minute hold", "cash refunds in 7 days", etc.). Default: the Developer builds the layout and the TOC with the EXISTING message bodies (`legal.*Body`) as the content (single "In short"-less section), NOT the board text. Board legal text is added only after the coordinator/owner explicitly approves it (then it is a content-only swap in `src/content/pages/legal.ts`). Show "Last updated" from one constant, and a neutral "<page> text is being finalised" note is NOT shown to customers.
+- Why us Safety copy (Q32, new): the six rules, evening timeline and the "not for everyone" list are operational/safety claims written by the owner's designers. Default: ship the board wording for these three sections in `src/content/pages/why-us.ts` as starter copy (flagged in a code comment, listed in the owner questions), because they describe the product; figures, licence number, ratings, guest counts, "Insured full liability cover", "Tripadvisor Travellers' Choice 2025" and the testimonial (Sophie M.) are NOT shipped: stats use the M2 placeholder method (bracket tokens with `data-placeholder`, Q3/Q25), the licence badge uses `[DTCM NO.]` (Q9), the trust list shows only verified items (DTCM wording without a number), and the testimonial block is hidden (Q3/Q24).
+- Hero image: use a repo photo through `photoSrc` (board image is a blob); no `/_blob/` URLs.
+- "Ask us anything" uses the site-settings WhatsApp link; "Need help?" card shows the site-settings number (LTR), hidden if unset.
+- Old slugs `innovation` and `partners` keep working (redirect to `how-we-book` and to `/trade`); `how-we-book` is a real topic using the existing `innovation` text. "Travel agents" tab links to `/trade`.
+
+Technical decision (unchanged): long-form pages are typed content objects in `src/content/pages/<name>.ts` (`{ id, title: {en,ar}, sections: [...] }`) rendered by a shared `LongFormPage` component, so no hundreds of message keys and the admin text-overrides stay unaffected.
+
+Tasks (each <= 3 files; order T1, T3a, T3b, T2, T4, T5):
+
+- M9-T1: long-form layout. Files: `src/components/long-form.tsx` (three-column D / M arrangement above: sticky legal nav + help card, "In short" callout, sections with anchors, sticky "On this page" with scrollspy, M "Jump to a section"), `src/lib/long-form.ts` (types, `readMinutes()`), `src/lib/long-form.test.ts`.
+- M9-T3a: why-us shell. Files: `src/app/[locale]/why-us/[topic]/page.tsx`, `src/components/why-us-shell.tsx` (hero band + tabs + topic cards + final links), `src/content/pages/why-us.ts` (content for all five topics; Safety fully structured).
+- M9-T3b: why-us Safety sections. Files: `src/components/why-us-safety.tsx` (stats strip with placeholders, six-rules grid, timeline, callout, trust list), `src/components/why-us-shell.tsx` (compose).
+- M9-T2: legal content + route (after the coordinator's Q9/Q31 answer or with the default). Files: `src/content/pages/legal.ts`, `src/app/[locale]/legal/[slug]/page.tsx`.
+- M9-T4: copy for chrome (nav labels, tab names, "In short", "Last updated", "min read", "Jump to a section", "On this page"). `messages/en.json`, `messages/ar.json`.
+- M9-T5: redirects and metadata. Files: `src/app/[locale]/why-us/page.tsx` (redirect to `/why-us/safety`), `src/app/sitemap.ts` (add pages), plus redirects for old slugs via the topic page.
+
+Acceptance (against the boards at 1440 and 390):
+
+- Each why-us tab and each legal slug renders at 390 and 1440; Safety matches sections 1 to 7 with the defaults; the tab pills navigate; TOC links scroll to headings and highlight; mobile shows "Jump to a section"; legal nav marks the current page; old slugs do not 404; an unknown slug shows the styled 404.
+- No invented numbers: figures, licence number, ratings, review counts and the testimonial are placeholders or hidden (Tester greps the DOM for digit sequences in licence context and for "1,284", "180,000", "1029384", "Sophie").
+- Text measure <= 75ch; the table (if any) scrolls inside its own container; photos via `photoSrc`; no `/_blob/`.
+- `/ar` renders RTL with Arabic headings (Arabic legal or why-us text marked "translation pending" where the owner has none, Q12); metadata titles set; G1..G10.
 Tests: `long-form.test.ts`; Playwright `e2e/static-pages.spec.ts` (all slugs x locales x widths).
 
 ### M10 Auth
@@ -683,6 +714,8 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 28. Promo wording: board shows the "FIRSTTRIP" code and message "AED 50 off your first booking is applied." Is there a first-booking promo and what are the real codes/messages? Default: generic neutral message.
 29. Checkout travellers: the board shows saved travellers and "Add a traveller" for signed-in users. Needs an account/traveller API and your rules (what is stored, consent). Default: off; per-guest name rows as today.
 30. Pickup areas: the Contact board lists "Free pickup from Dubai Marina, JBR, Palm Jumeirah, Downtown, Business Bay, Al Barsha, Deira, Sharjah (+AED 50)". Confirm the areas and the Sharjah surcharge (a price). Default: card hidden.
+31. Legal pages: the boards include full Terms, Privacy, Cookies, Cancellation and What-to-wear text with binding commitments (refund timings, partial refunds, Tabby, hold time, cash refunds). Approve publishing the board text as-is, or supply final text (UAE counsel). Default: new layout with the current short texts.
+32. Why us / Safety claims: confirm the six safety rules, the evening timeline, "drivers with 5+ years", "every car on GPS", "cars checked every day", "first aid in every car", and "Insured, full passenger liability cover" are true; supply the figures (12 years, guests since 2014) and the testimonial. Default: rules and timeline shipped as starter copy; figures, insurance claim and testimonial hidden or placeholder.
 
 ---
 
