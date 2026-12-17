@@ -892,5 +892,80 @@
       "gallery": "Gallery",
       "whatsappFloat": "Chat with us on WhatsApp"
     }
+  },
+  "home": {
+    "hero": {
+      "label": "Welcome",
+      "title": "Pick your desert day.",
+      "subtitle": "Choose a safari, and we collect you from your hotel.",
+      "badge": "Licensed by Dubai Tourism (DTCM)",
+      "from": "From",
+      "whatsapp": "WhatsApp",
+      "book": "Book now",
+      "whatsappMessage": "Hello, I would like to ask about the {name}.",
+      "pickup": "Hotel pickup",
+      "prev": "Previous safari",
+      "next": "Next safari",
+      "tilesLabel": "Safari types"
+    },
+    "trust": {
+      "label": "Why book with us",
+      "cancel": "Free cancellation on most safaris, 24 to 72 hours before",
+      "payment": "Secure payment",
+      "vat": "Prices in AED, VAT included",
+      "rating": "{rating} ★ from {count} reviews",
+      "licensed": "Licensed by DTCM",
+      "pickup": "Free hotel pickup"
+    },
+    "packages": {
+      "kicker": "Safari packages",
+      "title": "{count} ways to meet the desert.",
+      "lead": "Live prices, VAT included. Free cancellation 24 to 72 hours before on most packages.",
+      "who": "Who is coming?",
+      "audience": {
+        "all": "All",
+        "family": "Family",
+        "couples": "Couples",
+        "thrill": "Thrill-seekers",
+        "luxury": "Luxury",
+        "overnight": "Overnight"
+      },
+      "sort": "Sort by",
+      "sortPopular": "Most popular",
+      "sortPriceAsc": "Price, low to high",
+      "sortPriceDesc": "Price, high to low",
+      "count": "{count, plural, one {# package} other {# packages}}",
+      "popular": "Most popular",
+      "more": "+{count} more included",
+      "from": "From, per person",
+      "vatIncluded": "VAT included",
+      "check": "Check availability",
+      "empty": "No packages match this filter."
+    },
+    "adventures": {
+      "kicker": "What you will do",
+      "title": "{count} things to do in the desert.",
+      "lead": "Most are included in a package. Tap one to see which.",
+      "chipsLabel": "Desert experiences",
+      "hint": "Tap an experience to see how to book it.",
+      "seePackage": "See the package"
+    },
+    "timeline": {
+      "title": "Your evening, hour by hour.",
+      "lead": "A typical evening safari, from hotel pickup to drop-off.",
+      "full": "See the full {count}-step itinerary"
+    },
+    "reviews": {
+      "kicker": "Guest reviews",
+      "title": "Stories from our adventurers.",
+      "summary": "{count} reviews",
+      "sample": "Sample"
+    },
+    "safety": {
+      "title": "Adventure with confidence."
+    },
+    "faq": {
+      "title": "Good to know."
+    }
   }
 }
