@@ -9,8 +9,10 @@ import {
   ListingSidebar,
   ListingToolbar,
 } from '@/components/listing-filters';
+import { CompareTable } from '@/components/compare-table';
 import { ListingHeader } from '@/components/listing-header';
 import { ListingProvider, type ListingEntry } from '@/components/listing-state';
+import { SafariGuide } from '@/components/safari-guide';
 import { SafariCard } from '@/components/safari-card';
 import { apiGet, sampleCards, sampleCategories, sampleCities, type Card } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
@@ -323,6 +325,8 @@ async function DesertListing({
           <ListingResults currency={currency} />
         </div>
       </div>
+      <CompareTable entries={entries} locale={locale} currency={currency} />
+      <SafariGuide />
     </ListingProvider>
   );
 }
