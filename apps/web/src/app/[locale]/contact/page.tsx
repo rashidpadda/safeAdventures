@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ContactCards, ContactHero } from '@/components/contact-cards';
-import { MessageForm } from '@/components/message-form';
+import { ContactForm } from '@/components/message-form';
 import { getSiteSettings } from '@/lib/site';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <ContactCards channels={{ phone: contact.phone, email: contact.email, address }} />
       <div className="mx-auto max-w-[1320px] px-5 pb-16 pt-10 sm:px-10">
         <h2 className="text-2xl font-extrabold text-ink">{t('formTitle')}</h2>
-        <MessageForm kind="contact" submitKey="send" />
+        <ContactForm />
       </div>
     </>
   );
