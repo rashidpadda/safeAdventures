@@ -330,24 +330,47 @@ Risk: sticky header + sticky tabs + sticky mobile bar on short screens; iOS 100v
 
 ### M5 Cart
 
-Boards: `Cart.dc.html`, `CartMobile.dc.html`.
+Boards (read at 1440 and 390 before every task; the boards win): `Cart.dc.html`, `CartMobile.dc.html`.
 Route: `src/app/[locale]/cart/page.tsx`, `src/components/cart-checkout.tsx` (`CartView`).
-Board: stepper (1 Cart, 2 Your details, 3 Payment, 4 Booked), H1 "Your cart", "2 trips, 5 seats", seat-hold timer banner, cart line cards (image, name, variant, date, pickup, pax lines with unit prices, add-on lines, free cancellation until..., Edit, Remove), "Make it even better" upsells (Private photographer, Front-row seats, Upgrade to a private 4x4), order summary with promo code, VAT, total, Checkout button, "Keep browsing safaris".
 
-Existing: `CartView` fetches cart, promo apply/remove, remove item; holds start at checkout, NOT in cart (spec rule, TC-07 text). Board says "We are holding your seats until 18:42" in the cart. Business/behaviour conflict: Q5. Technical default: show hold timer only when a checkout hold exists; otherwise show reassurance copy without a countdown.
-Upsells: need API support to add add-ons to an existing cart line (`PATCH /v1/cart/items/:id` exists; check DTO supports add-ons) else owner/Tech Lead decision.
+Board sections, in order (D = desktop, M = mobile; corrected after a board audit):
 
-Tasks:
+1. Stepper: a full-width peach band directly under the header. D: four steps in a row (1 Cart, 2 Your details, 3 Payment, 4 Booked), circles with connector lines, current step has a terracotta filled circle and its label; the others are grey circles with grey labels. M: same band, but ONLY the current step shows its label; the other steps show their number only.
+2. Title row: H1 "Your cart" on the start side, "2 trips · 5 seats" on the end side (counts from data).
+3. Hold banner (peach, clock icon): "We are holding your seats until 18:42. That is 14 minutes left." See Q5 default below.
+4. Cart line card, one per item. D: photo on the start side (about 170px wide); title and line total at the top end ("Evening Safari ... AED 507"); variant line; meta row with icons (date, pickup time, guests summary); grey breakdown box (adults x unit price, children x unit price, add-on x qty, each with its amount); bottom row: green tick "Free cancellation until 2:30 pm, Thu 8 Jan" on the start side, Edit (pencil) and Remove (bin) on the end side. M: small photo beside title and variant; meta icons wrap below; breakdown box full width; tick line; a divider; then Edit and Remove on the start side and the LINE TOTAL on the end side (the total moves to the bottom on mobile).
+5. "Make it even better" upsells: three cards (photo, title, one line, price, "Add" button). D: three in a row. M: stacked full-width rows. See Q27 default below.
+6. D only: "<- Keep browsing safaris" link below the upsells. Not on mobile.
+7. Order summary card. D: sticky card in the end column (about 400px) starting level with the H1. M: the same card inline at the bottom of the page, NOT collapsible. Contents: title; "Promo code" with an input showing the applied code and a "Remove" button, and a green line "AED 50 off your first booking is applied." (applied state); lines Subtotal, "Promo <CODE>" (negative, green), "Hotel pickup, N trips: Free"; divider; "Total due" with "Includes 5% VAT, AED 145.10" beneath and the total in large type; D only: orange "Go to checkout ->" button and "You will be charged in AED. No booking fees."
+8. Reassurance panel: Secure payment (lock), Free cancellation (shield), Help 24/7 (WhatsApp + number). D: separate bordered card under the summary. M: the same three rows, unframed, under the summary.
+9. M only: sticky bottom bar, fixed: total ("AED 3,047") with "Includes VAT · free cancellation" under it on the start side, orange "Go to checkout" button on the end side (48px). The page gets bottom padding so the last block is not covered; it must not cover the footer or cookie banner.
 
-- M5-T1: stepper component. Files: `src/components/checkout-steps.tsx` (new, shared by cart/checkout/confirmation, `current` prop, accessible `aria-current=step`, compact on 320), `src/components/hold-timer.tsx` (new, takes `expiresAt`, a11y `role=timer`, no ticking announcements).
-- M5-T2: cart line card + summary. Files: `src/components/cart-line.tsx` (new), `src/components/order-summary.tsx` (new, reused by checkout and confirmation).
-- M5-T3: `CartView` composition. Files: `src/components/cart-checkout.tsx` (CartView only; CheckoutForm untouched until M6), `src/app/[locale]/cart/page.tsx`. Mobile: summary collapses into a sticky bottom bar (total + Checkout button 48px) with expandable breakdown; desktop: sticky right column.
-- M5-T4: upsells + empty state. Files: `src/components/cart-upsells.tsx` (add via existing cart item PATCH if supported; else hidden behind a feature flag `NEXT_PUBLIC_CART_UPSELLS`), `src/components/cart-empty.tsx` (board does not show empty state: design from tokens, CTA to safaris).
-- M5-T5: copy. msg only.
+Corrections made to the earlier plan text: the mobile summary does not collapse into an expandable bar; it is a full card at the bottom of the page PLUS a separate sticky bar with total and button. The mobile line card puts the total at the bottom. The stepper is a band under the header and mobile shows only the current label. The "Keep browsing" link and the "No booking fees" line are desktop only. The reassurance panel exists (earlier text omitted it). The promo board state shown is "applied"; the empty (input + Apply) and error states are not on the board.
 
-Acceptance: line totals and subtotal equal `/v1/cart` response; promo `NOPE` leaves total unchanged and shows an inline error (board expectation; TC-12 says "screen does not show a promo error": update TC-12 in M13 - flag to owner Q5b? No: minor UX, Tech Lead decides: show a neutral inline message "Code not valid"); `WELCOME10` gives AED 24.90 off on AED 249 (total AED 224.10, VAT included AED 10.67); remove item updates count and badge; Edit goes back to the product with state; mobile sticky checkout bar visible, not covering last line; cart persists after reload (existing cookie `sa_guest`); empty state works; G1..G10.
-Tests: Playwright `e2e/cart.spec.ts` (@api promo and totals), unit: `src/lib/cart-format.test.ts` if a formatting helper is added.
-Risk: money display must use existing `Price`/currency; upsell prices from API only.
+Existing: `CartView` fetches the cart, promo apply/remove, remove item. Holds start at checkout, NOT in the cart (spec rule).
+
+Defaults until the owner answers (coordinator-approved pattern; each switchable in one constant or flag):
+
+- Q5 hold timer: show the banner with a countdown ONLY when a checkout hold exists (`expiresAt` present). Otherwise show the same banner style with reassurance copy without a countdown or claim ("Free cancellation on your trips. Nothing is charged until you pay."). Never invent a deadline.
+- Q27 upsells (new): the board's cards (private photographer, front-row seats, "Upgrade to a private 4x4 + AED 441") are not in the catalog; "upgrade" is a variant change, not an add-on, and the cart API may not allow adding add-ons to an existing line. Default: render the section only for add-ons the product offers AND only if `PATCH /v1/cart/items/:id` supports add-ons (Developer verifies and reports); otherwise hide the whole section behind `NEXT_PUBLIC_CART_UPSELLS` (default off). Do not build the "Upgrade to a private 4x4" card.
+- Q28 promo copy (new): board message "AED 50 off your first booking is applied." Default: neutral generated line "Code <CODE> applied: <amount> off." Unapplied state: input + "Apply" (>= 44px); invalid code: inline neutral message "Code not valid" (TC-12 text to update in M13).
+- "Free cancellation until <date, time>": computed from the product's cancellation policy hours and the pickup slot time; if the policy is not free_until_hours, show the policy label instead. Never hard-code 24 h.
+- Line thumbnail from the product photo (`photoSrc`); help number and WhatsApp from site settings.
+
+Tasks (each <= 3 files; order T1, T2, T3, T4, T5):
+
+- M5-T1: stepper + hold banner. Files: `src/components/checkout-steps.tsx` (new, shared by cart/checkout/confirmation; `current` prop; `aria-current="step"`; board band; M shows only the current label), `src/components/hold-timer.tsx` (new, takes optional `expiresAt`; `role=timer`; without it renders the reassurance copy variant; no per-second announcements).
+- M5-T2: line card + summary. Files: `src/components/cart-line.tsx` (new; D and M arrangements of item 4), `src/components/order-summary.tsx` (new; promo applied, unapplied and error states; reused by checkout and confirmation; props decide whether the Go to checkout button shows).
+- M5-T3: composition. Files: `src/components/cart-checkout.tsx` (CartView only; CheckoutForm untouched until M6), `src/app/[locale]/cart/page.tsx`. Includes the D sticky end column, M inline summary and sticky bottom bar (item 9), the reassurance panel (item 8; may be a small inline component in the same file) and the D-only "Keep browsing" link.
+- M5-T4: upsells + empty state. Files: `src/components/cart-upsells.tsx` (per the Q27 default), `src/components/cart-empty.tsx` (not on the board: design from tokens, CTA to the safaris page).
+- M5-T5: copy. `messages/en.json`, `messages/ar.json`.
+
+Acceptance (against the boards at 1440 and 390):
+
+- 1440: stepper band, title row with counts, banner, line cards with breakdown box and Edit/Remove, summary card sticky in the end column, reassurance card, "Keep browsing" link. 390: compact stepper (current label only), banner, line cards with total at the bottom, inline summary at the bottom, reassurance rows, fixed bottom bar with total and 48px "Go to checkout" that does not cover the last block, the footer or the cookie banner.
+- Line totals and subtotal equal the `/v1/cart` response; money uses `Price` with decimals kept in the cart (no whole-amount trimming here); promo `NOPE` leaves the total unchanged and shows "Code not valid"; `WELCOME10` gives AED 24.90 off AED 249 (total AED 224.10, VAT included AED 10.67); remove updates count and header badge; Edit returns to the product; cart persists after reload (`sa_guest`); empty state works; `/ar` mirrored (steps order, arrows, minus signs, prices legible); G1..G10.
+Tests: Playwright `e2e/cart.spec.ts` (@api promo and totals; layout checks at 5 widths x 2 locales with a mocked or seeded cart when API is absent), unit tests for any pure helper (e.g. "free cancellation until" formatter).
+Risk: money display must use existing `Price`/currency; upsell prices from API only; sticky bar vs cookie banner and WhatsApp button overlap on 320.
 
 ### M6 Checkout
 
@@ -574,6 +597,8 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 24. Product reviews: the mobile board shows three review cards (Sophie M., Priya S., Ahmed K.) and "412 reviews for this safari"; the desktop board shows none. Real per-product reviews and counts (source Google/Tripadvisor)? Until answered the block is omitted and the rating line shows only when `ratingCount > 0`.
 25. Category stats "180,000+ guests since 2014" and "4.9 ★ / 1,284 Google reviews" (desktop header) are not in the catalog: confirm values or drop (see Q3).
 26. Product pickup line "Your driver messages you the evening before" (booking sheet): real service? (see Q13). Also the mobile day chips show the next four days: confirm no blackout/cutoff rules beyond the existing availability API.
+27. Cart upsells: the board shows "Private photographer AED 250", "Front-row seats at camp AED 60" and "Upgrade to a private 4x4 + AED 441". Are these real add-ons/options, with those prices, and may customers add them from the cart (API support needed)? Default: section hidden.
+28. Promo wording: board shows the "FIRSTTRIP" code and message "AED 50 off your first booking is applied." Is there a first-booking promo and what are the real codes/messages? Default: generic neutral message.
 
 ---
 
