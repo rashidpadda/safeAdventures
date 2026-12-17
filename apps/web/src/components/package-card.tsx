@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Clock3 } from 'lucide-react';
+import { ArrowRight, Check, Clock3, Star } from 'lucide-react';
 import Image from 'next/image';
 import type { CurrencyCode } from '@safeadventures/shared';
 import { Link } from '@/i18n/routing';
@@ -7,8 +7,9 @@ import { photoSrc } from '@/lib/media';
 import { Price } from './price';
 import { WishHeart } from './wish-heart';
 
-/** How many included items the card lists before "+N more included". */
+/** How many included items the card lists before "+N more included" (stacked cards: 3 ticks and a fourth line). */
 const SHOWN = 4;
+const SHOWN_STACKED = 3;
 
 /**
  * Safari package card (home now; listing, wishlist and related products reuse it later).
@@ -31,6 +32,10 @@ export function PackageCard({
   vatLabel,
   ctaLabel,
   wish,
+  stacked = false,
+  rating,
+  note,
+  badgeStar = false,
   priority = false,
   className,
 }: {
@@ -51,29 +56,85 @@ export function PackageCard({
   ctaLabel: string;
   /** Wishlist heart: beside the arrow on the mobile row, over the photo from `md`. */
   wish?: { slug: string; save: string; saved: string };
+  /** Always the vertical board card (category listing). Default: compact row below `md`, vertical from `md` (home). */
+  stacked?: boolean;
+  /** Rating line, already formatted: `value` such as "4.9" and `reviews` such as "(386 reviews)". */
+  rating?: { value: string; reviews: string };
+  /** Optional fourth line without a tick, used instead of "+N more included" when there is no more. */
+  note?: string;
+  /** Star in front of the badge text ("Most popular"). */
+  badgeStar?: boolean;
   priority?: boolean;
   className?: string;
 }) {
-  const shown = includes.slice(0, SHOWN);
+  const shown = includes.slice(0, stacked ? SHOWN_STACKED : SHOWN);
   const more = includes.length - shown.length;
+  // Stacked cards use the vertical board layout at every width; otherwise it starts at `md`.
+  const v = stacked
+    ? {
+        card: 'flex-col rounded-2xl hover:shadow-[0_0_0_1px_var(--line),0_24px_44px_-22px_rgba(16,42,44,0.35)]',
+        photo: 'h-[200px] w-full rounded-none sm:h-[216px]',
+        badge: 'inline-flex',
+        badgeSmall: 'hidden',
+        body: 'px-[22px] pb-[22px] pt-5',
+        meta: 'flex-wrap gap-y-1 text-[13px] font-semibold text-teal',
+        clock: 'block',
+        title: 'mt-3 text-xl leading-snug',
+        list: 'grid',
+        foot: 'mt-auto pt-5',
+        label: 'block text-[13px] font-medium text-ink-muted',
+        price: 'mt-1.5 block text-2xl leading-none',
+        vat: 'block',
+        cta: 'inline-flex',
+        side: 'hidden',
+      }
+    : {
+        card: 'items-center gap-3.5 rounded-[26px] p-2.5 pe-3 md:flex-col md:items-stretch md:gap-0 md:rounded-2xl md:p-0 md:hover:shadow-[0_0_0_1px_var(--line),0_24px_44px_-22px_rgba(16,42,44,0.35)]',
+        photo:
+          'h-[108px] w-[92px] rounded-[18px] md:aspect-[16/10] md:h-auto md:w-full md:rounded-none',
+        badge: 'hidden md:inline-flex',
+        badgeSmall: 'md:hidden',
+        body: 'md:px-5 md:pb-5 md:pt-5',
+        meta: 'max-md:truncate md:flex-wrap md:text-[13px] md:font-semibold md:text-teal',
+        clock: 'hidden md:block',
+        title: 'mt-1.5 text-[22px] leading-[1.15] md:mt-3 md:text-xl md:leading-snug',
+        list: 'hidden md:grid',
+        foot: 'mt-1.5 md:mt-auto',
+        label: 'block text-[11.5px] font-semibold text-ink-muted md:text-xs',
+        price: 'mt-1.5 block text-xl leading-none md:text-2xl',
+        vat: 'hidden md:block',
+        cta: 'hidden md:inline-flex',
+        side: 'md:hidden',
+      };
   return (
     <article
       className={cn(
-        'relative flex h-full items-center gap-3.5 overflow-hidden rounded-[26px] bg-surface p-2.5 pe-3 shadow-card transition-shadow md:flex-col md:items-stretch md:gap-0 md:rounded-2xl md:p-0 md:hover:shadow-[0_0_0_1px_var(--line),0_24px_44px_-22px_rgba(16,42,44,0.35)]',
+        'relative flex h-full overflow-hidden bg-surface shadow-card transition-shadow',
+        v.card,
         className,
       )}
     >
-      <div className="relative h-[108px] w-[92px] shrink-0 overflow-hidden rounded-[18px] md:aspect-[16/10] md:h-auto md:w-full md:rounded-none">
+      <div className={cn('relative shrink-0 overflow-hidden', v.photo)}>
         <Image
           src={photoSrc(image)}
           alt=""
           fill
           priority={priority}
-          sizes="(min-width:1280px) 30vw, (min-width:768px) 48vw, 92px"
+          sizes={
+            stacked
+              ? '(min-width:1280px) 30vw, (min-width:640px) 48vw, 100vw'
+              : '(min-width:1280px) 30vw, (min-width:768px) 48vw, 92px'
+          }
           className="object-cover"
         />
         {badge ? (
-          <span className="absolute start-3 top-3 hidden rounded-lg bg-terracotta-deep px-3 py-1.5 text-xs font-bold leading-none text-white md:block">
+          <span
+            className={cn(
+              'absolute start-3 top-3 h-7 items-center gap-1.5 rounded-lg bg-terracotta-deep px-3 text-xs font-bold leading-none text-white',
+              v.badge,
+            )}
+          >
+            {badgeStar ? <Star className="h-3.5 w-3.5 fill-current" aria-hidden /> : null}
             {badge}
           </span>
         ) : null}
@@ -82,18 +143,26 @@ export function PackageCard({
             slug={wish.slug}
             saveLabel={wish.save}
             savedLabel={wish.saved}
-            className="absolute end-3 top-3 hidden bg-white/90 shadow-card md:grid"
+            className={cn(
+              'absolute end-3 top-3 bg-white/90 shadow-card',
+              stacked ? 'grid' : 'hidden md:grid',
+            )}
           />
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col md:px-5 md:pb-5 md:pt-5">
+      <div className={cn('flex min-w-0 flex-1 flex-col', v.body)}>
         {badge ? (
-          <span className="mb-1.5 w-fit rounded-md bg-terracotta-deep px-2 py-1 text-[10px] font-bold leading-none text-white md:hidden">
+          <span
+            className={cn(
+              'mb-1.5 w-fit rounded-md bg-terracotta-deep px-2 py-1 text-[10px] font-bold leading-none text-white',
+              v.badgeSmall,
+            )}
+          >
             {badge}
           </span>
         ) : null}
-        <p className="flex items-center gap-x-2.5 gap-y-1 text-xs font-medium text-ink-muted max-md:truncate md:flex-wrap md:text-[13px] md:font-semibold md:text-teal">
-          <Clock3 className="hidden h-3.5 w-3.5 shrink-0 md:block" aria-hidden />
+        <p className={cn('flex items-center gap-x-2.5 text-xs font-medium text-ink-muted', v.meta)}>
+          <Clock3 className={cn('h-3.5 w-3.5 shrink-0', v.clock)} aria-hidden />
           {meta.map((item, index) => (
             <span key={item} className="inline-flex items-center gap-2.5">
               {index > 0 ? (
@@ -103,10 +172,28 @@ export function PackageCard({
             </span>
           ))}
         </p>
-        <h3 className="mt-1.5 text-[22px] font-bold leading-[1.15] tracking-tight text-ink md:mt-3 md:text-xl md:leading-snug">
-          {name}
+        <h3 className={cn('font-bold tracking-tight text-ink', v.title)}>
+          {stacked ? (
+            <Link href={href} className="hover:underline">
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
         </h3>
-        <ul className="mb-5 mt-4 hidden gap-2.5 border-t border-line pt-4 text-sm text-ink/80 md:grid">
+        {rating ? (
+          <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold leading-none">
+            <Star className="h-4 w-4 fill-amber text-amber" aria-hidden />
+            <span dir="ltr">{rating.value}</span>
+            <span className="font-medium text-ink-muted">{rating.reviews}</span>
+          </p>
+        ) : null}
+        <ul
+          className={cn(
+            'mb-5 mt-4 gap-2.5 border-t border-line pt-4 text-sm font-medium text-ink/80',
+            v.list,
+          )}
+        >
           {shown.map((line) => (
             <li key={line} className="flex items-center gap-2.5">
               <Check className="h-4 w-4 shrink-0 text-success" aria-hidden />
@@ -115,21 +202,21 @@ export function PackageCard({
           ))}
           {more > 0 && moreIncluded ? (
             <li className="ps-[26px] font-semibold text-teal">{moreIncluded(more)}</li>
+          ) : note ? (
+            <li className="ps-[26px]">{note}</li>
           ) : null}
         </ul>
-        <div className="mt-1.5 flex flex-wrap items-end justify-between gap-3 md:mt-auto">
+        <div className={cn('flex flex-wrap items-end justify-between gap-3', v.foot)}>
           {priceMinor ? (
             <p className="leading-none">
-              <span className="block text-[11.5px] font-semibold text-ink-muted md:text-xs">
-                {fromLabel}
-              </span>
+              <span className={v.label}>{fromLabel}</span>
               <Price
                 amountMinor={priceMinor}
                 currency={currency}
                 locale={locale}
-                className="mt-1.5 block whitespace-nowrap text-xl leading-none font-extrabold text-ink md:text-2xl"
+                className={cn('whitespace-nowrap font-extrabold text-ink', v.price)}
               />
-              <span className="mt-1 hidden text-xs text-ink-muted md:block">{vatLabel}</span>
+              <span className={cn('mt-1.5 text-xs text-ink-muted', v.vat)}>{vatLabel}</span>
             </p>
           ) : (
             <span />
@@ -137,13 +224,21 @@ export function PackageCard({
           <Link
             href={href}
             aria-label={`${ctaLabel}: ${name}`}
-            className="hidden h-11 items-center justify-center whitespace-nowrap rounded-[14px] bg-terracotta px-[18px] text-base font-bold text-white transition-colors hover:bg-terracotta-deep md:inline-flex"
+            className={cn(
+              'h-11 items-center justify-center whitespace-nowrap rounded-[14px] bg-terracotta px-[18px] text-base font-bold text-white transition-colors hover:bg-terracotta-deep',
+              v.cta,
+            )}
           >
             {ctaLabel}
           </Link>
         </div>
       </div>
-      <div className="flex shrink-0 flex-col items-center gap-1 self-stretch justify-between md:hidden">
+      <div
+        className={cn(
+          'flex shrink-0 flex-col items-center justify-between gap-1 self-stretch',
+          v.side,
+        )}
+      >
         {wish ? (
           <WishHeart slug={wish.slug} saveLabel={wish.save} savedLabel={wish.saved} />
         ) : (
