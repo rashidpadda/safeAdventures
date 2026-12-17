@@ -96,10 +96,7 @@ export function ProductHeader({
       <nav aria-label={t('breadcrumb')} className="order-1 hidden lg:block">
         <ol className="flex items-center gap-2 text-[13px] font-medium text-ink-muted">
           <li>
-            <Link
-              href="/"
-              className="inline-flex min-h-11 min-w-11 items-center hover:underline xl:min-h-0 xl:min-w-0"
-            >
+            <Link href="/" className="inline-flex min-h-11 min-w-11 items-center hover:underline">
               {t('home')}
             </Link>
           </li>
@@ -109,7 +106,7 @@ export function ProductHeader({
           <li>
             <Link
               href={`/${product.categorySlug}`}
-              className="inline-flex min-h-11 items-center hover:underline xl:min-h-0"
+              className="inline-flex min-h-11 items-center hover:underline"
             >
               {category}
             </Link>

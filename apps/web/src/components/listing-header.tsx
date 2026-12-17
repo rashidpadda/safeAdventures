@@ -34,10 +34,7 @@ export function ListingHeader({
         <nav aria-label={t('breadcrumb')}>
           <ol className="flex gap-2 text-[12.5px] font-medium leading-none text-ink-muted lg:text-[13px]">
             <li>
-              <Link
-                href="/"
-                className="inline-flex min-h-11 min-w-11 items-center hover:underline xl:min-h-0 xl:min-w-0"
-              >
+              <Link href="/" className="inline-flex min-h-11 min-w-11 items-center hover:underline">
                 {t('home')}
               </Link>
             </li>
