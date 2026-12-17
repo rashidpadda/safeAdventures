@@ -5,17 +5,19 @@ Branch: one working branch, never merged by the agents. Commit per task (convent
 
 Board folder (read-only reference): `/tmp/claude-0/s/077860152984/scratchpad/canvas/project/*.dc.html`. `canvas.json` was NOT present in the local copy; the board list below comes from the file names. Ignore `Style`, `ConceptA/B/C`. Board images use `/_blob/<id>`; keep using the repo photos in `apps/web/public/images` (via `photoSrc` in `apps/web/src/lib/media.ts`).
 
----------------------------------------------------------------------
+---
 
 ## 0. How we work
 
 ### Roles and loop
+
 1. Developer implements ONE task at a time, runs the task's checks, commits, reports "task done: files, commands run".
 2. Tester validates when a MODULE is complete (and may validate a task early if the Developer asks). Tester runs the module acceptance list (section 2 checks plus the module's own criteria) and replies PASS or a numbered defect list.
 3. Developer fixes defects, Tester re-validates only the failed items plus a regression smoke (`e2e/smoke.spec.ts`).
 4. A module is "done" only on Tester PASS. Tech Lead is consulted for any decision not covered here; business decisions go to the owner (section 9), never decided by agents.
 
 ### Hard rules for every task
+
 - Max 3 files touched per task (new files count; `messages/en.json` + `messages/ar.json` count as 2 files, so a task that adds copy usually has at most 1 other file. If more is needed, split the task: a "copy" task is allowed to touch just the 2 message files).
 - Do not rewrite what works: keep data fetching, API calls, form logic, cart/checkout state, `next-intl` routing, `photoSrc`, currency, `site-settings`. Change markup, classes and layout.
 - No hard-coded hex in components: use Tailwind tokens (section 1). Boards' inline hex map to tokens.
@@ -25,6 +27,7 @@ Board folder (read-only reference): `/tmp/claude-0/s/077860152984/scratchpad/can
 - Placeholders for unknown business data are written as the bracket tokens `[LICENCE NO.]`, `[DTCM NO.]`, `[TRN]`, `[OFFICE ADDRESS]`, rendered by one helper (M1-T9 `lib/placeholders.ts`) so they can be replaced in one place. Do not invent numbers.
 
 ### Global acceptance checks (referenced as G1..G10 in every module)
+
 Run by the Tester with Playwright (M0) at viewport widths 320, 360, 390, 1024, 1440 for each route of the module, in `en` and `ar` unless a module says otherwise.
 
 - G1 No horizontal overflow: `document.documentElement.scrollWidth <= window.innerWidth` at all five widths, and no element whose bounding box exceeds the viewport (helper `assertNoOverflow(page)`), including with menu/drawer open, in RTL, and with long Arabic strings.
@@ -38,28 +41,28 @@ Run by the Tester with Playwright (M0) at viewport widths 320, 360, 390, 1024, 1
 - G9 Performance sanity: no layout shift from font swap > 0.1 CLS on home at 390 (use `next/font` with `display: swap` and size-adjust, already default), images use `next/image` or have width/height, hero image `priority`.
 - G10 Behaviour of existing flows unchanged: M0 smoke flow (home to product to add to cart to checkout, dev adapter) still passes (needs API with `MONGO_MEMORY=true`).
 
----------------------------------------------------------------------
+---
 
 ## 1. Design system mapping (used by M1)
 
-| Board value | Token | Notes |
-|---|---|---|
-| Ink #102A2C | `ink` DEFAULT (text, dark sections) | board body text uses #12262A in places; use ink |
-| Ivory #FFFAF3 | `ivory` (page tint, cards) | white #FFFFFF stays `surface` |
-| Terracotta #D2612C | `terracotta` DEFAULT / `cta` | primary buttons, price emphasis (large only) |
-| Accent #B4531F | `terracotta-deep` | hover, small text, links on light bg (AA) |
-| Peach #FBEDE3 | `peach` | chips, soft panels |
-| WhatsApp #25D366, text #0B3D22 | `whatsapp` DEFAULT / `whatsapp-ink` | |
-| Plus Jakarta Sans 400-800 | `font-sans` (and `font-display` alias) | via `next/font/google`, variable `--font-sans` |
-| IBM Plex Sans Arabic 400-700 | `--font-arabic` | board uses it for Arabic |
-| Pill buttons, radius 999, h 54-56 desktop, 54 mobile | `Button` variants | |
+| Board value                                          | Token                                  | Notes                                           |
+| ---------------------------------------------------- | -------------------------------------- | ----------------------------------------------- |
+| Ink #102A2C                                          | `ink` DEFAULT (text, dark sections)    | board body text uses #12262A in places; use ink |
+| Ivory #FFFAF3                                        | `ivory` (page tint, cards)             | white #FFFFFF stays `surface`                   |
+| Terracotta #D2612C                                   | `terracotta` DEFAULT / `cta`           | primary buttons, price emphasis (large only)    |
+| Accent #B4531F                                       | `terracotta-deep`                      | hover, small text, links on light bg (AA)       |
+| Peach #FBEDE3                                        | `peach`                                | chips, soft panels                              |
+| WhatsApp #25D366, text #0B3D22                       | `whatsapp` DEFAULT / `whatsapp-ink`    |                                                 |
+| Plus Jakarta Sans 400-800                            | `font-sans` (and `font-display` alias) | via `next/font/google`, variable `--font-sans`  |
+| IBM Plex Sans Arabic 400-700                         | `--font-arabic`                        | board uses it for Arabic                        |
+| Pill buttons, radius 999, h 54-56 desktop, 54 mobile | `Button` variants                      |                                                 |
 
 Compatibility decision (technical): the old tokens (`gold`, `sand-*`, `royal-gold`, `jet`, `charcoal`, `desert-gold`, `dusk`, `night`, `ember`, `champagne`, `dune`, `sunset`, `brand-*`, `font-display` Anton, `font-poster` Bebas) are used by admin and not-yet-migrated pages. In M1 they are KEPT as names but re-pointed to the new palette in `globals.css` (e.g. `--gold` -> terracotta-deep, `--sand-100` -> ivory, `--jet` -> ink, `--charcoal` -> ink), so pages not yet migrated still look coherent. Final cleanup (M13) deletes unused legacy names after a repo-wide grep.
 Admin (`/admin`) is Phase 2 and must not regress: it keeps working through the aliases; its own restyle comes in Phase 2.
 
 The current site ships Anton/Bebas/Poppins fonts, a Preloader, a sand-wipe page transition (`template.tsx`), a film-grain overlay and a service-chooser intro. Technical decision: remove Preloader, sand-wipe, film-grain and the intro chooser in M1/M2 (boards have none of them; they hurt mobile performance and CLS). If the owner wants any kept, see question Q14.
 
----------------------------------------------------------------------
+---
 
 ## 2. What exists vs what is new (summary)
 
@@ -68,34 +71,36 @@ Exists and is reused as-is: next-intl routing (`i18n/routing.ts`, middleware), `
 New (does not exist): design tokens/fonts, responsive header with drawer, new footer, new top bar, board-style buttons, package filter chips + comparison table, product "included/good to know" tabs, mobile sticky book bar restyle, cart upsells ("Make it even better"), checkout step indicator and section cards, confirmation page redesign (QR, next steps, tax invoice link, add to calendar, share), account "upcoming/past" layout with change date, find-booking info panel, why-us/legal/privacy/terms long-form layouts with TOC and "In short" box, trade landing + trade login, saved travellers UI polish. API gaps (change-date/amend booking, tax invoice PDF, review submission, trade portal login role routing) are listed per module and flagged as optional or as owner questions.
 
 Existing tests that WILL break or become stale:
+
 - `docs/TEST_CASES.md` text (TC-01 "Choose your service panel", "Golden Hour", car fleet, "Cookie notice", headers). Manual doc; M13 updates it. API e2e (`apps/api/src/e2e/*.spec.ts`) are API-only and must NOT break (we do not change API in Phase 1 unless a task says so; API tasks must keep `pnpm --filter api test` green).
 - `apps/web/src/lib/lib.test.ts`, `text-overrides.test.ts`: unaffected unless `text-overrides` keys are renamed. Do not rename existing message keys that admin text-overrides reference (`admin-text.tsx` flattens messages): ADD new keys, deprecate old ones only in M13.
 
----------------------------------------------------------------------
+---
 
 ## 3. Module overview and order
 
-| # | Module | Tasks |
-|---|---|---|
-| M0 | Test infrastructure (Playwright, helpers, i18n parity) | 4 |
-| M1 | Foundation (tokens, fonts, buttons, top bar, header, footer, WhatsApp) | 11 |
-| M2 | Home (desktop, mobile, Arabic, mobile states) | 10 |
-| M3 | Category / safaris listing | 6 |
-| M4 | Product page | 8 |
-| M5 | Cart | 5 |
-| M6 | Checkout | 6 |
-| M7 | Confirmation / order page | 5 |
-| M8 | Contact + Find booking | 4 |
-| M9 | Why us + Legal, Privacy, Terms (static content) | 5 |
-| M10 | Auth: login, register, forgot, reset | 4 |
-| M11 | Account + Wishlist | 5 |
-| M12 | Trade + Trade login | 4 |
-| M13 | Hardening: RTL sweep, a11y, perf, cleanup, docs | 5 |
-| Phase 2 | Admin (module level only) | section 8 |
+| #       | Module                                                                 | Tasks     |
+| ------- | ---------------------------------------------------------------------- | --------- |
+| M0      | Test infrastructure (Playwright, helpers, i18n parity)                 | 4         |
+| M1      | Foundation (tokens, fonts, buttons, top bar, header, footer, WhatsApp) | 11        |
+| M2      | Home (desktop, mobile, Arabic, mobile states)                          | 10        |
+| M3      | Category / safaris listing                                             | 6         |
+| M4      | Product page                                                           | 8         |
+| M5      | Cart                                                                   | 5         |
+| M6      | Checkout                                                               | 6         |
+| M7      | Confirmation / order page                                              | 5         |
+| M8      | Contact + Find booking                                                 | 4         |
+| M9      | Why us + Legal, Privacy, Terms (static content)                        | 5         |
+| M10     | Auth: login, register, forgot, reset                                   | 4         |
+| M11     | Account + Wishlist                                                     | 5         |
+| M12     | Trade + Trade login                                                    | 4         |
+| M13     | Hardening: RTL sweep, a11y, perf, cleanup, docs                        | 5         |
+| Phase 2 | Admin (module level only)                                              | section 8 |
 
 Order matters: M0, M1 first; then M2 (home sets the section patterns), then M3, M4, M5, M6, M7 (booking funnel), then M8 to M12 in any order, M13 last.
 
 Board to module map (all desktop/mobile pairs):
+
 - M1: shell parts of every board (`Main`, `MobileStates` menu-open state)
 - M2: `Main`, `HomeMobile`, `HomeAr`, `MobileStates`
 - M3: `Category`, `CategoryMobile`
@@ -112,13 +117,14 @@ Board to module map (all desktop/mobile pairs):
 
 Arabic: only `HomeAr` exists as an Arabic board. All other pages get RTL by mirroring the English board using logical utilities and Arabic copy; Tester checks G6 structurally, not against a board. Arabic copy is drafted by the Developer from the English; the owner must approve Arabic wording (Q12).
 
----------------------------------------------------------------------
+---
 
 ## 4. Phase 1 modules in detail
 
 Conventions: paths are relative to `apps/web/` unless prefixed. "msg" = `messages/en.json` + `messages/ar.json` (2 files). A task listing "msg" has at most 1 other file. T-numbers are in execution order.
 
 ### M0 Test infrastructure
+
 Goal: the Tester can run overflow/tap-target/RTL/visual checks and the funnel smoke from the first module.
 Boards: none. Routes: none.
 
@@ -131,10 +137,12 @@ Acceptance (Tester): `pnpm --filter web e2e:install && pnpm --filter web e2e` ru
 Risk: Playwright browser download may be blocked by the agent proxy; fallback is `E2E_BASE_URL` + a pre-installed chromium path via `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Tech Lead to be informed immediately if install fails.
 
 ### M1 Foundation
+
 Boards: `Main` (header, top bar, footer, buttons), `MobileStates` (menu-open state), `HomeMobile` (mobile header), `HomeAr` (RTL header and footer).
 Routes: all (shared layout in `src/app/[locale]/layout.tsx`).
 
 Header spec (technical decisions):
+
 - Top bar (board: "Free hotel pickup and free cancellation up to 24 hours on most safaris"): full-width ink strip, text-xs/sm, centered, wraps to 2 lines max on 320; mobile variant shorter text ("Free hotel pickup, free cancellation on most safaris" as in `MobileStates`). Uses the existing CMS `settings.announcement` when enabled, else the default copy. Not sticky.
 - Header: sticky top, ivory/white, logo wordmark `Safe Adventures` + subline "Dubai desert safari" (existing `BrandLogo` restyled).
 - Breakpoints: nav inline from `xl` (>=1280px) only. Board nav = Desert safaris, Experiences, Why us, Journal, Contact + language + WhatsApp + Sign in + Book now; this overflows below ~1156px in the board template. Real CSS: below 1280 only logo, a compact action cluster (wishlist/cart icon buttons, WhatsApp icon button 44px, hamburger 44px) remain; everything else moves into a full-height drawer (Radix Dialog already in deps) containing nav links, language switch, currency, search field, WhatsApp full-width button, Sign in, Book now. Between 1280 and 1440 the text labels use `text-sm` and `gap-5` so 1280 does not overflow (Tester checks 1280 and 1156 in addition to the five widths in this module).
@@ -146,6 +154,7 @@ Header spec (technical decisions):
 Footer spec: board footer (Safe Adventures description "Adventure, done safely. Desert safaris with hotel pickup, licensed by Dubai Tourism (DTCM).", Safaris list, Company list: Why us, Journal, Find my booking, Trade, Contact, legal links, payment/licence line with `[DTCM NO.]`, `[TRN]`, `[OFFICE ADDRESS]` placeholders, social links from `site-settings`, newsletter form reuse `newsletter-form.tsx` if present on the board footer, language/currency). Columns collapse to 2 columns at 390 and 1 at 320.
 
 Tasks:
+
 - M1-T1: tokens. Files: `tailwind.config.ts`, `src/app/globals.css`. Add colours per section 1 (`ivory`, `terracotta{DEFAULT,deep}`, `peach`, `whatsapp{DEFAULT,ink}`, ink = #102A2C), fontFamily `sans`/`display` -> `--font-sans`, Arabic stack; re-point legacy vars (compat decision); add `--header-h` var and `scroll-margin-top` for anchors; shadows `card` softened; set `html{scroll-behavior:smooth}` guarded by reduced-motion; remove `.film-grain`, `sand-wipe` keyframes only if no other component uses them (grep first).
 - M1-T2: fonts + layout shell. Files: `src/app/[locale]/layout.tsx`, `src/app/[locale]/template.tsx`. Swap to `Plus_Jakarta_Sans` (weights 400-800) and `IBM_Plex_Sans_Arabic` (400-700); body font class; remove Preloader, film-grain, sand-wipe template (template becomes pass-through fragment); keep `NextIntlClientProvider`, settings provider, cookie banner, WhatsApp. `dir` handling unchanged. `lang=ar` uses Arabic font first.
 - M1-T3: Button. Files: `src/components/ui/button.tsx`, `src/components/ui/button.test.ts`? (no: node test cannot render; instead keep a class-name unit test of `buttonVariants`), so files: `button.tsx`, `src/components/ui/button.test.ts`. Variants: `primary` (terracotta fill, white text, pill), `outline` (ink border), `ghost`, `whatsapp` (#25D366 / text #0B3D22), `dark` (ink fill), `soft` (peach). Sizes: `sm` h-11 (>=44 tap), `md` h-12, `lg` h-14 (54-56 as boards); optional trailing arrow-circle (board `.btn` pattern) as `icon` prop using `ArrowRight` flipped in RTL (`rtl:-scale-x-100`). Keep existing variant names `cta`, `light` as aliases so old call sites compile (map to new look); remove aliases in M13.
@@ -156,9 +165,10 @@ Tasks:
 - M1-T8: footer. Files: `src/components/site-footer.tsx` (restyle to board; keep `ADVENTURES`/`PACKAGES` links, legal links to `/legal/*` slugs: M9 adds new slugs), `src/components/footer-columns.tsx` (new, presentational).
 - M1-T9: placeholders helper + WhatsApp. Files: `src/lib/placeholders.ts` (+ test: returns bracket token when the value is empty; values come from `site-settings` when the owner supplies them), `src/components/landing/effects.tsx` (restyle `FloatingWhatsApp`: 56px circle #25D366, bottom-end with safe-area inset, hidden on product page mobile where the sticky book bar exists, avoid overlap with cookie banner), `src/lib/placeholders.test.ts`. (3 files.)
 - M1-T10: copy. Files: `messages/en.json`, `messages/ar.json` (nav: desertSafaris, experiences, whyUs, journal, contact, signIn, bookNow, menu, close, openMenu; topbar; footer; drawer). Arabic from `HomeAr` board where present.
-- M1-T11: cookie banner + skip link. Files: `src/components/cookie-banner.tsx` (restyle, 44px buttons, does not cover the WhatsApp button and sticky bars: stacks above, dismiss writes the existing cookie), `src/app/globals.css` (skip-link focus style). 
+- M1-T11: cookie banner + skip link. Files: `src/components/cookie-banner.tsx` (restyle, 44px buttons, does not cover the WhatsApp button and sticky bars: stacks above, dismiss writes the existing cookie), `src/app/globals.css` (skip-link focus style).
 
 Acceptance (Tester):
+
 - At 320/360/390/1024/1156/1280/1440, `/en` and `/ar` header: no horizontal overflow; below 1280 nav links hidden and hamburger visible; at >=1280 all board nav items visible on one row with no wrapping and no clipping, including with 99 cart items and long Arabic labels.
 - Hamburger >= 44x44; opens drawer; drawer lists Desert safaris, Experiences, Why us, Journal, Contact, language switch, currency, search, WhatsApp button, Sign in, Book now; scroll locked; Escape closes and returns focus; links navigate and close the drawer; works in RTL (drawer slides from the start edge).
 - Fonts: computed `font-family` for body starts with Plus Jakarta Sans (en) and IBM Plex Sans Arabic (ar); no Anton/Bebas/Poppins loaded (check network).
@@ -168,10 +178,11 @@ Acceptance (Tester):
 - Cookie banner dismisses and stays dismissed after reload (existing behaviour); does not overlap floating WhatsApp.
 - Not-yet-migrated pages (e.g. `/en/cart`, `/admin`) render without broken colours or missing text (compat aliases).
 - G3, G4, G8, G10.
-Tests to add: `button.test.ts`, `placeholders.test.ts`, Playwright `e2e/shell.spec.ts` (drawer open/close, overflow at 1156/1280, fonts, colours, RTL drawer side).
-Risk: header search/currency placement is a UX change from today; the removal of Preloader changes first-load feel (Q14).
+  Tests to add: `button.test.ts`, `placeholders.test.ts`, Playwright `e2e/shell.spec.ts` (drawer open/close, overflow at 1156/1280, fonts, colours, RTL drawer side).
+  Risk: header search/currency placement is a UX change from today; the removal of Preloader changes first-load feel (Q14).
 
 ### M2 Home
+
 Boards: `Main.dc.html` (1440), `HomeMobile.dc.html` (390), `HomeAr.dc.html` (RTL, 1440), `MobileStates.dc.html` (menu open and other mobile states, check each state it shows).
 Route: `src/app/[locale]/page.tsx`.
 Sections from the boards (in order): hero "Pick your desert day." with six tile cards (Evening safari, Morning dunes, Overnight camp, Quad bikes, Dune bashing, Private tour; each with duration, pickup/safety line, from-price, WhatsApp, Book now, pager "01 / 06" on desktop, horizontal swipe on mobile) and DTCM badge; trust strip (free cancellation 24 to 72 h, secure payment, VAT included, 4.9 rating, licensed, free pickup); "Safari packages" with "Who is coming?" chips (All, Family, Couples, Thrill-seekers, Luxury, Overnight), sort, six package cards; "Twenty-eight things to do" experience chips/cards; "Your evening, hour by hour" itinerary; reviews carousel (Google/Tripadvisor tags); "Adventure with confidence" (safety/trust); "Good to know" accordion (FAQ, Radix Accordion exists); final CTA "The dunes are calling. Will you answer?".
@@ -181,8 +192,9 @@ Existing to reuse: `landing/hero.tsx`, `packages.tsx`, `adventures.tsx`, `timeli
 Data decision: the board prices/products (Evening AED 129, Morning 549, Overnight 399, VIP 329, Balloon combo 1295, Extreme 599) differ from the repo seed catalog (`classic-evening-safari` etc.). The Developer renders what the catalog/API returns; board numbers are NOT copied into code. Where a section needs data the API lacks (ratings count, review quotes, "28 experiences" count, "guests since 2014", "4.9 from 1,284 Google reviews"), see Q2 and Q3. Until answered, use the existing CMS/site-settings or sample data and mark with a `data-placeholder` attribute so the Tester can list them.
 
 Tasks:
+
 - M2-T1: home page composition. Files: `src/app/[locale]/page.tsx`, `src/components/landing/types.ts` (if prop types change). Order sections per board; remove intro/preloader/gallery/video usage; keep `generateMetadata` and JSON-LD if present.
-- M2-T2: hero. Files: `src/components/landing/hero.tsx`, `src/components/landing/hero-tiles.tsx` (new: six tiles, scroll-snap carousel on mobile with 44px dots/arrows not required; pager on desktop). Hero image via `photoSrc`, `priority`, `sizes`. H1 clamps `text-4xl sm:text-5xl xl:text-7xl`. No fixed heights causing overflow at 320.
+- M2-T2: hero (board: centred H1, tab row, full-width dark card; NOT two-column; mobile keeps the tab row, horizontally scrollable, tabs >= 44px). Files: `src/components/landing/hero.tsx`, `src/components/landing/hero-tiles.tsx` (new: six tiles, scroll-snap carousel on mobile with 44px dots/arrows not required; pager on desktop). Hero image via `photoSrc`, `priority`, `sizes`. H1 clamps `text-4xl sm:text-5xl xl:text-7xl`. No fixed heights causing overflow at 320.
 - M2-T3: trust strip. Files: `src/components/landing/trust.tsx` (+ optional `trust-item.tsx` not needed). Grid 2 cols mobile, 4-6 cols desktop.
 - M2-T4: packages section + filter chips. Files: `src/components/landing/packages.tsx`, `src/components/landing/package-filters.tsx` (new client: chips All/Family/Couples/Thrill-seekers/Luxury/Overnight filter the cards client side; sort select; chips horizontally scrollable with 44px height, snap, no page overflow), `src/lib/package-filters.ts` (pure function `filterPackages(list, audience)` + `src/lib/package-filters.test.ts` -> that is 4 files; split: T4 = packages.tsx + package-filters.tsx; T4b = pure fn + test; T4 depends on T4b, so order T4b first). Cards use the shared `PackageCard` (created in M3-T1; M2 builds an interim `landing/package-card.tsx`, which M3 promotes to `components/package-card.tsx`: decision: create `src/components/package-card.tsx` now in M2-T4b and reuse in M3, M11).
 - M2-T5: experiences ("Twenty-eight things to do"). Files: `src/components/landing/adventures.tsx`, `src/components/landing/adventure-chip.tsx` (new). Tap on a chip shows which packages include it (board: "Tap one to see which"); chips >= 44px, wrap, no overflow.
@@ -190,11 +202,12 @@ Tasks:
 - M2-T7: reviews. Files: `src/components/landing/reviews.tsx` (new; scroll-snap row, quote, initials avatar, source badge), `src/components/landing/showcase.tsx` (remove or reuse for the safety section "Adventure with confidence"). Review data: from site settings/CMS if available else sample constant in `src/content/desert.ts` flagged placeholder (Q3).
 - M2-T8: FAQ and final CTA. Files: `src/components/landing/faq.tsx` (new, Radix Accordion, ">=44px triggers, first item open on desktop, all closed mobile"), `src/components/landing/cta.tsx`.
 - M2-T9: copy. Files: `messages/en.json`, `messages/ar.json` (namespace `landing.*`/`home.*`; Arabic text taken verbatim from `HomeAr.dc.html`). Split into T9a (hero, trust, packages) and T9b (experiences, itinerary, reviews, FAQ, CTA) if the diff is large; each is 2 files.
-- M2-T10: SEO + sample data cleanup. Files: `src/app/[locale]/page.tsx` (metadata), `src/content/desert.ts` (sample fallbacks used when API is down). 
+- M2-T10: SEO + sample data cleanup. Files: `src/app/[locale]/page.tsx` (metadata), `src/content/desert.ts` (sample fallbacks used when API is down).
 
 Acceptance (Tester):
+
 - At 390: hero H1 "Pick your desert day." fully visible above the fold with first tile peeking; tiles swipe horizontally inside their own container (page does not scroll sideways); each tile's WhatsApp and Book now buttons >= 44px; Book now goes to the product page, WhatsApp opens `wa.me` link from site settings.
-- At 1440: layout matches `Main` (two-column hero, pager 01/06, 3-column packages grid, etc.) section by section; at 1024 (tablet) 2 columns, no overflow.
+- At 1440: layout matches `Main` (centred H1 "Pick your desert day." with subline, a row of 6 icon category tabs (Evening safari, Morning dunes, Overnight camp, Quad bikes, Dune bashing, Private tour), then ONE full-width dark hero card for the selected tab with pager "01 / 06", duration, pickup, from-price, WhatsApp and Book now; 3-column packages grid, etc.) section by section; at 1024 (tablet) 2 columns, no overflow.
 - Package chips filter the list; "All" resets; count text updates ("6 packages"); filter unit test passes.
 - FAQ accordion keyboard operable.
 - `/ar` home matches `HomeAr` structure: `dir=rtl`, headline "اختر يومك في الصحراء.", carousel direction reversed, arrows mirrored, prices "AED" legible.
@@ -202,10 +215,11 @@ Acceptance (Tester):
 - Home no longer renders Preloader/intro/gallery/video; Lighthouse-ish: LCP image has `priority`.
 - Mobile states board: menu open (M1), plus any other state present in `MobileStates` (Tester lists each state and marks pass/fail; Developer implements those that are UI states, e.g. sticky mobile CTA).
 - G1 to G10.
-Tests: `package-filters.test.ts` (node), Playwright `e2e/home.spec.ts` (overflow x5 widths x2 locales, chips filter, tile swipe, tap targets, RTL smoke).
-Risks: Arabic carousel scroll direction (`scrollLeft` is negative in RTL in some browsers: use `scrollBy({left: dir * w})` with `getComputedStyle(el).direction`, or avoid JS and use CSS scroll-snap with buttons only); heavy home images on mobile (use `sizes`, `loading=lazy` below the fold).
+  Tests: `package-filters.test.ts` (node), Playwright `e2e/home.spec.ts` (overflow x5 widths x2 locales, chips filter, tile swipe, tap targets, RTL smoke).
+  Risks: Arabic carousel scroll direction (`scrollLeft` is negative in RTL in some browsers: use `scrollBy({left: dir * w})` with `getComputedStyle(el).direction`, or avoid JS and use CSS scroll-snap with buttons only); heavy home images on mobile (use `sizes`, `loading=lazy` below the fold).
 
 ### M3 Category / safaris listing
+
 Boards: `Category.dc.html`, `CategoryMobile.dc.html`.
 Routes: `src/app/[locale]/[category]/page.tsx` (existing, 234 lines, with API filters: city, price, style; the board is designed for `/desert-safaris`).
 Board content: breadcrumb, H1 "Desert safaris in Dubai", rating/guests/lowest-price stats, category chips with counts (All safaris, Evening, Morning, Overnight, Private, Balloon, Adventure), sidebar filters desktop (price range slider AED 100 to 900, duration, style Shared/Private/VIP, good-to-have toggles, rating), bottom-sheet filters on mobile, sort, results count with date/guests summary, package cards, "Compare the six safaris" table, "Not sure which one?" WhatsApp panel, "Which safari is right for us?" guide.
@@ -213,6 +227,7 @@ Board content: breadcrumb, H1 "Desert safaris in Dubai", rating/guests/lowest-pr
 Existing: server-side filtering (`catalog.filters.ts` with city/price/style, tested in API), `ProductCard`/`SafariCard`. Reuse API params; additional filters (duration bucket, free cancellation, instant confirmation, hotel pickup, rating) are applied client-side on the returned list unless the API already supports them (Developer checks `catalog.filters.ts` first; do NOT change API in Phase 1 without Tech Lead approval).
 
 Tasks:
+
 - M3-T1: promote `package-card.tsx` (from M2) to final board card (image, badges "Most popular", hours/pickup line, rating, includes list with "+N more included", from-price with VAT included, "Check availability" button). Files: `src/components/package-card.tsx`, `src/components/package-card-skeleton.tsx` (loading state).
 - M3-T2: listing filter logic. Files: `src/lib/listing-filters.ts` (pure: duration bucket, style, toggles, rating, price range, sort), `src/lib/listing-filters.test.ts`.
 - M3-T3: filter UI. Files: `src/components/listing-filters.tsx` (sidebar on lg, `Dialog` bottom sheet on <lg with sticky "Show N safaris" button 48px; chips row for categories), `src/components/range-slider.tsx` (accessible dual slider, touch-friendly 44px thumbs).
@@ -225,6 +240,7 @@ Tests: `listing-filters.test.ts`; Playwright `e2e/category.spec.ts` (filter, she
 Risk: board shows 6 safaris, repo seed has more products per category; chip counts must be computed from data, never hard-coded.
 
 ### M4 Product page
+
 Boards: `Product.dc.html`, `ProductMobile.dc.html`.
 Route: `src/app/[locale]/[category]/[slug]/page.tsx`, `src/components/product-view.tsx` (232 lines), `src/components/booking-widget.tsx` (274 lines).
 Board content: breadcrumb, badges (Free cancellation, Instant confirmation), H1, rating/reviews, Save and Show all photos, gallery (grid desktop, swipe mobile with counter), facts row (Pickup, Duration, Guides speak, Cancellation), sticky tab nav (Overview, Itinerary, What is included, Good to know), overview and highlights, itinerary list, included/not included, "Good to know" (important information, what to bring, meeting point map), more safaris, sticky booking card (desktop) and sticky mobile bar + booking sheet.
@@ -232,6 +248,7 @@ Board content: breadcrumb, badges (Free cancellation, Instant confirmation), H1,
 Existing: all data and sections (JSON-LD, itinerary, inclusions, FAQ, map, cancellation, related) are rendered; `BookingWidget` does quote/availability/add to cart with variants, date, slot, pax, add-ons; mobile sticky bar exists (`md:hidden`). Changes are visual plus a mobile booking sheet.
 
 Tasks:
+
 - M4-T1: gallery. Files: `src/components/product-gallery.tsx` (new: desktop 1+4 grid, mobile snap carousel with "1/8" counter, "Show all photos" lightbox using Radix Dialog), `src/components/experience-photo.tsx` (adjust only if needed).
 - M4-T2: header block + facts + tabs. Files: `src/components/product-header.tsx` (new: badges, H1, rating, Save via existing `save-wish.tsx`, facts row), `src/components/product-tabs.tsx` (sticky anchor nav with scrollspy; horizontally scrollable on mobile, 44px).
 - M4-T3: content sections. Files: `src/components/product-view.tsx` (compose; restyle overview, itinerary, included, good to know, FAQ using Accordion, map, cancellation copy "Free until 24 hours before" driven by the product's policy, not hard-coded 24h), `src/components/product-section.tsx` (new section wrapper with anchor ids and scroll margin below sticky header+tabs).
@@ -246,6 +263,7 @@ Tests: Playwright `e2e/product.spec.ts` (@api for quote totals), unit test for a
 Risk: overlaying sticky header + sticky tabs + sticky mobile bar on 320 height screens; iOS 100vh issues (use `dvh`).
 
 ### M5 Cart
+
 Boards: `Cart.dc.html`, `CartMobile.dc.html`.
 Route: `src/app/[locale]/cart/page.tsx`, `src/components/cart-checkout.tsx` (`CartView`).
 Board: stepper (1 Cart, 2 Your details, 3 Payment, 4 Booked), H1 "Your cart", "2 trips, 5 seats", seat-hold timer banner, cart line cards (image, name, variant, date, pickup, pax lines with unit prices, add-on lines, free cancellation until..., Edit, Remove), "Make it even better" upsells (Private photographer, Front-row seats, Upgrade to a private 4x4), order summary with promo code, VAT, total, Checkout button, "Keep browsing safaris".
@@ -254,6 +272,7 @@ Existing: `CartView` fetches cart, promo apply/remove, remove item; holds start 
 Upsells: need API support to add add-ons to an existing cart line (`PATCH /v1/cart/items/:id` exists; check DTO supports add-ons) else owner/Tech Lead decision.
 
 Tasks:
+
 - M5-T1: stepper component. Files: `src/components/checkout-steps.tsx` (new, shared by cart/checkout/confirmation, `current` prop, accessible `aria-current=step`, compact on 320), `src/components/hold-timer.tsx` (new, takes `expiresAt`, a11y `role=timer`, no ticking announcements).
 - M5-T2: cart line card + summary. Files: `src/components/cart-line.tsx` (new), `src/components/order-summary.tsx` (new, reused by checkout and confirmation).
 - M5-T3: `CartView` composition. Files: `src/components/cart-checkout.tsx` (CartView only; CheckoutForm untouched until M6), `src/app/[locale]/cart/page.tsx`. Mobile: summary collapses into a sticky bottom bar (total + Checkout button 48px) with expandable breakdown; desktop: sticky right column.
@@ -265,11 +284,13 @@ Tests: Playwright `e2e/cart.spec.ts` (@api promo and totals), unit: `src/lib/car
 Risk: money display must use existing `Price`/currency; upsell prices from API only.
 
 ### M6 Checkout
+
 Boards: `Checkout.dc.html`, `CheckoutMobile.dc.html`.
 Route: `src/app/[locale]/checkout/page.tsx`, `CheckoutForm` in `cart-checkout.tsx` (lines ~152-306), Stripe via existing flow, dev adapter, pay on arrival.
 Board: stepper at 2, H1 "Your details", timer, four numbered cards: Contact details (name, email, phone with country code), Who is travelling (traveller rows, Edit, Add a traveller; uses saved travellers for logged in users), Pickup (address/hotel, per-trip time, special requests), Payment (Pay now by card via Stripe page; "Pay on the day, only for trips in the next 30 days"), terms checkbox, Pay button; right column "Your trips" summary.
 
 Tasks:
+
 - M6-T1: form field kit. Files: `src/components/ui/field.tsx` (new: label, hint, error, 48px input, select, textarea, checkbox, radio card; used by all forms in M6 to M12), `src/components/ui/phone-field.tsx` (country select + number; keep current validation; country list small and static).
 - M6-T2: sections 1 to 3. Files: `src/components/checkout-sections.tsx` (new: `ContactSection`, `TravellersSection`, `PickupSection` presentational with RHF `register`), `src/components/cart-checkout.tsx` (wire).
 - M6-T3: payment section. Files: `src/components/checkout-payment.tsx` (new: card vs pay-on-the-day radio cards, shown only if `/v1/checkout/options` allows; dev adapter notice "local booking uses the dev payment adapter" when applicable; terms checkbox links to `/legal/terms` and `/legal/cancellation`), `src/components/cart-checkout.tsx`.
@@ -282,6 +303,7 @@ Tests: `checkout-schema.test.ts`; Playwright `e2e/checkout.spec.ts` (@api: guest
 Risks: Stripe in checkout (hosted redirect or Elements?): keep whatever `CheckoutForm` does today, only restyle; never touch the amount (server recomputes). Phone input with country code must submit E.164 as today. Card UI shown on the board ("VISA MC Pay") is decorative; do not collect card data on our page unless Stripe Elements is already used.
 
 ### M7 Confirmation / order
+
 Boards: `Confirmation.dc.html`, `ConfirmationMobile.dc.html`.
 Route: `src/app/[locale]/orders/[reference]/page.tsx` + `OrderView` in `account-panels.tsx` (lines 261-334).
 Board: stepper at 4 "Booked", H1 "You are booked, {name}.", payment received + email, big BOOKING REFERENCE, QR (works offline), Download voucher, Add to calendar, Share with your group, "Your trips" cards (pickup, pax, date, status), "What happens next" (3 items), Payment summary (promo, paid, card last4, VAT included), Download tax invoice, "Need to change something?" (WhatsApp, Manage booking), "While you are in Dubai" cross-sell cards.
@@ -289,6 +311,7 @@ Board: stepper at 4 "Booked", H1 "You are booked, {name}.", payment received + e
 Existing: order lookup, voucher PDF (`/v1/vouchers/:code/pdf`), calendar link (manual TC mentions), QR in voucher. Missing: tax invoice download (Q7 and API task), share, last4 display (needs payment data; show only if returned).
 
 Tasks:
+
 - M7-T1: extract `OrderView` into its own file. Files: `src/components/order-view.tsx` (new, moved code from `account-panels.tsx`), `src/components/account-panels.tsx` (remove it, re-export to avoid breaking imports).
 - M7-T2: hero + reference + QR. Files: `src/components/order-confirmation-hero.tsx` (new: name, email, reference with Copy button 44px, QR image from existing voucher code endpoint or data URL; if no QR endpoint for web, generate using existing server QR in voucher: Developer checks; do not add a client QR dependency without Tech Lead OK), `src/components/order-view.tsx`.
 - M7-T3: trips + next steps + payment panel. Files: `src/components/order-trips.tsx`, `src/components/order-next-steps.tsx` (new, static).
@@ -300,12 +323,14 @@ Tests: `ics.test.ts`, Playwright `e2e/confirmation.spec.ts` (@api).
 Risk: board shows "Paid ... Visa 4242" and a 5-step confirmation of two trips (multi-item orders): the order model supports multiple items; test with a 2-item cart.
 
 ### M8 Contact + Find booking
+
 Boards: `Contact.dc.html`, `ContactMobile.dc.html`, `FindBooking.dc.html`, `FindBookingMobile.dc.html`.
 Routes: `src/app/[locale]/contact/page.tsx` (existing, uses `MessageForm`), `src/app/[locale]/find-booking/page.tsx` (`FindBookingForm`).
 Contact board: H1 "Talk to a real person, any time of day.", reply-time chips (WhatsApp 5 min, Phone right away, Email 2 hours), four contact cards (WhatsApp +971 50 418 2276, Call +971 4 321 7745 8am to 10pm, Email hello@safeadventures.ae, Visit us Al Quoz Industrial Area 3), message form (topic select, name, email, message), "Before you write" FAQ. All contact details in the board are treated as placeholders until confirmed (Q8); render through `site-settings` so the owner can edit in the admin CMS, falling back to bracket tokens.
 Find booking board: two-column: "What you can do" list and form (reference "SA-...", email), "Have an account? Log in".
 
 Tasks:
+
 - M8-T1: contact cards + chips. Files: `src/components/contact-cards.tsx` (new, values from `useSiteSettings`/server settings), `src/app/[locale]/contact/page.tsx`.
 - M8-T2: message form restyle. Files: `src/components/message-form.tsx` (`MessageForm` only; use `ui/field`, topic select; keep `POST /v1/contact`; success and error states), `src/components/contact-faq.tsx` (new).
 - M8-T3: find booking. Files: `src/components/account-panels.tsx` (`FindBookingForm` restyle; reference input uppercase auto, `SA-` hint, inline errors), `src/app/[locale]/find-booking/page.tsx` (info panel and login prompt), `src/components/find-booking-help.tsx` (new, "What you can do").
@@ -315,6 +340,7 @@ Acceptance: WhatsApp/phone/email links are `wa.me`, `tel:`, `mailto:` and >= 44p
 Tests: Playwright `e2e/contact.spec.ts`, `e2e/find-booking.spec.ts` (@api for success).
 
 ### M9 Why us + Legal, Privacy, Terms
+
 Boards: `WhyUs`, `WhyUsMobile`, `Legal`, `LegalMobile`, `Privacy`, `PrivacyMobile`, `Terms`, `TermsMobile`.
 Routes: `why-us/[topic]` (topics today: safety, culture, nature, innovation, partners; board tabs: Safety, Culture, Nature, How we book, Travel agents), `legal/[slug]` (today: terms, privacy, cookies, cancellation, guidelines; boards: Terms of use, Privacy, Cookies, Cancellation and refunds, What to wear and bring).
 Decisions: add `how-we-book` slug (maps to `innovation`? No: keep `innovation` as alias route redirect) and rename `partners` to display "Travel agents" linking to `/trade`; keep old slugs working via redirect or alias. Legal body text is LEGAL TEXT: the Developer copies board wording only as placeholder starter copy, flagged "starter copy, pending legal review" in a code comment, and the pages show the `Last updated` date from a constant. Final legal text, licence number "DTCM licence no. 1029384" (board) is a placeholder: render `[DTCM NO.]` (Q9). Nothing is invented.
@@ -323,6 +349,7 @@ Existing: pages render one paragraph per topic from messages. New layout needs s
 Technical decision: store long-form pages as typed content objects in `src/content/pages/<name>.ts` (`{ id, title: {en,ar}, sections: [{id, heading:{en,ar}, paragraphs:[{en,ar}] , list?}] }`), rendered by a shared `LongFormPage` component. Reason: avoids 600 more message keys and lets the admin CMS `text-overrides` stay unaffected. (Product rule 7 allows `{ en, ar }` stored copy.)
 
 Tasks:
+
 - M9-T1: long-form layout. Files: `src/components/long-form.tsx` (new: two-column: sticky TOC + content on lg, collapsible TOC on mobile, "In short" callout, last updated, read time, "Need help? WhatsApp" card, sibling-page nav "LEGAL: Terms, Privacy, Cookies, Cancellation, What to wear"), `src/lib/long-form.ts` (types + `readMinutes()` + `src/lib/long-form.test.ts`). 3 files.
 - M9-T2: legal content + route. Files: `src/content/pages/legal.ts` (cancellation, terms, privacy, cookies, guidelines from boards `Legal`, `Terms`, `Privacy`, as placeholders), `src/app/[locale]/legal/[slug]/page.tsx`.
 - M9-T3: why-us route + components. Files: `src/app/[locale]/why-us/[topic]/page.tsx`, `src/components/why-us.tsx` (hero with stats, "Six rules on every trip" grid, "What happens, and when" timeline, "The dune drive is not for everyone" callout, "More about how we work" topic cards, final CTA), `src/content/pages/why-us.ts`.
@@ -333,11 +360,13 @@ Acceptance: each why-us tab and legal slug renders at 390/1440; TOC links scroll
 Tests: `long-form.test.ts`; Playwright `e2e/static-pages.spec.ts` (all slugs x locales x widths).
 
 ### M10 Auth
+
 Boards: `Login.dc.html`, `AuthForms.dc.html` (create account, forgot, reset), `AuthMobile.dc.html`.
 Routes: `/login`, `/register`, `/forgot`, `/reset` (`AuthForm` in `account-panels.tsx` lines 16-130).
 Board: split layout: left image panel with "Your next desert evening is a tap away.", right form (email, password with Show toggle, forgot link, Log in, Google sign-in (API has `POST /v1/auth/google`; needs client ID: Q10), "Create account" link). Mobile: single column, brand header, no image.
 
 Tasks:
+
 - M10-T1: extract auth form. Files: `src/components/auth-form.tsx` (moved from `account-panels.tsx`, same logic and API calls), `src/components/account-panels.tsx` (remove, re-export).
 - M10-T2: auth layout. Files: `src/components/auth-shell.tsx` (new: split layout, image `photoSrc`, hidden on <lg), `src/app/[locale]/login/page.tsx` (and tiny updates to register/forgot/reset pages: that is 5 files, so register/forgot/reset pages are updated in T3).
 - M10-T3: remaining pages. Files: `src/app/[locale]/register/page.tsx`, `src/app/[locale]/forgot/page.tsx`, `src/app/[locale]/reset/page.tsx`.
@@ -347,6 +376,7 @@ Acceptance: login success (seeded admin or a registered user) sets cookies and r
 Tests: Playwright `e2e/auth.spec.ts` (@api).
 
 ### M11 Account + Wishlist
+
 Boards: `Account`, `AccountMobile`, `Wishlist`, `WishlistMobile`.
 Routes: `/account`, `/wishlist` (`AccountView`, `WishlistView`).
 Board: left sidebar (avatar initials, name, member since, Bookings/Wishlist/Saved travellers counts, Profile and settings, Log out, WhatsApp help card); main: "Hi Sophie, 23 days to go." with Upcoming/Past tabs, trip cards (days-to-go badge, reference, amount paid, status, date, pickup, pax, free cancellation until..., Voucher / Change date / Cancel), Past trips (review stars, Write a review, Book again, Download all receipts), "Find a guest booking" link. Wishlist: header "Your wishlist", "3 experiences. We tell you when seats run low.", Share list, date/guests summary, package cards with remove heart. Mobile: sidebar becomes a top tab bar.
@@ -355,9 +385,10 @@ Gaps: Change date (no API: Q11, show button as WhatsApp deep link prefilled with
 Wishlist data: guests use `sa_wishlist` localStorage; logged in uses `/v1/me/wishlist` (exists, with merge).
 
 Tasks:
+
 - M11-T1: extract views. Files: `src/components/account-view.tsx`, `src/components/wishlist-view.tsx` (moved logic from `account-panels.tsx`), `src/components/account-panels.tsx` (becomes thin re-export; deleted in M13).
 - M11-T2: account shell. Files: `src/components/account-shell.tsx` (new: sidebar desktop, scrollable tab bar mobile with 44px tabs), `src/app/[locale]/account/page.tsx`, `src/app/[locale]/wishlist/page.tsx`.
-- M11-T3: trips list. Files: `src/components/account-trips.tsx` (new: Upcoming/Past tabs, trip card, days-to-go helper), `src/lib/trip-dates.ts` + `src/lib/trip-dates.test.ts` (node: days-to-go in `Asia/Dubai`, free cancellation until computed from policy hours, past/upcoming split). 
+- M11-T3: trips list. Files: `src/components/account-trips.tsx` (new: Upcoming/Past tabs, trip card, days-to-go helper), `src/lib/trip-dates.ts` + `src/lib/trip-dates.test.ts` (node: days-to-go in `Asia/Dubai`, free cancellation until computed from policy hours, past/upcoming split).
 - M11-T4: wishlist grid + travellers. Files: `src/components/wishlist-view.tsx` (restyle with `package-card`, empty state, share), `src/components/saved-travellers.tsx` (new: list/add/delete using existing `/v1/me/travellers`), `src/components/profile-panel.tsx` (new: `PATCH /v1/me`, delete account `DELETE /v1/me` with confirm dialog).
 - M11-T5: copy. msg only.
 
@@ -365,12 +396,14 @@ Acceptance: logged-out visit to `/account` redirects/prompts login; with a user 
 Tests: `trip-dates.test.ts`; Playwright `e2e/account.spec.ts` (@api).
 
 ### M12 Trade + Trade login
+
 Boards: `Trade`, `TradeMobile`, `TradeLogin`, `TradeLoginMobile`.
 Routes: `/trade` (existing page + `TradeForm`, `POST /v1/partners/apply`), `/trade/login` (new).
 Board Trade: hero "Sell Dubai's safest desert safaris" with stats (38 hotels and agents, 10 to 15% commission or net rates, 1 day to approve), CTAs Apply / Partner log in, "Who it is for" 3 cards (concierges, agents, corporate), "Selling in three steps", "What every partner gets", application form "Open a trade account". All numbers (38, 10 to 15%, 10% commission, 1 day, 30-day invoicing, 20 to 300 guests) are business claims: Q4. Until answered render them from a content object flagged placeholder, shown in the Tester's list.
 Board TradeLogin: "Partner log in", work email, password, Show, Forgot password, keep me logged in, Log in; side panel "Everything your desk needs, in one place". The partner portal itself does not exist (spec Phase 6). Technical decision: trade login reuses `POST /v1/auth/login`; users with role `partner` go to `/account` (interim) with a notice; there is no portal in Phase 1. Owner decides if the login page should ship before the portal (Q4b).
 
 Tasks:
+
 - M12-T1: trade content + page. Files: `src/content/pages/trade.ts` (typed `{en,ar}` content), `src/components/trade-landing.tsx` (new, sections), `src/app/[locale]/trade/page.tsx`.
 - M12-T2: trade application form. Files: `src/components/message-form.tsx` (`TradeForm` restyle with `ui/field`: company, contact, email, phone, licence number optional (label "Trade licence number", no value invented), type select, message; keep API payload), `src/components/trade-form-success.tsx` (new).
 - M12-T3: trade login. Files: `src/app/[locale]/trade/login/page.tsx` (new), `src/components/auth-form.tsx` (add `variant='trade'`: copy, link to apply, no social login, role check message), `src/components/auth-shell.tsx` (variant panel).
@@ -380,15 +413,17 @@ Acceptance: stats blocks stack at 390 (2x2 or 1 col) without overflow; both CTAs
 Tests: Playwright `e2e/trade.spec.ts` (@api for submit).
 
 ### M13 Hardening and cleanup
+
 - M13-T1: RTL sweep. Files: whichever the Tester's defects list names (split per 3 files); grep for physical utilities (`\b(ml|mr|pl|pr|left|right|text-left|text-right|rounded-l|rounded-r)-`) in `src/components` and `src/app` and fix; no arbitrary exceptions without comment.
 - M13-T2: a11y + performance pass. Files: as needed; run axe (`@axe-core/playwright`, add as devDependency in `package.json`) on all Phase 1 routes in `e2e/a11y.spec.ts` (serious/critical violations = 0); image `sizes` audit.
 - M13-T3: dead code removal. Files: delete unused `landing/gallery.tsx`, `video.tsx`, `intro.tsx`, `motion.tsx`, `effects.tsx` Preloader, legacy tokens/aliases in `tailwind.config.ts` and `globals.css` (repo-wide grep proves unused; admin still uses some: keep what admin needs and list them for Phase 2), `button.tsx` legacy aliases.
 - M13-T4: docs. Files: `docs/TEST_CASES.md` (update web cases TC-01 to TC-06 and screen-only checks, add e2e commands), `README.md` (e2e commands), `docs/PROJECT_SPEC.md` (decision log: new design system, rule 9 colour rule changed from "Sunset orange only for Book now/Checkout/Pay" to terracotta system: needs owner OK, Q15).
 - M13-T5: final regression. No code: Tester runs full e2e (all widths, both locales), `pnpm lint typecheck test build`, API suite, manual walk of TC-01 to TC-32 screen steps; Tech Lead signs off.
 
----------------------------------------------------------------------
+---
 
 ## 5. Task ownership checklist template (Developer fills per task)
+
 ```
 Task: Mx-Ty
 Files touched (<=3):
@@ -398,6 +433,7 @@ Open issues / questions:
 ```
 
 ## 6. Tester report template
+
 ```
 Module: Mx    Result: PASS | FAIL
 G1..G10: pass/fail each, with width/locale for fails
@@ -406,6 +442,7 @@ Defects: numbered, each with route, width, locale, steps, expected, actual, scre
 ```
 
 ## 7. Risks and mitigations
+
 1. Arabic RTL: carousels, scroll-snap, drawer side, arrows, mixed LTR content (phone, reference, prices, AED). Use logical utilities, `dir=ltr` spans, test in Playwright with `locale=ar` at all widths. Only Home has an Arabic board; others are by mirroring (Q12).
 2. Stripe in checkout: do not alter the payment adapter or amounts; verify with dev adapter in CI and with Stripe test keys manually (owner supplies keys). Redirect/return URLs must keep locale.
 3. Existing tests/docs: API e2e unaffected (no API changes in Phase 1 except possibly M7/M11 optional endpoints, each needs Tech Lead approval); `TEST_CASES.md` wording becomes stale (M13-T4); text-overrides keys must not be renamed.
@@ -419,29 +456,29 @@ Defects: numbered, each with route, width, locale, steps, expected, actual, scre
 11. Hydration issues from time-dependent UI (hold timer, days-to-go): compute on client after mount.
 12. Pre-existing `Preloader`/intro removal changes the site's first impression: Q14.
 
----------------------------------------------------------------------
+---
 
 ## 8. Phase 2: Admin (module level only, to be detailed after Phase 1 PASS)
 
 Boards: `AdminDashboard`, `AdminBookings`, `AdminBooking`, `AdminBookingMobile`, `AdminTours`, `AdminCalendar`, `AdminCalendarMobile`, `AdminCustomers`, `AdminPartners`, `AdminPayments`, `AdminReviews`, `AdminReviewsMobile`, `AdminPromos`, `AdminPromosMobile`, `AdminTeam`, `AdminSettings`, `AdminTodayMobile`, `AdminRefundsMobile` (18 screens). Admin `.card` uses `box-sizing: border-box`.
 Existing: `/admin` route group with `admin-console.tsx` (1077 lines), `admin-kit.tsx`, `admin-journal.tsx`, `admin-text.tsx`, `admin-home-content.tsx`; API: summary, orders (+cancel, notes), products, audit, catalog products CRUD/duplicate, categories, site settings, posts, assets.
 
-| Module | Screens | Needs |
-|---|---|---|
-| A0 Admin shell and kit | layout, sidebar/top bar, tables, cards, badges, filters, mobile nav | split `admin-console.tsx` into routes (`/admin/*`), shared kit, role guard |
-| A1 Dashboard + Today (mobile) | AdminDashboard, AdminTodayMobile | existing `summary`; new endpoints for revenue series, today's pickups |
-| A2 Bookings + Booking detail (+mobile) | AdminBookings, AdminBooking, AdminBookingMobile | list filters/search/pagination, notes (exists), amend/resend voucher (new) |
-| A3 Tours | AdminTours | catalog CRUD exists (`PATCH/duplicate/DELETE`), add create, media upload (`POST /assets` exists, R2 later) |
-| A4 Calendar (+mobile) | AdminCalendar, AdminCalendarMobile | inventory read/write endpoints (new; Phase 4 in spec) |
-| A5 Customers + Partners | AdminCustomers, AdminPartners | customers list (new), partners (applications exist; approve/commission new: Q4) |
-| A6 Payments + Refunds (mobile) | AdminPayments, AdminRefundsMobile | payments list, refund action exists via cancel/refund; rules Q (refund policy) |
-| A7 Reviews (+mobile) | AdminReviews, AdminReviewsMobile | reviews collection and moderation (new: spec Phase 5; Q3) |
-| A8 Promos (+mobile) | AdminPromos, AdminPromosMobile | promo CRUD API (codes exist in seed only) |
-| A9 Team + Settings | AdminTeam, AdminSettings | staff users/roles (new), site settings (exists) |
+| Module                                 | Screens                                                             | Needs                                                                                                      |
+| -------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A0 Admin shell and kit                 | layout, sidebar/top bar, tables, cards, badges, filters, mobile nav | split `admin-console.tsx` into routes (`/admin/*`), shared kit, role guard                                 |
+| A1 Dashboard + Today (mobile)          | AdminDashboard, AdminTodayMobile                                    | existing `summary`; new endpoints for revenue series, today's pickups                                      |
+| A2 Bookings + Booking detail (+mobile) | AdminBookings, AdminBooking, AdminBookingMobile                     | list filters/search/pagination, notes (exists), amend/resend voucher (new)                                 |
+| A3 Tours                               | AdminTours                                                          | catalog CRUD exists (`PATCH/duplicate/DELETE`), add create, media upload (`POST /assets` exists, R2 later) |
+| A4 Calendar (+mobile)                  | AdminCalendar, AdminCalendarMobile                                  | inventory read/write endpoints (new; Phase 4 in spec)                                                      |
+| A5 Customers + Partners                | AdminCustomers, AdminPartners                                       | customers list (new), partners (applications exist; approve/commission new: Q4)                            |
+| A6 Payments + Refunds (mobile)         | AdminPayments, AdminRefundsMobile                                   | payments list, refund action exists via cancel/refund; rules Q (refund policy)                             |
+| A7 Reviews (+mobile)                   | AdminReviews, AdminReviewsMobile                                    | reviews collection and moderation (new: spec Phase 5; Q3)                                                  |
+| A8 Promos (+mobile)                    | AdminPromos, AdminPromosMobile                                      | promo CRUD API (codes exist in seed only)                                                                  |
+| A9 Team + Settings                     | AdminTeam, AdminSettings                                            | staff users/roles (new), site settings (exists)                                                            |
 
 Each admin module will get the same G-checks (desktop 1440 table layouts; mobile screens at 390 only where a Mobile board exists, other admin screens must at least not overflow at 1024 and degrade to scrollable tables).
 
----------------------------------------------------------------------
+---
 
 ## 9. Questions for the owner (business decisions, NOT decided by agents)
 
@@ -463,12 +500,15 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 16. Free-cancellation wording: copy states "on most safaris" with 24 h (most trips) and 72 h (balloon, overnight): confirm which products are 72 h and that the per-product policy fields in the catalog are the source of truth.
 17. Currency, VAT and totals shown on boards (VAT included AED 145.10 on AED 3,047, i.e. 5%) are illustrative: confirm 5% VAT inclusive stays.
 18. WhatsApp default message text and the business hours for support ("24/7") claims.
+19. Quick-booking form: the old WhatsApp quick-booking form was removed from home (board has none). Do you want any quick-booking form elsewhere on the site?
+20. Home package audience tags (Family/Couples/Thrill-seekers/Luxury/Overnight) and hero tab to product mapping (incl. a distinct dune-bashing product) need owner confirmation.
 
----------------------------------------------------------------------
+---
 
 ## 10. Task count (Phase 1)
 
 M0: 4, M1: 11, M2: 10 (T4 split into T4/T4b, T9 may split), M3: 6, M4: 8, M5: 5, M6: 6, M7: 5, M8: 4, M9: 5, M10: 4, M11: 5, M12: 4, M13: 5. Total about 82 tasks, each <= 3 files.
 
 ## 11. Kick-off order for the Developer
+
 M0-T1, M0-T2, M0-T3, M0-T4, then M1-T1 to M1-T11 in listed order (T1 tokens, T2 fonts and layout, T3 Button before any page work), then Tester validation of M0 and M1 together before starting M2.
