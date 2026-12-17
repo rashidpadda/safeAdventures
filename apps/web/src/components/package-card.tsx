@@ -215,6 +215,7 @@ export function PackageCard({
                 currency={currency}
                 locale={locale}
                 className={cn('whitespace-nowrap font-extrabold text-ink', v.price)}
+                trim
               />
               <span className={cn('mt-1.5 text-xs text-ink-muted', v.vat)}>{vatLabel}</span>
             </p>

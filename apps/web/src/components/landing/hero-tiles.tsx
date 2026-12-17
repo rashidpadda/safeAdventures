@@ -254,6 +254,7 @@ function HeroBuy({
               'mt-1.5 block font-extrabold',
               light ? 'text-2xl text-ink' : 'text-[30px]',
             )}
+            trim
           />
         </p>
       ) : null}
