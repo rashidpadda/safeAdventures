@@ -26,48 +26,123 @@ for (const locale of locales) {
       }
     });
 
-    test('hero tiles swipe inside their own track; pager and arrows work on desktop', async ({
+    test('hero tabs are 44px+ and change both the card and the pager', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      const tabs = page.getByRole('tab');
+      expect(await tabs.count()).toBe(6);
+      for (let i = 0; i < 6; i++)
+        expect((await tabs.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const card = page.locator('#hero-card');
+      const pager = card.locator('p[dir=ltr][aria-live=polite]');
+      await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+      await expect(pager).toHaveText('01 / 06');
+      const first = await card.locator('h2').innerText();
+      await tabs.nth(3).scrollIntoViewIfNeeded();
+      await tabs.nth(3).click();
+      await expect(tabs.nth(3)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.first()).toHaveAttribute('aria-selected', 'false');
+      const second = await card.locator('h2').innerText();
+      expect(second).not.toBe(first);
+      if (page.viewportSize()!.width >= 640) await expect(pager).toHaveText('04 / 06');
+    });
+
+    test('hero tab row scrolls inside itself on phones, never the page', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      if (page.viewportSize()!.width >= 640) return;
+      const list = page.getByRole('tablist');
+      expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+      await assertNoOverflow(page, `hero tabs ${locale}`);
+    });
+
+    test('hero card has Book now and WhatsApp of 44px+, DTCM badge inside it', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      const card = page.locator('#hero-card');
+      const book = card
+        .getByRole('link', { name: /book now|احجز الآن/i })
+        .filter({ visible: true });
+      const chat = card.getByRole('link', { name: /whatsapp|واتساب/i }).filter({ visible: true });
+      for (const link of [book, chat]) {
+        expect((await link.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      expect(await book.first().getAttribute('href')).toMatch(
+        new RegExp(`^/${locale}/desert-safaris/`),
+      );
+      expect(await chat.first().getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
+      await expect(card.getByText(/DTCM|دائرة السياحة/)).toBeVisible();
+    });
+
+    test('no two hero tabs open the same page; the shared one is a placeholder', async ({
       page,
     }) => {
       await gotoLocale(page, '/', locale);
-      const track = page.getByRole('list', { name: /safari types|أنواع الرحلات/i });
-      const before = await page.evaluate(() => document.documentElement.scrollWidth);
-      const scrolls = await track.evaluate((el) => el.scrollWidth > el.clientWidth);
-      expect(scrolls, 'track scrolls horizontally').toBe(true);
-      const width = page.viewportSize()!.width;
-      if (width >= 1024) {
-        const pager = page.locator('p[dir=ltr][aria-live=polite]').first();
-        await expect(pager).toContainText('01');
-        await page.getByRole('button', { name: /next safari|الرحلة التالية/i }).click();
-        await expect(pager).toContainText('02');
-        await page.getByRole('button', { name: /previous safari|الرحلة السابقة/i }).click();
-        await expect(pager).toContainText('01');
-      } else {
-        const moved = await track.evaluate(async (el) => {
-          el.scrollBy({
-            left: el.clientWidth * (getComputedStyle(el).direction === 'rtl' ? -1 : 1),
-          });
-          await new Promise((resolve) => setTimeout(resolve, 600));
-          return Math.abs(el.scrollLeft) > 10;
-        });
-        expect(moved).toBe(true);
+      const tabs = page.getByRole('tab');
+      const hrefs: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        await tabs.nth(i).scrollIntoViewIfNeeded();
+        await tabs.nth(i).click();
+        const link = page
+          .locator('#hero-card')
+          .getByRole('link', { name: /book now|احجز الآن/i })
+          .filter({ visible: true })
+          .first();
+        hrefs.push((await link.getAttribute('href'))!);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(before);
+      expect(new Set(hrefs).size).toBe(6);
+      expect(await page.locator('[role=tab][data-placeholder]').count()).toBeGreaterThanOrEqual(1);
     });
 
-    test('each tile has Book now and WhatsApp buttons of 44px or more', async ({ page }) => {
+    test('there is no booking form on home and the closing band has two actions', async ({
+      page,
+    }) => {
       await gotoLocale(page, '/', locale);
-      const first = page
-        .getByRole('list', { name: /safari types|أنواع الرحلات/i })
-        .locator('li')
-        .first();
-      const book = first.getByRole('link', { name: /book now|احجز الآن/i });
-      const chat = first.getByRole('link', { name: /whatsapp|واتساب/i });
-      for (const link of [book, chat]) {
+      expect(await page.locator('main form').count()).toBe(0);
+      const band = page.locator('#book');
+      const check = band.locator('a[href="#packages"]');
+      const chat = band.locator('a[href^="https://wa.me/"]');
+      for (const link of [check, chat]) {
+        await expect(link).toBeVisible();
         expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       }
-      expect(await book.getAttribute('href')).toMatch(new RegExp(`^/${locale}/desert-safaris/`));
-      expect(await chat.getAttribute('href')).toMatch(/^https:\/\/wa\.me\//);
+    });
+
+    test('experiences mosaic counts come from data and see-all expands it', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      const section = page.locator('#adventures');
+      const toggle = section.getByRole('button', { expanded: false });
+      const before = await section.locator('a').count();
+      expect(before).toBeGreaterThanOrEqual(8);
+      await toggle.click();
+      expect(await section.locator('a').count()).toBeGreaterThan(before);
+    });
+
+    test('mobile package rows are compact and Compare all packages is present', async ({
+      page,
+    }) => {
+      await gotoLocale(page, '/', locale);
+      const compare = page.locator('#packages').getByRole('link', {
+        name: /compare all packages|قارن كل الباقات/i,
+      });
+      await expect(compare).toBeVisible();
+      expect(await compare.getAttribute('href')).toMatch(/\/desert-safaris$/);
+      if (page.viewportSize()!.width < 768) {
+        const card = page.locator('#packages article').first();
+        expect((await card.boundingBox())!.height).toBeLessThan(180);
+      }
+    });
+
+    test('FAQ shows five questions', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      const triggers = page
+        .locator('#faq-title')
+        .locator('xpath=ancestor::section')
+        .locator('button[aria-expanded]');
+      expect(await triggers.count()).toBe(5);
+    });
+
+    test('itinerary shows six steps without overflow', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      expect(await page.locator('#itinerary ol > li').count()).toBe(6);
+      await assertNoOverflow(page, `itinerary ${locale}`);
     });
 
     test('package chips filter the list and All resets it', async ({ page }) => {
@@ -133,11 +208,19 @@ test('ar headline, direction and mirrored arrows', async ({ page }) => {
   await gotoLocale(page, '/', 'ar');
   await expect(page.locator('h1')).toContainText('اختر يومك في الصحراء.');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  // Tab order mirrors: the first tab sits at the right edge in Arabic.
   if (page.viewportSize()!.width >= 1024) {
-    const transform = await page
-      .getByRole('button', { name: 'الرحلة التالية' })
-      .locator('svg')
-      .evaluate((el) => getComputedStyle(el).transform);
-    expect(transform).not.toBe('none');
+    const tabs = page.getByRole('tab');
+    const first = (await tabs.first().boundingBox())!;
+    const last = (await tabs.last().boundingBox())!;
+    expect(first.x).toBeGreaterThan(last.x);
   }
+});
+
+test('home at 390 is within 20% of the board height (7,979px)', async ({ page }) => {
+  test.skip(page.viewportSize()!.width !== 390, 'board is drawn at 390');
+  await gotoLocale(page, '/', 'en');
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(height).toBeGreaterThan(7979 * 0.8);
+  expect(height).toBeLessThan(7979 * 1.2);
 });
