@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   assertHeadingOrder,
   assertNoOverflow,
+  addToCartViaUi,
   assertTapTargets,
   collectConsoleErrors,
   gotoLocale,
@@ -205,36 +206,18 @@ for (const locale of locales) {
   });
 }
 
-// Needs the API (MONGO_MEMORY=true) and `E2E_API=1`: the quote totals must not change.
+// The @api tests need the API (MONGO_MEMORY=true) and `E2E_API=1`.
 for (const locale of locales) {
   test(`@api ${locale} sheet: add to cart shows the added sheet and the cart count goes up`, async ({
     page,
   }) => {
     test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
     await open(page, locale);
-    const width = page.viewportSize()!.width;
-    if (width < 1024) await page.getByTestId('mobile-book-bar').getByRole('button').click();
-    const scope = width < 1024 ? page.getByRole('dialog') : page.locator('main');
-    await scope
-      .locator('button[aria-pressed]')
-      .first()
-      .click()
-      .catch(() => undefined);
-    await scope
-      .locator('input[type=date]')
-      .first()
-      .fill(new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10));
-    await scope
-      .getByText(/\d\d:\d\d/)
-      .first()
-      .click();
-    await scope
-      .getByRole('button', { name: /add to cart/i })
-      .first()
-      .click();
-    await expect(
-      page.getByRole('dialog').filter({ has: page.getByRole('link', { name: /checkout|الدفع/i }) }),
-    ).toBeVisible();
+    await addToCartViaUi(page);
+    const added = page
+      .getByRole('dialog')
+      .filter({ has: page.getByRole('link', { name: /checkout|الدفع/i }) });
+    await expect(added).toBeVisible();
     // The header cart badge shows at least one item (Latin or Arabic digits).
     await expect(
       page
@@ -242,5 +225,53 @@ for (const locale of locales) {
         .getByText(/^[1-9١-٩]$/)
         .first(),
     ).toBeVisible();
+  });
+
+  test(`@api ${locale} several times and none chosen: Add to cart asks for a time and sends nothing`, async ({
+    page,
+  }) => {
+    test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+    await open(page, locale, '/desert-safaris/red-dune-buggy-session');
+    const phone = page.viewportSize()!.width < 1024;
+    if (phone) await page.getByTestId('mobile-book-bar').getByRole('button').click();
+    const scope = phone ? page.getByRole('dialog') : page.locator('main');
+    if (phone) await scope.locator('button[aria-pressed]').last().click();
+    else
+      await scope
+        .locator('input[type=date]')
+        .first()
+        .fill(new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10));
+    const slots = scope.locator('input[type=radio][name$="-slot"]');
+    await expect(slots.first()).toBeAttached();
+    expect(await slots.count()).toBeGreaterThan(1);
+    await expect(scope.locator('input[type=radio][name$="-slot"]:checked')).toHaveCount(0);
+    let posted = false;
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && request.url().includes('/v1/cart/items')) posted = true;
+    });
+    await scope
+      .getByRole('button', { name: /add to cart|أضف إلى السلة/i })
+      .first()
+      .click();
+    await expect(scope.getByRole('alert').filter({ hasText: /\S/ }).first()).toBeVisible();
+    await expect(scope.locator('[role=radiogroup][aria-invalid=true]')).toHaveCount(1);
+    await expect(slots.first()).toBeFocused();
+    expect(posted).toBe(false);
+  });
+
+  test(`@api ${locale} a validation error never says sold out`, async ({ page }) => {
+    test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+    await open(page, locale);
+    await page.route('**/v1/cart/items', (route) =>
+      route.request().method() === 'POST'
+        ? route.fulfill({ status: 400, json: { statusCode: 400, message: ['slot must match'] } })
+        : route.continue(),
+    );
+    await addToCartViaUi(page);
+    const phone = page.viewportSize()!.width < 1024;
+    const scope = phone ? page.getByRole('dialog') : page.locator('main');
+    const alert = scope.getByRole('alert').filter({ hasText: /\S/ }).first();
+    await expect(alert).toBeVisible();
+    await expect(alert).not.toContainText(/sold out|نفدت|مباع/i);
   });
 }

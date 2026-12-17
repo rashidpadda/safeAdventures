@@ -117,3 +117,30 @@ export function collectConsoleErrors(page: Page) {
   });
   return errors;
 }
+
+/**
+ * Adds the current product page's selection to the cart through the real UI (needs the API).
+ * Phones open the booking sheet from the bar first. A date three days out is chosen; the time is
+ * either the single offered one (asserted to be selected for us) or `slotIndex` of several.
+ * The time must be selected before Add to cart is pressed.
+ */
+export async function addToCartViaUi(page: Page, options: { slotIndex?: number } = {}) {
+  const phone = page.viewportSize()!.width < 1024;
+  if (phone) await page.getByTestId('mobile-book-bar').getByRole('button').click();
+  const scope = phone ? page.getByRole('dialog') : page.locator('main');
+  if (phone) {
+    // The chips are today and the next three days: take the last one.
+    await scope.locator('button[aria-pressed]').last().click();
+  } else {
+    const date = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    await scope.locator('input[type=date]').first().fill(date);
+  }
+  const slots = scope.locator('input[type=radio][name$="-slot"]');
+  await expect(slots.first()).toBeAttached();
+  if ((await slots.count()) > 1) await slots.nth(options.slotIndex ?? 0).check({ force: true });
+  await expect(scope.locator('input[type=radio][name$="-slot"]:checked')).toHaveCount(1);
+  await scope
+    .getByRole('button', { name: /add to cart|أضف إلى السلة/i })
+    .first()
+    .click();
+}

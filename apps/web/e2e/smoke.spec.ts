@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { assertNoOverflow, collectConsoleErrors, gotoLocale, type Locale } from './helpers';
+import {
+  addToCartViaUi,
+  assertNoOverflow,
+  collectConsoleErrors,
+  gotoLocale,
+  type Locale,
+} from './helpers';
 
 const routes = [
   '/',
@@ -28,16 +34,16 @@ for (const locale of locales) {
 // Needs the API (MONGO_MEMORY=true) and `E2E_API=1`.
 test('@api funnel: home to product to cart to checkout (dev adapter)', async ({ page }) => {
   test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await page
+    .context()
+    .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
   await gotoLocale(page, '/desert-safaris/classic-evening-safari');
-  await page
-    .getByRole('button', { name: /add to cart/i })
-    .first()
-    .click();
-  await gotoLocale(page, '/cart');
-  await expect(page.getByRole('link', { name: /checkout/i }).first()).toBeVisible();
-  await page
-    .getByRole('link', { name: /checkout/i })
-    .first()
-    .click();
+  await addToCartViaUi(page);
+  // The Added to your cart sheet offers the way on to checkout.
+  const sheet = page
+    .getByRole('dialog')
+    .filter({ has: page.getByRole('link', { name: /checkout/i }) });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('link', { name: /checkout/i }).click();
   await expect(page).toHaveURL(/\/checkout/);
 });
