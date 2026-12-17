@@ -17,6 +17,7 @@ export function ContactFaq() {
   useEffect(() => {
     if (window.matchMedia('(min-width: 1024px)').matches) setOpen('0');
   }, []);
+  // Deliberately not a labelled region: shell.spec finds the cookie banner as the last region with a button.
   return (
     <section className="bg-stone py-12 lg:py-20">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
