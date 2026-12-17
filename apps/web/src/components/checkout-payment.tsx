@@ -68,12 +68,12 @@ export function PaymentSection({
         error={termsError}
         label={t.rich('terms', {
           terms: (chunks) => (
-            <Link href="/legal/terms" className="font-semibold underline">
+            <Link href="/legal/terms" className="py-3.5 font-semibold underline">
               {chunks}
             </Link>
           ),
           cancellation: (chunks) => (
-            <Link href="/legal/cancellation" className="font-semibold underline">
+            <Link href="/legal/cancellation" className="py-3.5 font-semibold underline">
               {chunks}
             </Link>
           ),

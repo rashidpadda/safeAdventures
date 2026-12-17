@@ -19,7 +19,7 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
         aria-label={t('label')}
         className="mx-auto max-w-[760px] px-5 py-4 sm:px-10 lg:py-[22px]"
       >
-        <ol className="flex items-center gap-2.5 sm:gap-3.5">
+        <ol className="flex items-center gap-1.5 sm:gap-3.5">
           {STEPS.map((key, index) => {
             const number = index + 1;
             const on = number === current;
@@ -30,7 +30,7 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
                   <li
                     aria-hidden
                     className={cn(
-                      'h-0.5 min-w-3 flex-1 rounded-full',
+                      'h-0.5 min-w-2 flex-1 rounded-full',
                       number < current
                         ? 'bg-ink'
                         : number === current
@@ -41,13 +41,13 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
                 ) : null}
                 <li
                   aria-current={on ? 'step' : undefined}
-                  className="flex shrink-0 items-center gap-2.5"
+                  className="flex shrink-0 items-center gap-1.5 sm:gap-2.5"
                 >
                   <span
                     aria-hidden
                     dir="ltr"
                     className={cn(
-                      'grid h-8 w-8 place-items-center rounded-full text-sm font-bold tabular-nums',
+                      'grid h-7 w-7 place-items-center sm:h-8 sm:w-8 rounded-full text-sm font-bold tabular-nums',
                       on
                         ? 'bg-terracotta text-white'
                         : done
