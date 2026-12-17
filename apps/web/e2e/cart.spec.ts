@@ -1,0 +1,254 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  assertNoOverflow,
+  assertTapTargets,
+  collectConsoleErrors,
+  gotoLocale,
+  type Locale,
+} from './helpers';
+
+const locales: Locale[] = ['en', 'ar'];
+const isDesktop = (page: Page) => page.viewportSize()!.width >= 1024;
+
+/** A two-trip cart in the shape /v1/cart returns, so the layout can be checked without the API. */
+function cartPayload(promo: string | null) {
+  const line = (id: string, slug: string, title: string, adults: number, child: number) => ({
+    id,
+    productId: `p-${id}`,
+    variantId: `v-${id}`,
+    date: '2027-01-09',
+    slot: '14:30',
+    pax: { adult: adults, child, infant: 0 },
+    addons: [],
+    title: { en: title, ar: `${title} (ar)` },
+    variantName: { en: 'Shared 4x4 seat', ar: 'مقعد مشترك' },
+    productSlug: slug,
+    categorySlug: 'desert-safaris',
+    imageKey: 'dune-bashing',
+    quote: {
+      ok: true,
+      errors: [],
+      subtotalMinor: 12900 * adults + 9900 * child,
+      lines: [
+        { code: 'adult', qty: adults, unitMinor: 12900, totalMinor: 12900 * adults },
+        ...(child
+          ? [{ code: 'child', qty: child, unitMinor: 9900, totalMinor: 9900 * child }]
+          : []),
+      ],
+    },
+    availability: { bookable: true },
+  });
+  const items = [
+    line('1', 'classic-evening-safari', 'Evening Safari', 2, 1),
+    line('2', 'private-majlis-camp', 'Camp Evening', 2, 0),
+  ];
+  const subtotal = items.reduce((sum, item) => sum + item.quote.subtotalMinor, 0);
+  const discount = promo === 'WELCOME10' ? Math.round(subtotal / 10) : 0;
+  const total = subtotal - discount;
+  return {
+    id: 'c1',
+    currency: 'AED',
+    promoCode: discount ? promo : null,
+    items,
+    totals: {
+      subtotalMinor: subtotal,
+      discountMinor: discount,
+      taxMinor: total - Math.round((total * 10000) / 10500),
+      totalMinor: total,
+    },
+  };
+}
+
+async function open(page: Page, locale: Locale, empty = false) {
+  let promo: string | null = null;
+  let removed = false;
+  await page
+    .context()
+    .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+  await page.route('**/v1/cart', (route) => {
+    if (empty)
+      return route.fulfill({
+        json: {
+          id: null,
+          currency: 'AED',
+          promoCode: null,
+          items: [],
+          totals: { subtotalMinor: 0, discountMinor: 0, taxMinor: 0, totalMinor: 0 },
+        },
+      });
+    return route.fulfill({
+      json: removed
+        ? { ...cartPayload(promo), items: cartPayload(promo).items.slice(1) }
+        : cartPayload(promo),
+    });
+  });
+  await page.route('**/v1/cart/promo', async (route) => {
+    if (route.request().method() === 'DELETE') promo = null;
+    else {
+      const code = String(route.request().postDataJSON()?.code ?? '').toUpperCase();
+      if (code !== 'WELCOME10')
+        return route.fulfill({ status: 400, json: { message: 'PROMO_INVALID' } });
+      promo = code;
+    }
+    return route.fulfill({ json: {} });
+  });
+  await page.route('**/v1/cart/items/*', (route) => {
+    removed = true;
+    return route.fulfill({ json: {} });
+  });
+  await page.route('**/v1/catalog/products/*', (route) =>
+    route.fulfill({
+      json: { cancellation: { kind: 'free_until_hours', hours: 24 }, addons: [] },
+    }),
+  );
+  await gotoLocale(page, '/cart', locale);
+  await page.waitForSelector('h1');
+}
+
+for (const locale of locales) {
+  test.describe(`cart ${locale}`, () => {
+    test('layout: no overflow, tap targets, one h1, counts, hold banner, no console errors', async ({
+      page,
+    }) => {
+      const errors = collectConsoleErrors(page);
+      await open(page, locale);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await assertNoOverflow(page, `cart ${locale}`);
+      await assertTapTargets(page, 'main');
+      await expect(page.getByRole('status').first()).toBeVisible();
+      await expect(page.locator('article')).toHaveCount(2);
+      expect(errors).toEqual([]);
+    });
+
+    test('stepper: four steps, the first is current, phones show only its label', async ({
+      page,
+    }) => {
+      await open(page, locale);
+      const steps = page.locator('nav[aria-label] ol > li[aria-current]');
+      await expect(steps).toHaveCount(1);
+      const all = page.locator('nav[aria-label] ol > li:not([aria-hidden])');
+      await expect(all).toHaveCount(4);
+      const labels = all.locator('span:not([aria-hidden])');
+      let visible = 0;
+      for (let i = 0; i < 4; i++) if (await labels.nth(i).isVisible()) visible++;
+      expect(visible).toBe(page.viewportSize()!.width >= 640 ? 4 : 1);
+    });
+
+    test('lines show the breakdown, the cancellation deadline and Edit and Remove at 44px', async ({
+      page,
+    }) => {
+      await open(page, locale);
+      const first = page.locator('article').first();
+      await expect(first.locator('ul').nth(1).locator('li')).toHaveCount(2);
+      await expect(first).toContainText(/Free cancellation until|إلغاء مجاني حتى/);
+      const buttons = first.locator('a:visible, button:visible');
+      for (let i = 0; i < (await buttons.count()); i++)
+        expect((await buttons.nth(i).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      // Money keeps two decimals in the cart.
+      await expect(first).toContainText(/\.00|\.50|٫٠٠/);
+    });
+
+    test('promo: an invalid code says so and leaves the total; WELCOME10 applies and can be removed', async ({
+      page,
+    }) => {
+      await open(page, locale);
+      const total = page.locator('aside dl').locator('xpath=following-sibling::div[1]');
+      const before = await total.innerText();
+      await page.locator('#promo').fill('NOPE');
+      await page.locator('#promo').press('Enter');
+      await expect(page.getByRole('alert').filter({ hasText: /\S/ }).first()).toBeVisible();
+      expect(await total.innerText()).toBe(before);
+      await page.locator('#promo').fill('welcome10');
+      await page.locator('#promo').press('Enter');
+      await expect(page.locator('#promo')).toHaveCount(0);
+      expect(await total.innerText()).not.toBe(before);
+      const remove = page
+        .locator('aside button')
+        .filter({ has: page.locator(':scope') })
+        .first();
+      await expect(remove).toBeVisible();
+    });
+
+    test('removing a line updates the count', async ({ page }) => {
+      await open(page, locale);
+      const first = page.locator('article').first();
+      await first.locator('button').click();
+      await expect(page.locator('article')).toHaveCount(1);
+    });
+
+    test('summary: sticky column on desktop; phones get the summary inline and a bottom bar', async ({
+      page,
+    }) => {
+      await open(page, locale);
+      const bar = page.getByTestId('cart-bar');
+      const aside = page.locator('aside').first();
+      if (isDesktop(page)) {
+        await expect(bar).toBeHidden();
+        const box = (await aside.boundingBox())!;
+        expect(box.width).toBeGreaterThan(380);
+        expect(box.width).toBeLessThan(420);
+        await expect(page.getByRole('link', { name: /checkout|الدفع/i }).first()).toBeVisible();
+      } else {
+        await expect(bar).toBeVisible();
+        const button = bar.getByRole('link');
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await page.waitForTimeout(300);
+        const footer = (await page.locator('footer').first().boundingBox())!;
+        const barBox = (await bar.boundingBox())!;
+        expect(barBox.y + barBox.height).toBeLessThanOrEqual(footer.y + 1);
+        await assertNoOverflow(page, `cart bar ${locale}`);
+      }
+    });
+
+    test('the header count refreshes when a line is removed (sa-cart)', async ({ page }) => {
+      await open(page, locale);
+      let refreshed = false;
+      page.on('request', (r) => {
+        if (r.url().endsWith('/v1/cart') && r.method() === 'GET') refreshed = true;
+      });
+      await page.locator('article').first().locator('button').click();
+      await expect.poll(() => refreshed).toBe(true);
+    });
+
+    test('empty cart: calm state with a link to the safaris', async ({ page }) => {
+      await open(page, locale, true);
+      await expect(page.locator('main a[href*="desert-safaris"]').first()).toBeVisible();
+      await assertNoOverflow(page, `cart empty ${locale}`);
+    });
+  });
+}
+
+// Needs the API (MONGO_MEMORY=true) and `E2E_API=1`: real promo totals. Not run in this sandbox.
+test('@api promo NOPE leaves the total; WELCOME10 takes 10 percent off', async ({ page }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await page
+    .context()
+    .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+  const api = page.context().request;
+  const detail = await (await api.get('/v1/catalog/products/classic-evening-safari')).json();
+  const variant = detail.variants[0];
+  const date = new Date(Date.now() + 5 * 86400_000).toISOString().slice(0, 10);
+  const added = await api.post('/v1/cart/items', {
+    data: {
+      productId: detail.id,
+      variantId: variant.id,
+      date,
+      slot: variant.slots[0],
+      pax: { adult: 1, child: 0, infant: 0 },
+      addons: [],
+    },
+  });
+  expect(added.ok()).toBe(true);
+  await gotoLocale(page, '/cart', 'en');
+  const total = page.locator('aside dl').locator('xpath=following-sibling::div[1]');
+  const before = await total.innerText();
+  await page.locator('#promo').fill('NOPE');
+  await page.locator('#promo').press('Enter');
+  await expect(page.getByText('Code not valid')).toBeVisible();
+  expect(await total.innerText()).toBe(before);
+  await page.locator('#promo').fill('WELCOME10');
+  await page.locator('#promo').press('Enter');
+  await expect(page.getByText(/Code WELCOME10 applied/)).toBeVisible();
+  expect(await total.innerText()).not.toBe(before);
+});

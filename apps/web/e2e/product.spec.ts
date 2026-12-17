@@ -206,30 +206,41 @@ for (const locale of locales) {
 }
 
 // Needs the API (MONGO_MEMORY=true) and `E2E_API=1`: the quote totals must not change.
-test('@api sheet: add to cart shows the added sheet and the cart count goes up', async ({
-  page,
-}) => {
-  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
-  await open(page, 'en');
-  const width = page.viewportSize()!.width;
-  if (width < 1024) await page.getByTestId('mobile-book-bar').getByRole('button').click();
-  const scope = width < 1024 ? page.getByRole('dialog') : page.locator('main');
-  await scope
-    .locator('button[aria-pressed]')
-    .first()
-    .click()
-    .catch(() => undefined);
-  await scope
-    .locator('input[type=date]')
-    .first()
-    .fill(new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10));
-  await scope
-    .getByText(/\d\d:\d\d/)
-    .first()
-    .click();
-  await scope
-    .getByRole('button', { name: /add to cart/i })
-    .first()
-    .click();
-  await expect(page.getByRole('dialog', { name: /added to your cart/i })).toBeVisible();
-});
+for (const locale of locales) {
+  test(`@api ${locale} sheet: add to cart shows the added sheet and the cart count goes up`, async ({
+    page,
+  }) => {
+    test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+    await open(page, locale);
+    const width = page.viewportSize()!.width;
+    if (width < 1024) await page.getByTestId('mobile-book-bar').getByRole('button').click();
+    const scope = width < 1024 ? page.getByRole('dialog') : page.locator('main');
+    await scope
+      .locator('button[aria-pressed]')
+      .first()
+      .click()
+      .catch(() => undefined);
+    await scope
+      .locator('input[type=date]')
+      .first()
+      .fill(new Date(Date.now() + 3 * 86400_000).toISOString().slice(0, 10));
+    await scope
+      .getByText(/\d\d:\d\d/)
+      .first()
+      .click();
+    await scope
+      .getByRole('button', { name: /add to cart/i })
+      .first()
+      .click();
+    await expect(
+      page.getByRole('dialog').filter({ has: page.getByRole('link', { name: /checkout|الدفع/i }) }),
+    ).toBeVisible();
+    // The header cart badge shows at least one item (Latin or Arabic digits).
+    await expect(
+      page
+        .locator('header')
+        .getByText(/^[1-9١-٩]$/)
+        .first(),
+    ).toBeVisible();
+  });
+}
