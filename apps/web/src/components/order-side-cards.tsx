@@ -154,13 +154,21 @@ export function NeedChangeCard({ order }: { order: OrderData }) {
         {when ? t('changeText', when) : t('changeTextNoDeadline')}
       </p>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
-        <Button asChild variant="whatsapp" className="h-12 flex-1">
+        <Button
+          asChild
+          variant="whatsapp"
+          className="h-12 w-full sm:w-auto sm:flex-1 lg:w-full lg:flex-none xl:w-auto xl:flex-1"
+        >
           <WhatsAppLink message={t('whatsappMessage', { reference: order.reference })}>
             <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
             {t('whatsappUs')}
           </WhatsAppLink>
         </Button>
-        <Button asChild variant="light" className="h-12 flex-1">
+        <Button
+          asChild
+          variant="light"
+          className="h-12 w-full sm:w-auto sm:flex-1 lg:w-full lg:flex-none xl:w-auto xl:flex-1"
+        >
           <Link href="/find-booking">{t('manage')}</Link>
         </Button>
       </div>
