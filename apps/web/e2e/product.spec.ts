@@ -153,6 +153,16 @@ for (const locale of locales) {
       const after = (await bar.boundingBox())!;
       expect(after.y + after.height).toBeLessThanOrEqual(footer!.y + 1);
       await expect(bar.getByRole('button')).toBeVisible();
+      // The price is fully visible: it ends before the button starts and is not cut off.
+      const price = bar.locator('p span').last();
+      const priceBox = (await price.boundingBox())!;
+      const buttonBox = (await bar.getByRole('button').boundingBox())!;
+      const overlap =
+        Math.min(priceBox.x + priceBox.width, buttonBox.x + buttonBox.width) -
+        Math.max(priceBox.x, buttonBox.x);
+      expect(overlap).toBeLessThanOrEqual(0);
+      const clipped = await price.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+      expect(clipped).toBe(false);
       expect((await bar.getByRole('button').boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await assertNoOverflow(page, `product bar ${locale}`);
     });

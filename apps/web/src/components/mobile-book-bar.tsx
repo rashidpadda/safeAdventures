@@ -42,10 +42,10 @@ export function MobileBookBar({
     <>
       <div
         data-testid="mobile-book-bar"
-        className="sticky z-30 -mx-5 mt-8 flex items-center gap-2 border-t border-line bg-surface px-4 py-3 min-[360px]:gap-3 min-[360px]:px-5 shadow-[0_-8px_24px_-12px_rgba(16,42,44,0.25)] sm:-mx-10 sm:px-10 lg:hidden [[data-scroll-locked]_&]:hidden"
+        className="sticky z-30 -mx-5 mt-8 flex items-center gap-2 border-t border-line bg-surface px-4 py-3 min-[400px]:gap-3 min-[400px]:px-5 shadow-[0_-8px_24px_-12px_rgba(16,42,44,0.25)] sm:-mx-10 sm:px-10 lg:hidden [[data-scroll-locked]_&]:hidden"
         style={{ bottom: 'var(--banner-h, 0px)' }}
       >
-        <p className="min-w-0 flex-1 leading-none">
+        <p className="me-auto shrink-0 leading-none">
           <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted rtl:tracking-normal">
             {t('from')}
           </span>
@@ -53,24 +53,24 @@ export function MobileBookBar({
             amountMinor={fromMinor}
             currency={currency}
             locale={locale}
-            className="mt-1.5 block whitespace-nowrap text-[15px] font-extrabold text-ink min-[360px]:text-xl"
+            className="mt-1.5 block whitespace-nowrap text-[15px] font-extrabold text-ink min-[400px]:text-xl"
             trim
           />
         </p>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-terracotta px-3.5 text-sm font-bold text-white min-[360px]:gap-2.5 min-[360px]:px-5 min-[360px]:text-[15px] shadow-glow transition-colors hover:bg-terracotta-deep"
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-terracotta px-3.5 text-sm font-bold text-white min-[400px]:gap-2.5 min-[400px]:px-5 min-[400px]:text-[15px] shadow-glow transition-colors hover:bg-terracotta-deep"
         >
           {t('check')}
-          <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          <ArrowRight className="h-4 w-4 max-[399px]:hidden rtl:-scale-x-100" aria-hidden />
         </button>
         <a
           href={whatsappHref(settings, whatsappMessage)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t('whatsapp')}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-whatsapp min-[360px]:h-12 min-[360px]:w-12 text-whatsapp-ink"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-whatsapp min-[400px]:h-12 min-[400px]:w-12 text-whatsapp-ink"
         >
           <MessageCircle className="h-6 w-6" aria-hidden />
         </a>
