@@ -31,11 +31,7 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
                     aria-hidden
                     className={cn(
                       'h-0.5 min-w-2 flex-1 rounded-full',
-                      number < current
-                        ? 'bg-ink'
-                        : number === current
-                          ? 'bg-terracotta'
-                          : 'bg-line-strong',
+                      number <= current ? 'bg-ink' : 'bg-line-strong',
                     )}
                   />
                 ) : null}
