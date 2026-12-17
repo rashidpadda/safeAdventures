@@ -5,6 +5,7 @@ import type { Detail } from '@/lib/catalog';
 import { PRODUCT_EXTRA_PHOTOS } from '@/content/desert';
 import { text } from '@/lib/locale';
 import { BookingWidget } from './booking-widget';
+import { MobileBookBar } from './mobile-book-bar';
 import { ProductCard } from './product-card';
 import { ProductGallery } from './product-gallery';
 import { ProductHeader } from './product-header';
@@ -59,7 +60,6 @@ export async function ProductView({
 }) {
   const t = await getTranslations('product');
   const tabs = await getTranslations('product.tabs');
-  const book = await getTranslations('booking');
   const title = text(product.title, locale);
   const hasRelated = product.related.length > 0;
   const photos = [product.imageKey, ...(PRODUCT_EXTRA_PHOTOS[product.slug] ?? [])];
@@ -77,7 +77,7 @@ export async function ProductView({
     { id: 'know', label: tabs('know') },
   ];
   return (
-    <div className="mx-auto max-w-[1320px] px-5 pb-28 pt-3 sm:px-10 lg:pb-24 lg:pt-10">
+    <div className="mx-auto max-w-[1320px] px-5 pb-0 pt-3 sm:px-10 lg:pb-24 lg:pt-10">
       <ProductHeader
         product={product}
         locale={locale}
@@ -231,7 +231,7 @@ export async function ProductView({
             </div>
           </ProductSection>
         </div>
-        <div className="lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:self-start">
+        <div className="hidden lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:block lg:self-start">
           <BookingWidget product={product} currency={currency} />
         </div>
       </div>
@@ -250,15 +250,9 @@ export async function ProductView({
           </div>
         </section>
       ) : null}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 lg:hidden">
-        <button
-          form="booking-form"
-          className="h-12 w-full rounded-full bg-terracotta font-bold text-white"
-          type="submit"
-        >
-          {book('add')}
-        </button>
-      </div>
+      <MobileBookBar fromMinor={product.fromPriceMinor} currency={currency} whatsappMessage={title}>
+        <BookingWidget product={product} currency={currency} layout="sheet" />
+      </MobileBookBar>
     </div>
   );
 }
