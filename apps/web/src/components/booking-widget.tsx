@@ -15,6 +15,7 @@ import { cancellationLabel } from '@/lib/cancellation-label';
 import { cn } from '@/lib/cn';
 import { AddedToCartSheet, type AddedSummary } from './added-to-cart-sheet';
 import { useBookingSheet } from './booking-sheet';
+import { fitPax, paxBounds } from '@/lib/pax-limits';
 import { PaxStepper } from './pax-stepper';
 import { Price } from './price';
 import { useSiteSettings, whatsappHref } from './site-settings';
@@ -46,7 +47,11 @@ export function BookingWidget({
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? '');
   const [date, setDate] = useState('');
   const [slot, setSlot] = useState('');
-  const [pax, setPax] = useState({ adult: 1, child: 0, infant: 0 });
+  const [pax, setPax] = useState(() => {
+    const first = product.variants[0];
+    const start = { adult: 1, child: 0, infant: 0 };
+    return first ? fitPax(first, start) : start;
+  });
   const [addons, setAddons] = useState<{ id: string; qty: number }[]>([]);
   const [days, setDays] = useState<AvailabilityDay[]>([]);
   const [quote, setQuote] = useState<{ totalMinor: number; errors: string[]; ok: boolean } | null>(
@@ -144,11 +149,7 @@ export function BookingWidget({
   const step = 'text-xs font-bold uppercase tracking-[0.08em] text-ink-muted rtl:tracking-normal';
   const types = chauffeur ? (['adult'] as const) : (['adult', 'child', 'infant'] as const);
   const typeLabel = { adult: 'adults', child: 'children', infant: 'infants' } as const;
-  const typeMax = {
-    adult: variant.maxPax,
-    child: variant.allowChild ? variant.maxPax : 0,
-    infant: variant.allowInfant ? variant.maxPax : 0,
-  };
+  const bounds = paxBounds(variant, pax);
   const ageHint = (key: 'adult' | 'child' | 'infant') => {
     const rule = variant.ageRules[key];
     if (key === 'adult') return t('agesUp', { min: rule.min });
@@ -361,6 +362,7 @@ export function BookingWidget({
                       checked={on}
                       onChange={() => {
                         setVariantId(item.id);
+                        setPax((current) => fitPax(item, current));
                         setDate('');
                         setSlot('');
                         setQuote(null);
@@ -433,8 +435,8 @@ export function BookingWidget({
                   label={chauffeur ? t('passengers') : t(typeLabel[key])}
                   hint={chauffeur ? undefined : ageHint(key)}
                   value={pax[key]}
-                  min={key === 'adult' ? 1 : 0}
-                  max={typeMax[key]}
+                  min={bounds[key].min}
+                  max={bounds[key].max}
                   decrementLabel={t('fewer', { type: t(typeLabel[key]) })}
                   incrementLabel={t('more', { type: t(typeLabel[key]) })}
                   onChange={(value) => {
