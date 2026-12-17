@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { HERO_TILES } from '@/content/desert';
 import { Price } from '@/components/price';
 import { WhatsAppLink } from '@/components/site-settings';
@@ -45,6 +45,23 @@ export function HeroTiles({ prices, currency }: PriceProps) {
   const ad = useTranslations('landing.adventures.items');
   const locale = useLocale();
   const [index, setIndex] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const rtl = locale === 'ar';
+
+  /** ARIA tabs pattern: arrows (mirrored in RTL), Home and End move focus and selection together. */
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, from: number, count: number) => {
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+    let next: number;
+    if (event.key === forward) next = (from + 1) % count;
+    else if (event.key === back) next = (from - 1 + count) % count;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = count - 1;
+    else return;
+    event.preventDefault();
+    setIndex(next);
+    tabRefs.current[next]?.focus();
+  };
 
   const tiles = HERO_TILES.map((tile) => {
     const source = tile.from === 'packages' ? pk : ad;
@@ -81,6 +98,11 @@ export function HeroTiles({ prices, currency }: PriceProps) {
               role="tab"
               id={`hero-tab-${item.key}`}
               aria-selected={on}
+              tabIndex={on ? 0 : -1}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              onKeyDown={(event) => onTabKeyDown(event, i, tiles.length)}
               aria-controls="hero-card"
               data-placeholder={item.anchor ? 'hero-tile' : undefined}
               onClick={() => setIndex(i)}

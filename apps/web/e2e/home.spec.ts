@@ -46,6 +46,31 @@ for (const locale of locales) {
       if (page.viewportSize()!.width >= 640) await expect(pager).toHaveText('04 / 06');
     });
 
+    test('hero tabs follow the ARIA pattern: roving tabindex, arrows, Home and End', async ({
+      page,
+    }) => {
+      await gotoLocale(page, '/', locale);
+      const tabs = page.getByRole('tab');
+      const next = locale === 'ar' ? 'ArrowLeft' : 'ArrowRight';
+      const prev = locale === 'ar' ? 'ArrowRight' : 'ArrowLeft';
+      await expect(tabs.first()).toHaveAttribute('tabindex', '0');
+      for (let i = 1; i < 6; i++) await expect(tabs.nth(i)).toHaveAttribute('tabindex', '-1');
+      await tabs.first().focus();
+      await page.keyboard.press(next);
+      await expect(tabs.nth(1)).toBeFocused();
+      await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.nth(1)).toHaveAttribute('tabindex', '0');
+      await expect(tabs.first()).toHaveAttribute('tabindex', '-1');
+      await page.keyboard.press(prev);
+      await expect(tabs.first()).toBeFocused();
+      await page.keyboard.press('End');
+      await expect(tabs.nth(5)).toBeFocused();
+      await expect(tabs.nth(5)).toHaveAttribute('aria-selected', 'true');
+      await page.keyboard.press('Home');
+      await expect(tabs.first()).toBeFocused();
+      await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
+    });
+
     test('hero tab row scrolls inside itself on phones, never the page', async ({ page }) => {
       await gotoLocale(page, '/', locale);
       if (page.viewportSize()!.width >= 640) return;
