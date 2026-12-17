@@ -64,7 +64,7 @@ export function BrandLogo({
           className={cn(
             'font-bold uppercase leading-none',
             s.tag,
-            tone === 'light' ? 'text-amber' : 'text-ink-muted',
+            tone === 'light' ? 'text-amber' : size === 'sm' ? 'text-teal' : 'text-ink-muted',
           )}
         >
           {tagline}

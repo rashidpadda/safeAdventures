@@ -84,8 +84,12 @@ export function SiteHeader({
       >
         {root('skip')}
       </a>
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-1 ps-4 pe-1.5 xl:h-20 xl:gap-5 xl:px-10">
-        <Link href="/" aria-label="Safe Adventures" className="me-auto shrink-0 xl:me-0">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-1 ps-4 pe-1.5 xl:h-20 xl:gap-5 xl:px-10 min-[1440px]:gap-[41px] min-[1440px]:px-[61px]">
+        <Link
+          href="/"
+          aria-label="Safe Adventures"
+          className="me-auto inline-flex min-h-11 shrink-0 items-center xl:me-0"
+        >
           <BrandLogo size="sm" tagline={t('tagline')} className="xl:hidden" />
           <BrandLogo size="md" tagline={t('tagline')} className="hidden xl:inline-flex" />
         </Link>
