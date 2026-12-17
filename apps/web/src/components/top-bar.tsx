@@ -17,9 +17,9 @@ export async function TopBar({
   const t = await getTranslations({ locale, namespace: 'topbar' });
   const custom = announcement.enabled ? pick(announcement.text, locale, '') : '';
   return (
-    <div className="bg-ink text-[#e6f6f0]">
+    <div className="bg-ink text-mist">
       <p className="mx-auto flex min-h-[38px] max-w-[1320px] items-center justify-center gap-2.5 px-4 py-2 text-center text-xs font-semibold leading-snug sm:text-[13px]">
-        <Check className="h-4 w-4 shrink-0 text-mint" aria-hidden />
+        <Check className="hidden h-4 w-4 shrink-0 text-mint sm:block" aria-hidden />
         {custom ? (
           <span>{custom}</span>
         ) : (

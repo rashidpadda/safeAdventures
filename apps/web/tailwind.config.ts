@@ -29,6 +29,8 @@ const config: Config = {
           hover: tone('--whatsapp-hover'),
         },
         amber: tone('--amber'),
+        mist: tone('--mist'),
+        teal: tone('--teal'),
         mint: tone('--mint'),
         surface: tone('--surface'),
         success: tone('--success'),
