@@ -18,6 +18,7 @@ const config: Config = {
         ivory: tone('--ivory'),
         stone: tone('--stone'),
         line: tone('--line'),
+        'line-strong': tone('--line-strong'),
         peach: tone('--peach'),
         terracotta: {
           DEFAULT: tone('--terracotta'),

@@ -31,7 +31,7 @@ export function LandingReviews() {
             {HOME_PLACEHOLDERS.rating}
           </span>
           <p className="text-[13px] leading-normal text-ink-muted">
-            <span className="flex gap-0.5 text-[#e39a2d]" aria-hidden>
+            <span className="flex gap-0.5 text-amber" aria-hidden>
               {[1, 2, 3, 4, 5].map((n) => (
                 <Star key={n} className="h-4 w-4 fill-current" />
               ))}

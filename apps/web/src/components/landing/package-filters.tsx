@@ -49,7 +49,7 @@ export function PackageFilters({
       'inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-sm font-semibold transition-colors',
       active
         ? 'border-ink bg-ink text-white'
-        : 'border-[#d6d1c6] bg-transparent text-ink hover:bg-stone',
+        : 'border-line-strong bg-transparent text-ink hover:bg-stone',
     );
   return (
     <div>
