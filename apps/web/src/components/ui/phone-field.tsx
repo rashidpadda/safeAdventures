@@ -75,7 +75,7 @@ export function PhoneField({
             aria-label={countryLabel}
             value={dial}
             onChange={(event) => onDialChange(event.target.value)}
-            className="w-[112px] shrink-0"
+            className="w-[132px] shrink-0 pe-6"
           >
             {DIAL_COUNTRIES.map((country) => (
               <option
