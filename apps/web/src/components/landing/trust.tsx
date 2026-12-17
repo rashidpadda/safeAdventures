@@ -28,31 +28,33 @@ export function LandingSafety() {
   const t = useTranslations('landing.safety');
   const h = useTranslations('home.safety');
   return (
-    <section aria-labelledby="safety-title" className="bg-ink-deep py-14 text-white sm:py-20">
+    <section aria-labelledby="safety-title" className="py-12 sm:py-20 lg:pb-32">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
-        <SectionHeading dark id="safety-title" kicker={t('kicker')} title={h('title')} />
-        <ul className="mt-10 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 lg:grid-cols-3">
-          {SAFETY_ITEMS.map((key) => {
-            const Icon = SAFETY_ICONS[key];
-            return (
-              <li
-                key={key}
-                className="flex items-center gap-3.5 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10"
-              >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/10 text-amber">
-                  <Icon className="h-6 w-6" aria-hidden />
-                </span>
-                <span className="min-w-0 text-[15px] font-semibold leading-snug">
-                  {t(`items.${key}`)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-8 flex max-w-3xl items-start gap-3 rounded-2xl bg-white/[0.06] p-5 text-sm leading-relaxed text-white/85 ring-1 ring-white/10">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber" aria-hidden />
-          {t('note')}
-        </p>
+        <div className="grid grid-cols-1 gap-8 rounded-[28px] bg-ink-deep p-6 text-white sm:rounded-[44px] sm:p-10 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:p-[72px]">
+          <div className="min-w-0">
+            <SectionHeading dark id="safety-title" kicker={t('kicker')} title={h('title')} />
+            <p className="mt-4 flex items-start gap-3 text-sm leading-[1.8] text-white/75 lg:mt-6">
+              <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber" aria-hidden />
+              {t('note')}
+            </p>
+          </div>
+          <ul className="grid min-w-0 grid-cols-1 content-center gap-x-8 min-[560px]:grid-cols-2">
+            {SAFETY_ITEMS.map((key) => {
+              const Icon = SAFETY_ICONS[key];
+              return (
+                <li
+                  key={key}
+                  className="flex items-center gap-4 border-b border-white/10 py-4 sm:py-5"
+                >
+                  <Icon className="h-7 w-7 shrink-0 text-amber" strokeWidth={1.4} aria-hidden />
+                  <span className="min-w-0 text-base font-medium leading-snug">
+                    {t(`items.${key}`)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
   );
