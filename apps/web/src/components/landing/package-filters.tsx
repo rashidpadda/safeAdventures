@@ -1,9 +1,12 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import type { CurrencyCode } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { PackageCard } from '@/components/package-card';
+import { Button } from '@/components/ui/button';
+import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import {
   availableAudiences,
@@ -98,7 +101,7 @@ export function PackageFilters({
         {t('count', { count: visible.length })}
       </p>
       {visible.length ? (
-        <ul className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-4 grid gap-3.5 md:gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((pkg) => (
             <li key={pkg.key} className="min-w-0">
               <PackageCard
@@ -115,6 +118,7 @@ export function PackageFilters({
                 fromLabel={t('from')}
                 vatLabel={t('vatIncluded')}
                 ctaLabel={t('check')}
+                wish={{ slug: pkg.slug, save: t('save'), saved: t('saved') }}
               />
             </li>
           ))}
@@ -122,6 +126,14 @@ export function PackageFilters({
       ) : (
         <p className="mt-6 rounded-2xl bg-stone p-6 text-ink-muted">{t('empty')}</p>
       )}
+      <div className="mt-8 flex justify-center sm:mt-10">
+        <Button asChild variant="outline" size="lg" className="w-full sm:w-auto">
+          <Link href="/desert-safaris">
+            {t('compare')}
+            <ArrowRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }
