@@ -111,15 +111,15 @@ export function PackageCard({
         </ul>
         <div className="mt-1.5 flex flex-wrap items-end justify-between gap-3 md:mt-auto">
           {priceMinor ? (
-            <p className="flex items-baseline gap-1.5 leading-none md:block">
-              <span className="text-[13px] font-medium text-ink md:block md:text-xs md:font-semibold md:text-ink-muted">
+            <p className="leading-none">
+              <span className="block text-[11.5px] font-semibold text-ink-muted md:text-xs">
                 {fromLabel}
               </span>
               <Price
                 amountMinor={priceMinor}
                 currency={currency}
                 locale={locale}
-                className="text-[13px] font-medium md:mt-1.5 md:block md:text-2xl md:font-extrabold md:text-ink"
+                className="mt-1.5 block whitespace-nowrap text-xl leading-none font-extrabold text-ink md:text-2xl"
               />
               <span className="mt-1 hidden text-xs text-ink-muted md:block">{vatLabel}</span>
             </p>

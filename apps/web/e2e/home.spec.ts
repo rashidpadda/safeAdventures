@@ -152,6 +152,13 @@ for (const locale of locales) {
       if (page.viewportSize()!.width < 768) {
         const card = page.locator('#packages article').first();
         expect((await card.boundingBox())!.height).toBeLessThan(180);
+        // The price block is two lines at most (label, amount) and the amount never wraps.
+        const price = card.locator('p.leading-none').first();
+        if (await price.count()) {
+          expect((await price.boundingBox())!.height).toBeLessThanOrEqual(48);
+          const amount = price.locator(':scope > :nth-child(2)');
+          expect((await amount.boundingBox())!.height).toBeLessThanOrEqual(26);
+        }
       }
     });
 
