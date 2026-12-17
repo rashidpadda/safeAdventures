@@ -1,31 +1,49 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Clock3, MapPin, MessageCircle } from 'lucide-react';
+import {
+  Bike,
+  CarFront,
+  Clock3,
+  Crown,
+  MapPin,
+  MessageCircle,
+  Sunrise,
+  Sunset,
+  Tent,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { HERO_TILES } from '@/content/desert';
 import { Price } from '@/components/price';
 import { WhatsAppLink } from '@/components/site-settings';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
 import { photoSrc } from '@/lib/media';
+import { cn } from '@/lib/cn';
 import { productHref, type PriceProps } from './types';
 
 /** Two-digit pager number in Latin digits, always left to right. */
 const pad = (n: number) => String(n).padStart(2, '0');
 
+const ICONS = {
+  evening: Sunset,
+  morning: Sunrise,
+  overnight: Tent,
+  quad: Bike,
+  duneBashing: CarFront,
+  vip: Crown,
+} as const;
+
 /**
- * Six tiles in a CSS scroll-snap track (swipe on phones, arrows and a "01 / 06" pager on desktop).
- * No autoplay, so layout never changes over time. Arrows scroll by physical direction, which stays
- * correct in RTL where `scrollLeft` is negative.
+ * Six icon tabs (scroll-snap row on phones) that drive one full-width dark card with a
+ * "01 / 06" pager. No autoplay, so layout never changes over time.
  */
 export function HeroTiles({ prices, currency }: PriceProps) {
   const t = useTranslations('home.hero');
   const pk = useTranslations('landing.packages.items');
   const ad = useTranslations('landing.adventures.items');
   const locale = useLocale();
-  const track = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
 
   const tiles = HERO_TILES.map((tile) => {
@@ -40,141 +58,196 @@ export function HeroTiles({ prices, currency }: PriceProps) {
     const duration =
       tile.from === 'packages' ? pk(`${tile.key}.duration`) : ad(`${tile.key}.duration`);
     const pickup = tile.from === 'packages' ? pk(`${tile.key}.pickup`) : t('pickup');
-    return { ...tile, name, desc, duration, pickup };
+    const href = `${productHref(tile.slug)}${tile.anchor ? `#${tile.anchor}` : ''}`;
+    return { ...tile, name, desc, duration, pickup, href };
   });
-
-  const step = useCallback(() => {
-    const first = track.current?.firstElementChild as HTMLElement | null;
-    const gap = track.current ? parseFloat(getComputedStyle(track.current).columnGap) || 0 : 0;
-    return first ? first.offsetWidth + gap : 0;
-  }, []);
-
-  useEffect(() => {
-    const node = track.current;
-    if (!node) return;
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const size = step();
-        if (size)
-          setIndex(Math.min(tiles.length - 1, Math.round(Math.abs(node.scrollLeft) / size)));
-      });
-    };
-    node.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      node.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [step, tiles.length]);
-
-  function go(direction: 1 | -1) {
-    const node = track.current;
-    if (!node) return;
-    const rtl = getComputedStyle(node).direction === 'rtl';
-    node.scrollBy({ left: direction * step() * (rtl ? -1 : 1), behavior: 'smooth' });
-  }
+  const tile = tiles[index]!;
+  const price = prices[tile.slug];
 
   return (
     <div className="min-w-0">
-      <div className="mb-4 hidden items-center justify-end gap-3 lg:flex">
-        <p className="text-sm font-bold tabular-nums text-ink" dir="ltr" aria-live="polite">
-          {pad(index + 1)} <span className="text-ink-muted">/ {pad(tiles.length)}</span>
-        </p>
-        {(['prev', 'next'] as const).map((which) => {
-          const Icon = which === 'prev' ? ArrowLeft : ArrowRight;
+      <div
+        role="tablist"
+        aria-label={t('tilesLabel')}
+        className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 pb-3 pt-1 [scroll-padding-inline:1.25rem] sm:mx-0 sm:mt-8 sm:justify-center sm:gap-3.5 sm:overflow-visible sm:px-0 sm:pb-0"
+      >
+        {tiles.map((item, i) => {
+          const Icon = ICONS[item.key as keyof typeof ICONS];
+          const on = i === index;
           return (
             <button
-              key={which}
+              key={item.key}
               type="button"
-              aria-label={t(which)}
-              onClick={() => go(which === 'next' ? 1 : -1)}
-              className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface text-ink transition-colors hover:bg-stone"
+              role="tab"
+              id={`hero-tab-${item.key}`}
+              aria-selected={on}
+              aria-controls="hero-card"
+              data-placeholder={item.anchor ? 'hero-tile' : undefined}
+              onClick={() => setIndex(i)}
+              className={cn(
+                'flex min-h-[44px] w-[98px] shrink-0 snap-start flex-col items-center gap-2.5 rounded-[18px] px-2 pb-3.5 pt-4 text-center text-[13px] font-bold leading-tight transition-shadow sm:w-[132px] sm:text-sm',
+                on
+                  ? 'bg-peach text-terracotta-deep shadow-[0_0_0_2px_var(--terracotta)]'
+                  : 'bg-surface text-ink shadow-[0_0_0_1px_var(--line)] hover:bg-stone',
+              )}
             >
-              <Icon className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+              <span
+                className={cn(
+                  'grid h-11 w-11 place-items-center rounded-2xl sm:h-[52px] sm:w-[52px]',
+                  on ? 'bg-terracotta text-white' : 'bg-stone text-ink',
+                )}
+              >
+                <Icon className="h-6 w-6 sm:h-[26px] sm:w-[26px]" strokeWidth={1.7} aria-hidden />
+              </span>
+              {item.name}
             </button>
           );
         })}
       </div>
-      <ul
-        ref={track}
-        aria-label={t('tilesLabel')}
-        tabIndex={0}
-        className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scroll-padding-inline:1.25rem] sm:-mx-10 sm:px-10 sm:[scroll-padding-inline:2.5rem] lg:mx-0 lg:gap-4 lg:px-0 lg:[scroll-padding-inline:0]"
+
+      <div
+        id="hero-card"
+        role="tabpanel"
+        aria-labelledby={`hero-tab-${tile.key}`}
+        className="mt-3 overflow-hidden rounded-3xl bg-surface shadow-card sm:mt-9 sm:rounded-[32px] sm:bg-ink"
       >
-        {tiles.map((tile, i) => {
-          const price = prices[tile.slug];
-          return (
-            <li
-              key={tile.key}
-              className="relative h-[470px] min-w-0 shrink-0 basis-[86%] snap-start overflow-hidden rounded-3xl bg-ink shadow-card sm:basis-[60%] lg:h-[520px] lg:basis-[78%]"
-            >
-              <Image
-                src={photoSrc(tile.image)}
-                alt=""
-                fill
-                priority={i === 0}
-                sizes="(min-width:1024px) 40vw, (min-width:640px) 60vw, 86vw"
-                className="object-cover"
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(0deg,rgba(16,42,44,0.94)_0%,rgba(16,42,44,0.45)_48%,rgba(16,42,44,0)_72%)]"
-              />
-              <p className="absolute start-3.5 top-3.5 inline-flex min-h-[30px] items-center rounded-full bg-white/90 px-3 text-[11.5px] font-bold text-ink">
-                {t('badge')}
+        <div className="relative h-[330px] bg-ink sm:h-[480px]">
+          {tiles.map((item, i) => (
+            <Image
+              key={item.key}
+              src={photoSrc(item.image)}
+              alt=""
+              fill
+              priority={i === 0}
+              sizes="(min-width:1320px) 1280px, 100vw"
+              className={cn(
+                'object-cover transition-opacity duration-500',
+                i === index ? 'opacity-100' : 'opacity-0',
+              )}
+            />
+          ))}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-[linear-gradient(0deg,rgba(16,42,44,0.92)_0%,rgba(16,42,44,0.4)_45%,rgba(16,42,44,0)_70%)] sm:bg-[linear-gradient(0deg,rgba(16,42,44,0.9)_0%,rgba(16,42,44,0.45)_38%,rgba(16,42,44,0)_62%)]"
+          />
+          <p className="absolute start-3.5 top-3.5 inline-flex h-[30px] items-center rounded-full bg-white/90 px-3 text-[11.5px] font-bold text-ink sm:start-7 sm:top-6 sm:h-9 sm:px-4 sm:text-[13px]">
+            {t('badge')}
+          </p>
+          <div className="absolute inset-x-4 bottom-4 flex flex-col gap-5 text-white sm:inset-x-10 sm:bottom-9 sm:flex-row sm:items-end sm:gap-8">
+            <div className="min-w-0 flex-1">
+              <p
+                className="hidden text-[13px] font-bold tabular-nums tracking-[0.08em] text-peach sm:block"
+                dir="ltr"
+                aria-live="polite"
+              >
+                {pad(index + 1)} / {pad(tiles.length)}
               </p>
-              <div className="absolute inset-x-4 bottom-4 text-white">
-                <p className="text-2xl font-extrabold leading-tight tracking-tight">{tile.name}</p>
-                <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-white/90">
-                  {tile.desc}
-                </p>
-                <p className="mt-2.5 flex flex-wrap gap-1.5 text-[13px] font-semibold">
-                  <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white/20 px-3 backdrop-blur">
-                    <Clock3 className="h-3.5 w-3.5" aria-hidden />
-                    {tile.duration}
-                  </span>
-                  <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white/20 px-3 backdrop-blur">
-                    <MapPin className="h-3.5 w-3.5" aria-hidden />
-                    {tile.pickup}
-                  </span>
-                </p>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
-                  {price ? (
-                    <p className="leading-none">
-                      <span className="block text-xs font-semibold uppercase tracking-wide text-white/75 rtl:tracking-normal">
-                        {t('from')}
-                      </span>
-                      <Price
-                        amountMinor={price}
-                        currency={currency}
-                        locale={locale}
-                        className="mt-1 block text-2xl font-extrabold"
-                      />
-                    </p>
-                  ) : null}
-                  <div className="flex flex-wrap gap-2">
-                    <Button asChild variant="whatsapp" size="sm">
-                      <WhatsAppLink
-                        message={t('whatsappMessage', { name: tile.name })}
-                        aria-label={`${t('whatsapp')}: ${tile.name}`}
-                      >
-                        <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
-                        {t('whatsapp')}
-                      </WhatsAppLink>
-                    </Button>
-                    <Button asChild size="sm">
-                      <Link href={productHref(tile.slug)} aria-label={`${t('book')}: ${tile.name}`}>
-                        {t('book')}
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+              <h2 className="text-2xl font-extrabold leading-[1.15] tracking-tight sm:mt-2.5 sm:text-4xl xl:text-[38px]">
+                {tile.name}
+              </h2>
+              <p className="mt-1.5 line-clamp-2 text-sm leading-snug text-white/90 sm:mt-2 sm:text-[17px] sm:leading-normal">
+                {tile.desc}
+              </p>
+              <p className="mt-2.5 flex flex-wrap gap-1.5 text-[13px] font-semibold sm:mt-3.5 sm:gap-2">
+                <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white/20 px-3 backdrop-blur">
+                  <Clock3 className="h-3.5 w-3.5" aria-hidden />
+                  {tile.duration}
+                </span>
+                <span className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-white/20 px-3 backdrop-blur">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden />
+                  {tile.pickup}
+                </span>
+              </p>
+            </div>
+            <div className="hidden shrink-0 text-end sm:block">
+              <HeroBuy
+                price={price}
+                currency={currency}
+                locale={locale}
+                tile={tile}
+                from={t('from')}
+                whatsapp={t('whatsapp')}
+                book={t('book')}
+                message={t('whatsappMessage', { name: tile.name })}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="p-4 sm:hidden">
+          <HeroBuy
+            price={price}
+            currency={currency}
+            locale={locale}
+            tile={tile}
+            from={t('from')}
+            whatsapp={t('whatsapp')}
+            book={t('book')}
+            message={t('whatsappMessage', { name: tile.name })}
+            light
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HeroBuy({
+  price,
+  currency,
+  locale,
+  tile,
+  from,
+  whatsapp,
+  book,
+  message,
+  light,
+}: {
+  price: number | undefined;
+  currency: PriceProps['currency'];
+  locale: string;
+  tile: { name: string; href: string };
+  from: string;
+  whatsapp: string;
+  book: string;
+  message: string;
+  light?: boolean;
+}) {
+  return (
+    <div className={cn(light && 'flex flex-wrap items-center justify-between gap-3')}>
+      {price ? (
+        <p className="leading-none">
+          <span
+            className={cn(
+              'block text-[13px] font-semibold',
+              light ? 'text-ink-muted' : 'text-white/80',
+            )}
+          >
+            {from}
+          </span>
+          <Price
+            amountMinor={price}
+            currency={currency}
+            locale={locale}
+            className={cn(
+              'mt-1.5 block font-extrabold',
+              light ? 'text-2xl text-ink' : 'text-[30px]',
+            )}
+          />
+        </p>
+      ) : null}
+      <div className={cn('flex flex-wrap gap-2.5', !light && 'mt-4')}>
+        <Button asChild variant="whatsapp" size="md">
+          <WhatsAppLink message={message} aria-label={`${whatsapp}: ${tile.name}`}>
+            <MessageCircle className="h-[18px] w-[18px]" aria-hidden />
+            {whatsapp}
+          </WhatsAppLink>
+        </Button>
+        <Button asChild size="md">
+          <Link href={tile.href} aria-label={`${book}: ${tile.name}`}>
+            {book}
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

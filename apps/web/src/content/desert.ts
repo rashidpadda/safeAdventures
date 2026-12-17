@@ -20,12 +20,21 @@ export const HERO_TILES: {
   from: 'packages' | 'adventures';
   image: string;
   slug: string;
+  /** In-page anchor on the product page, used when the catalog has no separate product yet. */
+  anchor?: string;
 }[] = [
   { key: 'evening', from: 'packages', image: 'dune-cars', slug: 'classic-evening-safari' },
   { key: 'morning', from: 'packages', image: 'sunrise-dunes', slug: 'private-morning-safari' },
   { key: 'overnight', from: 'packages', image: 'glamping', slug: 'overnight-desert-camp' },
   { key: 'quad', from: 'adventures', image: 'quad-bike', slug: 'quad-bike-session' },
-  { key: 'duneBashing', from: 'adventures', image: 'dune-bashing', slug: 'classic-evening-safari' },
+  {
+    key: 'duneBashing',
+    from: 'adventures',
+    image: 'dune-bashing',
+    slug: 'classic-evening-safari',
+    // TODO(owner): no separate dune-bashing product in the catalog; links to the evening safari.
+    anchor: 'dune-bashing',
+  },
   { key: 'vip', from: 'packages', image: 'desert-dinner', slug: 'vip-evening-safari' },
 ];
 
