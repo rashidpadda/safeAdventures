@@ -39,6 +39,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <LandingHero
         title={pick(settings.hero.title, locale, t('title'))}
         subtitle={pick(settings.hero.body, locale, t('subtitle'))}
+        {...priceProps}
       />
       {on.intro ? <LandingIntro /> : null}
       {on.adventures ? <LandingAdventures {...priceProps} /> : null}
