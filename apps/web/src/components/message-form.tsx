@@ -283,7 +283,7 @@ export function ContactForm() {
       <CheckboxField id={`${uid}-wa`} name="whatsapp" label={t('replyWhatsApp')} />
 
       {/* Honeypot: hidden from people and assistive tech. */}
-      <div aria-hidden className="absolute -start-[9999px] h-0 w-0 overflow-hidden">
+      <div aria-hidden className="hidden">
         <label>
           {t('honeypot')}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />

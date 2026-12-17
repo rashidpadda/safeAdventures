@@ -18,12 +18,10 @@ export function ContactFaq() {
     if (window.matchMedia('(min-width: 1024px)').matches) setOpen('0');
   }, []);
   return (
-    <section aria-labelledby="contact-faq" className="bg-stone py-12 lg:py-20">
+    <section className="bg-stone py-12 lg:py-20">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="contact-faq" className="text-2xl font-extrabold text-ink lg:text-[32px]">
-            {c('title')}
-          </h2>
+          <h2 className="text-2xl font-extrabold text-ink lg:text-[32px]">{c('title')}</h2>
           <Link
             href="/#faq-title"
             className="hidden min-h-11 items-center text-[15px] font-bold text-terracotta-deep underline-offset-4 hover:underline lg:inline-flex"

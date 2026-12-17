@@ -122,7 +122,7 @@ export function ContactCards({ channels }: { channels: ContactChannels }) {
             {t('whatsappCta')}
           </WhatsAppLink>
         </Button>
-        <ul className="mt-3 grid gap-2.5">
+        <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2.5">
           {[
             {
               key: 'call',
