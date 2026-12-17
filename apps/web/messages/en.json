@@ -322,7 +322,7 @@
       "apply": "Apply",
       "removePromo": "Remove",
       "applied": "Code {code} applied: {amount} off.",
-      "appliedNoDiscount": "Code {code} applied.",
+      "appliedNoDiscount": "{code} is saved. It takes effect when your cart reaches the minimum.",
       "invalid": "Code not valid",
       "subtotal": "Subtotal",
       "discount": "Discount",

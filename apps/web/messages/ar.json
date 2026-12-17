@@ -322,7 +322,7 @@
       "apply": "تطبيق",
       "removePromo": "إزالة",
       "applied": "تم تطبيق الرمز {code}: خصم {amount}.",
-      "appliedNoDiscount": "تم تطبيق الرمز {code}.",
+      "appliedNoDiscount": "تم حفظ الرمز {code}. يسري عندما تبلغ سلتك الحد الأدنى.",
       "invalid": "الرمز غير صالح",
       "subtotal": "المجموع الفرعي",
       "discount": "الخصم",
