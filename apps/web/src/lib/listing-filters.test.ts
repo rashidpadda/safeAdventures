@@ -4,12 +4,14 @@ import {
   EMPTY_FILTERS,
   activeFilters,
   applyFilters,
+  availableToggles,
   categoryChip,
   countOptions,
   durationBucket,
   itemStyles,
   mostPopularSlug,
   removeFilter,
+  seedHasHotelPickup,
   sortItems,
   toggleValue,
   type ListingFilters,
@@ -224,4 +226,26 @@ test('most popular needs at least one review and picks the highest count', () =>
   assert.equal(mostPopularSlug(list), 'eve');
   assert.equal(mostPopularSlug([item('x', { ratingCount: 0 })]), null);
   assert.equal(mostPopularSlug([]), null);
+});
+
+test('seed helper: a real pickup zone counts, a "no pickup" note or no zones does not', () => {
+  assert.equal(seedHasHotelPickup({ pickupZones: [{ en: 'Central Dubai hotels' }] }), true);
+  assert.equal(
+    seedHasHotelPickup({ pickupZones: [{ en: 'No hotel pickup on this session.' }] }),
+    false,
+  );
+  assert.equal(seedHasHotelPickup({ pickupZones: [] }), false);
+  assert.equal(
+    seedHasHotelPickup({ pickupZones: [{ en: 'No hotel pickup' }, { en: 'Marina hotels' }] }),
+    true,
+  );
+});
+
+test('the Hotel pickup toggle is hidden when no item has the flag', () => {
+  assert.deepEqual(availableToggles([item('a'), item('b', { hotelPickup: false })]), [
+    'freeCancellation',
+    'instant',
+  ]);
+  assert.deepEqual(availableToggles([]), ['freeCancellation', 'instant']);
+  assert.deepEqual(availableToggles(list), ['freeCancellation', 'instant', 'hotelPickup']);
 });
