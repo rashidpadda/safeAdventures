@@ -189,7 +189,10 @@
       "saved": "Saved to wishlist",
       "showAll": "Show all photos",
       "allPhotos": "All photos",
-      "close": "Close photos"
+      "close": "Close photos",
+      "photoAlt": "{title}, photo {current}",
+      "previous": "Previous photo",
+      "next": "Next photo"
     },
     "tabs": {
       "overview": "Overview",
