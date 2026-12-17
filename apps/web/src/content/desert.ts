@@ -481,3 +481,10 @@ export const COMPARE_MAX = 6;
  * here only with photos that really show that product.
  */
 export const PRODUCT_EXTRA_PHOTOS: Record<string, readonly string[]> = {};
+
+/**
+ * Whether the booking email is known to be delivered. The API attempts it for every order but only
+ * writes a file when SMTP is unavailable, so the confirmation says "ready to download" until the
+ * owner confirms email delivery in production. Flip to true then.
+ */
+export const ORDER_EMAIL_SENT = false;
