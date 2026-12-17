@@ -591,7 +591,78 @@
     "sent": "Message received. We will reply to that email.",
     "phone": "Phone",
     "email": "Email",
-    "address": "Business Bay, Dubai, United Arab Emirates"
+    "address": "Business Bay, Dubai, United Arab Emirates",
+    "hero": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "title": "Contact",
+      "kicker": "Contact us",
+      "h1": "Talk to a real person.",
+      "leadShort": "Ask about a trip, a change or a group. We read every message.",
+      "lead": "Ask about a trip, change an existing booking or plan something for a group. Pick the way that suits you; every message is read by our team."
+    },
+    "cards": {
+      "label": "Ways to reach us",
+      "whatsapp": "WhatsApp",
+      "whatsappText": "The fastest way to ask a question or change a booking.",
+      "whatsappCta": "Chat on WhatsApp",
+      "call": "Call",
+      "callCta": "Call us",
+      "email": "Email",
+      "emailCta": "Write an email",
+      "visit": "Visit",
+      "visitCta": "Get directions"
+    },
+    "formTitle": "Send us a message",
+    "form": {
+      "topic": "What is it about?",
+      "topics": {
+        "booking": "New booking",
+        "change": "Change or cancel",
+        "group": "Group or company trip",
+        "other": "Something else"
+      },
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "date": "Safari date",
+      "optional": "Optional",
+      "message": "Your message",
+      "messagePlaceholder": "Tell us what you need, with dates and number of guests if you have them.",
+      "replyWhatsApp": "Reply to me on WhatsApp if possible",
+      "honeypot": "Leave this empty",
+      "sending": "Sending...",
+      "send": "Send message",
+      "failed": "We could not send your message. Please try again, or write to us on WhatsApp.",
+      "sentTitle": "Message received",
+      "sentText": "Thank you. We will reply to the email you gave us.",
+      "errors": {
+        "long": "Please keep your message under {max} characters.",
+        "name": {
+          "required": "Enter your name.",
+          "short": "Enter your full name."
+        },
+        "email": {
+          "required": "Enter your email.",
+          "email": "Enter a valid email address."
+        },
+        "message": {
+          "required": "Write a message.",
+          "short": "Add a little more detail (at least 10 characters)."
+        }
+      }
+    },
+    "aside": {
+      "officeTitle": "Our office",
+      "directions": "Get directions",
+      "bookedTitle": "Already booked?",
+      "bookedText": "Find your voucher and trip details with your booking reference and email.",
+      "bookedCta": "Find my booking"
+    },
+    "faq": {
+      "title": "Quick answers",
+      "all": "All questions"
+    }
   },
   "trade": {
     "title": "Become a trade partner",
@@ -1410,5 +1481,38 @@
     "details": "Your details",
     "payment": "Payment",
     "booked": "Booked"
+  },
+  "findBooking": {
+    "kicker": "Find my booking",
+    "h1": "Find your booking",
+    "lead": "Enter your booking reference and the email you booked with.",
+    "form": {
+      "reference": "Booking reference",
+      "referenceHint": "It starts with SA- and is in your confirmation email.",
+      "email": "Email",
+      "emailHint": "The email address you used when booking.",
+      "submit": "Find my booking",
+      "searching": "Searching...",
+      "errors": {
+        "email": "Enter the email you booked with.",
+        "reference": "Enter your booking reference.",
+        "missing": "We could not find a booking with that reference and email. Check both and try again.",
+        "network": "Something went wrong on our side. Please try again in a moment."
+      }
+    },
+    "actions": {
+      "title": "What you can do",
+      "voucher": "Get your voucher",
+      "voucherText": "Download your voucher and see pickup details.",
+      "change": "Change something?",
+      "changeLink": "Message us on WhatsApp.",
+      "account": "Have an account?",
+      "login": "Log in"
+    },
+    "lost": {
+      "title": "Lost your reference?",
+      "text": "Message us with the name and email you booked with and we will find it for you.",
+      "cta": "Ask on WhatsApp"
+    }
   }
 }
