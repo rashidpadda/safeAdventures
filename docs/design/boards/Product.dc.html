@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe Adventures – Product page (desktop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF;color:#12262A;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance}
+button{font-family:inherit}
+.sf{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:500;letter-spacing:-.015em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;padding:0 10px 0 28px;border-radius:999px;font:600 15px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap;border:0;cursor:pointer}
+.btn .nb{display:grid;place-items:center;width:38px;height:38px;border-radius:999px;background:rgba(10,42,46,.12)}
+.bo{background:#D2612C;color:#FFFFFF}
+.bw{background:#25D366;color:#04230F}
+.eb{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font:500 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.shell{padding:6px;border-radius:34px;background:rgba(18,38,42,.045);box-shadow:0 0 0 1px rgba(18,38,42,.08)}
+.core{border-radius:16px;background:#fff;overflow:hidden;box-shadow:inset 0 1px 0 #fff,0 30px 50px -34px rgba(10,50,56,.35)}
+.chip{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;border:1px solid #D6D1C6;font:500 14px/1 'Plus Jakarta Sans',sans-serif;background:transparent;color:#12262A;cursor:pointer}
+.ph{border-bottom:1.5px dashed #0E6E75;color:#0A5A60}
+.lb{font:500 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#56676A}
+.acc{padding:26px 0;border-bottom:1px solid #D6D1C6}
+.acc p.q{display:flex;justify-content:space-between;align-items:center;gap:24px;font:500 19px/1.4 'Plus Jakarta Sans',sans-serif}
+
+/* v2 system: one sans family, 12px controls, 16px cards, hairline + soft shadow */
+body{font-feature-settings:'ss01','cv11'}
+.sf{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:700;letter-spacing:-.022em}
+.sf em{font-style:normal}
+[dir=rtl] .sf{font-weight:700}
+.btn{gap:10px;height:52px;padding:0 24px;border-radius:12px;font-weight:700;font-size:15px;letter-spacing:-.005em;transition:background-color .15s,box-shadow .15s}
+.btn .nb{display:inline-grid !important;place-items:center;width:auto !important;height:auto !important;background:none !important;border-radius:0}
+.bo{background:#D2612C;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 6px 16px -8px rgba(210,97,44,.7)}
+.bo:hover{background:#B93C0B}
+.bw{background:#25D366;color:#04230F}
+.bw:hover{background:#1FBE5B}
+.bg{background:#fff;color:#12262A;box-shadow:inset 0 0 0 1px #D6D1C6}
+.bg:hover{box-shadow:inset 0 0 0 1px #12262A}
+.eb{padding:7px 12px;border-radius:8px;font-weight:700;font-size:12px;letter-spacing:.06em}
+.shell{padding:0;border-radius:16px;background:none;box-shadow:none}
+.core{border-radius:16px;background:#fff;box-shadow:0 0 0 1px #E5E2DA,0 1px 2px rgba(18,38,42,.05),0 16px 32px -20px rgba(18,38,42,.22)}
+.chip{height:40px;padding:0 16px;border-radius:999px;font-weight:600}
+.lb{font-weight:700;font-size:12px;letter-spacing:.06em}
+.h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:700;letter-spacing:-.022em;font-size:40px;line-height:1.15}
+a:focus-visible,button:focus-visible{outline:3px solid #0E6E75;outline-offset:2px}
+.ub{background:#0B2B30;color:rgba(255,255,255,.86);font:500 13px/1 'Plus Jakarta Sans',sans-serif}
+.ubi,.ubl{display:inline-flex;align-items:center;gap:7px}
+.ubi svg{color:#F0B46E}
+.ubl{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;height:40px}
+.ubl:hover{color:#fff;text-decoration:underline}
+.nv{position:relative;display:inline-flex;align-items:center;gap:4px;padding:0 12px;font:600 15px/1 'Plus Jakarta Sans',sans-serif;color:#33464A}
+.nv:hover{color:#12262A}
+.nv.on{color:#12262A}
+.nv.on::after{content:'';position:absolute;inset-inline:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:#D2612C}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:#12262A}
+.ib:hover{background:#F5F3EE}
+.bk{border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px #E5E2DA,0 1px 2px rgba(18,38,42,.05),0 24px 48px -28px rgba(18,38,42,.35)}
+.bks{margin:0;padding:0;border:0;min-width:0}
+.bks legend{padding:0;margin-bottom:10px}
+.step{display:flex;align-items:center;gap:10px;font:700 14px/1 'Plus Jakarta Sans',sans-serif}
+.step i{display:grid;place-items:center;width:24px;height:24px;border-radius:999px;background:#0E6E75;color:#fff;font:700 12px/1 'Plus Jakarta Sans',sans-serif;font-style:normal}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 14px;border-radius:12px;border:1px solid #D6D1C6;background:#fff;text-align:start;color:#12262A;cursor:pointer}
+.opt:hover{border-color:#A8A396}
+.opt.on{border-color:#0E6E75;background:#F4F9F9;box-shadow:inset 0 0 0 1px #0E6E75}
+.rd{flex:none;width:20px;height:20px;border-radius:999px;border:1.5px solid #A8A396;box-sizing:border-box}
+.opt.on .rd{border:6px solid #0E6E75}
+.inp{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:60px;padding:9px 14px;border-radius:12px;border:1px solid #D6D1C6;background:#fff;text-align:start;font:600 14px/1.2 'Plus Jakarta Sans',sans-serif;color:#12262A;cursor:pointer}
+.inp:hover{border-color:#12262A}
+.inl{font:700 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#56676A}
+.cnt{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEEBE4}
+.cnt:last-child{border-bottom:0}
+.cb{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1px solid #D6D1C6;background:#fff;color:#12262A;cursor:pointer}
+.cb:hover{border-color:#12262A}
+.cb:disabled{border-color:#EEEBE4;color:#BDB8AC;cursor:not-allowed}
+.cv{min-width:18px;text-align:center;font:700 16px/1 'Plus Jakarta Sans',sans-serif}
+</style>
+<style>.c{background:#FFFAF3;color:#102A2C}
+.c-nav a{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:12px;font:600 15px/1 'Plus Jakarta Sans',sans-serif;color:#3D5557}
+.c-nav a.on{background:#F1ECE4;color:#102A2C}
+.c-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 24px;border:0;border-radius:14px;background:#D2612C;color:#FFFFFF;font:700 15px/1 'Plus Jakarta Sans',sans-serif;box-shadow:0 12px 24px -12px rgba(210,97,44,.8)}
+.c-cat{display:flex;flex-direction:column;align-items:center;gap:10px;width:132px;padding:16px 8px 14px;border:0;border-radius:18px;background:#fff;color:#102A2C;font:700 14px/1.2 'Plus Jakarta Sans',sans-serif;box-shadow:0 0 0 1px #EFE5D6,0 10px 20px -16px rgba(16,42,44,.4)}
+.c-cat i{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#F1ECE4;color:#102A2C}
+.c-cat.on{background:#FCEBDF;color:#7A2E0E;box-shadow:0 0 0 2px #D2612C,0 14px 28px -16px rgba(210,97,44,.7)}
+.c-cat.on i{background:#D2612C;color:#fff}
+.c-f{flex:1;display:flex;align-items:center;gap:14px;padding:0 22px;border:0;background:none;text-align:start;color:#102A2C}
+.c-f+.c-f{border-inline-start:1px solid #EFE5D6}
+.c-f>span:first-child{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#F1ECE4;color:#3D5557;flex:none}
+.c-l{display:block;font:600 12px/1 'Plus Jakarta Sans',sans-serif;color:#6A7F80}
+.c-v{display:block;margin-top:7px;font:700 16px/1.2 'Plus Jakarta Sans',sans-serif}
+.c-t{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 'Plus Jakarta Sans',sans-serif;color:#3D5557}
+.c-t svg{color:#0F9D76}
+.cwrap{max-width:1320px;margin:0 auto;padding:0 40px}
+.c-cat{cursor:pointer}
+.cm .c-cat{width:98px;flex:none;padding:12px 6px 11px;font-size:12.5px;border-radius:16px;gap:8px}
+.cm .c-cat i{width:44px;height:44px;border-radius:14px}
+.cm .c-cat i svg{width:22px;height:22px}
+.c-fm{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:14px;background:#FBF7F1;text-align:start;color:#102A2C}
+.c-fm>span:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#F1ECE4;color:#3D5557;flex:none}
+.c-row{scrollbar-width:none}.c-row::-webkit-scrollbar{display:none}
+
+.c-info,.c-price{transition:opacity .45s ease .2s,visibility 0s}
+.c-info:not(.on),.c-price:not(.on){opacity:0;visibility:hidden;transition:opacity .18s ease,visibility 0s .18s}
+.c-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);font:600 13px/1 'Plus Jakarta Sans',sans-serif;color:#fff}
+.c-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:14px;background:#25D366;color:#0B3D22;font:700 15px/1 'Plus Jakarta Sans',sans-serif;text-decoration:none;box-shadow:0 12px 24px -12px rgba(37,211,102,.8)}
+</style><style>
+.rv{display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #EFE5D6,0 18px 34px -26px rgba(16,42,44,.45);box-sizing:border-box}
+.rv-st{display:flex;gap:2px;color:#E39A2D}
+.rv-q{flex:1;font:500 15.5px/1.6 'Plus Jakarta Sans','IBM Plex Sans Arabic',sans-serif;color:#1F3538}
+.rv-by{display:flex;align-items:center;gap:10px;font:400 12.5px/1.35 'Plus Jakarta Sans','IBM Plex Sans Arabic',sans-serif;color:#5E7173}
+.rv-by b{display:block;font-weight:700;font-size:14px;color:#102A2C}
+.rv-av{display:grid;place-items:center;width:38px;height:38px;border-radius:999px;color:#fff;font:700 15px/1 'Plus Jakarta Sans','IBM Plex Sans Arabic',sans-serif;flex:none}
+.rv-src{flex:none;padding:5px 9px;border-radius:999px;background:#F1ECE4;font:600 11px/1 'Plus Jakarta Sans',sans-serif;color:#3D5557}
+.rv-trip{font:600 11.5px/1 'Plus Jakarta Sans','IBM Plex Sans Arabic',sans-serif;color:#A4471B;letter-spacing:.02em}
+.rv-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:4px 20px 14px;margin-inline:-20px;scrollbar-width:none}
+.rv-row::-webkit-scrollbar,.hs::-webkit-scrollbar,.gal::-webkit-scrollbar{display:none}
+.rv-sum{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #EFE5D6}
+.rv-sum big{font:800 34px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C;letter-spacing:-.02em}
+.rv-sum p{font:500 13px/1.5 'Plus Jakarta Sans','IBM Plex Sans Arabic',sans-serif;color:#56676A}
+.ph{border:0!important;color:inherit!important}
+.acc-i .acc-q{cursor:pointer}
+.acc-i .acc-ic{transition:transform .25s}
+.acc-i.open .acc-ic{transform:rotate(45deg)}
+.acc-i:not(.open)>:not(:first-child){display:none}
+</style></helmet>
+<div style="background:#FFFFFF;color:#12262A">
+
+<div class="c" style="background:transparent"><div style="background:#102A2C;color:#E6F6F0">
+<div class="cwrap" style="height:38px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 13px/1 'Plus Jakarta Sans',sans-serif"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#5EE0B4"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Free hotel pickup and free cancellation up to 24 hours on most safaris</div>
+</div><header style="background:#fff;border-bottom:1px solid #EFE5D6">
+<div class="cwrap" style="height:80px;display:flex;align-items:center;gap:40px">
+<a href="#" style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 64 64" width="44" height="44" role="img" aria-label="Safe Adventures" style="flex:none"><circle cx="32" cy="32" r="30" fill="#D2612C"></circle><circle cx="44" cy="19" r="5" fill="#FBE3C2"></circle><path d="M14 49c8-9 13-21 18-34 5 13 10 25 18 34" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 39c7-3 15-3 22 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path></svg><span style="display:flex;flex-direction:column;gap:5px"><span style="font:800 18px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C">Safe Adventures</span><span style="font:600 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6A7F80">Dubai desert safari</span></span></a>
+<nav aria-label="Main" class="c-nav" style="display:flex;gap:4px">
+<a class="on" href="#" aria-current="page">Desert safaris</a><a href="#">Experiences</a><a href="#">Why us</a><a href="#">Journal</a><a href="#">Contact</a>
+</nav>
+<div style="margin-inline-start:auto;display:flex;align-items:center;gap:6px"><button type="button" lang="ar" style="height:42px;padding:0 12px;border:0;border-radius:12px;background:none;font:600 14px/1 'IBM Plex Sans Arabic',sans-serif;color:#102A2C">العربية</button>
+<a href="#" style="display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:12px;font:600 14px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C;background:#F1ECE4"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.6L4 20z"></path></svg>WhatsApp</a>
+<a href="#" aria-label="Cart, 0 items" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#102A2C"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8.5h13l-1 11h-11l-1-11z"></path><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"></path></svg></a>
+<a href="#" style="display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;font:600 14px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20c.7-3.8 3.7-6 7.5-6s6.8 2.2 7.5 6"></path></svg>Sign in</a>
+<a href="#" class="c-cta" style="margin-inline-start:6px">Book now</a>
+</div>
+</div>
+</header></div>
+
+<div class="wrap" style="max-width:1320px;padding-top:28px">
+<p style="display:flex;align-items:center;gap:10px;font:400 13px/1 'Plus Jakarta Sans',sans-serif;color:#56676A"><a href="#">Home</a> <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 12h16M14 6l6 6-6 6"></path></svg> <a href="#">Desert safaris</a> <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 12h16M14 6l6 6-6 6"></path></svg> <span style="color:#12262A">Classic evening desert safari</span></p>
+
+<div style="margin-top:28px;display:flex;align-items:flex-end;justify-content:space-between;gap:48px">
+<div style="max-width:820px">
+<div style="display:flex;gap:10px"><span class="eb" style="background:rgba(14,107,114,.12);color:#0A5A60">Evening Safari</span><span class="eb" style="background:rgba(14,107,114,.1);color:#0E6E75"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg> Free cancellation</span><span class="eb" style="background:rgba(18,38,42,.06);color:#33464A">Instant confirmation</span></div>
+<h1 class="sf" style="margin-top:22px;font-size:46px;line-height:1.15">Classic evening desert safari</h1>
+<p style="margin-top:18px;max-width:700px;font:400 18px/1.7 'Plus Jakarta Sans',sans-serif;color:#3F5256">The full evening at an easy price: dune drive, sandboarding, a camel ride, BBQ dinner, and three live shows.</p>
+</div>
+<div style="display:flex;align-items:center;gap:14px">
+<p style="display:flex;align-items:center;gap:8px;font:500 14px/1.4 'Plus Jakarta Sans',sans-serif"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.2 7.2 18.9l1-5.4-4-3.8 5.4-.7L12 4z"></path></svg></span><span class="ph">4.8 · 412 reviews</span></p>
+<button type="button" style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;border:1px solid #D6D1C6;background:none;font:500 14px/1 'Plus Jakarta Sans',sans-serif;color:#12262A"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"></path></svg> Save</button>
+</div>
+</div>
+
+<div style="margin-top:44px;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:16px;height:560px">
+<div style="position:relative;border-radius:16px;overflow:hidden"><img src="/_blob/d98ec299f2211314ff79a1dd285801b8" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%"><span style="position:absolute;inset-inline-end:20px;bottom:20px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;background:rgba(255,255,255,.94);font:500 13px/1 'Plus Jakarta Sans',sans-serif"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 9a2 2 0 0 1 2-2h1.5l1.2-1.8h6.6L16.5 7H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9z"></path><circle cx="12" cy="13" r="3.4"></circle></svg> Show all photos</span></div>
+<div style="display:grid;grid-template-rows:1fr 1fr;gap:16px">
+<div style="position:relative;border-radius:16px;overflow:hidden"><img src="/_blob/6202a995704ac363c577d706157a5744" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%"></div>
+<div style="position:relative;border-radius:16px;overflow:hidden"><img src="/_blob/9eeae54f1420494ccad58830e293bf16" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%"></div>
+</div>
+</div>
+
+<div style="margin-top:28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:16px;border:1px solid #E5E2DA;background:rgba(255,255,255,.55)">
+<div style="display:flex;align-items:center;gap:16px;padding:24px 28px;border-inline-end:1px solid #E5E2DA"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span><p style="font:500 15px/1.4 'Plus Jakarta Sans',sans-serif"><span class="lb" style="display:block;margin-bottom:6px">Pickup</span>From 14:30</p></div>
+<div style="display:flex;align-items:center;gap:16px;padding:24px 28px;border-inline-end:1px solid #E5E2DA"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 6.5v3M5.5 10l1.7 1.7M18.5 10l-1.7 1.7"></path></svg></span><p style="font:500 15px/1.4 'Plus Jakarta Sans',sans-serif"><span class="lb" style="display:block;margin-bottom:6px">Duration</span>About 7 hours</p></div>
+<div style="display:flex;align-items:center;gap:16px;padding:24px 28px;border-inline-end:1px solid #E5E2DA"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="8.5"></circle><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5S9.5 5.9 12 3.5z"></path></svg></span><p style="font:500 15px/1.4 'Plus Jakarta Sans',sans-serif"><span class="lb" style="display:block;margin-bottom:6px">Guides speak</span>English · Arabic</p></div>
+<div style="display:flex;align-items:center;gap:16px;padding:24px 28px"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4" y="5.5" width="16" height="14.5" rx="3"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path></svg></span><p style="font:500 15px/1.4 'Plus Jakarta Sans',sans-serif"><span class="lb" style="display:block;margin-bottom:6px">Cancellation</span>Free until 24 hours before</p></div>
+</div>
+
+<div style="margin-top:72px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:80px;align-items:start">
+<div>
+<nav aria-label="On this page" style="display:flex;gap:10px;flex-wrap:wrap">
+<a class="chip" href="#overview" style="background:#12262A;color:#FFFFFF;border-color:#12262A">Overview</a><a class="chip" href="#itinerary">Itinerary</a><a class="chip" href="#included">What is included</a><a class="chip" href="#know">Good to know</a><a class="chip" href="#related">More safaris</a>
+</nav>
+
+<section id="overview" style="margin-top:56px">
+<h2 class="sf" style="font-size:36px;line-height:1.15">A full evening in the red dunes.</h2>
+<p style="margin-top:22px;font:400 17px/1.85 'Plus Jakarta Sans',sans-serif;color:#33464A">We collect you from your hotel in the afternoon and drive to the red dunes. After a 20 to 25 minute dune drive, you stop for sunset, try sandboarding, and take a short camel ride. The evening ends at our camp with a BBQ buffet, soft drinks, tea and coffee, and three live shows.</p>
+<div style="margin-top:36px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<div style="padding:26px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(18,38,42,.07)"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 15.5V12l1.7-4.2a2 2 0 0 1 1.9-1.3h8.8a2 2 0 0 1 1.9 1.3L20 12v3.5M4 15.5h16M4 15.5V18M20 15.5V18"></path><circle cx="7.6" cy="13" r=".7"></circle><circle cx="16.4" cy="13" r=".7"></circle></svg></span><p style="margin-top:18px;font:500 15px/1.6 'Plus Jakarta Sans',sans-serif">Hotel pickup and drop-off included.</p></div>
+<div style="padding:26px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(18,38,42,.07)"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 6.5v3M5.5 10l1.7 1.7M18.5 10l-1.7 1.7"></path></svg></span><p style="margin-top:18px;font:500 15px/1.6 'Plus Jakarta Sans',sans-serif">Sunset stop on the high dunes.</p></div>
+<div style="padding:26px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(18,38,42,.07)"><span style="color:#0E6E75"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 21c4 0 6-2.6 6-5.6 0-3.4-3-5-3.6-8.4-2 1.2-3.4 3.4-3.4 5.6-1.4-.6-2-1.8-2-3.2C7 11 6 13 6 15.4 6 18.4 8 21 12 21z"></path></svg></span><p style="margin-top:18px;font:500 15px/1.6 'Plus Jakarta Sans',sans-serif">BBQ buffet with vegetarian dishes, then three live shows.</p></div>
+</div>
+</section>
+
+<section id="itinerary" style="margin-top:88px">
+<h2 class="sf" style="font-size:36px;line-height:1.15">How the evening unfolds.</h2>
+<ol style="list-style:none;margin:40px 0 0;padding:0;position:relative">
+<div style="position:absolute;inset-block:12px;inset-inline-start:10px;width:1px;background:#0E6E75;opacity:.7"></div>
+<li style="position:relative;padding-inline-start:56px;padding-bottom:34px"><span style="position:absolute;inset-inline-start:0;top:6px;width:21px;height:21px;border-radius:999px;background:#0E6E75;box-shadow:0 0 0 6px #FFFFFF"></span><h3 class="sf" style="font-size:24px;line-height:1.1">Pickup</h3><p style="margin-top:8px;font:400 16px/1.7 'Plus Jakarta Sans',sans-serif;color:#3F5256">Pickup from 14:30, depending on your area.</p></li>
+<li style="position:relative;padding-inline-start:56px;padding-bottom:34px"><span style="position:absolute;inset-inline-start:0;top:6px;width:21px;height:21px;border-radius:999px;background:#0E6E75;box-shadow:0 0 0 6px #FFFFFF"></span><h3 class="sf" style="font-size:24px;line-height:1.1">Dune drive</h3><p style="margin-top:8px;font:400 16px/1.7 'Plus Jakarta Sans',sans-serif;color:#3F5256">About 20 to 25 minutes over the red dunes.</p></li>
+<li style="position:relative;padding-inline-start:56px;padding-bottom:34px"><span style="position:absolute;inset-inline-start:0;top:6px;width:21px;height:21px;border-radius:999px;background:#0E6E75;box-shadow:0 0 0 6px #FFFFFF"></span><h3 class="sf" style="font-size:24px;line-height:1.1">Sunset and sandboarding</h3><p style="margin-top:8px;font:400 16px/1.7 'Plus Jakarta Sans',sans-serif;color:#3F5256">Photos, sandboarding, and a short camel ride.</p></li>
+<li style="position:relative;padding-inline-start:56px;padding-bottom:34px"><span style="position:absolute;inset-inline-start:0;top:6px;width:21px;height:21px;border-radius:999px;background:#0E6E75;box-shadow:0 0 0 6px #FFFFFF"></span><h3 class="sf" style="font-size:24px;line-height:1.1">Camp evening</h3><p style="margin-top:8px;font:400 16px/1.7 'Plus Jakarta Sans',sans-serif;color:#3F5256">BBQ buffet, drinks, and three live shows.</p></li>
+<li style="position:relative;padding-inline-start:56px"><span style="position:absolute;inset-inline-start:0;top:6px;width:21px;height:21px;border-radius:999px;background:#0E6E75;box-shadow:0 0 0 6px #FFFFFF"></span><h3 class="sf" style="font-size:24px;line-height:1.1">Drop-off</h3><p style="margin-top:8px;font:400 16px/1.7 'Plus Jakarta Sans',sans-serif;color:#3F5256">Back at your hotel at about 21:30.</p></li>
+</ol>
+</section>
+
+<section id="included" style="margin-top:88px">
+<h2 class="sf" style="font-size:36px;line-height:1.15">What is included.</h2>
+<div style="margin-top:36px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px">
+<div style="padding:34px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(18,38,42,.07)">
+<p class="lb" style="color:#0E6E75">Included</p>
+<ul style="list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px;font:400 15px/1.6 'Plus Jakarta Sans',sans-serif">
+<li style="display:flex;gap:14px"><span style="color:#0E6E75;margin-top:2px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Hotel pickup and drop-off in a shared 4×4.</li>
+<li style="display:flex;gap:14px"><span style="color:#0E6E75;margin-top:2px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Dune drive, sandboarding, and a short camel ride.</li>
+<li style="display:flex;gap:14px"><span style="color:#0E6E75;margin-top:2px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>BBQ buffet, water, soft drinks, tea, and coffee.</li>
+<li style="display:flex;gap:14px"><span style="color:#0E6E75;margin-top:2px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Tanoura, belly dance, and fire shows at camp.</li>
+<li style="display:flex;gap:14px"><span style="color:#0E6E75;margin-top:2px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Arabic coffee and dates, henna, Arabic costume photos, and shisha.</li>
+</ul>
+</div>
+<div style="padding:34px;border-radius:16px;background:rgba(18,38,42,.04)">
+<p class="lb">Not included</p>
+<ul style="list-style:none;margin:22px 0 0;padding:0;display:grid;gap:18px;font:400 15px/1.6 'Plus Jakarta Sans',sans-serif;color:#3F5256">
+<li style="display:flex;gap:14px"><span style="color:#56676A;margin-top:2px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14"></path></svg></span>Quad bikes, available as an add-on.</li>
+<li style="display:flex;gap:14px"><span style="color:#56676A;margin-top:2px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14"></path></svg></span>Personal travel insurance and tips.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="know" style="margin-top:88px">
+<h2 class="sf" style="font-size:36px;line-height:1.15">Good to know.</h2>
+<div style="margin-top:32px;border-top:1px solid #D6D1C6">
+<div class="acc"><p class="q">Important information <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14"></path></svg></p><ul style="margin:16px 0 0;padding:0;list-style:none;display:grid;gap:12px;max-width:640px;font:400 15px/1.75 'Plus Jakarta Sans',sans-serif;color:#33464A"><li>The dune drive is bumpy. Not suitable during pregnancy, for children under 3, or for guests with back or neck problems.</li><li>Vegetarian and children’s meals are available. Tell us about allergies when you book.</li></ul></div>
+<div class="acc"><p class="q">What to bring <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"></path></svg></p></div>
+<div class="acc"><p class="q">Meeting point and pickup zones <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"></path></svg></p></div>
+<div class="acc"><p class="q">Safety standards <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"></path></svg></p></div>
+<div class="acc"><p class="q">Cancellation policy <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"></path></svg></p></div>
+<div class="acc"><p class="q">Can we skip the dune drive? <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"></path></svg></p></div>
+</div>
+</section>
+</div>
+
+<aside aria-label="Book this safari" style="position:sticky;top:24px">
+<div class="bk">
+<div style="padding:22px 24px 20px;border-bottom:1px solid #EEEBE4">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+<div><p style="font:500 13px/1 'Plus Jakarta Sans',sans-serif;color:#56676A">From</p><p style="margin-top:6px;display:flex;align-items:baseline;gap:6px"><span style="font:800 30px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em">AED 129</span><span style="font:500 14px/1 'Plus Jakarta Sans',sans-serif;color:#56676A">/ guest</span></p><p style="margin-top:8px;font:500 12px/1 'Plus Jakarta Sans',sans-serif;color:#56676A">VAT included</p></div>
+<span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:#E8F5EE;color:#0D6B4B;font:700 12px/1 'Plus Jakarta Sans',sans-serif"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Free cancellation</span>
+</div>
+</div>
+
+<div style="padding:20px 24px 22px;display:grid;gap:20px">
+<fieldset class="bks"><legend class="step"><i>1</i> Choose your option</legend>
+<div style="display:grid;gap:8px">
+<button type="button" class="opt on" aria-pressed="true"><span class="rd"></span><span style="flex:1"><span style="display:block;font:700 14px/1.3 'Plus Jakarta Sans',sans-serif">Shared 4×4 seat</span><span style="display:block;margin-top:3px;font:500 12px/1.4 'Plus Jakarta Sans',sans-serif;color:#56676A">Up to 6 guests in the vehicle</span></span><span style="font:700 14px/1.3 'Plus Jakarta Sans',sans-serif;white-space:nowrap">AED 129</span></button>
+<button type="button" class="opt" aria-pressed="false"><span class="rd"></span><span style="flex:1"><span style="display:block;font:700 14px/1.3 'Plus Jakarta Sans',sans-serif">Private 4×4 for your group</span><span style="display:block;margin-top:3px;font:500 12px/1.4 'Plus Jakarta Sans',sans-serif;color:#56676A">Your own vehicle, per vehicle</span></span><span style="font:700 14px/1.3 'Plus Jakarta Sans',sans-serif;white-space:nowrap">AED 699</span></button>
+</div></fieldset>
+
+<fieldset class="bks"><legend class="step"><i>2</i> Pick a date and time</legend>
+<div style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px">
+<button type="button" class="inp"><span class="inl">Date</span><span style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0E6E75" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path></svg>Sat, 19 Dec</span></button>
+<button type="button" class="inp"><span class="inl">Pickup time</span><span style="display:flex;align-items:center;justify-content:space-between;gap:8px">14:30<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#56676A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"></path></svg></span></button>
+</div></fieldset>
+
+<fieldset class="bks"><legend class="step"><i>3</i> Who is coming?</legend>
+<ul style="list-style:none;margin:0;padding:0 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #E5E2DA">
+<li class="cnt"><span style="font:600 14px/1.3 'Plus Jakarta Sans',sans-serif">Adults<span style="display:block;margin-top:3px;font:500 12px/1 'Plus Jakarta Sans',sans-serif;color:#56676A">Age 12 and over</span></span><span style="display:flex;align-items:center;gap:12px"><button type="button" class="cb" aria-label="Fewer adults"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><b class="cv">2</b><button type="button" class="cb" aria-label="More adults"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></span></li>
+<li class="cnt"><span style="font:600 14px/1.3 'Plus Jakarta Sans',sans-serif">Children<span style="display:block;margin-top:3px;font:500 12px/1 'Plus Jakarta Sans',sans-serif;color:#56676A">Age 3 to 11</span></span><span style="display:flex;align-items:center;gap:12px"><button type="button" class="cb" disabled="" aria-label="Fewer children"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><b class="cv">0</b><button type="button" class="cb" aria-label="More children"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></span></li>
+<li class="cnt"><span style="font:600 14px/1.3 'Plus Jakarta Sans',sans-serif">Infants<span style="display:block;margin-top:3px;font:500 12px/1 'Plus Jakarta Sans',sans-serif;color:#56676A">Age 0 to 2, free</span></span><span style="display:flex;align-items:center;gap:12px"><button type="button" class="cb" disabled="" aria-label="Fewer infants"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button><b class="cv">0</b><button type="button" class="cb" aria-label="More infants"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></span></li>
+</ul></fieldset>
+
+<button type="button" style="width:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:12px;border:1px dashed #9FC6C9;background:#F4F9F9;font:600 13px/1.3 'Plus Jakarta Sans',sans-serif;color:#12262A;text-align:start;cursor:pointer"><span style="display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#fff;color:#0E6E75;box-shadow:0 0 0 1px #D8E7E8"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span><span style="flex:1">Add extras: quad bike, photo set</span><span style="font-weight:500;color:#56676A">from AED 75</span></button>
+</div>
+
+<div style="padding:18px 24px 24px;background:#FAFAF8;border-top:1px solid #EEEBE4">
+<dl style="margin:0;display:grid;gap:8px;font:500 14px/1.3 'Plus Jakarta Sans',sans-serif;color:#3F5256">
+<div style="display:flex;justify-content:space-between"><dt>2 adults × AED 129</dt><dd style="margin:0">AED 258</dd></div>
+<div style="display:flex;justify-content:space-between"><dt>Hotel pickup</dt><dd style="margin:0;color:#0D6B4B;font-weight:700">Free</dd></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:12px;border-top:1px solid #E5E2DA;color:#12262A"><dt style="font-weight:700;font-size:16px">Total <span style="font-weight:500;font-size:12px;color:#56676A">VAT included</span></dt><dd style="margin:0;font:800 24px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em">AED 258</dd></div>
+</dl>
+<a class="btn bo" href="#" style="margin-top:18px;width:100%;box-sizing:border-box;height:54px;font-size:16px">Add to cart</a>
+<a class="btn bg" href="#" style="margin-top:10px;width:100%;box-sizing:border-box;height:50px;font-size:15px"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#1DA851" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.6L4 20z"></path><path d="M9.2 9.2c.3 2 2.3 4.2 4.6 4.7l1.2-1.2-1.8-1-.8.6c-.7-.3-1.4-1-1.7-1.7l.6-.8-1-1.8-1.1 1.2z"></path></svg>Ask a question on WhatsApp</a>
+<p style="margin-top:16px;display:flex;justify-content:center;gap:18px;font:600 12px/1 'Plus Jakarta Sans',sans-serif;color:#56676A"><span style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"></path></svg>Secure checkout</span><span style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"></path></svg>Instant confirmation</span></p>
+</div>
+</div>
+</aside>
+
+</div>
+
+<section id="related" style="margin-top:112px;padding-bottom:128px">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:48px"><h2 class="sf" style="font-size:36px;line-height:1.15">More safaris you might like.</h2><a href="#" style="display:inline-flex;align-items:center;gap:12px;font:600 15px/1 'Plus Jakarta Sans',sans-serif;color:#0A5A60;border-bottom:1px solid #0E6E75;padding-bottom:6px">See all six packages <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 12h16M14 6l6 6-6 6"></path></svg></a></div>
+<div style="margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px">
+<article class="shell"><div class="core"><img src="/_blob/e1fcbd130c7e525fd59932440344686f" alt="" style="display:block;width:100%;height:240px;object-fit:cover;object-position:50% 55%"><div style="padding:24px 26px 26px"><h3 class="sf" style="font-size:22px;line-height:1.15">Golden Hour dune safari</h3><p style="margin-top:14px;font:500 14px/1 'Plus Jakarta Sans',sans-serif">From AED 249</p></div></div></article>
+<article class="shell"><div class="core"><img src="/_blob/347b455a3f090e68016331bbe0ecbab2" alt="" style="display:block;width:100%;height:240px;object-fit:cover"><div style="padding:24px 26px 26px"><h3 class="sf" style="font-size:22px;line-height:1.15">Private majlis camp evening</h3><p style="margin-top:14px;font:500 14px/1 'Plus Jakarta Sans',sans-serif">From AED 1,499</p></div></div></article>
+<article class="shell"><div class="core"><img src="/_blob/6b8db62bd0dad1bd7f5a484380786220" alt="" style="display:block;width:100%;height:240px;object-fit:cover;object-position:50% 60%"><div style="padding:24px 26px 26px"><h3 class="sf" style="font-size:22px;line-height:1.15">Red dune buggy session</h3><p style="margin-top:14px;font:500 14px/1 'Plus Jakarta Sans',sans-serif">From AED 349</p></div></div></article>
+</div>
+</section>
+</div>
+
+<footer style="background:#0B2B30;color:rgba(255,255,255,.78)">
+<div class="wrap" style="max-width:1320px;padding-top:88px;padding-bottom:40px">
+<div style="display:grid;grid-template-columns:minmax(0,4fr) repeat(3,minmax(0,2fr));gap:48px">
+<div>
+<a href="#" style="display:flex;align-items:center;gap:12px;color:#FFFFFF"><svg viewBox="0 0 64 64" width="48" height="48" role="img" aria-label="Safe Adventures" style="flex:none"><circle cx="32" cy="32" r="30" fill="#D2612C"></circle><circle cx="44" cy="19" r="5" fill="#FBE3C2"></circle><path d="M14 49c8-9 13-21 18-34 5 13 10 25 18 34" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M21 39c7-3 15-3 22 0" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path></svg><span style="display:flex;flex-direction:column;gap:5px"><span style="font:800 17px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em">Safe Adventures</span><span style="font:700 10px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#F0B46E">Dubai desert safari</span></span></a>
+<p style="margin-top:24px;max-width:320px;font:400 14px/1.8 'Plus Jakarta Sans',sans-serif">Adventure, done safely. Desert safaris with hotel pickup, licensed by Dubai Tourism (DTCM).</p>
+</div>
+<div><p style="font:500 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F0B46E">Safaris</p><ul style="list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px;font:400 14px/1.4 'Plus Jakarta Sans',sans-serif"><li><a href="#">Evening Safari</a></li><li><a href="#">Morning Safari</a></li><li><a href="#">Overnight Safari</a></li><li><a href="#">VIP Private Safari</a></li></ul></div>
+<div><p style="font:500 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F0B46E">Company</p><ul style="list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px;font:400 14px/1.4 'Plus Jakarta Sans',sans-serif"><li><a href="#">Why us</a></li><li><a href="#">Journal</a></li><li><a href="#">Find my booking</a></li><li><a href="#">Contact</a></li></ul></div>
+<div><p style="font:500 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F0B46E">Contact</p><ul style="list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px;font:400 14px/1.4 'Plus Jakarta Sans',sans-serif"><li>WhatsApp, 24/7</li><li><span class="ph" style="color:#FBE3C2;border-color:#F0B46E">+971 50 418 2276</span></li><li><span class="ph" style="color:#FBE3C2;border-color:#F0B46E">hello@safeadventures.ae</span></li></ul></div>
+</div>
+<div style="margin-top:72px;padding-top:28px;border-top:1px solid rgba(255,255,255,.14);display:flex;justify-content:space-between;gap:24px;font:400 13px/1.5 'Plus Jakarta Sans',sans-serif;color:rgba(255,255,255,.62)"><p>© 2026 Safe Adventures Tourism LLC. Prices in AED, including 5% VAT.</p><p style="display:flex;gap:28px"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></p></div>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4530}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
