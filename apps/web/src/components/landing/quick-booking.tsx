@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { PACKAGES } from '@/content/desert';
 import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
-import { useSiteSettings, whatsappHref, WhatsAppLink } from '@/components/site-settings';
+import { useSiteSettings, whatsappHref } from '@/components/site-settings';
 import { Button } from '@/components/ui/button';
 import { productHref } from './types';
 
