@@ -294,7 +294,65 @@
     "vat": "ضريبة القيمة المضافة مشمولة",
     "total": "المبلغ المستحق",
     "aed": "سيُحصّل المبلغ بالدرهم.",
-    "unavailable": "هذا العنصر لم يعد متاحاً وهو خارج المجموع."
+    "unavailable": "هذا العنصر لم يعد متاحاً وهو خارج المجموع.",
+    "count": "{trips, plural, one {رحلة واحدة} two {رحلتان} few {# رحلات} many {# رحلة} other {# رحلة}} · {seats, plural, one {مقعد واحد} two {مقعدان} few {# مقاعد} many {# مقعدًا} other {# مقعد}}",
+    "keepBrowsing": "تابع تصفح الرحلات",
+    "hold": {
+      "reassure": "يظهر الإلغاء المجاني لكل رحلة على حدة. لا يُخصم شيء حتى تدفع.",
+      "holding": "نحجز مقاعدك حتى {time}. تبقّى {minutes, plural, one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+      "expired": "انتهى الحجز المؤقت. ارجع إلى السلة لتبدأ من جديد."
+    },
+    "line": {
+      "adults": "{count, plural, one {بالغ واحد} two {بالغان} few {# بالغين} many {# بالغًا} other {# بالغ}}",
+      "children": "{count, plural, one {طفل واحد} two {طفلان} few {# أطفال} many {# طفلًا} other {# طفل}}",
+      "infants": "{count, plural, one {رضيع واحد} two {رضيعان} few {# رضع} many {# رضيعًا} other {# رضيع}}",
+      "vehicle": "المركبة",
+      "addon": "إضافة",
+      "pickup": "الاستلام {time}",
+      "freeUntil": "إلغاء مجاني حتى {time}، {date}",
+      "edit": "تعديل",
+      "remove": "حذف",
+      "unavailable": "هذه الرحلة لم تعد متاحة وهي خارج المجموع."
+    },
+    "summary": {
+      "title": "ملخص الطلب",
+      "promo": "رمز العرض",
+      "apply": "تطبيق",
+      "removePromo": "إزالة",
+      "applied": "تم تطبيق الرمز {code}: خصم {amount}.",
+      "appliedNoDiscount": "تم تطبيق الرمز {code}.",
+      "invalid": "الرمز غير صالح",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "promoLine": "عرض {code}",
+      "totalDue": "المبلغ المستحق",
+      "vat": "شامل ضريبة {percent}%، {amount}",
+      "checkout": "المتابعة إلى الدفع",
+      "charged": "سيُحصّل المبلغ بالدرهم. بلا رسوم حجز."
+    },
+    "upsell": {
+      "title": "اجعلها أفضل",
+      "perGuest": "للضيف",
+      "add": "أضف",
+      "addLabel": "أضف {name}"
+    },
+    "reassure": {
+      "secure": "دفع آمن",
+      "secureText": "تتم معالجة دفعك بأمان.",
+      "cancel": "إلغاء مجاني",
+      "cancelText": "تعرض كل رحلة وقت انتهاء الإلغاء المجاني.",
+      "help": "مساعدة على مدار الساعة",
+      "helpText": "واتساب"
+    },
+    "bar": {
+      "includes": "شامل الضريبة",
+      "checkout": "المتابعة إلى الدفع"
+    },
+    "emptyState": {
+      "title": "سلتك فارغة",
+      "text": "الصحراء تنتظر، لكن المواعيد الجيدة لا تنتظر. اختر رحلة لتبدأ.",
+      "browse": "تصفح الرحلات"
+    }
   },
   "checkout": {
     "title": "الدفع",
@@ -1209,5 +1267,12 @@
         }
       }
     }
+  },
+  "steps": {
+    "label": "خطوات الحجز",
+    "cart": "السلة",
+    "details": "بياناتك",
+    "payment": "الدفع",
+    "booked": "تم الحجز"
   }
 }

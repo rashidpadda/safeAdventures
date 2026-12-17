@@ -294,7 +294,65 @@
     "vat": "VAT included",
     "total": "Total due",
     "aed": "You will be charged in AED.",
-    "unavailable": "This item is no longer available and is excluded from the total."
+    "unavailable": "This item is no longer available and is excluded from the total.",
+    "count": "{trips, plural, one {# trip} other {# trips}} · {seats, plural, one {# seat} other {# seats}}",
+    "keepBrowsing": "Keep browsing safaris",
+    "hold": {
+      "reassure": "Free cancellation on your trips shows on each one. Nothing is charged until you pay.",
+      "holding": "We are holding your seats until {time}. That is {minutes, plural, one {# minute} other {# minutes}} left.",
+      "expired": "Your hold has ended. Go back to your cart to start again."
+    },
+    "line": {
+      "adults": "{count, plural, one {# adult} other {# adults}}",
+      "children": "{count, plural, one {# child} other {# children}}",
+      "infants": "{count, plural, one {# infant} other {# infants}}",
+      "vehicle": "Vehicle",
+      "addon": "Add-on",
+      "pickup": "Pickup {time}",
+      "freeUntil": "Free cancellation until {time}, {date}",
+      "edit": "Edit",
+      "remove": "Remove",
+      "unavailable": "This trip is no longer available and is excluded from the total."
+    },
+    "summary": {
+      "title": "Order summary",
+      "promo": "Promo code",
+      "apply": "Apply",
+      "removePromo": "Remove",
+      "applied": "Code {code} applied: {amount} off.",
+      "appliedNoDiscount": "Code {code} applied.",
+      "invalid": "Code not valid",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "promoLine": "Promo {code}",
+      "totalDue": "Total due",
+      "vat": "Includes {percent}% VAT, {amount}",
+      "checkout": "Go to checkout",
+      "charged": "You will be charged in AED. No booking fees."
+    },
+    "upsell": {
+      "title": "Make it even better",
+      "perGuest": "per guest",
+      "add": "Add",
+      "addLabel": "Add {name}"
+    },
+    "reassure": {
+      "secure": "Secure payment",
+      "secureText": "Your payment is processed securely.",
+      "cancel": "Free cancellation",
+      "cancelText": "Each trip shows the time its free cancellation ends.",
+      "help": "Help 24/7",
+      "helpText": "WhatsApp"
+    },
+    "bar": {
+      "includes": "Includes VAT",
+      "checkout": "Go to checkout"
+    },
+    "emptyState": {
+      "title": "Your cart is empty",
+      "text": "The desert can wait, but the good slots do not. Pick a safari to get started.",
+      "browse": "Browse safaris"
+    }
   },
   "checkout": {
     "title": "Checkout",
@@ -1209,5 +1267,12 @@
         }
       }
     }
+  },
+  "steps": {
+    "label": "Booking steps",
+    "cart": "Cart",
+    "details": "Your details",
+    "payment": "Payment",
+    "booked": "Booked"
   }
 }
