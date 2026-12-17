@@ -162,6 +162,23 @@ for (const locale of locales) {
       }
     });
 
+    test('desktop package cards have a 44px wishlist heart that persists', async ({ page }) => {
+      test.skip(page.viewportSize()!.width < 1024, 'desktop cards only');
+      await gotoLocale(page, '/', locale);
+      const card = page.locator('#packages article').first();
+      const heart = card.getByRole('button', { pressed: false });
+      await expect(heart).toBeVisible();
+      const box = (await heart.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      await heart.click();
+      await expect(card.getByRole('button', { pressed: true })).toBeVisible();
+      await page.reload({ waitUntil: 'load' });
+      await expect(
+        page.locator('#packages article').first().getByRole('button', { pressed: true }),
+      ).toBeVisible();
+    });
+
     test('FAQ shows five questions', async ({ page }) => {
       await gotoLocale(page, '/', locale);
       const triggers = page

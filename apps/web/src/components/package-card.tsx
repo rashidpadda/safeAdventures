@@ -49,7 +49,7 @@ export function PackageCard({
   fromLabel: string;
   vatLabel: string;
   ctaLabel: string;
-  /** Wishlist heart (shown on the compact mobile row). */
+  /** Wishlist heart: beside the arrow on the mobile row, over the photo from `md`. */
   wish?: { slug: string; save: string; saved: string };
   priority?: boolean;
   className?: string;
@@ -76,6 +76,14 @@ export function PackageCard({
           <span className="absolute start-3 top-3 hidden rounded-lg bg-terracotta-deep px-3 py-1.5 text-xs font-bold leading-none text-white md:block">
             {badge}
           </span>
+        ) : null}
+        {wish ? (
+          <WishHeart
+            slug={wish.slug}
+            saveLabel={wish.save}
+            savedLabel={wish.saved}
+            className="absolute end-3 top-3 hidden bg-white/90 shadow-card md:grid"
+          />
         ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col md:px-5 md:pb-5 md:pt-5">
