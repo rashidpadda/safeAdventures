@@ -449,7 +449,8 @@
       "summary": "{count, plural, one {# trip} other {# trips}} · VAT included",
       "pay": "Pay securely",
       "working": "Please wait…"
-    }
+    },
+    "stripeNote": "You will pay on a secure Stripe page, then come back here."
   },
   "order": {
     "title": "Booking {reference}",

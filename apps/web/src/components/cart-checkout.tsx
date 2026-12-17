@@ -708,7 +708,7 @@ export function CheckoutForm() {
                 {busy ? t('working') : `${label} · ${total}`}
               </Button>
               {provider === 'stripe' ? (
-                <p className="mt-3 text-center text-[13px] text-ink-muted">{t('stripe')}</p>
+                <p className="mt-3 text-center text-[13px] text-ink-muted">{t('stripeNote')}</p>
               ) : null}
             </div>
           </div>

@@ -449,7 +449,8 @@
       "summary": "{count, plural, one {رحلة واحدة} two {رحلتان} few {# رحلات} many {# رحلة} other {# رحلة}} · شامل الضريبة",
       "pay": "ادفع بأمان",
       "working": "يرجى الانتظار…"
-    }
+    },
+    "stripeNote": "ستدفع على صفحة Stripe آمنة ثم تعود إلى هنا."
   },
   "order": {
     "title": "الحجز {reference}",
