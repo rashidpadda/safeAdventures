@@ -38,7 +38,12 @@ async function post(path: string, body: unknown) {
 /** Saved safaris once signed in: the device list is added to the account, then the account list comes back. */
 async function mergeWishlist() {
   const wish = readWishlist();
-  if (wish.length) await post('/v1/me/wishlist', { slugs: wish });
+  if (wish.length) {
+    // Adds first. If this fails the device list is left alone: replacing it with the account's
+    // list now would drop what the visitor saved before logging in.
+    const pushed = await post('/v1/me/wishlist', { slugs: wish }).catch(() => null);
+    if (!pushed?.ok) return;
+  }
   // The account list (now the union of both) becomes this device's list.
   await pullWishlist();
 }
