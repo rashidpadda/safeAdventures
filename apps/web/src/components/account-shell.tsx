@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { Link, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
+import { tripGroup } from '@/lib/trip-dates';
 import { pullWishlist } from '@/lib/wishlist-sync';
 import type { OrderItem } from './order-view';
 import { useSiteSettings, WhatsAppLink } from './site-settings';
@@ -178,7 +179,12 @@ export function AccountShell({
     count?: number;
     icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   }[] = [
-    { key: 'bookings', label: t('bookings'), count: orders.length, icon: Ticket },
+    {
+      key: 'bookings',
+      label: t('bookings'),
+      count: orders.filter((order) => tripGroup(order, new Date()) !== 'hidden').length,
+      icon: Ticket,
+    },
     { key: 'wishlist', label: t('wishlist'), count: wishCount, icon: Heart },
     {
       key: 'travellers',
