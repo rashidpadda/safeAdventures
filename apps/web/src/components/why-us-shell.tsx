@@ -1,7 +1,6 @@
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 import {
   WHY_US_BODY_KEY,
   WHY_US_CARD_ORDER,
@@ -16,6 +15,7 @@ import { cn } from '@/lib/cn';
 import { photoSrc } from '@/lib/media';
 import { placeholder } from '@/lib/placeholders';
 import { WhatsAppLink } from './site-settings';
+import { WhyUsSafety } from './why-us-safety';
 import { Button } from './ui/button';
 
 const tabHref = (tab: WhyUsTab) => (tab === 'trade' ? '/trade' : `/why-us/${tab}`);
@@ -36,12 +36,10 @@ const tabLabelKey = (tab: WhyUsTab) =>
 export function WhyUsShell({
   topic,
   hasWhatsApp,
-  children,
 }: {
   topic: WhyUsTopic;
   /** False when no WhatsApp number is set: the WhatsApp buttons are then left out. */
   hasWhatsApp: boolean;
-  children?: ReactNode;
 }) {
   const t = useTranslations('whyUs');
   const why = useTranslations('why');
@@ -166,7 +164,7 @@ export function WhyUsShell({
       </section>
 
       {isSafety ? (
-        children
+        <WhyUsSafety />
       ) : (
         <section className="mx-auto max-w-[1320px] px-5 py-12 sm:px-10 lg:py-16">
           <p className="max-w-[75ch] text-lg leading-[1.75] text-ink">
@@ -188,7 +186,7 @@ export function WhyUsShell({
               <li key={tab}>
                 <Link
                   href={tabHref(tab)}
-                  className="flex h-full min-h-11 flex-col rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line transition-shadow hover:shadow-lift"
+                  className="flex h-full min-h-11 flex-col rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line transition-shadow hover:bg-ivory"
                 >
                   <span className="text-lg font-extrabold text-ink">
                     {t(`tabs.${tabLabelKey(tab)}`)}
