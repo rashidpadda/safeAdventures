@@ -175,27 +175,28 @@ export function ProductHeader({
 
       <div className="order-2 mt-2 lg:order-4 lg:mt-11">{gallery}</div>
 
-      <dl className="order-5 mt-6 grid grid-cols-2 gap-3 lg:mt-7 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))] lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line-strong lg:bg-surface/60">
+      <ul className="order-5 mt-6 grid grid-cols-2 gap-3 lg:mt-7 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))] lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-line-strong lg:bg-surface/60">
         {facts.map((fact) => {
           const Icon = fact.icon;
           return (
-            <div
+            <li
               key={fact.key}
               className="flex flex-col items-start gap-2.5 rounded-2xl bg-surface p-4 shadow-card lg:flex-row lg:items-center lg:gap-4 lg:rounded-none lg:bg-transparent lg:px-7 lg:py-6 lg:shadow-none lg:[&:not(:last-child)]:border-e lg:[&:not(:last-child)]:border-line-strong"
             >
               <Icon className="h-6 w-6 shrink-0 text-teal" strokeWidth={1.5} aria-hidden />
               <div className="min-w-0">
-                <dt className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted rtl:tracking-normal">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-ink-muted rtl:tracking-normal">
                   {fact.label}
-                </dt>
-                <dd className="mt-1.5 text-[15px] font-semibold leading-snug text-ink">
+                  <span className="sr-only">: </span>
+                </span>
+                <span className="mt-1.5 block text-[15px] font-semibold leading-snug text-ink">
                   {fact.value}
-                </dd>
+                </span>
               </div>
-            </div>
+            </li>
           );
         })}
-      </dl>
+      </ul>
     </header>
   );
 }

@@ -38,13 +38,15 @@ for (const locale of locales) {
       page,
     }) => {
       await open(page, locale);
-      const facts = page.locator('main dl > div');
+      // The facts row is a list (a <dl> with nested wrappers failed axe's definition-list rule).
+      const factsRow = page.locator('main ul[class*="order-5"]');
+      const facts = factsRow.locator('> li');
       expect(await facts.count()).toBe(4);
       // 24 hours for the classic evening safari, 48 for the private camp: never hard-coded.
-      const text24 = await page.locator('main dl').innerText();
+      const text24 = await factsRow.innerText();
       expect(text24).toMatch(/24/);
       await open(page, locale, '/desert-safaris/private-majlis-camp');
-      const text48 = await page.locator('main dl').innerText();
+      const text48 = await page.locator('main ul[class*="order-5"]').innerText();
       expect(text48).toMatch(/48/);
       expect(text48).not.toMatch(/\b24\b/);
     });
