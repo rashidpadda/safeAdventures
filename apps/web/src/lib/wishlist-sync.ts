@@ -91,7 +91,8 @@ export async function toggleWish(slug: string): Promise<void> {
   } catch {
     // Fall through to the rollback below.
   }
-  // The account did not take the change: put the heart back as it was.
+  // The account did not take the change: put the heart back as it was, and say so.
   const now = readWishlist();
   writeWishlist(adding ? now.filter((item) => item !== slug) : unionSlugs(now, [slug]));
+  window.dispatchEvent(new Event('sa-wishlist-error'));
 }

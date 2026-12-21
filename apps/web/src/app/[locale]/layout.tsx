@@ -7,6 +7,7 @@ import { apiGet, sampleCategories } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
 import { CookieBanner } from '@/components/cookie-banner';
 import { FloatingWhatsApp } from '@/components/landing/effects';
+import { WishlistNotice } from '@/components/wishlist-notice';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { TopBar } from '@/components/top-bar';
@@ -75,6 +76,7 @@ export default async function LocaleLayout({
             <SiteFooter categories={navCategories} currency={currency} />
             <CookieBanner />
             <FloatingWhatsApp />
+            <WishlistNotice />
             <div
               aria-hidden
               className="pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden"
