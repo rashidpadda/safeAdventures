@@ -122,7 +122,7 @@ function ErrorBlock({ children }: { children: ReactNode }) {
 }
 
 const linkClass =
-  'inline-flex min-h-11 min-w-11 items-center font-bold text-ink underline underline-offset-4';
+  'inline-flex min-h-11 min-w-11 items-center font-bold text-terracotta-deep underline underline-offset-4';
 
 function StrengthBar({ password }: { password: string }) {
   const t = useTranslations('authForm.strength');
@@ -352,12 +352,18 @@ function RegisterForm() {
       <p className="text-center text-[13px] leading-relaxed text-ink-muted">
         {t.rich('register.agree', {
           terms: (chunks) => (
-            <Link href="/legal/terms" className="font-bold text-ink underline underline-offset-4">
+            <Link
+              href="/legal/terms"
+              className="font-bold text-terracotta-deep underline underline-offset-4"
+            >
               {chunks}
             </Link>
           ),
           privacy: (chunks) => (
-            <Link href="/legal/privacy" className="font-bold text-ink underline underline-offset-4">
+            <Link
+              href="/legal/privacy"
+              className="font-bold text-terracotta-deep underline underline-offset-4"
+            >
               {chunks}
             </Link>
           ),
@@ -454,7 +460,7 @@ function ForgotForm() {
           <p className="text-[13px] leading-relaxed text-ink-muted">
             {t('forgot.spam')}{' '}
             {contact.whatsapp.trim() ? (
-              <WhatsAppLink className="inline-flex min-h-11 items-center font-bold text-ink underline underline-offset-4">
+              <WhatsAppLink className="inline-flex min-h-11 items-center font-bold text-terracotta-deep underline underline-offset-4">
                 {t('forgot.whatsapp')}
               </WhatsAppLink>
             ) : null}
