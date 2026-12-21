@@ -8,10 +8,6 @@ import { Search } from 'lucide-react';
 import { Button } from './ui/button';
 import { Field, TextInput } from './ui/field';
 
-export { AuthForm } from './auth-form';
-
-export { AccountView } from './account-view';
-
 type LookupProblem = 'email' | 'reference' | 'missing' | 'network' | null;
 
 /** Find a booking by reference and email. Looks the order up first so a wrong pair stays on the page. */
@@ -106,10 +102,6 @@ export function FindBookingForm() {
     </form>
   );
 }
-
-export { OrderView } from './order-view';
-
-export { WishlistView } from './wishlist-view';
 
 export function AdminView() {
   const t = useTranslations('admin');
