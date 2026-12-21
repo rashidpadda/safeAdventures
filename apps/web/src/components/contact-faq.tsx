@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { FAQ_HOME } from '@/content/desert';
+import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/routing';
 
 /** Quick answers: the first three home questions. First one opens on desktop only. */
@@ -19,23 +20,24 @@ export function ContactFaq() {
   }, []);
   // Deliberately not a labelled region: shell.spec finds the cookie banner as the last region with a button.
   return (
-    <section className="bg-stone py-12 lg:py-20">
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <section className="py-12 lg:py-20">
+      <div className="mx-auto grid max-w-[1320px] gap-6 px-5 sm:px-10 lg:grid-cols-[4fr_8fr] lg:gap-20">
+        <div>
           <h2 className="text-2xl font-extrabold text-ink lg:text-[32px]">{c('title')}</h2>
-          <Link
-            href="/#faq-title"
-            className="hidden min-h-11 items-center text-[15px] font-bold text-terracotta-deep underline-offset-4 hover:underline lg:inline-flex"
+          <Button
+            asChild
+            variant="ghost"
+            className="mt-5 hidden h-12 bg-stone text-ink hover:bg-line lg:inline-flex"
           >
-            {c('all')}
-          </Link>
+            <Link href="/#faq-title">{c('all')}</Link>
+          </Button>
         </div>
         <Accordion.Root
           type="single"
           collapsible
           value={open}
           onValueChange={setOpen}
-          className="mt-6 border-t border-line-strong"
+          className="border-t border-line-strong"
         >
           {CONTACT_FAQ.map((id, i) => (
             <Accordion.Item

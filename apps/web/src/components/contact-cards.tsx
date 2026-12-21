@@ -84,7 +84,11 @@ export function ContactCards({ channels }: { channels: ContactChannels }) {
           <p className={value} dir="ltr">
             <span className="block text-start">{channels.phone}</span>
           </p>
-          <Button asChild variant="outline" className="mt-auto h-12 w-full">
+          <Button
+            asChild
+            variant="ghost"
+            className="mt-auto h-12 w-full bg-stone text-ink hover:bg-line"
+          >
             <a href={telHref(channels.phone)}>{t('callCta')}</a>
           </Button>
         </li>
@@ -94,7 +98,11 @@ export function ContactCards({ channels }: { channels: ContactChannels }) {
           </span>
           <h2 className="mt-4 text-lg font-extrabold text-ink">{t('email')}</h2>
           <p className={value}>{channels.email}</p>
-          <Button asChild variant="outline" className="mt-auto h-12 w-full">
+          <Button
+            asChild
+            variant="ghost"
+            className="mt-auto h-12 w-full bg-stone text-ink hover:bg-line"
+          >
             <a href={`mailto:${channels.email}`}>{t('emailCta')}</a>
           </Button>
         </li>
@@ -105,7 +113,11 @@ export function ContactCards({ channels }: { channels: ContactChannels }) {
             </span>
             <h2 className="mt-4 text-lg font-extrabold text-ink">{t('visit')}</h2>
             <p className={value}>{channels.address}</p>
-            <Button asChild variant="outline" className="mt-auto h-12 w-full">
+            <Button
+              asChild
+              variant="ghost"
+              className="mt-auto h-12 w-full bg-stone text-ink hover:bg-line"
+            >
               <a href={directionsHref(channels.address)} target="_blank" rel="noopener noreferrer">
                 {t('visitCta')}
               </a>

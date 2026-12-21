@@ -25,7 +25,11 @@ export function ContactAside({ address }: { address: string }) {
             {t('officeTitle')}
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{address}</p>
-          <Button asChild variant="outline" className="mt-4 h-12 w-full sm:w-auto">
+          <Button
+            asChild
+            variant="ghost"
+            className="mt-4 h-12 w-full bg-stone text-ink hover:bg-line sm:w-auto"
+          >
             <a href={directionsHref(address)} target="_blank" rel="noopener noreferrer">
               {t('directions')}
             </a>
@@ -38,13 +42,12 @@ export function ContactAside({ address }: { address: string }) {
           {t('bookedTitle')}
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-surface/80">{t('bookedText')}</p>
-        <Link
-          href="/find-booking"
-          className="mt-4 inline-flex min-h-11 items-center gap-2 text-[15px] font-bold underline-offset-4 hover:underline"
-        >
-          {t('bookedCta')}
-          <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-        </Link>
+        <Button asChild className="mt-4 h-12 w-full sm:w-auto">
+          <Link href="/find-booking">
+            {t('bookedCta')}
+            <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </Link>
+        </Button>
       </section>
     </div>
   );
