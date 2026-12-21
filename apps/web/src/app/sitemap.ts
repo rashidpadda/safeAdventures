@@ -1,4 +1,6 @@
 import type { MetadataRoute } from 'next';
+import { LEGAL_PAGES } from '@/content/pages/legal';
+import { WHY_US_TOPICS } from '@/content/pages/why-us';
 import { seedCategories, seedPosts, seedProducts } from '@safeadventures/shared';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -12,10 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...seedCategories.map((category) => `/${category.slug}`),
     ...seedProducts.map((product) => `/${product.categorySlug}/${product.slug}`),
     ...seedPosts.map((post) => `/blog/${post.slug}`),
-    ...['safety', 'culture', 'nature', 'innovation', 'partners'].map((topic) => `/why-us/${topic}`),
-    ...['terms', 'privacy', 'cookies', 'cancellation', 'guidelines'].map(
-      (slug) => `/legal/${slug}`,
-    ),
+    ...WHY_US_TOPICS.map((topic) => `/why-us/${topic}`),
+    ...LEGAL_PAGES.map((page) => `/legal/${page.slug}`),
   ];
   return paths.flatMap((path) => [
     {
