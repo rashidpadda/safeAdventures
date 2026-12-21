@@ -11,6 +11,7 @@ import {
   resetChecklist,
   type StrengthLevel,
 } from '@/lib/password-strength';
+import { safeNext } from '@/lib/safe-next';
 import { pullWishlist, readWishlist } from '@/lib/wishlist-sync';
 import { useSiteSettings, WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
@@ -46,6 +47,11 @@ async function mergeWishlist() {
   }
   // The account list (now the union of both) becomes this device's list.
   await pullWishlist();
+}
+
+/** Where to go once signed in: a safe `?next=` path on this site, otherwise the account page. */
+function afterLogin(): string {
+  return safeNext(new URLSearchParams(window.location.search).get('next')) ?? '/account';
 }
 
 /** Password input with a "Show" toggle (44px) inside the field. */
@@ -172,7 +178,7 @@ function LoginForm({ trade = false }: { trade?: boolean }) {
         return;
       }
       await mergeWishlist();
-      router.push('/account');
+      router.push(afterLogin());
     } catch {
       setFailed(true);
     } finally {
@@ -288,7 +294,7 @@ function RegisterForm() {
         return;
       }
       await mergeWishlist();
-      router.push('/account');
+      router.push(afterLogin());
     } catch {
       setProblem('failed');
     } finally {
