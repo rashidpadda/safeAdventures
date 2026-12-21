@@ -4,6 +4,7 @@ import { Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
+import { readWishlist, toggleWish } from '@/lib/wishlist-sync';
 
 /** "Save" pill (desktop product header). Same `sa_wishlist` store and event as the heart buttons. */
 export function SaveWish({ slug, className }: { slug: string; className?: string }) {
@@ -12,8 +13,7 @@ export function SaveWish({ slug, className }: { slug: string; className?: string
 
   useEffect(() => {
     const sync = () => {
-      const wish = JSON.parse(localStorage.getItem('sa_wishlist') ?? '[]') as string[];
-      setSaved(wish.includes(slug));
+      setSaved(readWishlist().includes(slug));
     };
     sync();
     window.addEventListener('sa-wishlist', sync);
@@ -21,10 +21,7 @@ export function SaveWish({ slug, className }: { slug: string; className?: string
   }, [slug]);
 
   function toggle() {
-    const wish = JSON.parse(localStorage.getItem('sa_wishlist') ?? '[]') as string[];
-    const next = wish.includes(slug) ? wish.filter((item) => item !== slug) : [...wish, slug];
-    localStorage.setItem('sa_wishlist', JSON.stringify(next));
-    window.dispatchEvent(new Event('sa-wishlist'));
+    void toggleWish(slug);
   }
 
   return (
