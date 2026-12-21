@@ -788,6 +788,15 @@ export function productFromPrice(product: SeedProduct): number {
 }
 
 /** What a car card shows: vehicle facts plus live prices read from variants and add-ons. */
+/**
+ * True when a product lists real hotel pickup: a pickup zone that is not a "no pickup" note (one
+ * product lists "No hotel pickup on this session."). The storefront's "Hotel pickup" filter and
+ * card line read the `hotelPickup` field the catalog card carries from this rule.
+ */
+export function hasHotelPickup(pickupZones: readonly { en: string }[]): boolean {
+  return pickupZones.some((zone) => !/^no\b/i.test(zone.en.trim()));
+}
+
 export interface CardVehicle {
   model: Localized;
   className: Localized;
