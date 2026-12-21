@@ -224,3 +224,74 @@ test('@api register, then log in again with the same details', async ({ page, co
   await page.locator('main form button[type=submit]').click();
   await expect(page).toHaveURL(/\/account/);
 });
+
+test.describe('wishlist at login', () => {
+  const loginUi = async (page: Page) => {
+    await gotoLocale(page, '/login', 'en');
+    await page.locator('input[name=email]').fill('someone@example.com');
+    await page.locator('input[name=password]').fill('right-pass1');
+    await page.locator('main form button[type=submit]').click();
+    await expect(page).toHaveURL(/\/account/);
+  };
+  const mockLogin = async (page: Page) =>
+    page.route('**/v1/auth/login', (route) =>
+      route.fulfill({ json: { id: 'u1', email: 'a@b.co', name: 'A B', role: 'customer' } }),
+    );
+
+  test('a heart saved just before logging in is added to the account before the list is replaced', async ({
+    page,
+  }) => {
+    let pushed: string[] | null = null;
+    let order: string[] = [];
+    await consent(page);
+    await mockLogin(page);
+    await page.route('**/v1/me/wishlist', async (route) => {
+      if (route.request().method() === 'POST') {
+        order.push('post');
+        pushed = route.request().postDataJSON().slugs;
+        return route.fulfill({ json: { slugs: ['from-account', 'just-hearted'] } });
+      }
+      order.push('get');
+      return route.fulfill({ json: { slugs: ['from-account', 'just-hearted'] } });
+    });
+    await page.route('**/v1/me', (route) => route.fulfill({ status: 401, json: {} }));
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('seeded')) {
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('sa_wishlist', JSON.stringify(['just-hearted']));
+      }
+    });
+    await loginUi(page);
+    expect(pushed).toEqual(['just-hearted']);
+    // The add came first, then the account list replaced the device list (a union of both).
+    expect(order.slice(0, 2)).toEqual(['post', 'get']);
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('sa_wishlist') ?? '[]'),
+    );
+    expect(saved).toEqual(['from-account', 'just-hearted']);
+  });
+
+  test('if adding to the account fails, the device list is kept as it is', async ({ page }) => {
+    await consent(page);
+    await mockLogin(page);
+    let gets = 0;
+    await page.route('**/v1/me/wishlist', (route) => {
+      if (route.request().method() === 'POST') return route.fulfill({ status: 500, json: {} });
+      gets += 1;
+      return route.fulfill({ json: { slugs: [] } });
+    });
+    await page.route('**/v1/me', (route) => route.fulfill({ status: 401, json: {} }));
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('seeded')) {
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('sa_wishlist', JSON.stringify(['just-hearted']));
+      }
+    });
+    await loginUi(page);
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('sa_wishlist') ?? '[]'),
+    );
+    expect(saved).toEqual(['just-hearted']);
+    expect(gets).toBe(0);
+  });
+});
