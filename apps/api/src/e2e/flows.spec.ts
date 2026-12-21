@@ -748,6 +748,15 @@ describe('Account', () => {
     expect((await client().delete('/me/wishlist/private-majlis-camp')).status).toBe(401);
   });
 
+  it('TC-20 the profile carries the account creation time for "Member since"', async () => {
+    const me = await customer.get('/me');
+    expect(me.status).toBe(200);
+    expect(typeof me.body.createdAt).toBe('string');
+    const age = Date.now() - new Date(me.body.createdAt).getTime();
+    expect(age).toBeGreaterThanOrEqual(0);
+    expect(age).toBeLessThan(10 * 60 * 1000);
+  });
+
   it('TC-20 profile phone persists', async () => {
     await customer.patch('/me', { phone: '+971509998877' });
     const me = await customer.get('/me');

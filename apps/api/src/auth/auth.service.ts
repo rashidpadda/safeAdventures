@@ -237,6 +237,8 @@ export class AuthService {
       savedTravellers: user.savedTravellers,
       wishlist: user.wishlist,
       emailVerified: Boolean(user.emailVerifiedAt),
+      // Set by the schema's timestamps: the web shows "Member since" from it.
+      createdAt: (user as { createdAt?: Date }).createdAt?.toISOString() ?? null,
     };
   }
 }
