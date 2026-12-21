@@ -430,3 +430,16 @@ test('@api hearts sync between two signed-in devices', async ({ page, browser })
   await expect(card(page)).toHaveCount(0);
   await contextB.close();
 });
+
+test('a failed wishlist sync puts the heart back and says so', async ({ page }) => {
+  await mockAccount(page);
+  await page.route('**/v1/me/wishlist', (route) => route.fulfill({ status: 500, json: {} }));
+  await gotoLocale(page, '/desert-safaris', 'en');
+  const heart = page
+    .locator('li', { has: page.locator('a[href$="/classic-evening-safari"]') })
+    .locator('button[aria-pressed]')
+    .first();
+  await heart.click();
+  await expect(page.getByText(/could not save that change/)).toBeVisible();
+  await expect(heart).toHaveAttribute('aria-pressed', 'false');
+});
