@@ -44,10 +44,6 @@ const config: Config = {
           500: tone('--brand-500'),
           700: tone('--brand-700'),
         },
-        cta: {
-          DEFAULT: tone('--cta'),
-          hover: tone('--cta-hover'),
-        },
         accent: tone('--accent'),
         gold: {
           DEFAULT: tone('--gold'),
@@ -62,20 +58,13 @@ const config: Config = {
         charcoal: tone('--charcoal'),
         'royal-gold': tone('--royal-gold'),
         champagne: tone('--champagne'),
-        sunset: tone('--sunset'),
         'desert-gold': tone('--desert-gold'),
         dune: tone('--dune'),
-        dusk: tone('--dusk'),
-        night: tone('--night'),
-        ember: tone('--ember'),
       },
       fontFamily: {
         sans: ['var(--font-ui)'],
         // Legacy aliases: the old display/poster faces (Anton, Bebas) are gone.
         display: ['var(--font-ui)'],
-        poster: ['var(--font-ui)'],
-        body: ['var(--font-ui)'],
-        kufi: ['var(--font-ui)'],
       },
       boxShadow: {
         card: '0 0 0 1px #efe5d6, 0 18px 34px -26px rgba(16, 42, 44, 0.45)',
