@@ -1577,7 +1577,10 @@
     "kicker": "Welcome back",
     "headline": "Your next desert evening is a tap away.",
     "bookings": "All your bookings in one place",
-    "wishlist": "A wishlist that follows you"
+    "wishlist": "A wishlist that follows you",
+    "tradeKicker": "Partner portal",
+    "tradeHeadline": "Welcome back.",
+    "tradeLine": "Log in with the email of your trade account."
   },
   "authForm": {
     "email": "Email",
@@ -1650,6 +1653,13 @@
       "met": "Done:",
       "notMet": "Not yet:",
       "submit": "Update password"
+    },
+    "trade": {
+      "kicker": "Partner portal",
+      "title": "Partner log in",
+      "lead": "For hotels, agents and tour operators with a trade account.",
+      "new": "Not a partner yet?",
+      "apply": "Apply for a trade account"
     }
   },
   "accountShell": {
@@ -1753,5 +1763,87 @@
     "browse": "See all safaris",
     "noteTitle": "Not logged in? Your list still works.",
     "noteText": "Saved safaris stay on this device. Log in and they follow you to your phone."
+  },
+  "tradePage": {
+    "kicker": "For hotels and travel agents",
+    "h1": "Sell Dubai’s safest desert safaris",
+    "apply": "Apply for a trade account",
+    "login": "Partner log in",
+    "licensed": "Licensed by Dubai Tourism (DTCM)",
+    "whoKicker": "Who it is for",
+    "whoTitle": "Built for the desk, not just the website",
+    "howKicker": "How it works",
+    "howTitle": "Selling in three steps",
+    "getsTitle": "What every partner gets",
+    "applyKicker": "Apply",
+    "applyTitle": "Open a trade account",
+    "questionsTitle": "Questions first?",
+    "questionsCta": "WhatsApp trade team",
+    "partnerTitle": "Already a partner?",
+    "partnerText": "Log in to your partner account."
+  },
+  "tradeForm": {
+    "businessType": "What kind of business?",
+    "types": {
+      "hotel": "Hotel",
+      "agent": "Travel agent",
+      "operator": "Tour operator",
+      "company": "Company or events"
+    },
+    "company": "Company name",
+    "cityCountry": "City and country",
+    "licence": "Trade licence number",
+    "dtcmIata": "DTCM or IATA number",
+    "dtcmHint": "Optional. Helps us approve you faster.",
+    "contactName": "Your name",
+    "email": "Work email",
+    "phone": "Phone, with WhatsApp",
+    "guests": "Guests you could send each month",
+    "guestsChoose": "Choose one",
+    "bands": {
+      "upto20": "Up to 20",
+      "20to100": "20 to 100",
+      "over100": "More than 100"
+    },
+    "notes": "Anything we should know?",
+    "agree": "I agree to the <privacy>privacy policy</privacy> and to be contacted about my application.",
+    "failed": "We could not send your application. Please try again, or message us on WhatsApp.",
+    "sending": "Sending...",
+    "send": "Send application",
+    "sentTitle": "Application received",
+    "sentText": "Thank you. Our trade team reviews every application by hand and will contact you at the email you gave.",
+    "home": "Back to home",
+    "errors": {
+      "businessType": {
+        "required": "Choose your type of business."
+      },
+      "company": {
+        "required": "Enter your company name.",
+        "short": "Enter the full company name."
+      },
+      "cityCountry": {
+        "required": "Enter your city and country.",
+        "short": "Enter your city and country."
+      },
+      "licence": {
+        "required": "Enter your trade licence number.",
+        "short": "The licence number needs at least 3 characters."
+      },
+      "contactName": {
+        "required": "Enter your name.",
+        "short": "Enter your full name."
+      },
+      "email": {
+        "required": "Enter your work email.",
+        "email": "Enter a valid email address."
+      },
+      "phone": {
+        "required": "Enter a phone number.",
+        "short": "Enter the full phone number."
+      },
+      "agreed": {
+        "required": "Please tick the box to send your application."
+      }
+    }
   }
 }
