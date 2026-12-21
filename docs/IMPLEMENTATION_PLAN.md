@@ -710,11 +710,24 @@ Tests: `trade-message.test.ts`; Playwright `e2e/trade.spec.ts` (@api for submit;
 
 ### M13 Hardening and cleanup
 
-- M13-T1: RTL sweep. Files: whichever the Tester's defects list names (split per 3 files); grep for physical utilities (`\b(ml|mr|pl|pr|left|right|text-left|text-right|rounded-l|rounded-r)-`) in `src/components` and `src/app` and fix; no arbitrary exceptions without comment.
-- M13-T2: a11y + performance pass. Files: as needed; run axe (`@axe-core/playwright`, add as devDependency in `package.json`) on all Phase 1 routes in `e2e/a11y.spec.ts` (serious/critical violations = 0); image `sizes` audit.
-- M13-T3: dead code removal. Files: delete unused `landing/gallery.tsx`, `video.tsx`, `intro.tsx`, `motion.tsx`, `effects.tsx` Preloader, legacy tokens/aliases in `tailwind.config.ts` and `globals.css` (repo-wide grep proves unused; admin still uses some: keep what admin needs and list them for Phase 2), `button.tsx` legacy aliases.
-- M13-T4: docs. Files: `docs/TEST_CASES.md` (update web cases TC-01 to TC-06 and screen-only checks, add e2e commands), `README.md` (e2e commands), `docs/PROJECT_SPEC.md` (decision log: new design system, rule 9 colour rule changed from "Sunset orange only for Book now/Checkout/Pay" to terracotta system: needs owner OK, Q15).
-- M13-T5: final regression. No code: Tester runs full e2e (all widths, both locales), `pnpm lint typecheck test build`, API suite, manual walk of TC-01 to TC-32 screen steps; Tech Lead signs off.
+Scope (owner decision): finish Phase 1 only. Do NOT start or plan Phase 2 (admin) until the owner asks. After the Tester's M13 PASS everyone stops and reports to the coordinator. Admin (`/admin`) must not regress: keep every legacy token alias it needs.
+
+Tasks (each <= 3 files; the Developer takes them in this order; the Tester validates M13 as one module at the end):
+
+- M13-T1: RTL sweep. Files: whichever the Tester's defects list names (split per 3 files); grep for physical utilities (`\b(ml|mr|pl|pr|left|right|text-left|text-right|rounded-l|rounded-r)-`) in `src/components` and `src/app` and fix; no arbitrary exceptions without a comment.
+- M13-T2: a11y + performance pass. Files: as needed; add `@axe-core/playwright` as a devDependency (approved; its own commit with the lockfile, `pnpm install --frozen-lockfile` must still pass); `e2e/a11y.spec.ts` runs axe on all Phase 1 routes in en and ar at 390 and 1440 (serious/critical violations = 0; list any accepted exceptions with a reason); image `sizes` audit.
+- M13-T3: dead code removal. Delete unused `landing/gallery.tsx`, `video.tsx`, `intro.tsx`, `motion.tsx`, the `effects.tsx` Preloader, legacy tokens and aliases in `tailwind.config.ts` and `globals.css`, `button.tsx` legacy aliases, `account-panels.tsx` re-export shim, the duplicate mock-cart helper in `e2e/cart.spec.ts` (use `e2e/mock-cart.ts`). A repo-wide grep must prove each is unused; keep what admin still needs and write the list into `docs/PHASE2_NOTES.md` (facts only: names kept and where used; no Phase 2 task planning).
+- M13-T4: docs. Files: `docs/TEST_CASES.md` (update web cases TC-01 to TC-06, TC-12 promo-error text to the neutral "Code not valid", and screen-only checks; add e2e commands), `README.md` (e2e commands, env flags: `NEXT_PUBLIC_CART_UPSELLS`, `TRADE_LOGIN_ENABLED`, `ORDER_EMAIL_SENT`), `docs/PROJECT_SPEC.md` (decision log: new design system only; the rule 9 colour rule text stays UNCHANGED until the owner answers Q15; the change is listed under Q15 in `docs/RELEASE_CHECKLIST.md` as awaiting the owner).
+- M13-T5: release-flag and claims register. Files: `docs/RELEASE_CHECKLIST.md` (new): every feature flag and default (with the file and constant name), every `data-placeholder` location (generated from a grep, by file), the plan section 9b "Verify before release" list, and every owner question still open with the default in force. Facts only; the owner uses it to decide what to switch on.
+- M13-T6: backlog fixes (small, each its own commit, Developer may skip an item that is not a clean one-file change and report it):
+  - Why us mobile hero photo placement (board `WhyUsMobile`).
+  - Failed wishlist sync: a small message/aria-live instead of a silent heart rollback.
+  - `next` redirect param after login with open-redirect validation (same-origin relative paths only, tested), optional.
+  - Remaining Tester S4 items listed against M3 to M12 that are not claims (icon details, past-row thumbnail at narrow width, tab-row details).
+- M13-T7: additive read-only API items, APPROVED by the coordinator and Tech Lead: `hotelPickup` boolean on the catalog card and shared type (Q22), `createdAt` on `GET /v1/me` ("Member since"). Each needs an API test in `apps/api/src/e2e/flows.spec.ts`; the coordinator runs it; the web switches over only after the item is verified against the live API. `hotelPickup` is derived from pickup zones per the Q22 default (same rule as `seedHasHotelPickup`).
+- M13-T8: final regression. No code: Tester runs full e2e (all widths, both locales), `pnpm lint typecheck test build`, the API suite, the coordinator's @api run, and a manual walk of the TC-01 to TC-32 screen steps; Tech Lead signs off.
+
+Acceptance: axe serious/critical = 0 on all Phase 1 routes; no physical left/right utilities without a comment; `grep` finds no references to deleted files; admin pages still load and look as before (smoke); `docs/RELEASE_CHECKLIST.md` lists every flag and every `data-placeholder` file; G1..G10 on every Phase 1 route.
 
 ---
 
