@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { Link, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
+import { pullWishlist } from '@/lib/wishlist-sync';
 import type { OrderItem } from './order-view';
 import { useSiteSettings, WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
@@ -140,6 +141,8 @@ export function AccountShell({
   const load = useCallback(async () => {
     const me = await read<Profile>('/v1/me');
     setProfile(me);
+    // The account's saved safaris become this device's list (hearts sync to it while signed in).
+    if (me) void pullWishlist();
     if (me) setOrders((await read<AccountOrder[]>('/v1/me/orders')) ?? []);
     setReady(true);
   }, []);

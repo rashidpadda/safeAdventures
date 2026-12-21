@@ -11,6 +11,7 @@ import {
   resetChecklist,
   type StrengthLevel,
 } from '@/lib/password-strength';
+import { pullWishlist, readWishlist } from '@/lib/wishlist-sync';
 import { useSiteSettings, WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
 import { Field, TextInput } from './ui/field';
@@ -34,10 +35,12 @@ async function post(path: string, body: unknown) {
   });
 }
 
-/** Moves a guest's saved trips to the account once signed in. */
+/** Saved safaris once signed in: the device list is added to the account, then the account list comes back. */
 async function mergeWishlist() {
-  const wish = JSON.parse(localStorage.getItem('sa_wishlist') ?? '[]') as string[];
+  const wish = readWishlist();
   if (wish.length) await post('/v1/me/wishlist', { slugs: wish });
+  // The account list (now the union of both) becomes this device's list.
+  await pullWishlist();
 }
 
 /** Password input with a "Show" toggle (44px) inside the field. */

@@ -26,7 +26,12 @@ export function unionSlugs(local: string[], server: string[]): string[] {
   return [...new Set([...local, ...server])];
 }
 
-/** Brings the account's saved safaris onto this device (a union: it never removes anything here). */
+/**
+ * Makes this device's list the account's list. While signed in every heart is sent to the account
+ * straight away, so the account is the truth: a safari saved on another device appears here, and
+ * one removed there disappears. (At login the device list is first added to the account, so the
+ * account list is then the union of both and nothing saved is lost.)
+ */
 export async function pullWishlist(): Promise<void> {
   try {
     const response = await fetch('/v1/me/wishlist', { credentials: 'include' });
@@ -34,8 +39,8 @@ export async function pullWishlist(): Promise<void> {
     const { slugs } = (await response.json()) as { slugs?: string[] };
     if (!Array.isArray(slugs)) return;
     const local = readWishlist();
-    const merged = unionSlugs(local, slugs);
-    if (merged.length !== local.length) writeWishlist(merged);
+    if (slugs.length !== local.length || slugs.some((slug, i) => slug !== local[i]))
+      writeWishlist(slugs);
   } catch {
     // Offline or signed out: the device list stays as it is.
   }
