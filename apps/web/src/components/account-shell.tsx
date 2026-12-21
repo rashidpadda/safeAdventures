@@ -56,6 +56,11 @@ export function useAccount(): AccountData {
   return value;
 }
 
+/** The signed-in user's data, or null outside the logged-in frame (for example a guest's wishlist). */
+export function useMaybeAccount(): AccountData | null {
+  return useContext(AccountContext);
+}
+
 async function read<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(path, { credentials: 'include' });
