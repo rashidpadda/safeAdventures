@@ -1572,5 +1572,82 @@
     "inShort": "In short",
     "jump": "Jump to a section",
     "onThisPage": "On this page"
+  },
+  "authShell": {
+    "kicker": "Welcome back",
+    "headline": "Your next desert evening is a tap away.",
+    "bookings": "All your bookings in one place",
+    "wishlist": "A wishlist that follows you"
+  },
+  "authForm": {
+    "email": "Email",
+    "password": "Password",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "wait": "Please wait...",
+    "or": "or",
+    "emailError": "Enter a valid email address.",
+    "strength": {
+      "empty": "Use at least 8 characters with a letter and a number.",
+      "short": "Too short. Use at least 8 characters with a letter and a number.",
+      "weak": "Almost there. Use at least 8 characters with a letter and a number.",
+      "ok": "Good enough. A longer password is stronger.",
+      "good": "Good password. {count} characters with letters and numbers."
+    },
+    "login": {
+      "title": "Log in",
+      "lead": "Booked as a guest? You do not need an account to manage it.",
+      "error": "Those details were not recognised. Check your email and password, or reset it.",
+      "forgot": "Forgot password?",
+      "submit": "Log in",
+      "findBooking": "Find a booking without an account",
+      "new": "New here?",
+      "create": "Create an account"
+    },
+    "register": {
+      "title": "Create an account",
+      "lead": "Takes 30 seconds.",
+      "exists": "An account with this email already exists.",
+      "logIn": "Log in",
+      "failed": "We could not create your account. Please try again.",
+      "first": "First name",
+      "last": "Last name",
+      "nameError": "Enter your name.",
+      "weak": "Use at least 8 characters with a letter and a number.",
+      "submit": "Create account",
+      "agree": "By creating an account you agree to our <terms>terms</terms> and <privacy>privacy policy</privacy>.",
+      "have": "Already have an account?"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "lead": "We will email you a link.",
+      "sent": "If that email is registered, a reset link is on its way. It works for {hours, plural, one {# hour} other {# hours}}.",
+      "failed": "Something went wrong. Please try again.",
+      "again": "Send the link again in {seconds}s",
+      "sendAgain": "Send the link again",
+      "spam": "Not in your inbox? Check spam, or ask us on WhatsApp.",
+      "whatsapp": "Message us",
+      "submit": "Send reset link",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "doneTitle": "Password updated",
+      "doneText": "You can now log in with your new password.",
+      "toLogin": "Log in",
+      "title": "Choose a new password",
+      "expired": "This link is missing, invalid or has expired.",
+      "newLink": "Request a new link",
+      "failed": "We could not update your password. Please try again.",
+      "newPassword": "New password",
+      "repeat": "Type it again",
+      "ruleLength": "At least 8 characters",
+      "ruleMix": "A letter and a number",
+      "ruleMatch": "Both passwords match",
+      "met": "Done:",
+      "notMet": "Not yet:",
+      "submit": "Update password"
+    }
   }
 }
