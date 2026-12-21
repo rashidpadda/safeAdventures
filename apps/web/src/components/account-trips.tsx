@@ -101,7 +101,7 @@ function UpcomingCard({ order, onChanged }: { order: AccountOrder; onChanged: ()
       <div className="min-w-0 flex-1 p-5 lg:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-lg font-extrabold leading-tight text-ink">{pick(item.title)}</h3>
+            <h2 className="text-lg font-extrabold leading-tight text-ink">{pick(item.title)}</h2>
             <p className="mt-1 text-sm text-ink-muted">
               {t('booking')}{' '}
               <span dir="ltr" className="inline-block font-semibold text-ink">
