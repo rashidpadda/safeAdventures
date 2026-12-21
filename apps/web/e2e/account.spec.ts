@@ -372,7 +372,11 @@ test('@api cancelling a booking in the free window from the account page', async
   await expect(page.getByText(reference).first()).toBeVisible();
   // Scoped to the Past list: a hidden duplicate pill exists for the other breakpoint.
   await expect(
-    page.getByRole('region', { name: 'Past' }).getByText('Cancelled').first(),
+    page
+      .getByRole('region', { name: 'Past' })
+      .getByText('Cancelled')
+      .filter({ visible: true })
+      .first(),
   ).toBeVisible();
 
   // The dev adapter marks the order paid, so cancelling inside the free window refunds it.
