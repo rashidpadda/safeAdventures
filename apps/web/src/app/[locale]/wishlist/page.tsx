@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { WishlistView } from '@/components/account-panels';
+import { WishlistView } from '@/components/wishlist-view';
 import { apiGet, sampleCards } from '@/lib/catalog';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
