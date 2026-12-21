@@ -46,7 +46,13 @@ import { SeedService } from './seed/seed.service';
             : { target: 'pino-pretty', options: { singleLine: true } },
       },
     }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 180 }]),
+    // 180 requests a minute per client unless THROTTLE_LIMIT says otherwise (e2e and dev only).
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        { ttl: 60000, limit: config.get<number>('THROTTLE_LIMIT') ?? 180 },
+      ],
+    }),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({ secret: config.get<string>('JWT_ACCESS_SECRET') }),

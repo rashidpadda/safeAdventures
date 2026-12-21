@@ -20,6 +20,7 @@ export const envSchema = z
     SMTP_PORT: z.coerce.number().default(1025),
     EMAIL_FROM: z.string().default('safeAdventures <bookings@safeadventures.test>'),
     SEED_ON_BOOT: z.enum(['true', 'false']).default('true'),
+    THROTTLE_LIMIT: z.coerce.number().int().positive().default(180),
     ADMIN_EMAIL: z.string().email().default('admin@safeadventures.test'),
     ADMIN_PASSWORD: z.string().min(8).default('SafeAdmin!2026'),
   })
