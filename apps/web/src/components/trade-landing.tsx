@@ -75,7 +75,7 @@ export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
                   </dt>
                   <dd
                     data-placeholder
-                    className="break-words text-lg font-extrabold leading-tight text-ink lg:text-[26px]"
+                    className="text-[13px] font-extrabold leading-tight text-ink [overflow-wrap:normal] sm:text-lg lg:text-xl"
                   >
                     {stat.value}
                   </dd>
