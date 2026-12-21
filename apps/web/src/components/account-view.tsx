@@ -1,40 +1,12 @@
 'use client';
 
-import { formatMoney } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Link } from '@/i18n/routing';
+import { AccountTrips } from './account-trips';
 import { AccountShell, useAccount, type AccountTab } from './account-shell';
 import { Button } from './ui/button';
 
 const TABS: AccountTab[] = ['bookings', 'travellers', 'profile'];
-
-function Bookings() {
-  const t = useTranslations('account');
-  const locale = useLocale();
-  const { profile, orders } = useAccount();
-  return (
-    <section>
-      <h1 className="text-[32px] font-extrabold leading-tight text-ink">{t('bookings')}</h1>
-      {orders.length === 0 ? (
-        <p className="mt-2 text-ink-muted">{t('none')}</p>
-      ) : (
-        <ul className="mt-3 space-y-2">
-          {orders.map((order) => (
-            <li key={order.reference}>
-              <Link href={`/orders/${order.reference}?email=${encodeURIComponent(profile.email)}`}>
-                {order.reference}
-              </Link>
-              <span className="ms-2 text-sm text-ink-muted">
-                {order.status} · {formatMoney(order.totals.totalMinor, 'AED', locale)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 function Profile() {
   const t = useTranslations('account');
@@ -108,7 +80,7 @@ export function AccountView() {
   }, []);
   return (
     <AccountShell page="account" tab={tab} onTab={setTab}>
-      {tab === 'bookings' ? <Bookings /> : tab === 'travellers' ? <Travellers /> : <Profile />}
+      {tab === 'bookings' ? <AccountTrips /> : tab === 'travellers' ? <Travellers /> : <Profile />}
     </AccountShell>
   );
 }
