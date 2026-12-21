@@ -328,7 +328,7 @@ export function TradeForm({ replyNote }: { replyNote?: string }) {
           privacy: (chunks) => (
             <Link
               href="/legal/privacy"
-              className="font-bold text-terracotta-deep underline underline-offset-4"
+              className="inline-block py-3.5 font-bold text-terracotta-deep underline underline-offset-4"
             >
               {chunks}
             </Link>
