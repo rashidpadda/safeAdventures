@@ -34,11 +34,13 @@ export function cartPayload(promo: string | null) {
   ];
   const subtotal = items.reduce((sum, item) => sum + item.quote.subtotalMinor, 0);
   const discount = promo === 'WELCOME10' ? Math.round(subtotal / 10) : 0;
+  // ZERO is accepted but earns nothing (a minimum spend is not reached).
+  const accepted = promo === 'WELCOME10' || promo === 'ZERO';
   const total = subtotal - discount;
   return {
     id: 'c1',
     currency: 'AED',
-    promoCode: discount ? promo : null,
+    promoCode: accepted ? promo : null,
     items,
     totals: {
       subtotalMinor: subtotal,
