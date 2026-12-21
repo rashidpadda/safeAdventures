@@ -127,6 +127,19 @@ describe('Catalog', () => {
     expect(card).toMatchObject({ bookable: true, fromPriceMinor: 24900, currencyBase: 'AED' });
   });
 
+  it('TC-04 cards say whether hotel pickup is offered, from the pickup zones', async () => {
+    const res = await client().get('/catalog/products?pageSize=24');
+    const by = (slug: string) =>
+      res.body.items.find((row: { slug: string }) => row.slug === slug) as
+        { hotelPickup: boolean } | undefined;
+    for (const row of res.body.items) expect(typeof row.hotelPickup).toBe('boolean');
+    // A real zone: yes. A "No hotel pickup" note or no zones at all: no.
+    expect(by('golden-hour-dune-safari')?.hotelPickup).toBe(true);
+    expect(by('morning-dunes-sandboarding')?.hotelPickup).toBe(true);
+    expect(by('red-dune-buggy-session')?.hotelPickup).toBe(false);
+    expect(by('sunset-camel-trek')?.hotelPickup).toBe(false);
+  });
+
   it('TC-01 home rails: categories, cities and featured groups are served', async () => {
     const [categories, cities, desert] = await Promise.all([
       client().get('/catalog/categories'),

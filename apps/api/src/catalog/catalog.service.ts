@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { cardVehicle, remainingSeats, slotStart } from '@safeadventures/shared';
+import { cardVehicle, hasHotelPickup, remainingSeats, slotStart } from '@safeadventures/shared';
 import { Model } from 'mongoose';
 import { catalogFilter } from './catalog.filters';
 import { AvailabilityQuery, ListProductsQuery } from './dto';
@@ -258,6 +258,7 @@ export class CatalogService {
       imageKey: product.imageKey,
       confirmationType: product.confirmationType,
       freeCancellation: product.freeCancellation,
+      hotelPickup: hasHotelPickup(product.pickupZones ?? []),
       featuredGroup: product.featuredGroup,
       safari: product.safari ?? null,
       vehicle: cardVehicle(
