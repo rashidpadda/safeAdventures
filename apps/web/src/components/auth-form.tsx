@@ -146,7 +146,7 @@ function StrengthBar({ password }: { password: string }) {
   );
 }
 
-function LoginForm() {
+function LoginForm({ trade = false }: { trade?: boolean }) {
   const t = useTranslations('authForm');
   const uid = useId();
   const router = useRouter();
@@ -177,7 +177,15 @@ function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <Heading title={t('login.title')} lead={t('login.lead')} />
+      {trade ? (
+        <p className="text-xs font-bold uppercase tracking-[0.1em] text-terracotta-deep rtl:tracking-normal">
+          {t('trade.kicker')}
+        </p>
+      ) : null}
+      <Heading
+        title={trade ? t('trade.title') : t('login.title')}
+        lead={trade ? t('trade.lead') : t('login.lead')}
+      />
       {failed ? <ErrorBlock>{t('login.error')}</ErrorBlock> : null}
       <Field id={`${uid}-email`} label={t('email')}>
         {(p) => (
@@ -206,27 +214,38 @@ function LoginForm() {
         </Link>
       </p>
       <SubmitButton busy={busy}>{busy ? t('wait') : t('login.submit')}</SubmitButton>
-      <div className="flex items-center gap-3 text-sm text-ink-muted" aria-hidden>
-        <span className="h-px flex-1 bg-line" />
-        {t('or')}
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      <Button
-        asChild
-        variant="ghost"
-        className="h-12 w-full gap-2 bg-stone text-ink hover:bg-line lg:h-14"
-      >
-        <Link href="/find-booking">
-          <Search className="h-4 w-4" aria-hidden />
-          {t('login.findBooking')}
-        </Link>
-      </Button>
-      <p className="text-center text-sm text-ink-muted">
-        {t('login.new')}{' '}
-        <Link href="/register" className={linkClass}>
-          {t('login.create')}
-        </Link>
-      </p>
+      {trade ? (
+        <p className="text-center text-sm text-ink-muted">
+          {t('trade.new')}{' '}
+          <Link href="/trade#apply" className={linkClass}>
+            {t('trade.apply')}
+          </Link>
+        </p>
+      ) : (
+        <>
+          <div className="flex items-center gap-3 text-sm text-ink-muted" aria-hidden>
+            <span className="h-px flex-1 bg-line" />
+            {t('or')}
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <Button
+            asChild
+            variant="ghost"
+            className="h-12 w-full gap-2 bg-stone text-ink hover:bg-line lg:h-14"
+          >
+            <Link href="/find-booking">
+              <Search className="h-4 w-4" aria-hidden />
+              {t('login.findBooking')}
+            </Link>
+          </Button>
+          <p className="text-center text-sm text-ink-muted">
+            {t('login.new')}{' '}
+            <Link href="/register" className={linkClass}>
+              {t('login.create')}
+            </Link>
+          </p>
+        </>
+      )}
     </form>
   );
 }
@@ -589,8 +608,8 @@ function ResetForm() {
   );
 }
 
-export function AuthForm({ mode }: { mode: Mode }) {
-  if (mode === 'login') return <LoginForm />;
+export function AuthForm({ mode, variant }: { mode: Mode; variant?: 'trade' }) {
+  if (mode === 'login') return <LoginForm trade={variant === 'trade'} />;
   if (mode === 'register') return <RegisterForm />;
   if (mode === 'forgot') return <ForgotForm />;
   return <ResetForm />;

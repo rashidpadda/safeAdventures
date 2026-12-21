@@ -12,12 +12,22 @@ const PANEL_PHOTO = 'dune-cars';
  * panel with benefits on the start side and the form on the end side. Phones: no panel and no card,
  * the form sits directly on the page. "Saved travellers" is left out until Q29 is decided.
  */
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({
+  children,
+  variant,
+}: {
+  children: ReactNode;
+  /** `trade`: the partner log-in panel, with one neutral line instead of the benefit rows. */
+  variant?: 'trade';
+}) {
   const t = useTranslations('authShell');
-  const benefits = [
-    { icon: Ticket, text: t('bookings') },
-    { icon: Heart, text: t('wishlist') },
-  ];
+  const trade = variant === 'trade';
+  const benefits = trade
+    ? []
+    : [
+        { icon: Ticket, text: t('bookings') },
+        { icon: Heart, text: t('wishlist') },
+      ];
   return (
     <div className="mx-auto max-w-[1352px] px-5 pb-16 pt-6 sm:px-10 lg:py-12">
       <div className="lg:grid lg:min-h-[640px] lg:grid-cols-2 lg:overflow-hidden lg:rounded-[40px] lg:bg-surface lg:shadow-card lg:ring-1 lg:ring-line">
@@ -32,12 +42,15 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <div className="relative flex h-full flex-col justify-end gap-8 p-14">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.1em] text-peach rtl:tracking-normal">
-                {t('kicker')}
+                {trade ? t('tradeKicker') : t('kicker')}
               </p>
               <p className="mt-3 max-w-[440px] text-[40px] font-extrabold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]">
-                {t('headline')}
+                {trade ? t('tradeHeadline') : t('headline')}
               </p>
             </div>
+            {trade ? (
+              <p className="text-base font-semibold text-surface/85">{t('tradeLine')}</p>
+            ) : null}
             <ul className="grid gap-4">
               {benefits.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-4">
