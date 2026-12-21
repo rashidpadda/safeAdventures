@@ -4,43 +4,45 @@ import { formatMoney } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/routing';
+import { AccountShell, useAccount, type AccountTab } from './account-shell';
 import { Button } from './ui/button';
 
-async function read<T>(path: string): Promise<T | null> {
-  const response = await fetch(path, { credentials: 'include' });
-  if (!response.ok) return null;
-  return response.json();
+const TABS: AccountTab[] = ['bookings', 'travellers', 'profile'];
+
+function Bookings() {
+  const t = useTranslations('account');
+  const locale = useLocale();
+  const { profile, orders } = useAccount();
+  return (
+    <section>
+      <h1 className="text-[32px] font-extrabold leading-tight text-ink">{t('bookings')}</h1>
+      {orders.length === 0 ? (
+        <p className="mt-2 text-ink-muted">{t('none')}</p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {orders.map((order) => (
+            <li key={order.reference}>
+              <Link href={`/orders/${order.reference}?email=${encodeURIComponent(profile.email)}`}>
+                {order.reference}
+              </Link>
+              <span className="ms-2 text-sm text-ink-muted">
+                {order.status} · {formatMoney(order.totals.totalMinor, 'AED', locale)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
-export function AccountView() {
+function Profile() {
   const t = useTranslations('account');
   const auth = useTranslations('auth');
   const locale = useLocale();
-  const [profile, setProfile] = useState<{
-    name: string;
-    email: string;
-    phone: string;
-    wishlist: string[];
-  } | null>(null);
-  const [orders, setOrders] = useState<
-    { reference: string; status: string; totals: { totalMinor: number } }[]
-  >([]);
-
-  useEffect(() => {
-    void read<typeof profile>('/v1/me').then((value) => setProfile(value));
-    void read<typeof orders>('/v1/me/orders').then((value) => setOrders(value ?? []));
-  }, []);
-
-  if (!profile) {
-    return (
-      <p className="px-4 py-16">
-        <Link href="/login">{auth('loginTitle')}</Link>
-      </p>
-    );
-  }
+  const { profile } = useAccount();
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-4 py-12">
-      <h1 className="font-display text-5xl">{t('title')}</h1>
+    <div className="space-y-8">
       <form
         className="space-y-3"
         onSubmit={async (event) => {
@@ -54,7 +56,7 @@ export function AccountView() {
           });
         }}
       >
-        <h2 className="font-display text-3xl">{t('profile')}</h2>
+        <h1 className="text-[32px] font-extrabold leading-tight text-ink">{t('profile')}</h1>
         <input
           name="name"
           defaultValue={profile.name}
@@ -67,27 +69,6 @@ export function AccountView() {
         />
         <Button type="submit">{t('save')}</Button>
       </form>
-      <section>
-        <h2 className="font-display text-3xl">{t('bookings')}</h2>
-        {orders.length === 0 ? (
-          <p className="mt-2 text-ink-muted">{t('none')}</p>
-        ) : (
-          <ul className="mt-3 space-y-2">
-            {orders.map((order) => (
-              <li key={order.reference}>
-                <Link
-                  href={`/orders/${order.reference}?email=${encodeURIComponent(profile.email)}`}
-                >
-                  {order.reference}
-                </Link>
-                <span className="ms-2 text-sm text-ink-muted">
-                  {order.status} · {formatMoney(order.totals.totalMinor, 'AED', locale)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
       <button
         className="text-sm text-danger"
         onClick={async () => {
@@ -98,5 +79,36 @@ export function AccountView() {
         {auth('delete')}
       </button>
     </div>
+  );
+}
+
+function Travellers() {
+  const t = useTranslations('account');
+  const { profile } = useAccount();
+  return (
+    <section>
+      <h1 className="text-[32px] font-extrabold leading-tight text-ink">{t('travellers')}</h1>
+      <ul className="mt-3 space-y-1">
+        {profile.savedTravellers.map((traveller) => (
+          <li key={traveller.id}>
+            {traveller.firstName} {traveller.lastName}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function AccountView() {
+  const [tab, setTab] = useState<AccountTab>('bookings');
+  // The tab lives in `?tab=`; read after mount so server and client markup match.
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get('tab');
+    if (TABS.includes(value as AccountTab)) setTab(value as AccountTab);
+  }, []);
+  return (
+    <AccountShell page="account" tab={tab} onTab={setTab}>
+      {tab === 'bookings' ? <Bookings /> : tab === 'travellers' ? <Travellers /> : <Profile />}
+    </AccountShell>
   );
 }
