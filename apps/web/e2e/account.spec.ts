@@ -381,3 +381,48 @@ test('@api cancelling a booking in the free window from the account page', async
   );
   expect((await lookup.json()).status).toBe('refunded');
 });
+
+// Needs the API and `E2E_API=1`. Hearts are sent to the account while signed in: a heart on one
+// device shows up on another device after login, and a removal there reaches the first device.
+test('@api hearts sync between two signed-in devices', async ({ page, browser }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  const slug = 'classic-evening-safari';
+  const card = (p: Page) => p.locator('main ul a[href$="/classic-evening-safari"]');
+  const serverSlugs = async (p: Page) =>
+    ((await (await p.context().request.get('/v1/me/wishlist')).json()).slugs as string[]) ?? [];
+
+  // Device A: sign up, then heart the safari on the listing.
+  await consent(page);
+  const email = `sync-${Date.now()}@example.com`;
+  await registerViaUi(page, email);
+  await gotoLocale(page, '/desert-safaris', 'en');
+  const heart = page
+    .locator('li', { has: page.locator(`a[href$="/${slug}"]`) })
+    .locator('button[aria-pressed]')
+    .first();
+  await heart.click();
+  await expect(heart).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => serverSlugs(page)).toContain(slug);
+
+  // Device B: a fresh browser context logs in and sees it on the wishlist page.
+  const contextB = await browser.newContext({ baseURL: page.url().split('/en/')[0] });
+  const b = await contextB.newPage();
+  await consent(b);
+  await gotoLocale(b, '/login', 'en');
+  await b.locator('input[name=email]').fill(email);
+  await b.locator('input[name=password]').fill('longenough123');
+  await b.locator('main form button[type=submit]').click();
+  await expect(b).toHaveURL(/\/account/);
+  await gotoLocale(b, '/wishlist', 'en');
+  await expect(card(b).first()).toBeVisible();
+
+  // B removes it with the heart: the account list loses it.
+  await b.locator('main ul [aria-pressed="true"]').first().click();
+  await expect(card(b)).toHaveCount(0);
+  await expect.poll(() => serverSlugs(b)).not.toContain(slug);
+
+  // A reloads the wishlist page: the removal has reached it.
+  await gotoLocale(page, '/wishlist', 'en');
+  await expect(card(page)).toHaveCount(0);
+  await contextB.close();
+});
