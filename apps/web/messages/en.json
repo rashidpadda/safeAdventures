@@ -1486,7 +1486,7 @@
   "findBooking": {
     "kicker": "Find my booking",
     "h1": "Find your booking",
-    "lead": "Enter your booking reference and the email you booked with.",
+    "lead": "Use the reference and email from your confirmation.",
     "form": {
       "reference": "Booking reference",
       "referenceHint": "It starts with SA- and is in your confirmation email.",
@@ -1514,6 +1514,9 @@
       "title": "Lost your reference?",
       "text": "Message us with the name and email you booked with and we will find it for you.",
       "cta": "Ask on WhatsApp"
-    }
+    },
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "eyebrow": "No account needed"
   }
 }
