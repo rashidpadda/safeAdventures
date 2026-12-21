@@ -1762,7 +1762,8 @@
     "emptyText": "Tap the heart on a safari to keep it here.",
     "browse": "See all safaris",
     "noteTitle": "Not logged in? Your list still works.",
-    "noteText": "Saved safaris stay on this device. Log in and they follow you to your phone."
+    "noteText": "Saved safaris stay on this device. Log in and they follow you to your phone.",
+    "syncFailed": "We could not save that change to your account. The heart was put back. Please try again."
   },
   "tradePage": {
     "kicker": "For hotels and travel agents",
