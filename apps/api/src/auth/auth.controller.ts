@@ -1,8 +1,10 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
+  HttpCode,
   NotImplementedException,
   Param,
   Patch,
@@ -91,6 +93,15 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   mergeWishlist(@Req() req: Request & { user: AuthUser }, @Body() dto: WishlistDto) {
     return this.auth.mergeWishlist(req.user.sub, dto.slugs);
+  }
+
+  /** Delta removal, so a device with a stale list cannot wipe what was saved elsewhere. */
+  @Delete('me/wishlist/:slug')
+  @HttpCode(204)
+  @UseGuards(JwtAuthGuard)
+  async removeWishlist(@Req() req: Request & { user: AuthUser }, @Param('slug') slug: string) {
+    if (slug.length > 100) throw new BadRequestException('SLUG_INVALID');
+    await this.auth.removeWishlist(req.user.sub, slug);
   }
 
   @Post('me/travellers')

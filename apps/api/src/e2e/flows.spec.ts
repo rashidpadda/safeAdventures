@@ -734,6 +734,20 @@ describe('Account', () => {
     expect((await customer.get('/me/wishlist')).body.slugs).toHaveLength(2);
   });
 
+  it('TC-19 wishlist delete removes one slug, is repeatable and needs a login', async () => {
+    const removed = await customer.delete('/me/wishlist/golden-hour-dune-safari');
+    expect(removed.status).toBe(204);
+    expect((await customer.get('/me/wishlist')).body.slugs).toEqual(['private-majlis-camp']);
+    // Removing it again, or a slug that was never saved, is still a 204 and changes nothing.
+    expect((await customer.delete('/me/wishlist/golden-hour-dune-safari')).status).toBe(204);
+    expect((await customer.delete('/me/wishlist/never-saved')).status).toBe(204);
+    expect((await customer.get('/me/wishlist')).body.slugs).toEqual(['private-majlis-camp']);
+    // Add-only union is unchanged: adding it back works.
+    await customer.post('/me/wishlist', { slugs: ['golden-hour-dune-safari'] });
+    expect((await customer.get('/me/wishlist')).body.slugs).toHaveLength(2);
+    expect((await client().delete('/me/wishlist/private-majlis-camp')).status).toBe(401);
+  });
+
   it('TC-20 profile phone persists', async () => {
     await customer.patch('/me', { phone: '+971509998877' });
     const me = await customer.get('/me');
