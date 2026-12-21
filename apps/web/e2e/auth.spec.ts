@@ -295,3 +295,29 @@ test.describe('wishlist at login', () => {
     expect(gets).toBe(0);
   });
 });
+
+test.describe('?next= after login', () => {
+  const login = async (page: Page, query: string) => {
+    await consent(page);
+    await page.route('**/v1/auth/login', (route) =>
+      route.fulfill({ json: { id: 'u1', email: 'a@b.co', name: 'A B', role: 'customer' } }),
+    );
+    await page.goto(`/en/login${query}`);
+    await page.locator('input[name=email]').fill('someone@example.com');
+    await page.locator('input[name=password]').fill('right-pass1');
+    await page.locator('main form button[type=submit]').click();
+  };
+
+  test('a same-site path is opened after logging in', async ({ page }) => {
+    await login(page, '?next=/cart');
+    await expect(page).toHaveURL(/\/en\/cart/);
+  });
+
+  for (const bad of ['//evil.example', 'https://evil.example/x', '/\\evil.example']) {
+    test(`${bad} is ignored and the account page opens`, async ({ page }) => {
+      await login(page, `?next=${encodeURIComponent(bad)}`);
+      await expect(page).toHaveURL(/\/en\/account/);
+      expect(new URL(page.url()).host).toBe(new URL('http://localhost:3100').host);
+    });
+  }
+});
