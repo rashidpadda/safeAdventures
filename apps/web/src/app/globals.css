@@ -37,11 +37,6 @@
 
   /* Legacy names (admin and not-yet-migrated pages), re-pointed to the new palette. */
   --jet: var(--ink);
-  --charcoal: var(--ink);
-  --orange-light: #e07a45;
-  --royal-gold: var(--terracotta-deep);
-  --champagne: var(--peach);
-  --gold-deep: var(--terracotta-deep);
   --desert-gold: var(--amber);
   --dune: var(--peach);
   --brand-50: var(--peach);
