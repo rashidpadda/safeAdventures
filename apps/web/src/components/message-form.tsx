@@ -12,8 +12,20 @@ import {
   type Topic,
 } from '@/lib/contact-message';
 import { cn } from '@/lib/cn';
+import {
+  BUSINESS_TYPES,
+  buildTradeMessage,
+  GUEST_BANDS,
+  validateTrade,
+  type GuestBand,
+  type TradeErrorCode,
+  type TradeField,
+  type TradeValues,
+} from '@/lib/trade-message';
+import { Link } from '@/i18n/routing';
+import { TradeFormSuccess } from './trade-form-success';
 import { Button } from './ui/button';
-import { CheckboxField, Field, TextArea, TextInput } from './ui/field';
+import { CheckboxField, Field, Select, TextArea, TextInput } from './ui/field';
 
 export function MessageForm({
   kind,
@@ -81,62 +93,269 @@ export function MessageForm({
   );
 }
 
-export function TradeForm() {
-  const t = useTranslations('trade');
-  const forms = useTranslations('forms');
-  const [sent, setSent] = useState(false);
+/**
+ * Trade application. The API takes companyName, licenceNo, email, phone and message; the other
+ * fields (business type, city and country, DTCM or IATA number, contact name, monthly guests) are
+ * folded into the message by `buildTradeMessage`. The licence number stays required.
+ */
+export function TradeForm({ replyNote }: { replyNote?: string }) {
+  const t = useTranslations('tradeForm');
+  const uid = useId();
+  const [values, setValues] = useState<TradeValues>({
+    businessType: '',
+    company: '',
+    cityCountry: '',
+    licence: '',
+    dtcmIata: '',
+    contactName: '',
+    email: '',
+    phone: '',
+    guestsBand: '',
+    notes: '',
+    agreed: false,
+  });
+  const [errors, setErrors] = useState<Partial<Record<TradeField, TradeErrorCode>>>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const set = <K extends keyof TradeValues>(key: K, value: TradeValues[K]) =>
+    setValues((current) => ({ ...current, [key]: value }));
+  const errorText = (field: TradeField) => {
+    const code = errors[field];
+    if (!code) return null;
+    return t(`errors.${field}.${code}` as 'errors.company.required');
+  };
+
+  if (status === 'sent') return <TradeFormSuccess />;
+
   return (
     <form
-      className="mt-6 space-y-3"
+      noValidate
+      className="mt-6 space-y-5 rounded-3xl bg-surface p-5 shadow-card ring-1 ring-line sm:p-7"
       onSubmit={async (event) => {
         event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        const response = await fetch('/v1/partners/apply', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            companyName: form.get('company'),
-            licenceNo: form.get('licence'),
-            email: form.get('email'),
-            phone: form.get('phone'),
-            message: form.get('message'),
-          }),
-        });
-        setSent(response.ok);
+        if (status === 'sending') return;
+        const found = validateTrade(values);
+        setErrors(Object.fromEntries(found.map((e) => [e.field, e.code])));
+        if (found.length > 0) {
+          const first = found[0].field;
+          const target = event.currentTarget.querySelector<HTMLElement>(`[data-field="${first}"]`);
+          target?.focus();
+          return;
+        }
+        setStatus('sending');
+        try {
+          const response = await fetch('/v1/partners/apply', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              companyName: values.company.trim(),
+              licenceNo: values.licence.trim(),
+              email: values.email.trim(),
+              phone: values.phone.trim(),
+              message: buildTradeMessage(values),
+            }),
+          });
+          setStatus(response.ok ? 'sent' : 'failed');
+        } catch {
+          setStatus('failed');
+        }
       }}
     >
-      <input
-        name="company"
-        required
-        placeholder={t('company')}
-        className="h-11 w-full rounded-2xl border border-sand-300 px-3"
+      <fieldset>
+        <legend className="mb-2 block text-[13px] font-semibold leading-none text-ink">
+          {t('businessType')}
+        </legend>
+        <div
+          role="radiogroup"
+          aria-label={t('businessType')}
+          className="grid gap-2.5 sm:grid-cols-2"
+        >
+          {BUSINESS_TYPES.map((type, i) => (
+            <label
+              key={type}
+              className={cn(
+                'flex min-h-12 cursor-pointer items-center rounded-2xl px-4 text-[15px] font-bold ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink',
+                values.businessType === type
+                  ? 'bg-peach text-ink ring-terracotta'
+                  : 'bg-surface text-ink ring-line-strong hover:bg-ivory',
+              )}
+            >
+              <input
+                type="radio"
+                name={`${uid}-type`}
+                value={type}
+                data-field={i === 0 ? 'businessType' : undefined}
+                checked={values.businessType === type}
+                onChange={() => set('businessType', type)}
+                className="sr-only"
+              />
+              {t(`types.${type}`)}
+            </label>
+          ))}
+        </div>
+        {errorText('businessType') ? (
+          <p role="alert" className="mt-2 text-[13px] font-medium text-danger">
+            {errorText('businessType')}
+          </p>
+        ) : null}
+      </fieldset>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id={`${uid}-company`} label={t('company')} error={errorText('company')}>
+          {(p) => (
+            <TextInput
+              {...p}
+              data-field="company"
+              name="company"
+              autoComplete="organization"
+              value={values.company}
+              onChange={(e) => set('company', e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        <Field id={`${uid}-city`} label={t('cityCountry')} error={errorText('cityCountry')}>
+          {(p) => (
+            <TextInput
+              {...p}
+              data-field="cityCountry"
+              name="cityCountry"
+              value={values.cityCountry}
+              onChange={(e) => set('cityCountry', e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        <Field id={`${uid}-licence`} label={t('licence')} error={errorText('licence')}>
+          {(p) => (
+            <TextInput
+              {...p}
+              data-field="licence"
+              name="licence"
+              dir="ltr"
+              value={values.licence}
+              onChange={(e) => set('licence', e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        <Field id={`${uid}-dtcm`} label={t('dtcmIata')} hint={t('dtcmHint')}>
+          {(p) => (
+            <TextInput
+              {...p}
+              name="dtcmIata"
+              dir="ltr"
+              value={values.dtcmIata}
+              onChange={(e) => set('dtcmIata', e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        <Field id={`${uid}-name`} label={t('contactName')} error={errorText('contactName')}>
+          {(p) => (
+            <TextInput
+              {...p}
+              data-field="contactName"
+              name="contactName"
+              autoComplete="name"
+              value={values.contactName}
+              onChange={(e) => set('contactName', e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        <Field id={`${uid}-email`} label={t('email')} error={errorText('email')}>
+          {(p) => (
+            <TextInput
+              {...p}
+              data-field="email"
+              name="email"
+              type="email"
+              dir="ltr"
+              autoComplete="email"
+              value={values.email}
+              onChange={(e) => set('email', e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        <Field id={`${uid}-phone`} label={t('phone')} error={errorText('phone')}>
+          {(p) => (
+            <TextInput
+              {...p}
+              data-field="phone"
+              name="phone"
+              type="tel"
+              dir="ltr"
+              autoComplete="tel"
+              value={values.phone}
+              onChange={(e) => set('phone', e.currentTarget.value)}
+            />
+          )}
+        </Field>
+        <Field id={`${uid}-guests`} label={t('guests')}>
+          {(p) => (
+            <Select
+              {...p}
+              name="guests"
+              value={values.guestsBand}
+              onChange={(e) => set('guestsBand', e.currentTarget.value as GuestBand | '')}
+            >
+              <option value="">{t('guestsChoose')}</option>
+              {GUEST_BANDS.map((band) => (
+                <option key={band} value={band}>
+                  {t(`bands.${band}`)}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </div>
+
+      <Field id={`${uid}-notes`} label={t('notes')}>
+        {(p) => (
+          <TextArea
+            {...p}
+            name="notes"
+            rows={4}
+            value={values.notes}
+            onChange={(e) => set('notes', e.currentTarget.value)}
+          />
+        )}
+      </Field>
+
+      <CheckboxField
+        id={`${uid}-agree`}
+        data-field="agreed"
+        name="agreed"
+        checked={values.agreed}
+        onChange={(e) => set('agreed', e.currentTarget.checked)}
+        error={errorText('agreed')}
+        label={t.rich('agree', {
+          privacy: (chunks) => (
+            <Link
+              href="/legal/privacy"
+              className="font-bold text-terracotta-deep underline underline-offset-4"
+            >
+              {chunks}
+            </Link>
+          ),
+        })}
       />
-      <input
-        name="licence"
-        required
-        placeholder={t('licence')}
-        className="h-11 w-full rounded-2xl border border-sand-300 px-3"
-      />
-      <input
-        name="email"
-        type="email"
-        required
-        placeholder={forms('email')}
-        className="h-11 w-full rounded-2xl border border-sand-300 px-3"
-      />
-      <input
-        name="phone"
-        required
-        placeholder={forms('phone')}
-        className="h-11 w-full rounded-2xl border border-sand-300 px-3"
-      />
-      <textarea
-        name="message"
-        required
-        minLength={10}
-        className="min-h-32 w-full rounded-2xl border border-sand-300 px-3 py-2"
-      />
-      <Button type="submit">{sent ? t('sent') : t('apply')}</Button>
+
+      {status === 'failed' ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {t('failed')}
+        </p>
+      ) : null}
+
+      <div>
+        <Button
+          type="submit"
+          disabled={status === 'sending'}
+          className="h-12 w-full sm:w-auto sm:min-w-56"
+        >
+          {status === 'sending' ? t('sending') : t('send')}
+        </Button>
+        {replyNote ? (
+          <p data-placeholder className="mt-3 text-[13px] text-ink-muted">
+            {replyNote}
+          </p>
+        ) : null}
+      </div>
     </form>
   );
 }

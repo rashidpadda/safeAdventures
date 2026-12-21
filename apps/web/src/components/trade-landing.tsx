@@ -180,7 +180,7 @@ export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
             <p data-placeholder className="mt-3 text-[15px] leading-relaxed text-ink-muted">
               {pick(claims.applyNote)}
             </p>
-            <TradeForm />
+            <TradeForm replyNote={pick(claims.replyNote)} />
           </div>
           <div className="space-y-4 lg:pt-24">
             {hasWhatsApp ? (
