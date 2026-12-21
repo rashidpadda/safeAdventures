@@ -665,20 +665,48 @@ Tests: `trip-dates.test.ts`; Playwright `e2e/account.spec.ts` (@api for the real
 
 ### M12 Trade + Trade login
 
-Boards: `Trade`, `TradeMobile`, `TradeLogin`, `TradeLoginMobile`.
+Boards (read at 1440 and 390 before every task; the boards win): `Trade.dc.html`, `TradeMobile.dc.html`, `TradeLogin.dc.html`, `TradeLoginMobile.dc.html`.
 Routes: `/trade` (existing page + `TradeForm`, `POST /v1/partners/apply`), `/trade/login` (new).
-Board Trade: hero "Sell Dubai's safest desert safaris" with stats (38 hotels and agents, 10 to 15% commission or net rates, 1 day to approve), CTAs Apply / Partner log in, "Who it is for" 3 cards (concierges, agents, corporate), "Selling in three steps", "What every partner gets", application form "Open a trade account". All numbers (38, 10 to 15%, 10% commission, 1 day, 30-day invoicing, 20 to 300 guests) are business claims: Q4. Until answered render them from a content object flagged placeholder, shown in the Tester's list.
-Board TradeLogin: "Partner log in", work email, password, Show, Forgot password, keep me logged in, Log in; side panel "Everything your desk needs, in one place". The partner portal itself does not exist (spec Phase 6). Technical decision: trade login reuses `POST /v1/auth/login`; users with role `partner` go to `/account` (interim) with a notice; there is no portal in Phase 1. Owner decides if the login page should ship before the portal (Q4b).
 
-Tasks:
+TRADE board sections, in order (D = desktop, M = mobile; corrected after a board audit):
 
-- M12-T1: trade content + page. Files: `src/content/pages/trade.ts` (typed `{en,ar}` content), `src/components/trade-landing.tsx` (new, sections), `src/app/[locale]/trade/page.tsx`.
-- M12-T2: trade application form. Files: `src/components/message-form.tsx` (`TradeForm` restyle with `ui/field`: company, contact, email, phone, licence number optional (label "Trade licence number", no value invented), type select, message; keep API payload), `src/components/trade-form-success.tsx` (new).
-- M12-T3: trade login. Files: `src/app/[locale]/trade/login/page.tsx` (new), `src/components/auth-form.tsx` (add `variant='trade'`: copy, link to apply, no social login, role check message), `src/components/auth-shell.tsx` (variant panel).
-- M12-T4: copy. msg only.
+1. Peach hero band: kicker "FOR HOTELS AND TRAVEL AGENTS", H1 "Sell Dubai's safest desert safaris", lead, two buttons (orange "Apply for a trade account ->", grey "Partner log in"), a divider and three stats ("38 hotels and agents sell with us", "10 to 15% commission, or net rates", "1 day to approve your account"); on the end side a photo with a white badge card ("DTCM licensed operator / Insured cars, trained drivers"). M: single column; stats stack or 3-up compact.
+2. "WHO IT IS FOR / Built for the desk, not just the website": three cards (icon tile, title, sentence): Hotel concierges, Travel agents and tour operators, Corporate and events.
+3. "HOW IT WORKS / Selling in three steps": three numbered steps (Apply, We check, Start selling) on the start side; a peach "What every partner gets" card with five tick items on the end side. M: stacked.
+4. "APPLY / Open a trade account" form card (D: form on the start side; end column: a dark "Questions first?" card with a green "WhatsApp trade team" button, and an "Already a partner?" card with a grey "Partner log in" button). Form: "What kind of business?" four radio cards (Hotel, Travel agent, Tour operator, Company or events); Company name; City and country; Trade licence number; DTCM or IATA number (optional, hint "Helps us approve you faster."); Your name; Work email; Phone, with WhatsApp; "Guests you could send each month" select (Up to 20, 20 to 100, More than 100); "Anything we should know?" textarea; checkbox "I agree to the partner terms and the privacy policy."; orange "Send application ->" with the note "We reply within 1 working day, Sunday to Friday."
 
-Acceptance: stats blocks stack at 390 (2x2 or 1 col) without overflow; both CTAs work; form validation and submit to `/v1/partners/apply` success state; login page works with a partner test user (seed? Tester creates via API if seed has none: report to Tech Lead if missing); Arabic mirrored; G1..G10.
-Tests: Playwright `e2e/trade.spec.ts` (@api for submit).
+TRADE LOGIN board:
+5. D: split card like the consumer login. Start: dark panel with kicker "IN YOUR PORTAL", headline "Everything your desk needs, in one place", four check items (book seats for guests in under a minute, today's pickups for your hotel, commission paid and due, statements and VAT invoices) and a "THIS MONTH, EXAMPLE" card (Bookings 48, Commission earned AED 2,196, Next statement 31 Dec) plus a "Trade team on WhatsApp" link. End: kicker "PARTNER PORTAL", H1 "Partner log in", subline "For hotels, agents and tour operators with a trade account."; Work email; Password with Show; "Forgot password?"; checkbox "Keep me logged in on this device"; orange "Log in"; "Shared desk? Each colleague can have their own login. Ask your account manager."; "Not a partner yet? Apply for a trade account". M: no panel (single column form, same fields).
+
+Corrections made to the earlier plan text: the board application form has far more fields than the API takes (business type, city, DTCM/IATA number, contact name, monthly guests, terms checkbox); the page has side cards ("Questions first?", "Already a partner?"); the login panel shows a fake "this month" example card and promises portal features; the earlier text did not mention the mobile login has no panel.
+
+API facts (verified): `POST /v1/partners/apply` takes `companyName`, `licenceNo`, `email`, `phone`, `message` (plus the existing contact fields); there is no partner portal, no partner role UI and no statements.
+
+Defaults until the owner answers (switchable in one constant or flag; coordinator may change them):
+
+- Q4 trade numbers and benefits: the stats (38, 10 to 15%, 1 day), the commission figures ("10% commission", "net rates", "30-day invoicing", "20 to 300 guests"), the processing promise ("reply within 1 working day, Sunday to Friday") and the WhatsApp hours ("Sunday to Friday, 9 am to 7 pm") are NOT shipped as real claims. They render from ONE content constant `TRADE_CLAIMS` in `src/content/pages/trade.ts`, each element marked `data-placeholder`, and are added to the "Verify before release" list (9b). Stats use bracket placeholders. The "What every partner gets" items that describe things not built (WhatsApp guest updates, monthly statement and VAT invoice, account manager, vouchers with your logo, booking link and QR card, seats held for groups) are part of `TRADE_CLAIMS`, flagged the same way. Only "Live seats for every safari, the same as our website" is stated as fact.
+- "Insured cars, trained drivers" and "DTCM licensed operator": use the same wording as the home trust strip (DTCM wording without a number, `[DTCM NO.]` token if a number is needed); the insurance claim is hidden (Q32).
+- "Free hotel pickup across Dubai, Sharjah for AED 50 per car" (Q30): omitted; the surcharge is never shown.
+- Application form: keep the API payload. `companyName`, `licenceNo`, `email`, `phone` map as today. Business type, city and country, DTCM/IATA number, contact name and monthly-guests band are folded into the message as labelled lines through a pure builder `src/lib/trade-message.ts` (same pattern as the contact form), plus the terms checkbox (required, client side). Licence number stays required (the API requires it); label "Trade licence number", no value invented.
+- Q4b (trade login, new Q35): there is no partner portal, so a "Partner log in" entry point leads nowhere useful and the panel promises features that do not exist. Default: build the `/trade/login` page (consumer login variant, same API `POST /v1/auth/login`) but keep it OFF behind `TRADE_LOGIN_ENABLED=false`: while off, the route returns the styled 404, and the hero "Partner log in" button and the "Already a partner?" card are not rendered. When on, partner-role users land on `/account` with a notice. The "this month, example" card and the four portal bullets are NOT built (they are fabricated numbers and unbuilt features); the panel shows a short neutral line instead.
+- "Shared desk? ... Ask your account manager" and "Keep me logged in on this device": omitted (no account managers; remember-me unsupported, see M10).
+- Terms: the "partner terms" link has no page. Link only the privacy policy (`/legal/privacy`) and use "I agree to the privacy policy and to be contacted about my application."; the partner terms are added when they exist (owner, Q9/Q31 family).
+
+Tasks (each <= 3 files; order T1, T2a, T2b, T3, T4):
+
+- M12-T1: content + landing. Files: `src/content/pages/trade.ts` (typed `{en,ar}` content, `TRADE_CLAIMS`), `src/components/trade-landing.tsx` (hero, who it is for, how it works, partner-gets card, side cards), `src/app/[locale]/trade/page.tsx`.
+- M12-T2a: message builder. Files: `src/lib/trade-message.ts`, `src/lib/trade-message.test.ts`.
+- M12-T2b: application form. Files: `src/components/message-form.tsx` (`TradeForm` restyle with `ui/field`: radio cards, selects, terms; keep API payload), `src/components/trade-form-success.tsx`.
+- M12-T3: trade login (flag-gated). Files: `src/app/[locale]/trade/login/page.tsx` (404 while the flag is off), `src/components/auth-form.tsx` (`variant='trade'`: copy, link to apply, no remember-me), `src/components/auth-shell.tsx` (trade panel variant).
+- M12-T4: copy. `messages/en.json`, `messages/ar.json`.
+
+Acceptance (against the boards at 1440 and 390):
+
+- 1440: sections 1 to 4 as above with the side cards; 390: single column, stats do not overflow (stack or compact), radio cards wrap.
+- Every claim element listed in `TRADE_CLAIMS` carries `data-placeholder`; the DOM contains none of "38", "10 to 15%", "30-day", "AED 50", "AED 2,196" (Tester greps).
+- The form validates (email, required, licence), submits to `/v1/partners/apply` and shows the success state; API down shows a friendly error; the folded message body contains the extra fields; double submit blocked.
+- With `TRADE_LOGIN_ENABLED=false`: no "Partner log in" button or card on `/trade`, `/trade/login` shows the styled 404. With it true (test via env): the page works for a partner test user (the Tester reports to the Tech Lead if the seed has none); Arabic mirrored; G1..G10.
+Tests: `trade-message.test.ts`; Playwright `e2e/trade.spec.ts` (@api for submit; layout at 5 widths x 2 locales; flag off and on).
 
 ### M13 Hardening and cleanup
 
@@ -788,11 +816,13 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 - Why us / Safety: named trip lead, first aid in every car, cars checked daily, drivers with 5+ years, weather policy (move or refund), every car on GPS, evening timeline times, "not for everyone" list (Q32).
 - Home and category: audience tags and hero tab mapping (Q20), "free cancellation 24 to 72 h" wording (Q16).
 - Legal pages: current short texts only; board legal text unapproved (Q31). No "Last updated" line until the owner gives a real date (`LEGAL_UPDATED` in `content/pages/legal.ts` is null).
+- Trade page: stats, commission and rates, reply-time promise, hours and partner benefits (`TRADE_CLAIMS`) (Q4, Q35).
 - Order page: "Your voucher is ready to download" until SMTP is confirmed (ORDER_EMAIL_SENT).
 - Pay on the day wording and availability (Q6).
 
 33. Marketing emails: the create-account board offers "Send me offers and new trips, about twice a month". There is no stored consent field. Do you want a newsletter opt-in at sign-up (needs API support and your consent rules)? Default: hidden.
 34. Guest bookings joined to a new account ("Your guest bookings are added to it"): is that the intended behaviour (match by email)? Default: shown only if the API already does it.
+35. Trade login before the portal: the Partner log in page and its panel promise portal features (book seats, today's pickups, commission, statements) that do not exist. Ship the login page now, or only when the portal exists? Default: built but switched off (`TRADE_LOGIN_ENABLED=false`).
 
 ---
 
