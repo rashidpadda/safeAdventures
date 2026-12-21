@@ -285,3 +285,96 @@ test('@api a new account starts empty and keeps a saved traveller', async ({ pag
   await page.reload();
   await expect(page.getByText('Omar Khan')).toBeVisible();
 });
+
+async function registerViaUi(page: Page, email: string) {
+  await gotoLocale(page, '/register', 'en');
+  await page.locator('input[name=first]').fill('Sophie');
+  await page.locator('input[name=last]').fill('Martin');
+  await page.locator('input[name=email]').fill(email);
+  await page.locator('input[name=password]').fill('longenough123');
+  await page.locator('main form button[type=submit]').click();
+  await expect(page).toHaveURL(/\/account/);
+}
+
+// Needs the API and `E2E_API=1`. The wishlist is kept on the device and is sent to the account
+// only when the visitor logs in or registers; hearts tapped afterwards stay on the device.
+test('@api a guest wishlist follows the new account, and hearts persist across a reload', async ({
+  page,
+}) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await consent(page);
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('sa_wishlist'))
+      localStorage.setItem('sa_wishlist', JSON.stringify(['classic-evening-safari']));
+  });
+  await registerViaUi(page, `wish-${Date.now()}@example.com`);
+  // The saved safari was merged into the account on the server.
+  const saved = await page.context().request.get('/v1/me/wishlist');
+  expect(saved.ok()).toBe(true);
+  expect((await saved.json()).slugs).toContain('classic-evening-safari');
+
+  await gotoLocale(page, '/wishlist', 'en');
+  const card = page.locator('main ul a[href*="classic-evening-safari"]').first();
+  await expect(card).toBeVisible();
+  await page.reload();
+  await expect(page.locator('main ul a[href*="classic-evening-safari"]').first()).toBeVisible();
+
+  // Remove it with the heart: it stays gone after a reload.
+  await page.locator('main ul [aria-pressed="true"]').first().click();
+  await expect(page.locator('main ul a[href*="classic-evening-safari"]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('main ul a[href*="classic-evening-safari"]')).toHaveCount(0);
+});
+
+// Needs the API and `E2E_API=1`: a booking made while logged in appears under Upcoming, and
+// cancelling it inside the free window (refund preview, then confirm) moves it to Past.
+test('@api cancelling a booking in the free window from the account page', async ({ page }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await consent(page);
+  const email = `cancel-${Date.now()}@example.com`;
+  await registerViaUi(page, email);
+  const api = page.context().request;
+  const detail = await (await api.get('/v1/catalog/products/classic-evening-safari')).json();
+  const variant = detail.variants[0];
+  const added = await api.post('/v1/cart/items', {
+    data: {
+      productId: detail.id,
+      variantId: variant.id,
+      date: new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10),
+      slot: variant.slots[0],
+      pax: { adult: 1, child: 0, infant: 0 },
+      addons: [],
+    },
+  });
+  expect(added.ok()).toBe(true);
+  await gotoLocale(page, '/checkout', 'en');
+  await page.locator('#checkout-name').fill('Sophie Martin');
+  await page.locator('#checkout-email').fill(email);
+  await page.locator('#checkout-phone').fill('050 123 4567');
+  await page.locator('#checkout-terms').check();
+  await page
+    .locator('form button[type=submit]:visible, [data-testid=checkout-bar] button')
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/orders\/(SA-[A-Z0-9-]+)/);
+  const reference = /\/orders\/([^/?]+)/.exec(page.url())![1];
+
+  await gotoLocale(page, '/account', 'en');
+  await expect(page.getByText(reference).first()).toBeVisible();
+  await page.locator('article button', { hasText: 'Cancel' }).first().click();
+  const dialog = page.getByRole('dialog');
+  // Refund preview first, nothing is cancelled yet.
+  await expect(dialog).toContainText(/refund|Nothing was paid/i);
+  await dialog.getByRole('button', { name: 'Cancel booking' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('article')).toHaveCount(0);
+  await page.locator('button[aria-pressed]').nth(1).click();
+  await expect(page.getByText(reference).first()).toBeVisible();
+  await expect(page.getByText('Cancelled').first()).toBeVisible();
+
+  // The order itself now says cancelled.
+  const lookup = await api.get(
+    `/v1/orders/lookup?email=${encodeURIComponent(email)}&reference=${encodeURIComponent(reference)}`,
+  );
+  expect((await lookup.json()).status).toBe('cancelled');
+});
