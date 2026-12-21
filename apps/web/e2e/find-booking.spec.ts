@@ -69,3 +69,51 @@ for (const locale of locales) {
     });
   });
 }
+
+// Needs the API (MONGO_MEMORY=true) and `E2E_API=1`: books through the real checkout, then finds
+// that order again by reference and email, and checks that a wrong email is not accepted.
+test('@api a real booking is found by its reference and email', async ({ page }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await consent(page);
+  const api = page.context().request;
+  const detail = await (await api.get('/v1/catalog/products/classic-evening-safari')).json();
+  const variant = detail.variants[0];
+  const added = await api.post('/v1/cart/items', {
+    data: {
+      productId: detail.id,
+      variantId: variant.id,
+      date: new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10),
+      slot: variant.slots[0],
+      pax: { adult: 1, child: 0, infant: 0 },
+      addons: [],
+    },
+  });
+  expect(added.ok()).toBe(true);
+  const email = `find-${Date.now()}@example.com`;
+  await gotoLocale(page, '/checkout', 'en');
+  await page.locator('#checkout-name').fill('Sophie Martin');
+  await page.locator('#checkout-email').fill(email);
+  await page.locator('#checkout-phone').fill('050 123 4567');
+  await page.locator('#checkout-terms').check();
+  await page
+    .locator('form button[type=submit]:visible, [data-testid=checkout-bar] button')
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/orders\/(SA-[A-Z0-9-]+)/);
+  const reference = /\/orders\/([^/?]+)/.exec(page.url())![1];
+
+  // A visitor with no cart or session finds the order from the form alone.
+  await page.context().clearCookies();
+  await consent(page);
+  await gotoLocale(page, '/find-booking', 'en');
+  await page.locator('input[name=reference]').fill(reference.toLowerCase());
+  await page.locator('input[name=email]').fill('someone-else@example.com');
+  await page.locator('form button[type=submit]').click();
+  await expect(page.locator('form [role=alert]')).toBeVisible();
+  await expect(page).toHaveURL(/find-booking/);
+
+  await page.locator('input[name=email]').fill(email);
+  await page.locator('form button[type=submit]').click();
+  await expect(page).toHaveURL(new RegExp(`/orders/${reference}`));
+  await expect(page.getByText(reference).first()).toBeVisible();
+});
