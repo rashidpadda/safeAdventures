@@ -80,34 +80,58 @@ export function WhyUsSafety() {
               <li
                 key={rule.icon}
                 data-placeholder
-                className="rounded-3xl bg-surface p-6 shadow-card ring-1 ring-line"
+                className="flex items-start gap-4 rounded-3xl bg-surface p-4 shadow-card ring-1 ring-line lg:block lg:p-6"
               >
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-peach text-terracotta-deep">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-peach text-terracotta-deep lg:h-12 lg:w-12">
                   <Icon className="h-6 w-6" aria-hidden />
                 </span>
-                <h3 className="mt-4 text-lg font-extrabold text-ink">{pick(rule.title)}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{pick(rule.text)}</p>
+                <span className="min-w-0 lg:block">
+                  <h3 className="text-base font-extrabold text-ink lg:mt-4 lg:text-lg">
+                    {pick(rule.title)}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-muted lg:mt-2 lg:text-[15px]">
+                    {pick(rule.text)}
+                  </p>
+                </span>
               </li>
             );
           })}
         </ul>
       </section>
 
-      <section aria-labelledby="why-timeline" className="bg-stone py-14 lg:py-24">
+      <section aria-labelledby="why-timeline" className="bg-ink py-14 text-surface lg:py-24">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
-          <Heading id="why-timeline" kicker={t('timeline.kicker')} title={t('timeline.title')} />
-          <ol className="mt-8 grid gap-4 lg:grid-cols-5 lg:gap-5">
-            {claims.timeline.map((step) => (
+          <p className="text-xs font-bold uppercase tracking-[0.1em] text-peach rtl:tracking-normal">
+            {t('timeline.kicker')}
+          </p>
+          <h2
+            id="why-timeline"
+            className="mt-2 text-2xl font-extrabold leading-tight lg:text-[36px]"
+          >
+            {t('timeline.title')}
+          </h2>
+          <ol className="mt-8 lg:grid lg:grid-cols-5 lg:gap-6">
+            {claims.timeline.map((step, i) => (
               <li
                 key={step.title.en}
                 data-placeholder
-                className="rounded-3xl bg-surface p-5 shadow-card ring-1 ring-line"
+                className="relative ps-8 pb-8 last:pb-0 lg:pb-0 lg:pe-2 lg:ps-0 lg:pt-8"
               >
-                <p className="text-sm font-extrabold text-terracotta-deep" dir="ltr">
+                <span
+                  aria-hidden
+                  className="absolute start-0 top-1.5 h-3.5 w-3.5 rounded-full bg-terracotta ring-4 ring-ink lg:top-0"
+                />
+                {i < claims.timeline.length - 1 ? (
+                  <span
+                    aria-hidden
+                    className="absolute start-[6px] top-5 bottom-0 w-px bg-surface/25 lg:start-4 lg:bottom-auto lg:top-[6px] lg:h-px lg:w-[calc(100%+1.5rem)]"
+                  />
+                ) : null}
+                <p className="text-sm font-extrabold text-peach" dir="ltr">
                   <span className="block text-start">{pick(step.time)}</span>
                 </p>
-                <h3 className="mt-2 text-base font-extrabold text-ink">{pick(step.title)}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{pick(step.text)}</p>
+                <h3 className="mt-1.5 text-base font-extrabold">{pick(step.title)}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-surface/75">{pick(step.text)}</p>
               </li>
             ))}
           </ol>
