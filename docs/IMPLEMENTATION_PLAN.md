@@ -603,7 +603,7 @@ Tasks (each <= 3 files; order T1, T2, T3, T4, T5):
 Acceptance (against the boards at 1440 and 390):
 
 - 1440: single rounded card with the dark panel (photo, kicker, headline, two benefit rows) and the form half for each of login, register, forgot (both states), reset. 390: no panel, form directly on the page, same field order, wrong-password block visible.
-- Login success (seeded admin or registered user) sets cookies and redirects to `/account` (or the `next` param); wrong password shows the generic block without naming a field; Show/Hide toggles (>= 44px) and keeps the caret; `autocomplete=email|current-password|new-password`; inputs >= 48px at 16px font; Enter submits; double submit blocked.
+- Login success (seeded admin or registered user) sets cookies and redirects to `/account` (a `next` param is not supported today; adding it needs open-redirect validation and is an optional M13 task); wrong password shows the generic block without naming a field; Show/Hide toggles (>= 44px) and keeps the caret; `autocomplete=email|current-password|new-password`; inputs >= 48px at 16px font; Enter submits; double submit blocked.
 - Register joins first and last name into `name`; weak password blocked by the server rule with a clear message; the strength bar matches the helper tests.
 - Forgot always shows the generic success; "Send the link again" has a cooldown; reset with an invalid or expired token shows an error with a link to request a new one; the live checklist updates; passwords must match.
 - No Google/Apple button; no marketing checkbox; no "Saved travellers" row; the "Keep me logged in" box only if supported.
@@ -612,23 +612,56 @@ Acceptance (against the boards at 1440 and 390):
 
 ### M11 Account + Wishlist
 
-Boards: `Account`, `AccountMobile`, `Wishlist`, `WishlistMobile`.
-Routes: `/account`, `/wishlist` (`AccountView`, `WishlistView`).
-Board: left sidebar (avatar initials, name, member since, Bookings/Wishlist/Saved travellers counts, Profile and settings, Log out, WhatsApp help card); main: "Hi Sophie, 23 days to go." with Upcoming/Past tabs, trip cards (days-to-go badge, reference, amount paid, status, date, pickup, pax, free cancellation until..., Voucher / Change date / Cancel), Past trips (review stars, Write a review, Book again, Download all receipts), "Find a guest booking" link. Wishlist: header "Your wishlist", "3 experiences. We tell you when seats run low.", Share list, date/guests summary, package cards with remove heart. Mobile: sidebar becomes a top tab bar.
+Boards (read at 1440 and 390 before every task; the boards win): `Account.dc.html`, `AccountMobile.dc.html`, `Wishlist.dc.html`, `WishlistMobile.dc.html`.
+Routes: `/account`, `/wishlist` (`AccountView`, `WishlistView` in `account-panels.tsx`).
 
-Gaps: Change date (no API: Q11, show button as WhatsApp deep link prefilled with the reference until a change-date endpoint exists: technical interim), Write a review (no review API in Phase 1: Q3), "tell you when seats run low" notifications (not built; copy must not promise it unless owner confirms: Q13), Download all receipts (no API; hide), Share list (Web Share or copy link with `?ids=`), member since (user `createdAt`).
-Wishlist data: guests use `sa_wishlist` localStorage; logged in uses `/v1/me/wishlist` (exists, with merge).
+Board sections, in order (D = desktop, M = mobile; corrected after a board audit):
 
-Tasks:
+ACCOUNT
+1. D: two columns. Start: sticky sidebar: avatar with initials, name, "Member since <year>"; nav list with counts (Bookings 3 [active, dark pill], Wishlist 3, Saved travellers 3, Profile and settings), "Log out"; then a "Need help with a booking? We answer 24/7 on WhatsApp." card with a green "WhatsApp us" button. M: the sidebar becomes a header (avatar, name, EMAIL under it) followed by a horizontally scrollable tab row of the same four nav items with counts; the help card moves to the bottom of the page.
+2. Main header: kicker "YOUR ACCOUNT"; H1 "Hi Sophie, 23 days to go." (first name; days to the next upcoming trip; D: "Find a guest booking" grey button on the end side). M: "23 days to go" as a smaller line.
+3. Pills "Upcoming · 2" (active, dark) and "Past · 2".
+4. Upcoming trip card, one per order: photo with a dark "In 23 days" badge; title; "Booking SA-48217 · AED 507 paid"; green "Confirmed" pill at the end; meta row with icons: date, pickup time, pickup hotel, guests ("2 adults, 1 child"); green tick line "Free cancellation until 2:30 pm, Thu 8 Jan"; buttons: orange "Voucher", grey "Change date", outline "Cancel" (M label: "Cancel booking"). D: photo on the start side, content beside it. M: photo smaller, content stacked below the title, buttons in a row.
+5. "Past trips" card (D: heading + "Download all receipts" link on the end side): rows with a small thumbnail, title, "date · guests · reference", a status pill ("Completed" grey, "Cancelled · refunded" red), and on the end: for completed, five stars + "Write a review"; for cancelled, "Book again".
 
-- M11-T1: extract views. Files: `src/components/account-view.tsx`, `src/components/wishlist-view.tsx` (moved logic from `account-panels.tsx`), `src/components/account-panels.tsx` (becomes thin re-export; deleted in M13).
-- M11-T2: account shell. Files: `src/components/account-shell.tsx` (new: sidebar desktop, scrollable tab bar mobile with 44px tabs), `src/app/[locale]/account/page.tsx`, `src/app/[locale]/wishlist/page.tsx`.
-- M11-T3: trips list. Files: `src/components/account-trips.tsx` (new: Upcoming/Past tabs, trip card, days-to-go helper), `src/lib/trip-dates.ts` + `src/lib/trip-dates.test.ts` (node: days-to-go in `Asia/Dubai`, free cancellation until computed from policy hours, past/upcoming split).
-- M11-T4: wishlist grid + travellers. Files: `src/components/wishlist-view.tsx` (restyle with `package-card`, empty state, share), `src/components/saved-travellers.tsx` (new: list/add/delete using existing `/v1/me/travellers`), `src/components/profile-panel.tsx` (new: `PATCH /v1/me`, delete account `DELETE /v1/me` with confirm dialog).
-- M11-T5: copy. msg only.
+WISHLIST
+6. Same sidebar (D) / header + tab row (M) when logged in. Main: kicker "SAVED FOR LATER", H1 "Your wishlist", sub "3 experiences. We tell you when seats run low." (M: "3 saved · we tell you when seats run low"), "Share list" button, D: a date/guests button ("Fri, 9 Jan · 3 guests"), then a grid of the M3 package cards (heart = remove; D three columns, M one), each with ONE extra line under the card: "Seats left for Fri, 9 Jan" / "Price for your dates: AED 399" / "Only 4 buggies left on Sat, 10 Jan".
+7. Bottom note: "Not logged in? Your list still works. Saved safaris stay on this device. Log in and they follow you to your phone." with a "See all safaris" button (D).
 
-Acceptance: logged-out visit to `/account` redirects/prompts login; with a user having 2 orders list splits upcoming/past; days-to-go correct for Dubai TZ (unit test); Cancel shows refund preview then calls existing cancel endpoint (TC cancel flows unchanged); Voucher downloads PDF; wishlist add/remove from product page reflects here and in header count; guest wishlist merges after login (existing); empty states; travellers add/delete; profile save; delete account confirm requires typing or second click; `/ar` mirrored; G1..G10.
-Tests: `trip-dates.test.ts`; Playwright `e2e/account.spec.ts` (@api).
+Corrections made to the earlier plan text: the mobile header shows the email and a scrollable tab row instead of just "a top tab bar"; mobile uses "Cancel booking" and puts the help card last; the sidebar is shown on the wishlist page too; the wishlist cards carry availability/price-for-dates lines; past rows have stars + "Write a review" or "Book again"; there is a bottom "Not logged in?" note. The Saved travellers and Profile and settings views are not drawn on the boards (only their nav items and counts).
+
+Existing/API facts (verified): `GET/POST /v1/me/wishlist`, `POST /v1/me/travellers`, `DELETE /v1/me/travellers/:id`, `GET /v1/me`, `GET /v1/me/orders`, `PATCH /v1/me`, and `POST orders/:id/cancel` (booking controller) exist. No review API, no change-date endpoint, no receipts-bundle endpoint, no per-date availability on wishlist items.
+
+Defaults until the owner answers (switchable in one constant or flag):
+
+- "Change date" (Q11): a grey button that opens a WhatsApp deep link (site-settings number) prefilled with the booking reference and the current date; no change-date flow.
+- "Cancel": opens a confirm dialog that shows the refund from the existing cancellation rules (the shared `cancellation` helper) and then calls the existing cancel endpoint; failures show a friendly message. If the order is outside the free window the dialog shows the partial/none outcome honestly and asks for explicit confirmation.
+- "Write a review" and the stars (Q3/Q24): omitted. Past rows keep title, date, guests, reference, status pill and "Book again" (link to the product).
+- "Download all receipts" (Q7): hidden. "Voucher" downloads the existing voucher PDF.
+- "We tell you when seats run low" (Q13): omitted from the wishlist sub line ("3 experiences" only).
+- Wishlist extra lines ("Seats left", "Price for your dates", "Only 4 buggies left"): omitted; they need per-date availability the API lacks and are scarcity claims. The date/guests button on desktop is omitted too (no availability to apply).
+- "Share list": Web Share API with a copy-link fallback using `?ids=<slugs>`; the shared page renders the list read-only for anyone.
+- Member since: from the user's `createdAt` year; if missing, hide the line.
+- Counts in the nav come from real data (orders, wishlist, travellers).
+- Saved travellers section (Q29): list, add and delete through the existing endpoints inside `/account` (tab "Saved travellers"). They are NOT yet used at checkout (that stays off per M6). Profile and settings: name, phone (PATCH /v1/me) and delete account with a confirm step (existing `DELETE /v1/me` if present; the Developer verifies and hides the control if it does not exist).
+- "Pickup hotel" line only if the order stores `pickup`.
+- Days to go and "Free cancellation until" are computed in `Asia/Dubai` from the trip date and pickup time (pure helper with tests).
+
+Tasks (each <= 3 files; order T1, T2, T3a, T3b, T4, T5):
+
+- M11-T1: extract views. Files: `src/components/account-view.tsx`, `src/components/wishlist-view.tsx` (moved logic), `src/components/account-panels.tsx` (thin re-export).
+- M11-T2: shell. Files: `src/components/account-shell.tsx` (D sidebar, M header + 44px tab row, help card), `src/app/[locale]/account/page.tsx`, `src/app/[locale]/wishlist/page.tsx`.
+- M11-T3a: date helpers. Files: `src/lib/trip-dates.ts` (days to go in `Asia/Dubai`, free-cancellation-until from the policy hours and pickup, upcoming/past split), `src/lib/trip-dates.test.ts`.
+- M11-T3b: trips list. Files: `src/components/account-trips.tsx` (pills, upcoming card, past rows, Voucher, Change date link, Cancel dialog), `src/components/cancel-dialog.tsx` (refund preview + confirm).
+- M11-T4: wishlist + travellers + profile. Files: `src/components/wishlist-view.tsx` (restyle with `package-card`, empty state, share, bottom note), `src/components/saved-travellers.tsx`, `src/components/profile-panel.tsx`.
+- M11-T5: copy. `messages/en.json`, `messages/ar.json`.
+
+Acceptance (against the boards at 1440 and 390):
+
+- Logged-out `/account` redirects or prompts login; `/wishlist` works logged out with the bottom note and no sidebar.
+- 1440: sidebar + header + pills + trip cards + past card as in items 1 to 5; 390: header with email, scrollable tabs, one-column cards, "Cancel booking", help card last. Wishlist matches items 6 and 7 without the omitted lines.
+- A user with 2 orders splits upcoming and past correctly; days-to-go is right for the Dubai time zone (unit test); Cancel shows the refund preview then cancels through the existing endpoint (order status updates); Voucher downloads a PDF; wishlist add/remove from a product page reflects here and in the header count; the guest wishlist merges after login (existing); empty states for no trips, no wishlist, no travellers; traveller add/delete and profile save work; delete account needs a confirm step; `/ar` mirrored (sidebar side, arrows, reference and times LTR spans); G1..G10.
+Tests: `trip-dates.test.ts`; Playwright `e2e/account.spec.ts` (@api for the real flows; layout and states at 5 widths x 2 locales with mocked data).
 
 ### M12 Trade + Trade login
 
