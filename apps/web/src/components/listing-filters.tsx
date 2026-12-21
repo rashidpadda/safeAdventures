@@ -109,7 +109,11 @@ export function ListingChips({ className }: { className?: string }) {
                 )}
               >
                 {t(key ?? 'all')}
-                <span className="ms-2 hidden opacity-60 sm:inline">{count}</span>
+                <span
+                  className={cn('ms-2 hidden sm:inline', on ? 'text-white/80' : 'text-ink-muted')}
+                >
+                  {count}
+                </span>
               </button>
             </li>
           );
