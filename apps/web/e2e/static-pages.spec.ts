@@ -71,6 +71,9 @@ for (const locale of locales) {
       await assertNoOverflow(page, `legal/${slug} ${locale}`);
       await assertTapTargets(page, 'main');
       await expect(page.locator('main nav a[aria-current="page"]')).toHaveCount(1);
+      // No real date is set, so no "Last updated" line is shown (a made-up date would be a claim).
+      await expect(page.getByText(/last updated|آخر تحديث/i)).toHaveCount(0);
+      await expect(page.getByText(/min read|للقراءة/)).toBeVisible();
       expect(errors).toEqual([]);
     });
   }

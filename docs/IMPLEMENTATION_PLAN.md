@@ -274,8 +274,8 @@ Acceptance (all measured against the boards at 1440 and 390):
 - Applying filters updates count, list and tags; "Clear all" resets; empty state with a clear button; each sort option reorders (unit tested); slider min/max operable by keyboard; counts per option update with the other active filters.
 - Categories other than desert-safaris (still routed, Q1) render without the board layout and do not crash.
 - `/ar` mirrored (sidebar on the right, chevrons mirrored, slider fills from the right); G1..G10.
-Tests: `listing-filters.test.ts`; Playwright `e2e/category.spec.ts` (filter, sheet, clear, empty state, overflow x5 widths x2 locales).
-Risk: board shows 6 safaris, seed has about 20 products; chip and filter counts must come from data, never hard-coded. Do not copy board prices, names or review counts into code.
+  Tests: `listing-filters.test.ts`; Playwright `e2e/category.spec.ts` (filter, sheet, clear, empty state, overflow x5 widths x2 locales).
+  Risk: board shows 6 safaris, seed has about 20 products; chip and filter counts must come from data, never hard-coded. Do not copy board prices, names or review counts into code.
 
 ### M4 Product page
 
@@ -325,8 +325,8 @@ Acceptance (against the boards at 1440 and 390):
 - Live quote in sheet equals desktop and `/v1/pricing/quote` (TC-07/08/09/11 totals unchanged: AED 672.00, 572.70, 899.00, 324.00 on the seeded Golden Hour product, API present); infant adds 0.
 - Cancellation texts use the product's hours (24 vs 72), never hard-coded; "Save" (D) / heart (M) toggles and updates the header count.
 - JSON-LD valid (`@type` Product); map iframe inside the accordion does not overflow at 320; no overflow; 44px targets; `/ar` mirrored; G1..G10.
-Tests: Playwright `e2e/product.spec.ts` (@api for quote totals); unit test `cancellation-label.test.ts`.
-Risk: sticky header + sticky tabs + sticky mobile bar on short screens; iOS 100vh (use `dvh`); a Dialog sheet inside a page with a sticky bar: the bar must hide while the sheet is open.
+  Tests: Playwright `e2e/product.spec.ts` (@api for quote totals); unit test `cancellation-label.test.ts`.
+  Risk: sticky header + sticky tabs + sticky mobile bar on short screens; iOS 100vh (use `dvh`); a Dialog sheet inside a page with a sticky bar: the bar must hide while the sheet is open.
 
 ### M5 Cart
 
@@ -369,8 +369,8 @@ Acceptance (against the boards at 1440 and 390):
 
 - 1440: stepper band, title row with counts, banner, line cards with breakdown box and Edit/Remove, summary card sticky in the end column, reassurance card, "Keep browsing" link. 390: compact stepper (current label only), banner, line cards with total at the bottom, inline summary at the bottom, reassurance rows, fixed bottom bar with total and 48px "Go to checkout" that does not cover the last block, the footer or the cookie banner.
 - Line totals and subtotal equal the `/v1/cart` response; money uses `Price` with decimals kept in the cart (no whole-amount trimming here); promo `NOPE` leaves the total unchanged and shows "Code not valid"; `WELCOME10` gives AED 24.90 off AED 249 (total AED 224.10, VAT included AED 10.67); remove updates count and header badge; Edit returns to the product; cart persists after reload (`sa_guest`); empty state works; `/ar` mirrored (steps order, arrows, minus signs, prices legible); G1..G10.
-Tests: Playwright `e2e/cart.spec.ts` (@api promo and totals; layout checks at 5 widths x 2 locales with a mocked or seeded cart when API is absent), unit tests for any pure helper (e.g. "free cancellation until" formatter).
-Risk: money display must use existing `Price`/currency; upsell prices from API only; sticky bar vs cookie banner and WhatsApp button overlap on 320.
+  Tests: Playwright `e2e/cart.spec.ts` (@api promo and totals; layout checks at 5 widths x 2 locales with a mocked or seeded cart when API is absent), unit tests for any pure helper (e.g. "free cancellation until" formatter).
+  Risk: money display must use existing `Price`/currency; upsell prices from API only; sticky bar vs cookie banner and WhatsApp button overlap on 320.
 
 ### M6 Checkout
 
@@ -386,7 +386,7 @@ Board sections, in order (D = desktop, M = mobile; corrected after a board audit
 5. Four numbered cards (dark numbered circle, title, grey subline):
    - 1 Contact details: Full name, Email (hint "We send your voucher here."), Phone with country code (flag + code select, then number; hint about the driver). D: name and email in two columns, phone below.
    - 2 Who is travelling: "The lead traveller shows ID at pickup."; First name, Last name; then traveller rows (initials avatar, name, "Adult" / "Child, age 7", Edit link); "+ Add a traveller" link.
-   - 3 Pickup: "Pickup address or hotel" input (with a tick state when valid), hint line, a read-only list of the trips with date and time ("Evening Safari   9 Jan 2027 · 2:30 pm"), "Special requests (optional)" textarea.
+   - 3 Pickup: "Pickup address or hotel" input (with a tick state when valid), hint line, a read-only list of the trips with date and time ("Evening Safari 9 Jan 2027 · 2:30 pm"), "Special requests (optional)" textarea.
    - 4 Payment: two radio cards. "Pay now by card" (selected: terracotta border and peach fill, brand badges on the end, one explanatory line); "Pay on the day" (no payment now, pay the driver). Then the terms checkbox: "I agree to the booking terms and the cancellation policy." with both words as links.
 6. D: full-width orange button INSIDE the form: lock icon + "Continue to secure payment · AED 3,047", with the note "You will pay on a secure Stripe page, then come back here." underneath. M: no in-form button; instead a fixed bottom pay bar: total on the start side with "2 trips · VAT included" under it, orange "Pay securely" button (52px) on the end side.
 7. D: end column: sticky "Your trips" card ("Edit cart" link, per trip: thumbnail, title, date and guests, line total; then Subtotal, promo line, Hotel pickup line, Total due with the VAT line), then the same reassurance card as the cart. M: reassurance rows appear after the last card; the summary lives in the collapsed row of item 4.
@@ -417,8 +417,8 @@ Acceptance (against the boards at 1440 and 390):
 - Stepper at step 2 with step 1 done; all fields have labels; inputs >= 48px high with 16px font; logical tab order; errors in an `aria-live` region and focus moves to the first invalid field; country select works; phone submits E.164 as today; guest checkout with the dev adapter completes and lands on confirmation with the reference (TC-13 unchanged); pay-on-the-day option visible only when the API says so; Stripe redirects when keys exist; a released hold shows "seats released" with a link to the cart.
 - 1440: card order and content as items 5 to 7; sticky "Your trips" card; in-form button with the provider label. 390: collapsed "Show order summary" row opens the summary; fixed pay bar (total, "2 trips · VAT included", 52px "Pay securely") never covers the focused input, the footer or the cookie banner; no in-form button.
 - `/ar` mirrored (steps, arrows, phone field stays LTR, prices legible); G1..G10.
-Tests: `checkout-schema.test.ts`; Playwright `e2e/checkout.spec.ts` (guest dev-adapter checkout is @api; validation errors and layout at 5 widths x 2 locales without the API using a mocked cart).
-Risks: Stripe: keep whatever `CheckoutForm` does today (hosted redirect), restyle only, never collect card data on our page; sticky pay bar vs on-screen keyboard (use `dvh`, scroll-padding).
+  Tests: `checkout-schema.test.ts`; Playwright `e2e/checkout.spec.ts` (guest dev-adapter checkout is @api; validation errors and layout at 5 widths x 2 locales without the API using a mocked cart).
+  Risks: Stripe: keep whatever `CheckoutForm` does today (hosted redirect), restyle only, never collect card data on our page; sticky pay bar vs on-screen keyboard (use `dvh`, scroll-padding).
 
 ### M7 Confirmation / order
 
@@ -462,8 +462,8 @@ Acceptance (against the boards at 1440 and 390):
 - 1440: layout as items 3 to 6 with the two-column arrangement and the dark "Need to change" card; the cross-sell shows 3 cards. 390: single column in the order given; no cross-sell; actions stacked.
 - No claim appears that the defaults above forbid; unpaid orders never show "Paid" or card data.
 - `/ar` mirrored; reference, times, last4 and email in LTR spans; G1..G10.
-Tests: `ics.test.ts`; Playwright `e2e/confirmation.spec.ts` (@api for the real order; layout and states at 5 widths x 2 locales with a mocked order).
-Risk: the order model supports multiple items; payment brand and last4 may not be in the payload; the voucher email may not be sent in the dev adapter.
+  Tests: `ics.test.ts`; Playwright `e2e/confirmation.spec.ts` (@api for the real order; layout and states at 5 widths x 2 locales with a mocked order).
+  Risk: the order model supports multiple items; payment brand and last4 may not be in the payload; the voucher email may not be sent in the dev adapter.
 
 ### M8 Contact + Find booking
 
@@ -508,7 +508,7 @@ Acceptance (against the boards at 1440 and 390):
 - Contact 1440: peach hero with the reply-time card (only if configured), four cards, form + side column, quick answers. 390: hero, large WhatsApp button, compact rows, form, then Already booked, office, quick answers in that order; no reply-time card.
 - WhatsApp/phone/email links are `wa.me`, `tel:`, `mailto:` and >= 44px; phone numbers LTR in `/ar`; topic pills are a radio group (keyboard); the form validates (email, required), submits (API up: success; API down: friendly error, no crash), prevents double submit, keeps the honeypot; the folded message body contains the extra fields.
 - Find booking 1440: two columns; 390: form first, list below; the reference auto-uppercases; success navigates to the order page; not found shows a friendly message; the list shows only supported actions; `/ar` mirrored; G1..G10.
-Tests: `contact-message.test.ts`; Playwright `e2e/contact.spec.ts`, `e2e/find-booking.spec.ts` (@api for the real lookup; layout at 5 widths x 2 locales without the API).
+  Tests: `contact-message.test.ts`; Playwright `e2e/contact.spec.ts`, `e2e/find-booking.spec.ts` (@api for the real lookup; layout at 5 widths x 2 locales without the API).
 
 ### M9 Why us + Legal, Privacy, Terms
 
@@ -559,7 +559,7 @@ Acceptance (against the boards at 1440 and 390):
 - No invented numbers: figures, licence number, ratings, review counts and the testimonial are placeholders or hidden (Tester greps the DOM for digit sequences in licence context and for "1,284", "180,000", "1029384", "Sophie").
 - Text measure <= 75ch; the table (if any) scrolls inside its own container; photos via `photoSrc`; no `/_blob/`.
 - `/ar` renders RTL with Arabic headings (Arabic legal or why-us text marked "translation pending" where the owner has none, Q12); metadata titles set; G1..G10.
-Tests: `long-form.test.ts`; Playwright `e2e/static-pages.spec.ts` (all slugs x locales x widths).
+  Tests: `long-form.test.ts`; Playwright `e2e/static-pages.spec.ts` (all slugs x locales x widths).
 
 ### M10 Auth
 
@@ -608,7 +608,7 @@ Acceptance (against the boards at 1440 and 390):
 - Forgot always shows the generic success; "Send the link again" has a cooldown; reset with an invalid or expired token shows an error with a link to request a new one; the live checklist updates; passwords must match.
 - No Google/Apple button; no marketing checkbox; no "Saved travellers" row; the "Keep me logged in" box only if supported.
 - `/ar` mirrored (card halves swap sides; email and password inputs stay `dir=ltr`; the Show toggle sits on the start/end edge correctly); G1..G10.
-Tests: `password-strength.test.ts`; Playwright `e2e/auth.spec.ts` (@api: register, login, wrong password, forgot, invalid reset token; layout and states at 5 widths x 2 locales without the API using mocked responses).
+  Tests: `password-strength.test.ts`; Playwright `e2e/auth.spec.ts` (@api: register, login, wrong password, forgot, invalid reset token; layout and states at 5 widths x 2 locales without the API using mocked responses).
 
 ### M11 Account + Wishlist
 
@@ -754,9 +754,10 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 
 - Why us / Safety: named trip lead, first aid in every car, cars checked daily, drivers with 5+ years, weather policy (move or refund), every car on GPS, evening timeline times, "not for everyone" list (Q32).
 - Home and category: audience tags and hero tab mapping (Q20), "free cancellation 24 to 72 h" wording (Q16).
-- Legal pages: current short texts only; board legal text unapproved (Q31).
+- Legal pages: current short texts only; board legal text unapproved (Q31). No "Last updated" line until the owner gives a real date (`LEGAL_UPDATED` in `content/pages/legal.ts` is null).
 - Order page: "Your voucher is ready to download" until SMTP is confirmed (ORDER_EMAIL_SENT).
 - Pay on the day wording and availability (Q6).
+
 33. Marketing emails: the create-account board offers "Send me offers and new trips, about twice a month". There is no stored consent field. Do you want a newsletter opt-in at sign-up (needs API support and your consent rules)? Default: hidden.
 34. Guest bookings joined to a new account ("Your guest bookings are added to it"): is that the intended behaviour (match by email)? Default: shown only if the API already does it.
 
