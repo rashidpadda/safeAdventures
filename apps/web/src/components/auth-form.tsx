@@ -277,7 +277,12 @@ function RegisterForm() {
           {t('register.exists')}{' '}
           <Link href="/login" className="font-bold underline underline-offset-4">
             {t('register.logIn')}
+          </Link>{' '}
+          {t('register.or')}{' '}
+          <Link href="/forgot" className="font-bold underline underline-offset-4">
+            {t('register.resetIt')}
           </Link>
+          .
         </ErrorBlock>
       ) : null}
       {problem === 'failed' ? <ErrorBlock>{t('register.failed')}</ErrorBlock> : null}

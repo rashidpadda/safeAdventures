@@ -1609,7 +1609,7 @@
     "register": {
       "title": "Create an account",
       "lead": "Takes 30 seconds.",
-      "exists": "An account with this email already exists.",
+      "exists": "This email already has an account.",
       "logIn": "Log in",
       "failed": "We could not create your account. Please try again.",
       "first": "First name",
@@ -1618,7 +1618,9 @@
       "weak": "Use at least 8 characters with a letter and a number.",
       "submit": "Create account",
       "agree": "By creating an account you agree to our <terms>terms</terms> and <privacy>privacy policy</privacy>.",
-      "have": "Already have an account?"
+      "have": "Already have an account?",
+      "or": "or",
+      "resetIt": "reset your password"
     },
     "forgot": {
       "title": "Reset your password",
