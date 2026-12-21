@@ -17,5 +17,8 @@ export function legalPage(slug: string) {
   return LEGAL_PAGES.find((page) => page.slug === slug) ?? null;
 }
 
-/** "Last updated" on every legal page (ISO date); change it here when any of the texts change. */
-export const LEGAL_UPDATED = '2026-12-01';
+/**
+ * "Last updated" on every legal page (ISO date, e.g. '2026-12-01'). Null until the owner gives the
+ * real date: the line is then not shown at all, because a made-up date would itself be a claim.
+ */
+export const LEGAL_UPDATED: string | null = null;

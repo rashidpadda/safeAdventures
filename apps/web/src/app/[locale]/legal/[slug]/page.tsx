@@ -14,9 +14,11 @@ export default async function Page({
   setRequestLocale(locale);
   const [t, l] = await Promise.all([getTranslations('legal'), getTranslations('longForm')]);
   const title = t(`${page.key}Title` as 'termsTitle');
-  const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
-    new Date(`${LEGAL_UPDATED}T00:00:00Z`),
-  );
+  const updated = LEGAL_UPDATED
+    ? new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
+        new Date(`${LEGAL_UPDATED}T00:00:00Z`),
+      )
+    : null;
   return (
     <LongForm
       content={{

@@ -138,8 +138,8 @@ export function LongForm({
   crumbs: { label: string; href?: string }[];
   siblings: LongFormNavItem[];
   navTitle: string;
-  /** Already formatted, e.g. "1 December 2026". */
-  updated: string;
+  /** Already formatted, e.g. "1 December 2026"; null hides the line (no real date known). */
+  updated: string | null;
 }) {
   const t = useTranslations('longForm');
   const { contact } = useSiteSettings();
@@ -176,8 +176,12 @@ export function LongForm({
             {content.title}
           </h1>
           <p className="mt-3.5 flex flex-wrap gap-x-4 text-sm text-ink-muted">
-            <span>{t('updated', { date: updated })}</span>
-            <span aria-hidden>·</span>
+            {updated ? (
+              <>
+                <span>{t('updated', { date: updated })}</span>
+                <span aria-hidden>·</span>
+              </>
+            ) : null}
             <span>{t('minRead', { minutes: readMinutes(content) })}</span>
           </p>
         </div>
