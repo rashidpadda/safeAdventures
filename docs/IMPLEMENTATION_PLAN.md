@@ -563,19 +563,52 @@ Tests: `long-form.test.ts`; Playwright `e2e/static-pages.spec.ts` (all slugs x l
 
 ### M10 Auth
 
-Boards: `Login.dc.html`, `AuthForms.dc.html` (create account, forgot, reset), `AuthMobile.dc.html`.
-Routes: `/login`, `/register`, `/forgot`, `/reset` (`AuthForm` in `account-panels.tsx` lines 16-130).
-Board: split layout: left image panel with "Your next desert evening is a tap away.", right form (email, password with Show toggle, forgot link, Log in, Google sign-in (API has `POST /v1/auth/google`; needs client ID: Q10), "Create account" link). Mobile: single column, brand header, no image.
+Boards (read at 1440 and 390 before every task; the boards win): `Login.dc.html` (1440), `AuthForms.dc.html` (1440: create account, forgot password with link-sent state, reset password; "same page layout as Log in, only the right side changes"), `AuthMobile.dc.html` (390: Log in, Log in wrong password, Create account, Forgot link sent, New password).
+Routes: `/login`, `/register`, `/forgot`, `/reset` (`AuthForm` in `account-panels.tsx` lines ~16-130). `TradeLogin*` boards belong to M12, not here.
 
-Tasks:
+Board sections (D = desktop, M = mobile; corrected after a board audit):
 
-- M10-T1: extract auth form. Files: `src/components/auth-form.tsx` (moved from `account-panels.tsx`, same logic and API calls), `src/components/account-panels.tsx` (remove, re-export).
-- M10-T2: auth layout. Files: `src/components/auth-shell.tsx` (new: split layout, image `photoSrc`, hidden on <lg), `src/app/[locale]/login/page.tsx` (and tiny updates to register/forgot/reset pages: that is 5 files, so register/forgot/reset pages are updated in T3).
-- M10-T3: remaining pages. Files: `src/app/[locale]/register/page.tsx`, `src/app/[locale]/forgot/page.tsx`, `src/app/[locale]/reset/page.tsx`.
-- M10-T4: form restyle + copy. Files: `src/components/auth-form.tsx` (fields via `ui/field`, password show/hide toggle 44px, strength hint, `autocomplete` attributes, error states, success state for forgot/reset), msg (2). That is 3 files.
+1. Shared page shell (all four routes). D: ONE large rounded card (about 1320px wide, radius ~40) on a white page, split in two halves. Start half: dark ink panel with a photo overlay (photo via `photoSrc`), kicker "WELCOME BACK", headline "Your next desert evening is a tap away.", then three benefit rows with icon tiles: "All your bookings in one place", "A wishlist that follows you", "Saved travellers for faster checkout". End half: the form. The create-account, forgot and reset routes use the SAME shell and panel; only the form half changes. M: NO dark panel and no card chrome; the form sits directly on the page below the header.
+2. Log in form: H1 "Log in"; subline "Booked as a guest? You do not need an account to manage it." (M: "...You do not need an account."); Email; Password with a "Show" toggle inside the field; row with checkbox "Keep me logged in" (start) and "Forgot password?" link (end); orange full-width "Log in"; an "or" divider; grey full-width "Find a booking without an account" button (search icon, links to find-booking); "New here? Create an account". There is NO Google/Apple button on the board (earlier plan text had one).
+3. Wrong password state (M board): an inline error block above the fields: "Those details were not recognised. Check your email and password, or reset it." Generic; never says which field is wrong.
+4. Create account form: H1 "Create an account"; subline "Takes 30 seconds. Your guest bookings are added to it."; First name and Last name side by side; Email; Password with Show; a 4-segment strength bar plus a line ("Good password. 12 characters with letters and numbers."); checkbox "Send me offers and new trips, about twice a month. You can stop any time."; orange "Create account"; "By creating an account you agree to our terms and privacy policy." (links); "Already have an account? Log in".
+5. Forgot password: H1 "Reset your password"; subline "We will email you a link."; Email field; submit; after submit the "link sent" state: green notice "If that email is registered, a reset link is on its way. It works for 1 hour.", the email field stays, a grey "Send the link again" button, "Not in your inbox? Check spam, or ask us on WhatsApp.", and "Back to log in".
+6. Reset password (from the email link): H1 "Choose a new password"; "For <email>"; New password with Show; "Type it again" with Show; a live checklist ("At least 8 characters", "A letter and a number", "Both passwords match", each ticked green when met); orange "Update password".
 
-Acceptance: login success (seeded admin or a registered user) sets cookies and redirects to `/account` (or `next` param); wrong password shows error without revealing which field; Show/Hide toggles; autofill attributes present (`autocomplete=email|current-password|new-password`); inputs 16px font; forgot always shows generic success; reset with invalid token shows error; Google button hidden unless client ID env set; Enter submits; `/ar` mirrored (input direction for email stays LTR via `dir=ltr` on email/password inputs); G1..G10.
-Tests: Playwright `e2e/auth.spec.ts` (@api).
+Corrections made to the earlier plan text: the board has no Google sign-in (Q10 is moot for the redesign); the left panel is a dark ink panel with benefits, not just a photo; the whole thing is a single rounded card on desktop; mobile has no panel; the board adds "Keep me logged in", "Find a booking without an account", a password strength bar, a live reset checklist and a "link sent" state with "Send the link again"; register uses first and last name fields.
+
+Existing/API facts (verified): `RegisterDto` takes a single `name` (2 to 80 chars), `email`, `password` (min 8). No marketing-consent field, no remember-me option, and the reset token lifetime is set in `auth.service.ts` (Developer reads it and reports the real value).
+
+Defaults until the owner answers (switchable in one constant or flag):
+
+- First name / Last name fields: the UI joins them with a space into `name` (trim; both required; the joined name must fit 2 to 80). No API change.
+- Benefit rows: "All your bookings in one place" and "A wishlist that follows you" stay (both exist in the account). "Saved travellers for faster checkout" is OMITTED (Q29: saved travellers are off).
+- "Keep me logged in": show the checkbox ONLY if the API/cookie layer supports a longer session (Developer verifies and reports). Default if not: omit the checkbox; never fake it.
+- Marketing opt-in checkbox (Q33, new): there is no API field. Default: hide it. Do not collect consent that is not stored.
+- "Your guest bookings are added to it" (Q34, new): show only if the API links guest orders by email at register/login (Developer verifies and reports); otherwise use the shorter "Takes 30 seconds."
+- "It works for 1 hour": use the real token lifetime from `auth.service.ts` formatted from a constant; if it differs, show the real value; if unreadable, omit the sentence.
+- Reset "For <email>": show only if the reset endpoint/token flow exposes the email; otherwise omit the line.
+- "Send the link again" re-calls the forgot endpoint with a 30-second client-side cooldown; the generic success copy never reveals whether the email exists.
+- Strength bar: pure client function (length, letter+number, length >= 12), unit tested; it never blocks submit beyond the server rule (>= 8 chars) plus the checklist rules on reset.
+- Terms/privacy links go to `/legal/terms` and `/legal/privacy`.
+
+Tasks (each <= 3 files; order T1, T2, T3, T4, T5):
+
+- M10-T1: extract + pure logic. Files: `src/components/auth-form.tsx` (moved from `account-panels.tsx`, same logic and API calls), `src/components/account-panels.tsx` (remove, re-export), `src/lib/password-strength.ts` (+ `src/lib/password-strength.test.ts` would be a 4th file: do the helper and its test as T1b first, 2 files).
+- M10-T2: shell. Files: `src/components/auth-shell.tsx` (D card with dark panel, photo, kicker, headline, benefits; M plain), `src/app/[locale]/login/page.tsx`.
+- M10-T3: other routes. Files: `src/app/[locale]/register/page.tsx`, `src/app/[locale]/forgot/page.tsx`, `src/app/[locale]/reset/page.tsx`.
+- M10-T4: forms restyle. Files: `src/components/auth-form.tsx` (login, register, forgot with link-sent state, reset with checklist; `ui/field`, 44px Show toggle, `autocomplete` attributes, inline error block, first/last name join), plus the helper above. Split into T4a (login + forgot) and T4b (register + reset) if the diff is large.
+- M10-T5: copy. `messages/en.json`, `messages/ar.json`.
+
+Acceptance (against the boards at 1440 and 390):
+
+- 1440: single rounded card with the dark panel (photo, kicker, headline, two benefit rows) and the form half for each of login, register, forgot (both states), reset. 390: no panel, form directly on the page, same field order, wrong-password block visible.
+- Login success (seeded admin or registered user) sets cookies and redirects to `/account` (or the `next` param); wrong password shows the generic block without naming a field; Show/Hide toggles (>= 44px) and keeps the caret; `autocomplete=email|current-password|new-password`; inputs >= 48px at 16px font; Enter submits; double submit blocked.
+- Register joins first and last name into `name`; weak password blocked by the server rule with a clear message; the strength bar matches the helper tests.
+- Forgot always shows the generic success; "Send the link again" has a cooldown; reset with an invalid or expired token shows an error with a link to request a new one; the live checklist updates; passwords must match.
+- No Google/Apple button; no marketing checkbox; no "Saved travellers" row; the "Keep me logged in" box only if supported.
+- `/ar` mirrored (card halves swap sides; email and password inputs stay `dir=ltr`; the Show toggle sits on the start/end edge correctly); G1..G10.
+Tests: `password-strength.test.ts`; Playwright `e2e/auth.spec.ts` (@api: register, login, wrong password, forgot, invalid reset token; layout and states at 5 widths x 2 locales without the API using mocked responses).
 
 ### M11 Account + Wishlist
 
@@ -724,6 +757,8 @@ Each admin module will get the same G-checks (desktop 1440 table layouts; mobile
 - Legal pages: current short texts only; board legal text unapproved (Q31).
 - Order page: "Your voucher is ready to download" until SMTP is confirmed (ORDER_EMAIL_SENT).
 - Pay on the day wording and availability (Q6).
+33. Marketing emails: the create-account board offers "Send me offers and new trips, about twice a month". There is no stored consent field. Do you want a newsletter opt-in at sign-up (needs API support and your consent rules)? Default: hidden.
+34. Guest bookings joined to a new account ("Your guest bookings are added to it"): is that the intended behaviour (match by email)? Default: shown only if the API already does it.
 
 ---
 
