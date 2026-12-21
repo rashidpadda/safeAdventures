@@ -58,7 +58,8 @@ for (const locale of locales) {
       page.locator('section[aria-labelledby="why-not-for-everyone"] [data-placeholder]').first(),
     ).toBeVisible();
     await expect(page.locator('dl dd[data-placeholder]')).toHaveCount(4);
-    await expect(page.getByText('[DTCM NO.]').first()).toBeVisible();
+    // The badge exists twice (phone and desktop placement): one of them is visible.
+    await expect(page.getByText('[DTCM NO.]').filter({ visible: true }).first()).toBeVisible();
   });
 
   for (const slug of legalSlugs) {

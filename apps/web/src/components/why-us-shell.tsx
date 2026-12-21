@@ -1,6 +1,7 @@
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import {
   WHY_US_BODY_KEY,
   WHY_US_CARD_ORDER,
@@ -28,6 +29,42 @@ const tabLabelKey = (tab: WhyUsTab) =>
     trade: 'trade',
   })[tab] as 'safety';
 
+const firstSentence = (text: string) => {
+  const end = text.search(/[.。]\s/);
+  return end > 0 ? text.slice(0, end + 1) : text;
+};
+
+/** Hero photo with its badge. Phones: a 240px photo with the badge on it; desktop: 4:3 with the badge on the lower edge. */
+function HeroPhoto({ badge, mobile = false }: { badge: ReactNode; mobile?: boolean }) {
+  return (
+    <>
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-3xl bg-stone',
+          mobile ? 'h-60' : 'aspect-[4/3]',
+        )}
+      >
+        <Image
+          src={photoSrc(WHY_US_HERO_PHOTO)}
+          alt=""
+          fill
+          priority={!mobile}
+          sizes={mobile ? '100vw' : '(min-width: 1024px) 600px, 100vw'}
+          className="object-cover"
+        />
+      </div>
+      <div
+        className={cn(
+          'absolute rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line',
+          mobile ? 'bottom-3 start-3' : 'bottom-0 start-6 translate-y-1/2 p-4',
+        )}
+      >
+        {badge}
+      </div>
+    </>
+  );
+}
+
 /**
  * Shell shared by every Why us topic: peach hero band (breadcrumb, tabs, title, buttons), the
  * topic's own sections as `children`, and the "More about how we work" cards. Only Safety is
@@ -47,6 +84,17 @@ export function WhyUsShell({
   const isSafety = topic === 'safety';
   const pick = (value: { en: string; ar: string }) => (locale === 'ar' ? value.ar : value.en);
   const title = t(`tabs.${tabLabelKey(topic)}`);
+  const badge = (
+    <>
+      <p className="text-sm font-extrabold text-ink">{t('licensed')}</p>
+      <p className="mt-0.5 text-[13px] text-ink-muted">
+        {t('licenceNo')}{' '}
+        <span data-placeholder dir="ltr" className="font-semibold text-ink">
+          {placeholder('dtcm')}
+        </span>
+      </p>
+    </>
+  );
   return (
     <>
       <section className="border-b border-line bg-peach/60">
@@ -112,12 +160,21 @@ export function WhyUsShell({
                 {isSafety ? t('safetyH1') : title}
               </h1>
               {isSafety ? (
-                <p
-                  data-placeholder
-                  className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-ink-muted lg:text-lg lg:leading-[1.65]"
-                >
-                  {pick(WHY_US_SAFETY_CLAIMS.lead)}
-                </p>
+                <>
+                  <p
+                    data-placeholder
+                    className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-ink-muted lg:text-lg lg:leading-[1.65]"
+                  >
+                    <span className="lg:hidden">
+                      {firstSentence(pick(WHY_US_SAFETY_CLAIMS.lead))}
+                    </span>
+                    <span className="hidden lg:inline">{pick(WHY_US_SAFETY_CLAIMS.lead)}</span>
+                  </p>
+                  {/* Phones: the photo sits inside the hero right after the lead, as on the board. */}
+                  <div className="relative mt-6 lg:hidden">
+                    <HeroPhoto badge={badge} mobile />
+                  </div>
+                </>
               ) : null}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Button asChild className="h-12 sm:h-14">
@@ -137,26 +194,8 @@ export function WhyUsShell({
               </div>
             </div>
             {isSafety ? (
-              <div className="relative">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-stone">
-                  <Image
-                    src={photoSrc(WHY_US_HERO_PHOTO)}
-                    alt=""
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 600px, 100vw"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="mt-4 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line lg:absolute lg:-bottom-6 lg:start-6 lg:mt-0">
-                  <p className="text-sm font-extrabold text-ink">{t('licensed')}</p>
-                  <p className="mt-0.5 text-[13px] text-ink-muted">
-                    {t('licenceNo')}{' '}
-                    <span data-placeholder dir="ltr" className="font-semibold text-ink">
-                      {placeholder('dtcm')}
-                    </span>
-                  </p>
-                </div>
+              <div className="relative hidden lg:block">
+                <HeroPhoto badge={badge} />
               </div>
             ) : null}
           </div>
