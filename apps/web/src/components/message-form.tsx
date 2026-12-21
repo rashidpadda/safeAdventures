@@ -175,7 +175,7 @@ export function TradeForm({ replyNote }: { replyNote?: string }) {
               className={cn(
                 'flex min-h-12 cursor-pointer items-center rounded-2xl px-4 text-[15px] font-bold ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink',
                 values.businessType === type
-                  ? 'bg-peach text-ink ring-terracotta'
+                  ? 'bg-peach text-ink ring-2 ring-terracotta'
                   : 'bg-surface text-ink ring-line-strong hover:bg-ivory',
               )}
             >
@@ -188,6 +188,17 @@ export function TradeForm({ replyNote }: { replyNote?: string }) {
                 onChange={() => set('businessType', type)}
                 className="sr-only"
               />
+              <span
+                aria-hidden
+                className={cn(
+                  'me-3 grid h-5 w-5 shrink-0 place-items-center rounded-full ring-2',
+                  values.businessType === type ? 'ring-terracotta' : 'ring-line-strong',
+                )}
+              >
+                {values.businessType === type ? (
+                  <span className="h-2.5 w-2.5 rounded-full bg-terracotta" />
+                ) : null}
+              </span>
               {t(`types.${type}`)}
             </label>
           ))}
