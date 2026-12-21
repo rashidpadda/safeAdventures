@@ -183,7 +183,7 @@ export function LongForm({
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-[1320px] gap-8 px-5 pb-20 pt-8 sm:px-10 lg:grid-cols-[240px_minmax(0,1fr)_220px] lg:gap-14 lg:pt-12">
+      <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-8 px-5 pb-20 pt-8 sm:px-10 lg:grid-cols-[240px_minmax(0,1fr)_220px] lg:gap-14 lg:pt-12">
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <p className="hidden px-3.5 pb-2.5 text-xs font-bold uppercase tracking-[0.08em] text-ink-muted rtl:tracking-normal lg:block">
             {navTitle}
