@@ -124,7 +124,7 @@ for (const locale of locales) {
     expect(norm(body.color)).toBe(rgb('#102a2c'));
     const book = page.locator('header a', { hasText: /book now|احجز الآن/i }).first();
     expect(norm(await book.evaluate((el) => getComputedStyle(el).backgroundColor))).toBe(
-      rgb('#d2612c'),
+      rgb('#bf5322'),
     );
     expect(fontRequests.join('\n')).not.toMatch(/anton|bebas|poppins/i);
     // Preloader is gone.
