@@ -370,11 +370,14 @@ test('@api cancelling a booking in the free window from the account page', async
   await expect(page.locator('article')).toHaveCount(0);
   await page.locator('button[aria-pressed]').nth(1).click();
   await expect(page.getByText(reference).first()).toBeVisible();
-  await expect(page.getByText('Cancelled').first()).toBeVisible();
+  // Scoped to the Past list: a hidden duplicate pill exists for the other breakpoint.
+  await expect(
+    page.getByRole('region', { name: 'Past' }).getByText('Cancelled').first(),
+  ).toBeVisible();
 
-  // The order itself now says cancelled.
+  // The dev adapter marks the order paid, so cancelling inside the free window refunds it.
   const lookup = await api.get(
     `/v1/orders/lookup?email=${encodeURIComponent(email)}&reference=${encodeURIComponent(reference)}`,
   );
-  expect((await lookup.json()).status).toBe('cancelled');
+  expect((await lookup.json()).status).toBe('refunded');
 });
