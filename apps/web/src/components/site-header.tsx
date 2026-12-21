@@ -90,11 +90,7 @@ export function SiteHeader({
         {root('skip')}
       </a>
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-1 ps-4 pe-1.5 xl:h-20 xl:gap-5 xl:px-10 min-[1440px]:gap-[41px] min-[1440px]:px-[61px]">
-        <Link
-          href="/"
-          aria-label="Safe Adventures"
-          className="me-auto inline-flex min-h-11 shrink-0 items-center xl:me-0"
-        >
+        <Link href="/" className="me-auto inline-flex min-h-11 shrink-0 items-center xl:me-0">
           <BrandLogo size="sm" tagline={t('tagline')} className="xl:hidden" />
           <BrandLogo size="md" tagline={t('tagline')} className="hidden xl:inline-flex" />
         </Link>
@@ -141,15 +137,13 @@ export function SiteHeader({
               {t('whatsapp')}
             </span>
           </a>
-          <Link
-            href="/wishlist"
-            aria-label={`${t('wishlist')} (${counts.wish})`}
-            className={cn(iconButton, 'hidden sm:inline-flex')}
-          >
+          <Link href="/wishlist" className={cn(iconButton, 'hidden sm:inline-flex')}>
+            <span className="sr-only">{`${t('wishlist')} (${counts.wish})`}</span>
             <Heart className="h-[22px] w-[22px]" aria-hidden />
             <Count value={counts.wish} />
           </Link>
-          <Link href="/cart" aria-label={`${t('cart')} (${counts.cart})`} className={iconButton}>
+          <Link href="/cart" className={iconButton}>
+            <span className="sr-only">{`${t('cart')} (${counts.cart})`}</span>
             <ShoppingBag className="h-[22px] w-[22px]" aria-hidden />
             <Count value={counts.cart} />
           </Link>

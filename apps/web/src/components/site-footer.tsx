@@ -37,7 +37,7 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
       <div className="mx-auto max-w-[1320px] px-5 pb-8 pt-14 sm:px-10 lg:pt-20">
         <div className="grid grid-cols-1 gap-x-8 gap-y-10 min-[380px]:grid-cols-2 lg:grid-cols-[4fr_2fr_2fr_2fr] lg:gap-x-12">
           <div className="min-[380px]:col-span-2 lg:col-span-1">
-            <Link href="/" aria-label="Safe Adventures" className="inline-block">
+            <Link href="/" className="inline-block">
               <BrandLogo tone="light" size="lg" tagline={nav('tagline')} />
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-[1.8]">{t('aboutBrand')}</p>
