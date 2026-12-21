@@ -153,6 +153,7 @@ for (const locale of locales) {
       await page.locator('input[name=password]').fill('longenough123');
       await page.locator('main form button[type=submit]').click();
       await expect(page.locator('main form [role=alert] a[href*="/login"]')).toBeVisible();
+      await expect(page.locator('main form [role=alert] a[href*="/forgot"]')).toBeVisible();
     });
 
     test('forgot: always the generic success, resend is on a cooldown', async ({ page }) => {
