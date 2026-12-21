@@ -1518,5 +1518,59 @@
     "breadcrumb": "Breadcrumb",
     "home": "Home",
     "eyebrow": "No account needed"
+  },
+  "whyUs": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "crumb": "Why us",
+    "topics": "Why us topics",
+    "kicker": "Why Safe Adventures · {topic}",
+    "safetyH1": "Safety first, on every single trip.",
+    "book": "Book a safari",
+    "ask": "Ask us anything",
+    "licensed": "Licensed by Dubai Tourism",
+    "licenceNo": "DTCM licence no.",
+    "tabs": {
+      "safety": "Safety",
+      "culture": "Culture",
+      "nature": "Nature",
+      "howWeBook": "How we book",
+      "trade": "Travel agents"
+    },
+    "moreKicker": "More about how we work",
+    "moreTitle": "More about how we work",
+    "readMore": "Read more",
+    "stats": {
+      "label": "Safe Adventures in numbers",
+      "years": "years in the Dubai desert",
+      "guests": "guests so far",
+      "rating": "average guest rating",
+      "support": "live support on WhatsApp"
+    },
+    "rules": {
+      "kicker": "What we do",
+      "title": "Six rules on every trip"
+    },
+    "timeline": {
+      "kicker": "Your evening, step by step",
+      "title": "What happens, and when"
+    },
+    "good": {
+      "kicker": "Good to know",
+      "title": "The dune drive is not for everyone"
+    }
+  },
+  "longForm": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "legal": "Legal",
+    "updated": "Last updated {date}",
+    "minRead": "{minutes} min read",
+    "helpTitle": "Need help?",
+    "helpText": "Message us on WhatsApp and a real person will answer.",
+    "helpCta": "Chat on WhatsApp",
+    "inShort": "In short",
+    "jump": "Jump to a section",
+    "onThisPage": "On this page"
   }
 }
