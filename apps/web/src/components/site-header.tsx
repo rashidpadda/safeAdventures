@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link, usePathname } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
+import { checkSession, hasSessionHint, SESSION_EVENT } from '@/lib/session';
 import { BrandLogo } from './brand-logo';
 import { LanguageSwitch } from './language-switch';
 import { SiteHeaderDrawer, type NavLink } from './site-header-drawer';
@@ -26,6 +27,21 @@ function Count({ value }: { value: number }) {
       {value > 99 ? '99+' : value}
     </span>
   );
+}
+
+/** True once the API has confirmed a session. Guests are never asked (see `lib/session`). */
+function useSignedIn(): boolean {
+  const [signed, setSigned] = useState(false);
+  useEffect(() => {
+    const sync = () => {
+      if (!hasSessionHint()) return setSigned(false);
+      void checkSession().then((user) => setSigned(user !== null));
+    };
+    sync();
+    window.addEventListener(SESSION_EVENT, sync);
+    return () => window.removeEventListener(SESSION_EVENT, sync);
+  }, []);
+  return signed;
 }
 
 /**
@@ -52,6 +68,9 @@ export function SiteHeader({
     { href: '/blog', label: t('journal'), match: '/blog' },
     { href: '/contact', label: t('contact'), match: '/contact' },
   ];
+
+  const signed = useSignedIn();
+  const accountLabel = signed ? t('account') : t('signIn');
 
   useEffect(() => {
     const readWish = () => {
@@ -148,15 +167,15 @@ export function SiteHeader({
             <Count value={counts.cart} />
           </Link>
           <Link
-            href="/login"
-            aria-label={t('signIn')}
+            href={signed ? '/account' : '/login'}
+            aria-label={accountLabel}
             className={cn(
               iconButton,
               'hidden xl:inline-flex xl:w-auto xl:gap-2 xl:px-2.5 min-[1440px]:px-3',
             )}
           >
             <User className="h-[22px] w-[22px]" aria-hidden />
-            <span className="hidden text-sm font-semibold min-[1440px]:inline">{t('signIn')}</span>
+            <span className="hidden text-sm font-semibold min-[1440px]:inline">{accountLabel}</span>
           </Link>
           <Button asChild size="md" className="ms-1.5 hidden xl:inline-flex">
             <Link href="/desert-safaris">{t('bookNow')}</Link>
@@ -166,6 +185,7 @@ export function SiteHeader({
             currency={currency}
             whatsapp={whatsapp}
             wishCount={counts.wish}
+            signedIn={signed}
           />
         </div>
       </div>

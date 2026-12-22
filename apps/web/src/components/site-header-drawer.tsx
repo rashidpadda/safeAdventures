@@ -28,11 +28,13 @@ export function SiteHeaderDrawer({
   currency,
   whatsapp,
   wishCount,
+  signedIn,
 }: {
   links: NavLink[];
   currency: CurrencyCode;
   whatsapp: string;
   wishCount: number;
+  signedIn: boolean;
 }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
@@ -117,10 +119,10 @@ export function SiteHeaderDrawer({
               </Link>
             </Dialog.Close>
             <Dialog.Close asChild>
-              <Link href="/login" className={row}>
+              <Link href={signedIn ? '/account' : '/login'} className={row}>
                 <span className="inline-flex items-center gap-2.5">
                   <User className="h-5 w-5" aria-hidden />
-                  {t('signIn')}
+                  {signedIn ? t('account') : t('signIn')}
                 </span>
               </Link>
             </Dialog.Close>
