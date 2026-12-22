@@ -4,6 +4,8 @@
  * (`POST` is an add-only union, `DELETE /v1/me/wishlist/:slug` removes one), so a device with an old
  * list can never wipe what was saved elsewhere.
  */
+import { authFetch, checkSession, hasSessionHint } from './session.ts';
+
 const KEY = 'sa_wishlist';
 const EVENT = 'sa-wishlist';
 
@@ -34,7 +36,7 @@ export function unionSlugs(local: string[], server: string[]): string[] {
  */
 export async function pullWishlist(): Promise<void> {
   try {
-    const response = await fetch('/v1/me/wishlist', { credentials: 'include' });
+    const response = await authFetch('/v1/me/wishlist');
     if (!response.ok) return;
     const { slugs } = (await response.json()) as { slugs?: string[] };
     if (!Array.isArray(slugs)) return;
@@ -46,18 +48,14 @@ export async function pullWishlist(): Promise<void> {
   }
 }
 
-let signedIn = false;
-
-/** True when an account session exists. A positive answer is remembered for the page's life. */
+/** True when an account session exists. Visitors without the session mark are asked as before. */
 async function isSignedIn(): Promise<boolean> {
-  if (signedIn) return true;
+  if (hasSessionHint()) return (await checkSession()) !== null;
   try {
-    const response = await fetch('/v1/me', { credentials: 'include' });
-    signedIn = response.ok;
+    return (await fetch('/v1/me', { credentials: 'include' })).ok;
   } catch {
-    signedIn = false;
+    return false;
   }
-  return signedIn;
 }
 
 /**
@@ -72,22 +70,18 @@ export async function toggleWish(slug: string): Promise<void> {
   if (!(await isSignedIn())) return;
   try {
     const response = adding
-      ? await fetch('/v1/me/wishlist', {
+      ? await authFetch('/v1/me/wishlist', {
           method: 'POST',
-          credentials: 'include',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ slugs: [slug] }),
         })
-      : await fetch(`/v1/me/wishlist/${encodeURIComponent(slug)}`, {
+      : await authFetch(`/v1/me/wishlist/${encodeURIComponent(slug)}`, {
           method: 'DELETE',
-          credentials: 'include',
         });
     if (response.ok) return;
-    if (response.status === 401) {
-      // The session ended: from now on this visitor is a guest and keeps the device list.
-      signedIn = false;
-      return;
-    }
+    // The session is over (the refresh was refused): a guest now, who keeps the device list. A 401
+    // with the mark still set means it could not be renewed, so the change is rolled back.
+    if (response.status === 401 && !hasSessionHint()) return;
   } catch {
     // Fall through to the rollback below.
   }
