@@ -77,12 +77,6 @@ export default async function LocaleLayout({
             <CookieBanner />
             <FloatingWhatsApp />
             <WishlistNotice />
-            <div
-              aria-hidden
-              className="pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden"
-            >
-              <div className="film-grain" />
-            </div>
           </SiteSettingsProvider>
         </NextIntlClientProvider>
       </body>
