@@ -84,7 +84,7 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 - **Q14** Existing brand extras: keep or drop the page preloader, sand transition, film grain, video/gallery sections and the service-chooser intro?
   - Default in force: The Preloader, gallery, intro and video sections, the sand-wipe page transition and the film-grain overlay are removed; restore them from git history if the owner wants them back.
 - **Q15** Colour rule: spec rule 9 says orange is only for Book now/Checkout/Pay; the new palette uses terracotta more broadly, and white on #D2612C is below AA for small text.
-  - Default in force: Awaiting the owner. Rule 9 text is unchanged; see the colour-rule note below.
+  - Decided by the owner: keep the darker AA tokens (final). See the colour-rule note below.
 - **Q16** Free-cancellation wording: copy states "on most safaris" with 24 h (most trips) and 72 h (balloon, overnight): confirm which products are 72 h and that the per-product po
   - Default in force: Cancellation labels come from each product's own `cancellation` policy (`lib/cancellation-label.ts`); product pages hard-code neither 24 h nor 72 h.
 - **Q17** Currency, VAT and totals shown on boards (VAT included AED 145.10 on AED 3,047, i.e.
@@ -126,6 +126,6 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 - **Q35** Trade login before the portal: the Partner log in page and its panel promise portal features (book seats, today's pickups, commission, statements) that do not exist.
   - Default in force: Q4b (trade login, new Q35): there is no partner portal, so a "Partner log in" entry point leads nowhere useful and the panel promises features that do not exist. Default: build the `/trade/login` page (consumer login variant, same API `POST /v1/auth/login`)...
 
-### Colour rule (Q15): awaiting the owner
+### Colour rule (Q15): decided by the owner
 
-`docs/PROJECT_SPEC.md` rule 9 still reads: "Sunset orange is only for Book now, Checkout, and Pay." The new design system uses terracotta more widely (buttons, links, kickers) and darkened the tokens so white text on terracotta passes 4.5:1: `--terracotta` `#d2612c` became `#bf5322`, `--terracotta-deep` `#b4531f` became `#a94a1b`, `--success` `#12805c` became `#0c6446` (`apps/web/src/app/globals.css`). The rule text is unchanged until the owner answers Q15.
+`docs/PROJECT_SPEC.md` rule 9 now reads: "Terracotta is the action and accent colour: primary buttons, links and small kickers." The new design system uses terracotta more widely (buttons, links, kickers) and darkened the tokens so white text on terracotta passes 4.5:1: `--terracotta` `#d2612c` became `#bf5322`, `--terracotta-deep` `#b4531f` became `#a94a1b`, `--success` `#12805c` became `#0c6446` (`apps/web/src/app/globals.css`). The owner has decided to keep these tokens. Rule 9 was rewritten to match the approved redesign.
