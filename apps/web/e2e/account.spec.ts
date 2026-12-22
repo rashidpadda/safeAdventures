@@ -155,9 +155,12 @@ for (const locale of locales) {
 
     test('cancel outside the window says so and offers no confirm', async ({ page }) => {
       let calls = 0;
+      // A trip that starts in two hours (Dubai wall clock): inside the 24 h window, and still
+      // upcoming whatever time of day the test runs.
+      const soon = new Date(Date.now() + 2 * 3_600_000 + 4 * 3_600_000).toISOString();
       await mockAccount(page, [
-        order('o1', 'SA-48217', 'confirmed', inDays(0), {
-          items: [trip(inDays(0), { slot: '23:30' })],
+        order('o1', 'SA-48217', 'confirmed', soon.slice(0, 10), {
+          items: [trip(soon.slice(0, 10), { slot: soon.slice(11, 16) })],
         }),
       ]);
       await page.route('**/v1/orders/o1/cancel', (route) => {
