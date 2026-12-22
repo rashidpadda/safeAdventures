@@ -128,4 +128,4 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 
 ### Colour rule (Q15): decided by the owner
 
-`docs/PROJECT_SPEC.md` rule 9 still reads: "Sunset orange is only for Book now, Checkout, and Pay." The new design system uses terracotta more widely (buttons, links, kickers) and darkened the tokens so white text on terracotta passes 4.5:1: `--terracotta` `#d2612c` became `#bf5322`, `--terracotta-deep` `#b4531f` became `#a94a1b`, `--success` `#12805c` became `#0c6446` (`apps/web/src/app/globals.css`). The owner has decided to keep these tokens. The wording of rule 9 in the spec has not been changed.
+`docs/PROJECT_SPEC.md` rule 9 now reads: "Terracotta is the action and accent colour: primary buttons, links and small kickers." The new design system uses terracotta more widely (buttons, links, kickers) and darkened the tokens so white text on terracotta passes 4.5:1: `--terracotta` `#d2612c` became `#bf5322`, `--terracotta-deep` `#b4531f` became `#a94a1b`, `--success` `#12805c` became `#0c6446` (`apps/web/src/app/globals.css`). The owner has decided to keep these tokens. Rule 9 was rewritten to match the approved redesign.
