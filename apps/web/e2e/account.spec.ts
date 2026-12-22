@@ -443,3 +443,12 @@ test('a failed wishlist sync puts the heart back and says so', async ({ page }) 
   await expect(page.getByText(/could not save that change/)).toBeVisible();
   await expect(heart).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('member since shows the year of createdAt in the desktop sidebar', async ({ page }) => {
+  await mockAccount(page, undefined, profile({ createdAt: '2024-05-01T08:00:00.000Z' }));
+  await gotoLocale(page, '/account', 'en');
+  await expect(page.locator('main aside nav button').first()).toBeVisible();
+  const line = page.getByText('Member since 2024');
+  if (isDesktop(page)) await expect(line).toBeVisible();
+  else await expect(line).toBeHidden();
+});
