@@ -14,7 +14,7 @@ import {
 import { Link, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import { tripGroup } from '@/lib/trip-dates';
-import { checkSession, signedOut } from '@/lib/session';
+import { checkSession, ensureSession, signedOut } from '@/lib/session';
 import { pullWishlist } from '@/lib/wishlist-sync';
 import type { OrderItem } from './order-view';
 import { useSiteSettings, WhatsAppLink } from './site-settings';
@@ -214,6 +214,8 @@ export function AccountShell({
     router.push(`/account?tab=${key}`);
   };
   async function logout() {
+    // Renewed first, so the API can also revoke the refresh token.
+    await ensureSession();
     await fetch('/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(
       () => undefined,
     );
