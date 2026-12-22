@@ -98,6 +98,9 @@ for (const locale of locales) {
         test.skip(testInfo.project.name !== 'desktop-1440', 'viewport is set by the test');
         await page.setViewportSize({ width, height });
         await mocks(page);
+        // /login sends a signed-in visitor on, so it is checked as a guest.
+        if (route.path === '/login')
+          await page.route('**/v1/me', (r) => r.fulfill({ status: 401, json: {} }));
         await gotoLocale(page, route.path, locale);
         await page.waitForSelector(route.ready);
         // Let entrance animations finish so colours are measured on settled pages.
