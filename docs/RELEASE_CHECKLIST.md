@@ -150,3 +150,8 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 ### Colour rule (Q15): decided by the owner
 
 `docs/PROJECT_SPEC.md` rule 9 now reads: "Terracotta is the action and accent colour: primary buttons, links and small kickers." The new design system uses terracotta more widely (buttons, links, kickers) and darkened the tokens so white text on terracotta passes 4.5:1: `--terracotta` `#d2612c` became `#bf5322`, `--terracotta-deep` `#b4531f` became `#a94a1b`, `--success` `#12805c` became `#0c6446` (`apps/web/src/app/globals.css`). The owner has decided to keep these tokens. Rule 9 was rewritten to match the approved redesign.
+
+## 5. Known gaps and costs
+
+- `/favicon.ico` is missing and answers 404 (S4, deliberately left); the SVG and Apple touch icons work.
+- Known cost, not optimised: a signed-in customer makes one extra `/v1/me` request before each cart read, cart write and checkout start (`ensureSession` in `apps/web/src/lib/session.ts`).
