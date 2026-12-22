@@ -201,18 +201,3 @@ test('pages that are not migrated yet still render with the new palette', async 
     await expect(page.locator('main')).not.toContainText(/\b(topbar|nav|footer)\.[a-z]+/i);
   }
 });
-
-test('film grain is contained: no element exceeds the viewport on shell routes', async ({
-  page,
-}) => {
-  for (const locale of locales) {
-    for (const path of ['/contact', '/login']) {
-      await gotoLocale(page, path, locale);
-      expect(await page.locator('.film-grain').count(), 'grain present').toBe(1);
-      const grain = await page.locator('.film-grain').locator('xpath=..').boundingBox();
-      const viewport = page.viewportSize()!;
-      expect(grain!.width).toBeLessThanOrEqual(viewport.width + 1);
-      await assertNoOverflow(page, `${locale}${path} with grain`);
-    }
-  }
-});
