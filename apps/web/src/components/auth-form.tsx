@@ -12,6 +12,7 @@ import {
   type StrengthLevel,
 } from '@/lib/password-strength';
 import { safeNext } from '@/lib/safe-next';
+import { checkSession, signedIn } from '@/lib/session';
 import { pullWishlist, readWishlist } from '@/lib/wishlist-sync';
 import { useSiteSettings, WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
@@ -166,6 +167,17 @@ function LoginForm({ trade = false }: { trade?: boolean }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  // Already signed in (a confirmed 200 only, so /account cannot send us back): leave this page.
+  useEffect(() => {
+    let active = true;
+    void checkSession().then((user) => {
+      if (active && user) router.replace(afterLogin());
+    });
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -177,6 +189,7 @@ function LoginForm({ trade = false }: { trade?: boolean }) {
         setFailed(true);
         return;
       }
+      signedIn();
       await mergeWishlist();
       router.push(afterLogin());
     } catch {
@@ -293,6 +306,7 @@ function RegisterForm() {
         );
         return;
       }
+      signedIn();
       await mergeWishlist();
       router.push(afterLogin());
     } catch {

@@ -14,6 +14,7 @@ import {
 import { Link, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import { tripGroup } from '@/lib/trip-dates';
+import { checkSession, signedOut } from '@/lib/session';
 import { pullWishlist } from '@/lib/wishlist-sync';
 import type { OrderItem } from './order-view';
 import { useSiteSettings, WhatsAppLink } from './site-settings';
@@ -142,8 +143,9 @@ export function AccountShell({
   const [orders, setOrders] = useState<AccountOrder[]>([]);
   const [ready, setReady] = useState(false);
 
-  const load = useCallback(async () => {
-    const me = await read<Profile>('/v1/me');
+  const load = useCallback(async (fresh = false) => {
+    // Shared with the header; renews an expired access cookie before giving up.
+    const me = await checkSession<Profile>({ fresh });
     setProfile(me);
     // The account's saved safaris become this device's list (hearts sync to it while signed in).
     if (me) void pullWishlist();
@@ -215,11 +217,12 @@ export function AccountShell({
     await fetch('/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(
       () => undefined,
     );
+    signedOut();
     router.push('/');
   }
 
   return (
-    <AccountContext.Provider value={{ profile, orders, reload: () => void load() }}>
+    <AccountContext.Provider value={{ profile, orders, reload: () => void load(true) }}>
       <div className="mx-auto grid max-w-[1320px] grid-cols-[minmax(0,1fr)] gap-6 px-5 pb-16 pt-6 sm:px-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 lg:pt-12">
         <aside className="lg:sticky lg:top-28 lg:self-start">
           <div className="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-0">
