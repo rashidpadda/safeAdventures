@@ -255,15 +255,6 @@ export function mostPopularSlug(items: readonly ListingItem[]): string | null {
   return best?.slug ?? null;
 }
 
-/**
- * True when a seed product lists real hotel pickup: a pickup zone that is not a "no pickup" note
- * (one product lists "No hotel pickup on this session."). Stopgap until the catalog gets a real
- * `hotelPickup` field (planned for M13); change the rule here only.
- */
-export function seedHasHotelPickup(product: { pickupZones: readonly { en: string }[] }): boolean {
-  return product.pickupZones.some((zone) => !/^no\b/i.test(zone.en.trim()));
-}
-
 /** Toggles worth showing: Hotel pickup is hidden while no item in the list carries the flag. */
 export function availableToggles(items: readonly ListingItem[]): ToggleKey[] {
   const anyPickup = items.some((item) => item.hotelPickup === true);
