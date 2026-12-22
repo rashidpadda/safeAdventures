@@ -155,3 +155,19 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 
 - `/favicon.ico` is missing and answers 404 (S4, deliberately left); the SVG and Apple touch icons work.
 - Known cost, not optimised: a signed-in customer makes one extra `/v1/me` request before each cart read, cart write and checkout start (`ensureSession` in `apps/web/src/lib/session.ts`).
+
+## 6. Known issues (accepted for Phase 1 at e454d58)
+
+- **S3, owner decides whether to fix before go-live:** a signed-in customer's access cookie has expired and the refresh itself fails (server 500 or network error). Cart, promo and checkout start then continue as a guest with no message: the cart can look empty, and an order could be left unlinked from the account. A refused refresh (session over) correctly continues as guest. Not worse than before the renewal fix. Proposed fix: when the session mark is still set and renewal fails, stop and show the existing error. Cost: one Developer, Tester and coordinator cycle.
+- **S4:** one transient 500 from `/v1/me` means a wishlist heart is silently not saved and later disappears.
+- **S4:** a guest on `/wishlist` gets two 401 lines in the console (`/v1/me`, then the refresh).
+- **S4:** `/favicon.ico` answers 404; the SVG and Apple touch icons work.
+- **Known cost:** a signed-in customer makes one extra `/v1/me` request before each cart read, cart write and checkout start.
+
+## 7. Not verified
+
+- Two real browser tabs refreshing at once against the live API (tested with mocks only).
+- Browsers other than Chromium.
+- The Stripe redirect.
+- Real email delivery.
+- The Arabic copy (Q12).
