@@ -82,7 +82,7 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 - **Q13** Notifications: board promises "We tell you when seats run low" (wishlist) and "Your driver messages you on WhatsApp the evening before and 15 minutes before pickup".
   - Default in force: The "we tell you when seats run low" and "your driver messages you" promises are not shown.
 - **Q14** Existing brand extras: keep or drop the page preloader, sand transition, film grain, video/gallery sections and the service-chooser intro?
-  - Default in force: The Preloader, gallery, intro and video sections are removed from the code. The sand-wipe page transition (`app/[locale]/template.tsx`) and the film-grain overlay (`app/[locale]/layout.tsx`) are still present.
+  - Default in force: The Preloader, gallery, intro and video sections, the sand-wipe page transition and the film-grain overlay are removed; restore them from git history if the owner wants them back.
 - **Q15** Colour rule: spec rule 9 says orange is only for Book now/Checkout/Pay; the new palette uses terracotta more broadly, and white on #D2612C is below AA for small text.
   - Default in force: Awaiting the owner. Rule 9 text is unchanged; see the colour-rule note below.
 - **Q16** Free-cancellation wording: copy states "on most safaris" with 24 h (most trips) and 72 h (balloon, overnight): confirm which products are 72 h and that the per-product po
