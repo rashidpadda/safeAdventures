@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { refundPreview } from '@/lib/trip-dates';
+import { authFetch } from '@/lib/session';
 import type { AccountOrder } from './account-shell';
 import { WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
@@ -38,9 +39,8 @@ export function CancelDialog({
     setBusy(true);
     setProblem(null);
     try {
-      const response = await fetch(`/v1/orders/${encodeURIComponent(order.id)}/cancel`, {
+      const response = await authFetch(`/v1/orders/${encodeURIComponent(order.id)}/cancel`, {
         method: 'POST',
-        credentials: 'include',
         headers: { 'content-type': 'application/json' },
         body: '{}',
       });

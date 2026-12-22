@@ -3,6 +3,7 @@
 import { Trash2, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState, type FormEvent } from 'react';
+import { authFetch } from '@/lib/session';
 import { useAccount } from './account-shell';
 import { Button } from './ui/button';
 import { Field, TextInput } from './ui/field';
@@ -27,9 +28,8 @@ export function SavedTravellers() {
     setProblem(null);
     setBusy(true);
     try {
-      const response = await fetch('/v1/me/travellers', {
+      const response = await authFetch('/v1/me/travellers', {
         method: 'POST',
-        credentials: 'include',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ firstName: first.trim(), lastName: last.trim() }),
       });
@@ -45,9 +45,8 @@ export function SavedTravellers() {
   }
 
   async function remove(id: string) {
-    const response = await fetch(`/v1/me/travellers/${encodeURIComponent(id)}`, {
+    const response = await authFetch(`/v1/me/travellers/${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      credentials: 'include',
     }).catch(() => null);
     if (response?.ok) reload();
     else setProblem('failed');

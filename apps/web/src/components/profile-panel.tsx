@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState, type FormEvent } from 'react';
+import { authFetch } from '@/lib/session';
 import { useAccount } from './account-shell';
 import { Button } from './ui/button';
 import { Field, TextInput } from './ui/field';
@@ -24,9 +25,8 @@ export function ProfilePanel() {
     if (name.trim().length < 2) return setStatus('name');
     setStatus('saving');
     try {
-      const response = await fetch('/v1/me', {
+      const response = await authFetch('/v1/me', {
         method: 'PATCH',
-        credentials: 'include',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name: name.trim(), phone: phone.trim() }),
       });
@@ -40,9 +40,7 @@ export function ProfilePanel() {
   async function deleteAccount() {
     if (deleting) return;
     setDeleting(true);
-    const response = await fetch('/v1/me', { method: 'DELETE', credentials: 'include' }).catch(
-      () => null,
-    );
+    const response = await authFetch('/v1/me', { method: 'DELETE' }).catch(() => null);
     if (response?.ok) window.location.href = `/${locale}`;
     else {
       setDeleting(false);
