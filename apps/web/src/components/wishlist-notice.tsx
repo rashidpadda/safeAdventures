@@ -24,7 +24,7 @@ export function WishlistNotice() {
     };
   }, []);
   return (
-    <div role="status" aria-live="polite" className="contents">
+    <div aria-live="polite" className="contents">
       {visible ? (
         <p
           className="fixed inset-x-4 z-[75] mx-auto max-w-md rounded-2xl bg-ink px-4 py-3 text-center text-sm font-medium text-surface shadow-card"
