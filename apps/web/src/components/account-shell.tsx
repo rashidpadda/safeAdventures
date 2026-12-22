@@ -1,7 +1,7 @@
 'use client';
 
 import { Heart, LogOut, MessageCircle, Settings, Ticket, Users } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   createContext,
   useCallback,
@@ -26,6 +26,8 @@ export interface Profile {
   phone?: string;
   savedTravellers: { id: string; firstName: string; lastName: string }[];
   wishlist: string[];
+  /** When the account was created (ISO); absent from an API older than this field. */
+  createdAt?: string | null;
 }
 
 /** One order of `GET /v1/me/orders`. Its `vouchers` list is empty there: vouchers are on the order page. */
@@ -118,7 +120,7 @@ function HelpCard({ className }: { className?: string }) {
 /**
  * Frame of /account and /wishlist when signed in. Desktop: sticky sidebar (avatar, name, nav with
  * counts, log out, help card). Phones: header with the email, a scrollable tab row and the help
- * card last. "Member since" is not shown: the profile has no creation date.
+ * card last. "Member since" shows the year of `createdAt` when the API sends it.
  * `/account` without a session shows the log-in prompt; `/wishlist` shows its content unframed.
  */
 export function AccountShell({
@@ -133,6 +135,7 @@ export function AccountShell({
   children: ReactNode;
 }) {
   const t = useTranslations('accountShell');
+  const locale = useLocale();
   const router = useRouter();
   const wishCount = useWishlistCount();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -172,6 +175,11 @@ export function AccountShell({
     );
   }
 
+  const created = profile.createdAt ? new Date(profile.createdAt) : null;
+  const memberYear =
+    created && !Number.isNaN(created.getTime())
+      ? new Intl.DateTimeFormat(locale, { year: 'numeric', timeZone: 'UTC' }).format(created)
+      : null;
   const active: NavKey = page === 'wishlist' ? 'wishlist' : (tab ?? 'bookings');
   const nav: {
     key: NavKey;
@@ -223,6 +231,11 @@ export function AccountShell({
             </span>
             <div className="min-w-0 lg:mt-3">
               <p className="truncate text-lg font-extrabold text-ink">{profile.name}</p>
+              {memberYear ? (
+                <p className="hidden text-sm text-ink-muted lg:block">
+                  {t('memberSince', { year: memberYear })}
+                </p>
+              ) : null}
               <p className="truncate text-sm text-ink-muted lg:hidden" dir="ltr">
                 <span className="block text-start">{profile.email}</span>
               </p>

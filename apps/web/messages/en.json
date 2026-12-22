@@ -1674,7 +1674,8 @@
     "logout": "Log out",
     "helpTitle": "Need help with a booking?",
     "helpText": "Message us on WhatsApp and a real person will answer.",
-    "helpCta": "WhatsApp us"
+    "helpCta": "WhatsApp us",
+    "memberSince": "Member since {year}"
   },
   "accountTrips": {
     "kicker": "Your account",
