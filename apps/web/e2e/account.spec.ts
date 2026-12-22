@@ -331,63 +331,69 @@ test('@api a guest wishlist follows the new account, and hearts persist across a
 
 // Needs the API and `E2E_API=1`: a booking made while logged in appears under Upcoming, and
 // cancelling it inside the free window (refund preview, then confirm) moves it to Past.
-test('@api cancelling a booking in the free window from the account page', async ({ page }) => {
-  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
-  await consent(page);
-  const email = `cancel-${Date.now()}@example.com`;
-  await registerViaUi(page, email);
-  const api = page.context().request;
-  const detail = await (await api.get('/v1/catalog/products/classic-evening-safari')).json();
-  const variant = detail.variants[0];
-  const added = await api.post('/v1/cart/items', {
-    data: {
-      productId: detail.id,
-      variantId: variant.id,
-      date: new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10),
-      slot: variant.slots[0],
-      pax: { adult: 1, child: 0, infant: 0 },
-      addons: [],
-    },
+for (const access of ['a fresh', 'an expired'] as const) {
+  test(`@api cancelling a booking in the free window with ${access} access cookie`, async ({
+    page,
+  }) => {
+    test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+    await consent(page);
+    const email = `cancel-${Date.now()}@example.com`;
+    await registerViaUi(page, email);
+    const api = page.context().request;
+    const detail = await (await api.get('/v1/catalog/products/classic-evening-safari')).json();
+    const variant = detail.variants[0];
+    const added = await api.post('/v1/cart/items', {
+      data: {
+        productId: detail.id,
+        variantId: variant.id,
+        date: new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10),
+        slot: variant.slots[0],
+        pax: { adult: 1, child: 0, infant: 0 },
+        addons: [],
+      },
+    });
+    expect(added.ok()).toBe(true);
+    await gotoLocale(page, '/checkout', 'en');
+    await page.locator('#checkout-name').fill('Sophie Martin');
+    await page.locator('#checkout-email').fill(email);
+    await page.locator('#checkout-phone').fill('050 123 4567');
+    await page.locator('#checkout-terms').check();
+    await page
+      .locator('form button[type=submit]:visible, [data-testid=checkout-bar] button')
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/orders\/(SA-[A-Z0-9-]+)/);
+    const reference = /\/orders\/([^/?]+)/.exec(page.url())![1];
+
+    await gotoLocale(page, '/account', 'en');
+    await expect(page.getByText(reference).first()).toBeVisible();
+    await page.locator('article button', { hasText: 'Cancel' }).first().click();
+    const dialog = page.getByRole('dialog');
+    // Refund preview first, nothing is cancelled yet.
+    await expect(dialog).toContainText(/refund|Nothing was paid/i);
+    // Only the 15-minute cookie goes; the refresh cookie stays.
+    if (access === 'an expired') await page.context().clearCookies({ name: 'sa_access' });
+    await dialog.getByRole('button', { name: 'Cancel booking' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('article')).toHaveCount(0);
+    await page.locator('button[aria-pressed]').nth(1).click();
+    await expect(page.getByText(reference).first()).toBeVisible();
+    // Scoped to the Past list: a hidden duplicate pill exists for the other breakpoint.
+    await expect(
+      page
+        .getByRole('region', { name: 'Past' })
+        .getByText('Cancelled')
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible();
+
+    // The dev adapter marks the order paid, so cancelling inside the free window refunds it.
+    const lookup = await api.get(
+      `/v1/orders/lookup?email=${encodeURIComponent(email)}&reference=${encodeURIComponent(reference)}`,
+    );
+    expect((await lookup.json()).status).toBe('refunded');
   });
-  expect(added.ok()).toBe(true);
-  await gotoLocale(page, '/checkout', 'en');
-  await page.locator('#checkout-name').fill('Sophie Martin');
-  await page.locator('#checkout-email').fill(email);
-  await page.locator('#checkout-phone').fill('050 123 4567');
-  await page.locator('#checkout-terms').check();
-  await page
-    .locator('form button[type=submit]:visible, [data-testid=checkout-bar] button')
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/orders\/(SA-[A-Z0-9-]+)/);
-  const reference = /\/orders\/([^/?]+)/.exec(page.url())![1];
-
-  await gotoLocale(page, '/account', 'en');
-  await expect(page.getByText(reference).first()).toBeVisible();
-  await page.locator('article button', { hasText: 'Cancel' }).first().click();
-  const dialog = page.getByRole('dialog');
-  // Refund preview first, nothing is cancelled yet.
-  await expect(dialog).toContainText(/refund|Nothing was paid/i);
-  await dialog.getByRole('button', { name: 'Cancel booking' }).click();
-  await expect(dialog).toBeHidden();
-  await expect(page.locator('article')).toHaveCount(0);
-  await page.locator('button[aria-pressed]').nth(1).click();
-  await expect(page.getByText(reference).first()).toBeVisible();
-  // Scoped to the Past list: a hidden duplicate pill exists for the other breakpoint.
-  await expect(
-    page
-      .getByRole('region', { name: 'Past' })
-      .getByText('Cancelled')
-      .filter({ visible: true })
-      .first(),
-  ).toBeVisible();
-
-  // The dev adapter marks the order paid, so cancelling inside the free window refunds it.
-  const lookup = await api.get(
-    `/v1/orders/lookup?email=${encodeURIComponent(email)}&reference=${encodeURIComponent(reference)}`,
-  );
-  expect((await lookup.json()).status).toBe('refunded');
-});
+}
 
 // Needs the API and `E2E_API=1`. Hearts are sent to the account while signed in: a heart on one
 // device shows up on another device after login, and a removal there reaches the first device.

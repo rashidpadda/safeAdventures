@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { refundPreview } from '@/lib/trip-dates';
-import { authFetch } from '@/lib/session';
+import { authFetch, ensureSession } from '@/lib/session';
 import type { AccountOrder } from './account-shell';
 import { WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
@@ -39,6 +39,8 @@ export function CancelDialog({
     setBusy(true);
     setProblem(null);
     try {
+      // Sign-in is optional on this route: an expired access cookie gives 403, never 401.
+      await ensureSession();
       const response = await authFetch(`/v1/orders/${encodeURIComponent(order.id)}/cancel`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },

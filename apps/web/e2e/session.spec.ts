@@ -118,7 +118,12 @@ test('a guest stays on /login', async ({ page }) => {
  * A signed-in page whose access cookie expires when `expire()` is called: `/v1/me` and the given
  * route answer 401 until `/v1/auth/refresh` has been called.
  */
-async function mockExpiry(page: Page, url: string, reply: object, { refreshStatus = 201 } = {}) {
+async function mockExpiry(
+  page: Page,
+  url: string,
+  reply: object,
+  { refreshStatus = 201, refused = 401 } = {},
+) {
   const calls = { refresh: 0, write: 0 };
   let expired = false;
   let renewed = false;
@@ -140,7 +145,7 @@ async function mockExpiry(page: Page, url: string, reply: object, { refreshStatu
   await page.route(url, (route) => {
     calls.write += 1;
     return dead()
-      ? route.fulfill({ status: 401, json: {} })
+      ? route.fulfill({ status: refused, json: {} })
       : route.fulfill({ status: 200, json: reply });
   });
   return { calls, expire: () => void (expired = true) };
@@ -152,11 +157,17 @@ const heartOf = (page: Page) =>
     .locator('button[aria-pressed]')
     .first();
 
-test('cancel with an expired access cookie: one refresh, one retry, cancelled', async ({
-  page,
-}) => {
+/**
+ * The account page with one cancellable booking. The API treats sign-in as optional on cancel: with
+ * no access cookie the caller is a stranger to the order and gets 403, not 401.
+ */
+async function openCancelDialog(page: Page, options: { refreshStatus?: number } = {}) {
   const soon = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
-  const { calls, expire } = await mockExpiry(page, '**/v1/orders/o1/cancel', {});
+  const mock = await mockExpiry(page, '**/v1/orders/o1/cancel', {}, { ...options, refused: 403 });
+  let cancelled = false;
+  page.on('response', (response) => {
+    if (response.url().endsWith('/cancel') && response.ok()) cancelled = true;
+  });
   await page.route('**/v1/me/orders', (route) =>
     route.fulfill({
       json: [
@@ -164,7 +175,7 @@ test('cancel with an expired access cookie: one refresh, one retry, cancelled', 
           id: 'o1',
           reference: 'SA-48217',
           email: profile.email,
-          status: calls.write > 1 ? 'cancelled' : 'confirmed',
+          status: cancelled ? 'cancelled' : 'confirmed',
           paymentMode: 'online',
           items: [
             {
@@ -184,12 +195,24 @@ test('cancel with an expired access cookie: one refresh, one retry, cancelled', 
   );
   await gotoLocale(page, '/account', 'en');
   await page.locator('article button', { hasText: 'Cancel' }).first().click();
+  return { ...mock, dialog: page.getByRole('dialog') };
+}
+
+test('cancel with an expired access cookie renews it first and cancels', async ({ page }) => {
+  const { calls, expire, dialog } = await openCancelDialog(page);
   expire();
-  const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Cancel booking' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('article')).toHaveCount(0);
-  expect(calls).toEqual({ refresh: 1, write: 2 });
+  expect(calls).toEqual({ refresh: 1, write: 1 });
+});
+
+test('cancel after the session is over says it failed', async ({ page }) => {
+  const { calls, expire, dialog } = await openCancelDialog(page, { refreshStatus: 401 });
+  expire();
+  await dialog.getByRole('button', { name: 'Cancel booking' }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  expect(calls).toEqual({ refresh: 1, write: 1 });
 });
 
 test('a heart with an expired access cookie: one refresh, one retry, saved', async ({ page }) => {
