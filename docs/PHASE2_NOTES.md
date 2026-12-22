@@ -37,3 +37,7 @@ CSS helpers still used: `.gold-hover` (`safari-card.tsx`, `product-card.tsx`), `
 ## Removed in Phase 1 cleanup
 
 `landing/gallery.tsx`, `landing/intro.tsx`, `landing/showcase.tsx`, `landing/video.tsx`, `landing/motion.tsx`, `SandParticles` and `Preloader` from `landing/effects.tsx`; `app/[locale]/template.tsx` (sand-wipe) and the film-grain overlay; the re-export lines in `account-panels.tsx`; the colours `cta`, `sunset`, `dusk`, `night`, `ember`, `charcoal`, `royal-gold`, `champagne`; the font aliases `poster`, `body`, `kufi`; the CSS classes `.glass`, `.btn-heat`, `.text-sunset-gradient`, `.drop-letter`, `.dust-puff`, `.pulse-ring`, `.text-gold-metal`, `.lux-surface`, `.lux-deep`, `.text-gold-ink` and their keyframes.
+
+## Known, not fixed
+
+The admin's selected tab is dark text (`text-jet`) on `bg-gold`, which now resolves to the darker terracotta, so its contrast is low.
