@@ -78,10 +78,8 @@ export function OrderView({ reference, email }: { reference: string; email: stri
     );
   if (!order)
     return (
-      <div className="mx-auto max-w-[560px] px-5 py-16 text-center">
-        <p role="alert" className="text-lg font-bold text-ink">
-          {t('missing')}
-        </p>
+      <div role="alert" className="mx-auto max-w-[560px] px-5 py-16 text-center">
+        <h1 className="text-lg font-bold text-ink">{t('missing')}</h1>
         <p className="mt-2 text-[15px] text-ink-muted">{t('missingHint')}</p>
       </div>
     );
