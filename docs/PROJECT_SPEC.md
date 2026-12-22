@@ -89,7 +89,7 @@ Key routes: catalog list and detail, availability, `POST /pricing/quote`, cart C
 10. Google and Apple sign-in wait for client IDs. Email and password work now.
 11. Sample legal pages are starter copy and must be reviewed by UAE counsel before a public launch.
 12. Display prices are VAT-inclusive.
-13. New design system (storefront redesign, Phase 1): ink, ivory, peach, terracotta and WhatsApp tokens as CSS variables in `apps/web/src/app/globals.css`, Plus Jakarta Sans and IBM Plex Sans Arabic, logical (RTL-safe) utilities, 44 px tap targets and 16 px inputs. The terracotta and success tokens are darker than the boards (`#bf5322`, `#a94a1b`, `#0c6446`) so white text on them passes 4.5:1. Rule 9 above is unchanged until the owner answers Q15 (see `docs/RELEASE_CHECKLIST.md`). The admin keeps the legacy token names listed in `docs/PHASE2_NOTES.md`.
+13. New design system (storefront redesign, Phase 1): ink, ivory, peach, terracotta and WhatsApp tokens as CSS variables in `apps/web/src/app/globals.css`, Plus Jakarta Sans and IBM Plex Sans Arabic, logical (RTL-safe) utilities, 44 px tap targets and 16 px inputs. The terracotta and success tokens are darker than the boards (`#bf5322`, `#a94a1b`, `#0c6446`) so white text on them passes 4.5:1. The owner decided to keep these tokens (Q15, see `docs/RELEASE_CHECKLIST.md`); the wording of rule 9 above is unchanged. The admin keeps the legacy token names listed in `docs/PHASE2_NOTES.md`.
 
 ## Phase status
 
