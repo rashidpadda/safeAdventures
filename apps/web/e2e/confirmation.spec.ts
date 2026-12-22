@@ -181,6 +181,8 @@ for (const locale of locales) {
       await open(page, locale, null, 'wrong@example.com');
       const alert = page.getByRole('alert').filter({ hasText: /\S/ });
       await expect(alert.first()).toBeVisible();
+      // The page keeps one h1 even when the booking is not found.
+      await expect(page.locator('main h1')).toHaveCount(1);
       expect(await page.locator('main').innerText()).not.toMatch(/stack|TypeError|Error:/);
       await assertNoOverflow(page, `confirmation missing ${locale}`);
     });
