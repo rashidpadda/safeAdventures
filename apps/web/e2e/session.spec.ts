@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { gotoLocale } from './helpers';
+import { cartPayload } from './mock-cart';
 
 /** Header, drawer and /login follow the session. The API is mocked. */
 const profile = {
@@ -76,7 +77,8 @@ test('a stale session mark is dropped after one refused check', async ({ page })
   const calls = await mockSession(page, 'guest', { hint: true });
   await gotoLocale(page, '/contact', 'en');
   await expect.poll(() => calls.refresh).toBe(1);
-  expect(calls.me).toBe(1);
+  // /v1/me, then once more inside the refresh lock (another tab may have renewed it).
+  expect(calls.me).toBe(2);
   expect(await page.evaluate(() => localStorage.getItem('sa_session'))).toBeNull();
 });
 
@@ -110,4 +112,137 @@ test('a guest stays on /login', async ({ page }) => {
   await expect.poll(() => calls.refresh).toBe(1);
   await expect(page).toHaveURL(/\/en\/login$/);
   await expect(page.locator('input[name=email]')).toBeVisible();
+});
+
+/**
+ * A signed-in page whose access cookie expires when `expire()` is called: `/v1/me` and the given
+ * route answer 401 until `/v1/auth/refresh` has been called.
+ */
+async function mockExpiry(page: Page, url: string, reply: object, { refreshStatus = 201 } = {}) {
+  const calls = { refresh: 0, write: 0 };
+  let expired = false;
+  let renewed = false;
+  const dead = () => expired && !renewed;
+  await page
+    .context()
+    .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+  await page.addInitScript(() => localStorage.setItem('sa_session', '1'));
+  await page.route('**/v1/me', (route) =>
+    dead() ? route.fulfill({ status: 401, json: {} }) : route.fulfill({ json: profile }),
+  );
+  await page.route('**/v1/auth/refresh', (route) => {
+    calls.refresh += 1;
+    if (refreshStatus === 201) renewed = true;
+    return route.fulfill({ status: refreshStatus, json: {} });
+  });
+  await page.route('**/v1/me/orders', (route) => route.fulfill({ json: [] }));
+  await page.route('**/v1/me/wishlist', (route) => route.fulfill({ json: { slugs: [] } }));
+  await page.route(url, (route) => {
+    calls.write += 1;
+    return dead()
+      ? route.fulfill({ status: 401, json: {} })
+      : route.fulfill({ status: 200, json: reply });
+  });
+  return { calls, expire: () => void (expired = true) };
+}
+
+const heartOf = (page: Page) =>
+  page
+    .locator('li', { has: page.locator('a[href$="/classic-evening-safari"]') })
+    .locator('button[aria-pressed]')
+    .first();
+
+test('cancel with an expired access cookie: one refresh, one retry, cancelled', async ({
+  page,
+}) => {
+  const soon = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+  const { calls, expire } = await mockExpiry(page, '**/v1/orders/o1/cancel', {});
+  await page.route('**/v1/me/orders', (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: 'o1',
+          reference: 'SA-48217',
+          email: profile.email,
+          status: calls.write > 1 ? 'cancelled' : 'confirmed',
+          paymentMode: 'online',
+          items: [
+            {
+              id: 'i1',
+              title: { en: 'Evening Safari', ar: 'سفاري المساء' },
+              date: soon,
+              slot: '14:30',
+              pax: { adult: 2, child: 0, infant: 0 },
+              lineTotalMinor: 25800,
+              cancellation: { kind: 'free_until_hours', hours: 24 },
+            },
+          ],
+          totals: { totalMinor: 25800 },
+        },
+      ],
+    }),
+  );
+  await gotoLocale(page, '/account', 'en');
+  await page.locator('article button', { hasText: 'Cancel' }).first().click();
+  expire();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Cancel booking' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('article')).toHaveCount(0);
+  expect(calls).toEqual({ refresh: 1, write: 2 });
+});
+
+test('a heart with an expired access cookie: one refresh, one retry, saved', async ({ page }) => {
+  const { calls, expire } = await mockExpiry(page, '**/v1/me/wishlist', { slugs: [] });
+  await gotoLocale(page, '/desert-safaris', 'en');
+  await expect(heartOf(page)).toBeVisible();
+  expire();
+  await heartOf(page).click();
+  await expect.poll(() => calls.write).toBe(2);
+  expect(calls.refresh).toBe(1);
+  await expect(heartOf(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/could not save that change/)).toHaveCount(0);
+});
+
+test('a heart whose session cannot be renewed (server error) is rolled back with a notice', async ({
+  page,
+}) => {
+  const { calls, expire } = await mockExpiry(
+    page,
+    '**/v1/me/wishlist',
+    { slugs: [] },
+    { refreshStatus: 500 },
+  );
+  await gotoLocale(page, '/desert-safaris', 'en');
+  await expect(heartOf(page)).toBeVisible();
+  expire();
+  await heartOf(page).click();
+  await expect(page.getByText(/could not save that change/)).toBeVisible();
+  await expect(heartOf(page)).toHaveAttribute('aria-pressed', 'false');
+  expect(calls).toEqual({ refresh: 1, write: 1 });
+});
+
+test('the cart is read only after the access cookie is renewed', async ({ page }) => {
+  const order: string[] = [];
+  let renewed = false;
+  await page
+    .context()
+    .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+  await page.addInitScript(() => localStorage.setItem('sa_session', '1'));
+  await page.route('**/v1/me', (route) =>
+    renewed ? route.fulfill({ json: profile }) : route.fulfill({ status: 401, json: {} }),
+  );
+  await page.route('**/v1/auth/refresh', (route) => {
+    order.push('refresh');
+    renewed = true;
+    return route.fulfill({ status: 201, json: {} });
+  });
+  await page.route('**/v1/cart', (route) => {
+    order.push('cart');
+    return route.fulfill({ json: cartPayload(null) });
+  });
+  await gotoLocale(page, '/cart', 'en');
+  await expect.poll(() => order.filter((step) => step === 'cart').length).toBeGreaterThan(0);
+  expect(order[0]).toBe('refresh');
+  expect(order.filter((step) => step === 'refresh')).toHaveLength(1);
 });
