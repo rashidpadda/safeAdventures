@@ -16,7 +16,6 @@ import { SafariGuide } from '@/components/safari-guide';
 import { SafariCard } from '@/components/safari-card';
 import { apiGet, sampleCards, sampleCategories, sampleCities, type Card } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
-import { seedHasHotelPickup } from '@/lib/listing-filters';
 import { text } from '@/lib/locale';
 
 /** The one category the board layout is built for. */
@@ -271,8 +270,7 @@ function toEntry(card: Card): ListingEntry {
     label: card.safari?.label,
     pickup: seed?.variants.flatMap((variant) => variant.slots)[0] ?? null,
     includes: seed?.inclusions.length ? seed.inclusions : (card.safari?.tags ?? []),
-    // Only products known to the seed say anything about pickup; others leave it undefined.
-    hotelPickup: seed ? seedHasHotelPickup(seed) : undefined,
+    hotelPickup: card.hotelPickup,
   };
 }
 

@@ -3,6 +3,7 @@ import {
   cardVehicle,
   categoryBySlug,
   cityBySlug,
+  hasHotelPickup,
   productFromPrice,
   seedCategories,
   seedCities,
@@ -33,6 +34,8 @@ export interface Card {
   imageKey: string;
   confirmationType: SeedProduct['confirmationType'];
   freeCancellation: boolean;
+  /** From the catalog's pickup zones; absent only from an API older than this field. */
+  hotelPickup?: boolean;
   featuredGroup?: SeedProduct['featuredGroup'];
   vehicle?: CardVehicle | null;
   safari?: SafariCardInfo | null;
@@ -88,6 +91,7 @@ function cardFromSeed(product: SeedProduct): Card {
     imageKey: product.imageKey,
     confirmationType: product.confirmationType,
     freeCancellation: product.cancellation.kind === 'free_until_hours',
+    hotelPickup: hasHotelPickup(product.pickupZones),
     featuredGroup: product.featuredGroup,
     vehicle: cardVehicle(product.vehicle, product.variants, product.addons),
     safari: product.safari ?? null,
