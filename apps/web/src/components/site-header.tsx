@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link, usePathname } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
-import { checkSession, hasSessionHint, SESSION_EVENT } from '@/lib/session';
+import { checkSession, ensureSession, hasSessionHint, SESSION_EVENT } from '@/lib/session';
 import { BrandLogo } from './brand-logo';
 import { LanguageSwitch } from './language-switch';
 import { SiteHeaderDrawer, type NavLink } from './site-header-drawer';
@@ -89,7 +89,9 @@ export function SiteHeader({
   // Refresh the cart count on navigation and whenever something is added without leaving the page.
   useEffect(() => {
     const readCart = () =>
-      void fetch('/v1/cart', { credentials: 'include' })
+      // The cart is the account's when signed in: renew an expired access cookie first.
+      void ensureSession()
+        .then(() => fetch('/v1/cart', { credentials: 'include' }))
         .then((response) => (response.ok ? response.json() : null))
         .then((cart) => {
           if (cart?.items) setCounts((current) => ({ ...current, cart: cart.items.length }));

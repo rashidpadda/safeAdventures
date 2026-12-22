@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronDown, Lock, MessageCircle, ShieldCheck } from 'lucide
 import { useLocale, useTranslations } from 'next-intl';
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '@/i18n/routing';
+import { ensureSession } from '@/lib/session';
 import { cancelUntil } from '@/lib/cancel-until';
 import { text } from '@/lib/locale';
 import {
@@ -64,6 +65,7 @@ export function CartView() {
 
   async function reload() {
     try {
+      await ensureSession();
       const response = await fetch('/v1/cart', { credentials: 'include' });
       if (!response.ok) throw new Error(String(response.status));
       setCart(await response.json());
@@ -177,6 +179,7 @@ export function CartView() {
 
   async function removeItem(id: string) {
     setBusy(id);
+    await ensureSession();
     await fetch(`/v1/cart/items/${id}`, { method: 'DELETE', credentials: 'include' });
     await reload();
     window.dispatchEvent(new Event('sa-cart'));
@@ -185,6 +188,7 @@ export function CartView() {
 
   async function applyPromo(code: string) {
     setBusy('promo');
+    await ensureSession();
     const response = await fetch('/v1/cart/promo', {
       method: 'POST',
       credentials: 'include',
@@ -198,6 +202,7 @@ export function CartView() {
 
   async function removePromo() {
     setBusy('promo');
+    await ensureSession();
     await fetch('/v1/cart/promo', { method: 'DELETE', credentials: 'include' });
     setPromoInvalid(false);
     await reload();
@@ -208,6 +213,7 @@ export function CartView() {
     const item = cart?.items.find((row) => row.id === offer.itemId);
     if (!item) return;
     setBusy(`${offer.itemId}:${offer.addonId}`);
+    await ensureSession();
     await fetch(`/v1/cart/items/${item.id}`, {
       method: 'PATCH',
       credentials: 'include',
@@ -404,7 +410,8 @@ export function CheckoutForm() {
         setProvider(data?.provider ?? 'pay_on_arrival');
       })
       .catch(() => setProvider('pay_on_arrival'));
-    void fetch('/v1/cart', { credentials: 'include' })
+    void ensureSession()
+      .then(() => fetch('/v1/cart', { credentials: 'include' }))
       .then((response) => {
         if (!response.ok) throw new Error(String(response.status));
         return response.json();
@@ -544,6 +551,7 @@ export function CheckoutForm() {
       return;
     }
     setBusy(true);
+    await ensureSession();
     const response = await fetch('/v1/checkout/start', {
       method: 'POST',
       credentials: 'include',

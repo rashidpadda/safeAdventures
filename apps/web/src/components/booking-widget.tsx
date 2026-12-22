@@ -8,6 +8,7 @@ import {
 } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ensureSession } from '@/lib/session';
 import type { Detail } from '@/lib/catalog';
 import { text } from '@/lib/locale';
 import { MessageCircle } from 'lucide-react';
@@ -302,6 +303,7 @@ export function BookingWidget({
             return;
           }
           setPending(true);
+          await ensureSession();
           const response = await fetch('/v1/cart/items', {
             method: 'POST',
             credentials: 'include',
