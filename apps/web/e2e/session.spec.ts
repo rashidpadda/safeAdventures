@@ -246,3 +246,43 @@ test('the cart is read only after the access cookie is renewed', async ({ page }
   expect(order[0]).toBe('refresh');
   expect(order.filter((step) => step === 'refresh')).toHaveLength(1);
 });
+
+for (const locks of ['web locks', 'storage lock'] as const) {
+  test(`two tabs refreshing at once (${locks}) spend one refresh`, async ({ context }) => {
+    const calls = { me: 0, refresh: 0 };
+    let refreshed = false;
+    // Hold both tabs' first /v1/me until each has asked, so both find the cookie expired.
+    let release = () => {};
+    const bothAsked = new Promise<void>((resolve) => (release = resolve));
+    await context.addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+    await context.addInitScript((mode) => {
+      localStorage.setItem('sa_session', '1');
+      if (mode === 'storage lock') {
+        Object.defineProperty(navigator, 'locks', { value: undefined });
+      }
+    }, locks);
+    await context.route('**/v1/me', async (route) => {
+      calls.me += 1;
+      if (refreshed) return route.fulfill({ json: profile });
+      const first = calls.me <= 2;
+      if (calls.me === 2) release();
+      if (first) await bothAsked;
+      return route.fulfill({ status: 401, json: {} });
+    });
+    await context.route('**/v1/auth/refresh', async (route) => {
+      calls.refresh += 1;
+      // Slow enough that the other tab is waiting on the lock meanwhile.
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      refreshed = true;
+      await route.fulfill({ status: 201, json: profile });
+    });
+
+    const tabs = [await context.newPage(), await context.newPage()];
+    await Promise.all(tabs.map((tab) => gotoLocale(tab, '/contact', 'en')));
+    for (const tab of tabs) {
+      const menu = await accountEntry(tab);
+      await expect(menu.getByRole('link', { name: 'Account', exact: true })).toBeVisible();
+    }
+    expect(calls.refresh).toBe(1);
+  });
+}
