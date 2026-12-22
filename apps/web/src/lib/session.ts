@@ -8,6 +8,8 @@
  * The access cookie lasts 15 minutes and the refresh cookie 30 days, so a 401 from `/v1/me` is
  * followed by one `POST /v1/auth/refresh` and a second try.
  */
+import { withStorageLock } from './storage-lock.ts';
+
 const HINT = 'sa_session';
 export const SESSION_EVENT = 'sa-session';
 
@@ -50,10 +52,12 @@ const REFRESH_LOCK = 'sa-refresh';
 
 let refreshing: Promise<boolean> | null = null;
 
-/** Holds the cross-tab lock while `work` runs; without Web Locks it simply runs. */
+/** Holds the cross-tab lock while `work` runs: Web Locks, else a lock kept in localStorage. */
 function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
   const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
-  return locks ? (locks.request(REFRESH_LOCK, work) as Promise<T>) : work();
+  return locks
+    ? (locks.request(REFRESH_LOCK, work) as Promise<T>)
+    : withStorageLock(REFRESH_LOCK, work);
 }
 
 async function renew(): Promise<boolean> {
