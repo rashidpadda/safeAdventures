@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { checkSession, hasSessionHint, signedIn, signedOut } from './session.ts';
+import {
+  authFetch,
+  checkSession,
+  ensureSession,
+  hasSessionHint,
+  signedIn,
+  signedOut,
+} from './session.ts';
 
 const store = new Map<string, string>();
 let calls: string[] = [];
@@ -44,7 +51,7 @@ test('an expired access cookie is renewed once, then asked again', async () => {
 
 test('a refused refresh means signed out and drops the mark', async () => {
   signedIn();
-  answers = { '/v1/me': [401], '/v1/auth/refresh': [401] };
+  answers = { '/v1/me': [401, 401], '/v1/auth/refresh': [401] };
   assert.equal(await checkSession(), null);
   assert.equal(hasSessionHint(), false);
 });
@@ -61,4 +68,52 @@ test('fresh asks again', async () => {
   await checkSession();
   await checkSession({ fresh: true });
   assert.equal(calls.length, 2);
+});
+
+test('authFetch passes anything but a 401 through without refreshing', async () => {
+  for (const status of [200, 403, 409, 500]) {
+    calls = [];
+    answers = { '/v1/x': [status] };
+    assert.equal((await authFetch('/v1/x')).status, status);
+    assert.deepEqual(calls, ['/v1/x']);
+  }
+});
+
+test('authFetch refreshes and retries once', async () => {
+  answers = { '/v1/x': [401, 200], '/v1/auth/refresh': [201] };
+  assert.equal((await authFetch('/v1/x', { method: 'POST' })).status, 200);
+  assert.deepEqual(calls, ['/v1/x', '/v1/auth/refresh', '/v1/x']);
+});
+
+test('a second 401 is returned: no loop', async () => {
+  answers = { '/v1/x': [401, 401], '/v1/auth/refresh': [201] };
+  assert.equal((await authFetch('/v1/x')).status, 401);
+  assert.equal(calls.filter((url) => url === '/v1/auth/refresh').length, 1);
+  assert.equal(calls.length, 3);
+});
+
+test('concurrent 401s share one refresh', async () => {
+  answers = { '/v1/a': [401, 200], '/v1/b': [401, 200], '/v1/auth/refresh': [201] };
+  const [a, b] = await Promise.all([authFetch('/v1/a'), authFetch('/v1/b')]);
+  assert.equal(a.status, 200);
+  assert.equal(b.status, 200);
+  assert.equal(calls.filter((url) => url === '/v1/auth/refresh').length, 1);
+});
+
+test('with the mark, /v1/me is tried first: another tab may already have refreshed', async () => {
+  signedIn();
+  calls = [];
+  answers = { '/v1/x': [401, 200], '/v1/me': [200] };
+  assert.equal((await authFetch('/v1/x')).status, 200);
+  assert.deepEqual(calls, ['/v1/x', '/v1/me', '/v1/x']);
+});
+
+test('ensureSession asks nothing without the mark, and asks again with it', async () => {
+  await ensureSession();
+  assert.deepEqual(calls, []);
+  signedIn();
+  answers = { '/v1/me': [200, 200] };
+  await ensureSession();
+  await ensureSession();
+  assert.deepEqual(calls, ['/v1/me', '/v1/me']);
 });

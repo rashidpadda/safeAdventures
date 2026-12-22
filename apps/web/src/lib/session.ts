@@ -46,17 +46,54 @@ export function signedOut() {
   setHint(false);
 }
 
+const REFRESH_LOCK = 'sa-refresh';
+
+let refreshing: Promise<boolean> | null = null;
+
+/** Holds the cross-tab lock while `work` runs; without Web Locks it simply runs. */
+function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  return locks ? (locks.request(REFRESH_LOCK, work) as Promise<T>) : work();
+}
+
+async function renew(): Promise<boolean> {
+  try {
+    // Another tab may have renewed while we waited: the refresh token is rotated on every use, so
+    // do not spend one that is already out of date.
+    if (hasSessionHint() && (await fetch('/v1/me', { credentials: 'include' })).ok) return true;
+    const response = await fetch('/v1/auth/refresh', { method: 'POST', credentials: 'include' });
+    if (response.status === 401) setHint(false);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Renews the access cookie. All callers on a page share one attempt. False when it could not be
+ * renewed; the mark is dropped only when the API refused (the session is over).
+ */
+export function refreshSession(): Promise<boolean> {
+  refreshing ??= withRefreshLock(renew).finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+/**
+ * `fetch` for calls that need a session: a 401 renews the access cookie and repeats the request
+ * once. Anything else, or a failed renewal, is returned as it came.
+ */
+export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const options: RequestInit = { credentials: 'include', ...init };
+  const response = await fetch(input, options);
+  if (response.status !== 401) return response;
+  return (await refreshSession()) ? fetch(input, options) : response;
+}
+
 async function ask(): Promise<unknown> {
   try {
-    let response = await fetch('/v1/me', { credentials: 'include' });
-    if (response.status === 401) {
-      const renewed = await fetch('/v1/auth/refresh', { method: 'POST', credentials: 'include' });
-      if (renewed.ok) response = await fetch('/v1/me', { credentials: 'include' });
-      else if (renewed.status === 401) {
-        setHint(false);
-        return null;
-      }
-    }
+    const response = await authFetch('/v1/me');
     if (!response.ok) return null;
     const user = (await response.json()) as unknown;
     setHint(true);
@@ -67,11 +104,27 @@ async function ask(): Promise<unknown> {
   }
 }
 
+let asking = false;
+
 /**
  * The profile, or null. Callers on one page share a single request; `fresh` asks again (after the
- * profile was changed). Only a confirmed 200 gives a profile.
+ * profile was changed, or before a call whose sign-in is optional). Only a 200 gives a profile.
  */
 export function checkSession<T>({ fresh = false }: { fresh?: boolean } = {}): Promise<T | null> {
-  if (fresh || !pending) pending = ask();
+  if (!pending || (fresh && !asking)) {
+    asking = true;
+    pending = ask().finally(() => {
+      asking = false;
+    });
+  }
   return pending as Promise<T | null>;
+}
+
+/**
+ * For calls where signing in is optional (cart, checkout): they never answer 401, an expired access
+ * cookie just makes the API treat the customer as a guest. Renews it first. Visitors without the
+ * session mark make no request.
+ */
+export async function ensureSession(): Promise<void> {
+  if (hasSessionHint()) await checkSession({ fresh: true });
 }
