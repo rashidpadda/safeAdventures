@@ -85,8 +85,9 @@ export function PackageCard({
         label: 'block whitespace-nowrap text-[13px] font-medium text-ink-muted',
         price: 'mt-1.5 block text-2xl leading-none',
         vat: 'block',
-        cta: 'inline-flex h-[46px] px-[18px] text-sm',
+        cta: 'inline-flex h-12 w-full px-[18px] text-sm',
         side: 'hidden',
+        reserve: 'block',
       }
     : {
         card: 'items-center gap-3.5 rounded-[26px] p-2.5 pe-3 md:flex-col md:items-stretch md:gap-0 md:rounded-2xl md:p-0 md:hover:shadow-[0_0_0_1px_var(--line),0_24px_44px_-22px_rgba(16,42,44,0.35)]',
@@ -95,7 +96,7 @@ export function PackageCard({
         badge: 'hidden md:inline-flex',
         badgeSmall: 'md:hidden',
         body: 'md:px-5 md:pb-5 md:pt-5',
-        meta: 'max-md:truncate md:flex-wrap md:text-[13px] md:font-semibold md:text-teal',
+        meta: 'flex-wrap gap-y-1 md:text-[13px] md:font-semibold md:text-teal',
         clock: 'hidden md:block',
         title: 'mt-1.5 text-[22px] leading-[1.15] md:mt-3 md:text-xl md:leading-snug',
         list: 'hidden md:grid',
@@ -103,8 +104,9 @@ export function PackageCard({
         label: 'block whitespace-nowrap text-[11.5px] font-semibold text-ink-muted md:text-xs',
         price: 'mt-1.5 block text-xl leading-none md:text-2xl',
         vat: 'hidden md:block',
-        cta: 'hidden md:inline-flex',
+        cta: 'hidden md:inline-flex md:h-12 md:w-full',
         side: 'md:hidden',
+        reserve: 'hidden md:block',
       };
   return (
     <article
@@ -175,10 +177,10 @@ export function PackageCard({
         <h3 className={cn('font-bold tracking-tight text-ink', v.title)}>
           {stacked ? (
             <Link href={href} className="-my-2.5 block py-2.5 hover:underline">
-              {name}
+              <span className="line-clamp-2 md:min-h-[2lh]">{name}</span>
             </Link>
           ) : (
-            name
+            <span className="line-clamp-2 md:min-h-[2lh]">{name}</span>
           )}
         </h3>
         {rating ? (
@@ -187,7 +189,9 @@ export function PackageCard({
             <span dir="ltr">{rating.value}</span>
             <span className="font-medium text-ink-muted">{rating.reviews}</span>
           </p>
-        ) : null}
+        ) : (
+          <span aria-hidden className={cn('mt-2 h-4', v.reserve)} />
+        )}
         <ul
           className={cn(
             'mb-5 mt-4 gap-2.5 border-t border-line pt-4 text-sm font-medium text-ink/80',
@@ -206,7 +210,7 @@ export function PackageCard({
             <li className="ps-[26px]">{note}</li>
           ) : null}
         </ul>
-        <div className={cn('flex flex-wrap items-end justify-between gap-3', v.foot)}>
+        <div className={cn('flex flex-col items-stretch gap-3', v.foot)}>
           {priceMinor ? (
             <p className="leading-none">
               <span className={v.label}>{fromLabel}</span>
@@ -226,7 +230,7 @@ export function PackageCard({
             href={href}
             aria-label={`${ctaLabel}: ${name}`}
             className={cn(
-              'h-11 items-center justify-center whitespace-nowrap rounded-[14px] bg-terracotta px-[18px] text-base font-bold text-white transition-colors hover:bg-terracotta-deep',
+              'items-center justify-center whitespace-nowrap rounded-[14px] bg-terracotta px-[18px] text-base font-bold text-white transition-colors hover:bg-terracotta-deep',
               v.cta,
             )}
           >
