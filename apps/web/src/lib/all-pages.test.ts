@@ -14,11 +14,13 @@ test('null when the first page cannot be read', async () => {
   assert.equal(await allPages(() => Promise.resolve(null)), null);
 });
 
-test('keeps what it has when a later page fails, and stops on an empty page', async () => {
+test('a failed later page is a failed load, never a shortened list', async () => {
   const first = await get(1);
-  assert.equal((await allPages((n) => Promise.resolve(n === 1 ? first : null)))?.length, 60);
-  assert.equal(
-    (await allPages((n) => Promise.resolve(n === 1 ? first : { items: [], total: 999 })))?.length,
-    60,
-  );
+  assert.equal(await allPages((n) => Promise.resolve(n === 1 ? first : null)), null);
+});
+
+test('stops on an empty page, even when the total says there is more', async () => {
+  const first = await get(1);
+  const items = await allPages((n) => Promise.resolve(n === 1 ? first : { items: [], total: 999 }));
+  assert.equal(items?.length, 60);
 });
