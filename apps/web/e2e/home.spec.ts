@@ -140,6 +140,16 @@ for (const locale of locales) {
       expect(await section.locator('a').count()).toBeGreaterThan(before);
     });
 
+    test('every tile added by see-all has its full height', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      await page.locator('#adventures').getByRole('button', { expanded: false }).click();
+      const tiles = page.locator('#adventures-more a, #adventures-more button');
+      await expect(tiles.first()).toBeVisible();
+      for (const tile of await tiles.all()) {
+        expect((await tile.boundingBox())!.height).toBeGreaterThan(150);
+      }
+    });
+
     test('mobile package rows are compact and Compare all packages is present', async ({
       page,
     }) => {

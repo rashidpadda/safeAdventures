@@ -190,7 +190,7 @@ export function LandingAdventures({ prices, currency }: PriceProps) {
         {all ? (
           <ul
             id="adventures-more"
-            className="mt-3 grid grid-cols-2 gap-3 lg:mt-5 lg:grid-cols-4 lg:gap-5"
+            className="mt-3 grid grid-cols-2 gap-3 lg:mt-5 lg:auto-rows-[290px] lg:grid-cols-4 lg:gap-5"
           >
             {rest.map((entry, i) => (
               <li key={entry.key} className="contents">
