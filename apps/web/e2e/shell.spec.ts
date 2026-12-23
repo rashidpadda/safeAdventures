@@ -131,19 +131,12 @@ for (const locale of locales) {
     expect(await page.evaluate(() => sessionStorage.getItem('sa_loaded'))).toBeNull();
   });
 
-  test(`${locale}: footer shows placeholder tokens and 44px links`, async ({ page }) => {
+  test(`${locale}: footer hides unfilled licence details and has 44px links`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoLocale(page, '/contact', locale);
     const footer = page.locator('footer');
-    await expect(footer).toContainText('[DTCM NO.]');
-    await expect(footer).toContainText('[TRN]');
-    await expect(footer).toContainText('[OFFICE ADDRESS]');
-    // Tokens are LTR-isolated so the brackets stay intact in Arabic.
-    for (const token of ['[DTCM NO.]', '[TRN]', '[OFFICE ADDRESS]']) {
-      const bdi = footer.locator('bdi[dir="ltr"]', { hasText: token });
-      await expect(bdi).toHaveCount(1);
-      expect(await bdi.innerText()).toBe(token);
-    }
+    await expect(footer).not.toContainText('[');
+    await expect(footer).not.toContainText('TRN');
     // Phones get the green WhatsApp button in the footer.
     const chat = footer.getByRole('link', { name: /chat on whatsapp|تحدّث عبر واتساب/i });
     await expect(chat).toBeVisible();
