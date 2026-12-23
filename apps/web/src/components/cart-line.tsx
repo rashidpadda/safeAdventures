@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { cancelUntil } from '@/lib/cancel-until';
 import { cancellationLabel } from '@/lib/cancellation-label';
-import { text } from '@/lib/locale';
+import { listText, text } from '@/lib/locale';
 import { ExperiencePhoto } from './experience-photo';
 
 export interface CartLineItem {
@@ -70,13 +70,14 @@ export function CartLine({
     }).format(new Date(Date.UTC(1970, 0, 1, Number(h), Number(m))));
   };
 
-  const guests = [
-    item.pax.adult ? t('adults', { count: item.pax.adult }) : '',
-    item.pax.child ? t('children', { count: item.pax.child }) : '',
-    item.pax.infant ? t('infants', { count: item.pax.infant }) : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const guests = listText(
+    [
+      item.pax.adult ? t('adults', { count: item.pax.adult }) : '',
+      item.pax.child ? t('children', { count: item.pax.child }) : '',
+      item.pax.infant ? t('infants', { count: item.pax.infant }) : '',
+    ].filter(Boolean),
+    locale,
+  );
 
   const lineLabel = (code: string, qty: number) => {
     if (code === 'adult') return t('adults', { count: qty });

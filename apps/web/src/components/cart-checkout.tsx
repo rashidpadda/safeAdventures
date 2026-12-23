@@ -7,7 +7,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useRouter } from '@/i18n/routing';
 import { ensureSession } from '@/lib/session';
 import { cancelUntil } from '@/lib/cancel-until';
-import { text } from '@/lib/locale';
+import { listText, text } from '@/lib/locale';
 import {
   validateCheckout,
   type CheckoutValues,
@@ -321,6 +321,9 @@ export function CartView() {
 function Reassurance({ hasDeadline }: { hasDeadline: boolean }) {
   const t = useTranslations('cart');
   const settings = useSiteSettings();
+  // Shown the way the footer writes it when it is the same number as the phone line.
+  const { phone, whatsapp } = settings.contact;
+  const supportNumber = phone.replace(/\D/g, '') === whatsapp ? phone : `+${whatsapp}`;
   return (
     <ul className="grid gap-4 px-1 lg:rounded-2xl lg:bg-surface lg:p-[22px] lg:shadow-card lg:ring-1 lg:ring-line">
       <li className="flex gap-3">
@@ -354,9 +357,9 @@ function Reassurance({ hasDeadline }: { hasDeadline: boolean }) {
               target="_blank"
               rel="noopener noreferrer"
               dir="ltr"
-              className="font-semibold underline"
+              className="inline-flex min-h-11 items-center font-semibold underline"
             >
-              +{settings.contact.whatsapp}
+              {supportNumber}
             </a>
           </span>
         </span>
@@ -513,13 +516,14 @@ export function CheckoutForm() {
     }).format(new Date(Date.UTC(1970, 0, 1, Number(h), Number(m))));
   };
   const guests = (item: CartItem) =>
-    [
-      item.pax.adult ? line('adults', { count: item.pax.adult }) : '',
-      item.pax.child ? line('children', { count: item.pax.child }) : '',
-      item.pax.infant ? line('infants', { count: item.pax.infant }) : '',
-    ]
-      .filter(Boolean)
-      .join(', ');
+    listText(
+      [
+        item.pax.adult ? line('adults', { count: item.pax.adult }) : '',
+        item.pax.child ? line('children', { count: item.pax.child }) : '',
+        item.pax.infant ? line('infants', { count: item.pax.infant }) : '',
+      ].filter(Boolean),
+      locale,
+    );
   const trips = cart.items.map((item) => ({
     id: item.id,
     title: text(item.title ?? undefined, locale),

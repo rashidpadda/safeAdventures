@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { text } from '@/lib/locale';
+import { listText, text } from '@/lib/locale';
 import { ExperiencePhoto } from './experience-photo';
 import type { OrderData } from './order-view';
 
@@ -53,13 +53,14 @@ export function OrderTrips({ order }: { order: OrderData }) {
       </div>
       <ul className="mt-4 grid gap-3">
         {order.items.map((item) => {
-          const guests = [
-            item.pax.adult ? t('adults', { count: item.pax.adult }) : '',
-            item.pax.child ? t('children', { count: item.pax.child }) : '',
-            item.pax.infant ? t('infants', { count: item.pax.infant }) : '',
-          ]
-            .filter(Boolean)
-            .join(', ');
+          const guests = listText(
+            [
+              item.pax.adult ? t('adults', { count: item.pax.adult }) : '',
+              item.pax.child ? t('children', { count: item.pax.child }) : '',
+              item.pax.infant ? t('infants', { count: item.pax.infant }) : '',
+            ].filter(Boolean),
+            locale,
+          );
           const title = text(item.title, locale);
           return (
             <li key={item.id} className="rounded-2xl bg-stone p-4 md:p-3.5">
