@@ -1258,11 +1258,11 @@
     },
     "trust": {
       "label": "Why book with us",
-      "cancel": "Free cancellation on most safaris, 24 to 72 hours before",
+      "cancel": "Free cancellation, most trips",
       "payment": "Secure payment",
-      "vat": "Prices in AED, VAT included",
+      "vat": "AED, VAT included",
       "rating": "{rating} ★ from {count} reviews",
-      "licensed": "Licensed by DTCM",
+      "licensed": "DTCM licensed",
       "pickup": "Free hotel pickup"
     },
     "packages": {

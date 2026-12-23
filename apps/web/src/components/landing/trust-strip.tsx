@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 import { hasToken } from '@/lib/placeholders';
 
 /**
- * Reassurance strip under the hero: 2 columns on phones, 3 on tablets, 6 on desktop.
+ * Reassurance strip under the hero: 1 column under 390px, 2 on phones, 3 on tablets, up to 6 on desktop.
  * The rating line is left out until it has real figures.
  */
 export function LandingTrustStrip() {
@@ -29,7 +29,7 @@ export function LandingTrustStrip() {
     <section aria-label={t('label')} className="border-y border-line bg-surface">
       <ul
         className={cn(
-          'mx-auto grid max-w-[1320px] grid-cols-2 gap-x-4 gap-y-5 px-5 py-6 sm:px-10 md:grid-cols-3',
+          'mx-auto grid max-w-[1320px] gap-x-4 gap-y-5 px-5 py-6 min-[390px]:grid-cols-2 sm:px-10 md:grid-cols-3',
           items.length === 5 ? 'xl:grid-cols-5' : 'xl:grid-cols-6',
         )}
       >
