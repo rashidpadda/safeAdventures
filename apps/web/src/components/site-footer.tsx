@@ -5,7 +5,7 @@ import { Facebook, Instagram, MessageCircle, Music2, Youtube } from 'lucide-reac
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { PACKAGES } from '@/content/desert';
-import { placeholder } from '@/lib/placeholders';
+import { businessValue } from '@/lib/placeholders';
 import { BrandLogo } from './brand-logo';
 import { CurrencySwitcher } from './currency-switcher';
 import { FooterAnchor, FooterColumn, FooterLink } from './footer-columns';
@@ -31,6 +31,17 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
   const settings = useSiteSettings();
   const address = locale === 'ar' ? settings.contact.address.ar : settings.contact.address.en;
   const socials = SOCIAL_NETWORKS.filter((key) => settings.social[key]);
+  // Only the licence details the owner has supplied; see BUSINESS_VALUES.
+  const licence = (
+    [
+      ['dtcm', 'licenceDtcm'],
+      ['trn', 'licenceTrn'],
+      ['address', 'licenceAddress'],
+    ] as const
+  ).flatMap(([key, message]) => {
+    const value = businessValue(key);
+    return value ? [[key, message, value] as const] : [];
+  });
 
   return (
     <footer className="bg-ink-deep text-white/80">
@@ -112,15 +123,19 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
           <LanguageSwitch className="border border-white/20 text-white hover:bg-white/10" />
         </div>
 
-        <p className="mt-6 text-xs leading-relaxed text-white/60">
-          {t.rich('licenceLine', {
-            // Each token is an LTR-isolated element so brackets stay intact inside Arabic text.
-            tok: (chunks) => <bdi dir="ltr">{chunks}</bdi>,
-            dtcm: placeholder('dtcm'),
-            trn: placeholder('trn'),
-            address: placeholder('address'),
-          })}
-        </p>
+        {licence.length ? (
+          <p className="mt-6 text-xs leading-relaxed text-white/60">
+            {licence.map(([key, message, value]) => (
+              <span key={key} className="me-1">
+                {t.rich(message, {
+                  // LTR-isolated so numbers and punctuation stay intact inside Arabic text.
+                  tok: (chunks) => <bdi dir="ltr">{chunks}</bdi>,
+                  [key]: value,
+                })}
+              </span>
+            ))}
+          </p>
+        ) : null}
 
         <div className="mt-4 flex flex-col gap-3 text-[13px] leading-normal text-white/60 md:flex-row md:items-center md:justify-between">
           <p>{t('rights', { year: new Date().getFullYear() })}</p>
