@@ -148,7 +148,8 @@ for (const locale of locales) {
   test(`${locale}: cookie banner dismisses, stays dismissed, never covers WhatsApp`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
+    // The narrowest width that has the floating button.
+    await page.setViewportSize({ width: 640, height: 640 });
     await gotoLocale(page, '/contact', locale);
     const banner = page
       .getByRole('region')
@@ -172,6 +173,18 @@ for (const locale of locales) {
     await expect(page.getByRole('button', { name: /accept|موافق/i })).toHaveCount(0);
   });
 }
+
+test('phones have the header WhatsApp button and no floating one over the content', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoLocale(page, '/contact', 'en');
+  const floating = page.getByRole('link', { name: 'Chat with us on WhatsApp' });
+  await expect(floating).toBeHidden();
+  await expect(page.locator('header a[href^="https://wa.me/"]')).toBeVisible();
+  await page.setViewportSize({ width: 768, height: 844 });
+  await expect(floating).toBeVisible();
+});
 
 test('Book now and WhatsApp use the board colours', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
