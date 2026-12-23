@@ -1266,7 +1266,7 @@
     },
     "trust": {
       "label": "Why book with us",
-      "cancel": "Free cancellation, most trips",
+      "cancel": "Free cancellation on most trips",
       "payment": "Secure payment",
       "vat": "AED, VAT included",
       "rating": "{rating} ★ from {count} reviews",
