@@ -77,6 +77,25 @@ for (const locale of locales) {
       expect(await cards(page).count()).toBe(total);
     });
 
+    test('every sort option fits inside the Sort control on phones', async ({ page }) => {
+      for (const width of [320, 390, 440, 640, 768]) {
+        await page.setViewportSize({ width, height: 800 });
+        await open(page, locale);
+        const cut = await page.locator('main select:visible').evaluate((el) => {
+          const select = el as HTMLSelectElement;
+          const style = getComputedStyle(select);
+          const context = document.createElement('canvas').getContext('2d')!;
+          context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const room =
+            select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return [...select.options]
+            .filter((option) => context.measureText(option.text).width > room)
+            .map((option) => option.text);
+        });
+        expect(cut, `${width}px`).toEqual([]);
+      }
+    });
+
     test('sort reorders the cards', async ({ page }) => {
       await open(page, locale);
       const select = page.locator('main select:visible').first();

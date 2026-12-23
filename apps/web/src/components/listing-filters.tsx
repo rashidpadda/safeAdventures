@@ -592,12 +592,13 @@ export function ListingToolbar({ currency }: { currency: CurrencyCode }) {
     }));
   return (
     <div className="lg:hidden">
-      <div className="flex items-center gap-2.5">
+      {/* Under 440px Sort takes its own row: the longest option does not fit beside the buttons. */}
+      <div className="flex flex-wrap items-center gap-2.5 min-[440px]:flex-nowrap">
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger asChild>
             <button
               type="button"
-              className="relative inline-flex min-h-11 items-center gap-2 rounded-xl bg-surface px-4 text-sm font-bold text-ink shadow-[0_0_0_1.5px_var(--line)]"
+              className="relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-surface px-4 text-sm font-bold text-ink shadow-[0_0_0_1.5px_var(--line)] min-[440px]:flex-none"
             >
               <SlidersHorizontal className="h-[18px] w-[18px]" aria-hidden />
               {t('filters.title')}
@@ -713,7 +714,7 @@ export function ListingToolbar({ currency }: { currency: CurrencyCode }) {
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
-        <SortSelect className="min-w-0 flex-1" />
+        <SortSelect className="order-last min-w-0 basis-full min-[440px]:order-none min-[440px]:flex-1 min-[440px]:basis-0" />
         <TripButton iconOnly />
       </div>
       <p className="mt-3.5 text-sm font-semibold text-ink">
