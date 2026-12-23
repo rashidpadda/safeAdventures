@@ -185,6 +185,19 @@ for (const locale of locales) {
       }
     });
 
+    test('package names are never cut off', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      for (const title of await page.locator('#packages article h3 > span').all()) {
+        const clipped = await title.evaluate(
+          // Too tall only matters where the box hides it: Arabic glyphs reach below the line box.
+          (el) =>
+            el.scrollWidth > el.clientWidth + 1 ||
+            (getComputedStyle(el).overflow === 'hidden' && el.scrollHeight > el.clientHeight + 1),
+        );
+        expect(clipped, await title.textContent()).toBe(false);
+      }
+    });
+
     test('desktop package cards have a 44px wishlist heart that persists', async ({ page }) => {
       test.skip(page.viewportSize()!.width < 1024, 'desktop cards only');
       await gotoLocale(page, '/', locale);
