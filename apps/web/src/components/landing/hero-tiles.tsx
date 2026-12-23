@@ -121,7 +121,7 @@ export function HeroTiles({ prices, currency }: PriceProps) {
               >
                 <Icon className="h-6 w-6 sm:h-[26px] sm:w-[26px]" strokeWidth={1.7} aria-hidden />
               </span>
-              {item.name}
+              {t(`tab.${item.key}`)}
             </button>
           );
         })}
