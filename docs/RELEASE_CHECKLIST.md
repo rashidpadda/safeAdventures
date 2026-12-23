@@ -92,6 +92,7 @@ The default in force is the plan line that mentions the question (from `docs/IMP
   - Default in force: "Download tax invoice" (Q7): hidden until the API exists; do not show a disabled link.
 - **Q8** Contact details: WhatsApp +971 50 418 2276, phone +971 4 321 7745, email hello@safeadventures.ae, office Al Quoz Industrial Area 3 and hours (8 am to 10 pm, Sun to Thu 9
   - Default in force: Q8 contact values: phone, WhatsApp, email, address and hours come from `site-settings` / `lib/placeholders.ts` bracket tokens; reply-time chips ("5 min", "Right away", "2 hours"), "Usually replies in 5 minutes" and the opening-hours lines are claims: render...
+  - Owner decision (WhatsApp only): the real WhatsApp number is +971 50 834 3662 (`971508343662`), which is already the default in `next.config.ts`, `site.ts` and `.env.example`; the boards' +971 50 418 2276 is not used. Still open in Q8: the landline, email, office address, opening hours and reply times.
 - **Q9** Licensing and legal identifiers: `[DTCM NO.]` (board shows "DTCM licence no.
   - Default in force: Legal pages show the current short texts only (Q31). The licence badge shows `[DTCM NO.]` until a number is given; `[LICENCE NO.]` and `[TRN]` are bracket tokens in `lib/placeholders.ts`.
 - **Q10** Social login: Google (and Apple) sign-in needs client IDs; include or hide the buttons at launch?
