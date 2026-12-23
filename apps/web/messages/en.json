@@ -722,7 +722,7 @@
   },
   "notFound": {
     "title": "That page has moved on",
-    "body": "The link does not match an experience. Head back to the catalog.",
+    "body": "This page does not exist or has moved. Head back to the home page.",
     "cta": "Back home"
   },
   "topbar": {
