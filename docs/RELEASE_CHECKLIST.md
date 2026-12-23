@@ -38,30 +38,22 @@ Facts from the code. "Default now" is what runs when the variable is not set; "B
 
 The API refuses to start with `NODE_ENV=production` when `MONGO_MEMORY=true`, when a JWT secret starts with `dev-`, or when `ADMIN_PASSWORD` is the default (`superRefine` in `apps/api/src/config/env.ts`).
 
-## 2. Placeholders in the pages (`data-placeholder`)
+## 2. Values still missing (hidden on the site until filled)
 
-Every element below is shown with an unconfirmed value or an unconfirmed claim. Regenerate: `grep -rnc data-placeholder apps/web/src --include=*.tsx --include=*.ts`.
+Owner decision (docs/UI_AUDIT.md B-01): an element whose value is still a bracket token is **not rendered**. Nothing is invented. When the real value is filled in, the element appears.
 
-| File                                     | Elements |
-| ---------------------------------------- | -------- |
-| `src/components/landing/hero-tiles.tsx`  | 1        |
-| `src/components/landing/reviews.tsx`     | 3        |
-| `src/components/landing/trust-strip.tsx` | 2        |
-| `src/components/listing-header.tsx`      | 3        |
-| `src/components/message-form.tsx`        | 1        |
-| `src/components/trade-landing.tsx`       | 8        |
-| `src/components/why-us-safety.tsx`       | 6        |
-| `src/components/why-us-shell.tsx`        | 2        |
-| `src/content/home-placeholders.ts`       | 1        |
-| `src/content/pages/trade.ts`             | 1        |
-| `src/content/pages/why-us.ts`            | 2        |
+| Token(s)                                                                | Hidden meanwhile                                        | Fill it in                                                       |
+| ----------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- |
+| `[DTCM NO.]`, `[TRN]`, `[OFFICE ADDRESS]`                               | Footer licence lines; licence number on Why us / Safety | `BUSINESS_VALUES` in `apps/web/src/lib/placeholders.ts`          |
+| `[LICENCE NO.]`                                                         | Not used on any page                                    | `BUSINESS_VALUES`                                                |
+| `[RATING]`, `[REVIEW COUNT]`                                            | Home rating line and summary; listing rating            | `apps/web/src/content/home-placeholders.ts`, `messages/*.json`   |
+| `[GUEST NAME]`, `[TRIP]`, `[REVIEW QUOTE]`                              | Home review cards (the section, if nothing is left)     | `SAMPLE_REVIEWS`: replace each whole entry with a real review    |
+| `[GUESTS]`, `[YEAR]`                                                    | Listing header guests figure                            | `category.header` in `apps/web/messages/en.json` and `ar.json`   |
+| `[YEARS]`, `[SUPPORT HOURS]` (and `[GUESTS]`, `[RATING]`)               | Why us figures                                          | `HOME_PLACEHOLDERS`, `WHY_US_STATS` in `content/pages/why-us.ts` |
+| `[PARTNERS]`, `[COMMISSION]`, `[APPROVAL TIME]`                         | Trade figures, and any sentence that mentions them      | `TRADE_CLAIMS` in `apps/web/src/content/pages/trade.ts`          |
+| `[GROUP SIZE]`, `[INVOICING TERMS]`, `[REPLY TIME]`, `[WHATSAPP HOURS]` | The trade sentences that mention them                   | `TRADE_CLAIMS`                                                   |
 
-Bracket tokens that stand in for real values (regenerate: `grep -rnoE '\[[A-Z][A-Z .]{2,28}\]' apps/web/src/content apps/web/src/lib/placeholders.ts`):
-
-- `src/content/home-placeholders.ts`: `[GUEST NAME]`, `[GUESTS]`, `[RATING]`, `[REVIEW COUNT]`, `[REVIEW QUOTE]`, `[TRIP]`, `[YEARS]`
-- `src/content/pages/trade.ts`: `[APPROVAL TIME]`, `[COMMISSION]`, `[GROUP SIZE]`, `[INVOICING TERMS]`, `[PARTNERS]`, `[REPLY TIME]`, `[WHATSAPP HOURS]`
-- `src/content/pages/why-us.ts`: `[SUPPORT HOURS]`
-- `src/lib/placeholders.ts`: `[DTCM NO.]`, `[LICENCE NO.]`, `[OFFICE ADDRESS]`, `[TRN]`
+`apps/web/e2e/placeholders.spec.ts` fails if a token shows on the main pages. Unconfirmed **claims** without a token are still shown and marked `data-placeholder` (see section 3); regenerate that list with `grep -rnc data-placeholder apps/web/src --include=*.tsx --include=*.ts`.
 
 ## 3. Verify before release (plan section 9b)
 
@@ -73,6 +65,8 @@ Bracket tokens that stand in for real values (regenerate: `grep -rnoE '\[[A-Z][A
 - Pay on the day wording and availability (Q6).
 
 ## 4. Owner questions still open
+
+Where a default below says a bracket token is shown, the owner has since decided to hide it until a value exists (section 2).
 
 The default in force is the plan line that mentions the question (from `docs/IMPLEMENTATION_PLAN.md`). No question has been answered in the repository unless that line says so.
 
