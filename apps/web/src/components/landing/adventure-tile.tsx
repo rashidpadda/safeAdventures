@@ -40,14 +40,14 @@ export function AdventureTile({
         aria-hidden
         className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,42,46,0.2)_0%,rgba(10,42,46,0)_30%,rgba(10,42,46,0.85)_100%)]"
       />
-      <span className="absolute start-3 top-3 inline-flex h-7 max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-full bg-ink-deep/70 px-3 text-[11px] font-medium text-peach lg:start-4 lg:top-4 lg:h-8 lg:gap-[7px] lg:px-3.5 lg:text-xs">
+      <span className="absolute start-3 top-3 inline-flex min-h-7 max-w-[calc(100%-1.5rem)] items-center gap-1.5 rounded-2xl bg-ink-deep/70 px-3 py-1 text-[11px] font-medium leading-tight text-peach lg:start-4 lg:top-4 lg:min-h-8 lg:gap-[7px] lg:px-3.5 lg:text-xs">
         <Tag className="h-3 w-3 shrink-0" aria-hidden />
-        <span className="truncate">{label}</span>
+        <span className="min-w-0">{label}</span>
       </span>
       <span className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white lg:inset-x-[22px] lg:bottom-5">
         <span
           className={cn(
-            'text-[22px] font-bold leading-[1.15] tracking-tight',
+            'min-w-0 break-words text-[15px] font-bold leading-[1.15] tracking-tight min-[390px]:text-lg sm:text-[22px]',
             big && 'lg:text-[32px]',
           )}
         >
@@ -56,8 +56,8 @@ export function AdventureTile({
         <span
           aria-hidden
           className={cn(
-            'hidden shrink-0 place-items-center rounded-full bg-white/15 lg:grid lg:h-[38px] lg:w-[38px]',
-            big && 'lg:h-[46px] lg:w-[46px]',
+            'hidden shrink-0 place-items-center rounded-full bg-white/15 xl:grid xl:h-[38px] xl:w-[38px]',
+            big && 'xl:h-[46px] xl:w-[46px]',
           )}
         >
           <ArrowUpRight className="h-5 w-5 rtl:-scale-x-100" />
