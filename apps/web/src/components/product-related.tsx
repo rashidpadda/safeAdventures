@@ -4,12 +4,12 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import type { Card } from '@/lib/catalog';
 import { text } from '@/lib/locale';
-import { ExperiencePhoto } from './experience-photo';
-import { Price } from './price';
+import { PackageCard } from './package-card';
 
 /**
- * "More safaris you might like": simple cards (photo, title, from price), three from `md`, two on
- * phones, with a link to the whole category on desktop. Items come from the product's related list.
+ * "More safaris you might like": the shared package card, three from `md`, two on phones, with a
+ * link to the whole category on desktop. Items come from the product's related list. No ratings
+ * here while they are unconfirmed seed values.
  */
 export async function ProductRelated({
   items,
@@ -23,6 +23,7 @@ export async function ProductRelated({
   currency: CurrencyCode;
 }) {
   const t = await getTranslations('product.relatedBlock');
+  const card = await getTranslations('category.card');
   if (!items.length) return null;
   return (
     <section id="related" aria-labelledby="related-title" className="mt-16 scroll-mt-32 lg:mt-24">
@@ -43,34 +44,26 @@ export async function ProductRelated({
       </div>
       <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:gap-6">
         {items.slice(0, 3).map((item, index) => (
-          <li key={item.slug} className={index === 2 ? 'hidden md:block' : undefined}>
-            <Link
+          <li key={item.slug} className={index === 2 ? 'hidden min-w-0 md:block' : 'min-w-0'}>
+            <PackageCard
+              stacked
               href={`/${item.categorySlug}/${item.slug}`}
-              className="group block overflow-hidden rounded-2xl bg-surface shadow-card transition-shadow hover:shadow-[0_0_0_1px_var(--line),0_24px_44px_-22px_rgba(16,42,44,0.35)]"
-            >
-              <span className="relative block aspect-[16/10] bg-ink">
-                <ExperiencePhoto
-                  kind={item.imageKey}
-                  title=""
-                  sizes="(min-width:768px) 33vw, 100vw"
-                />
-              </span>
-              <span className="block p-5">
-                <span className="block text-lg font-bold leading-snug text-ink group-hover:underline">
-                  {text(item.title, locale)}
-                </span>
-                <span className="mt-2 block text-sm text-ink-muted">
-                  {t('from')}{' '}
-                  <Price
-                    amountMinor={item.fromPriceMinor}
-                    currency={currency}
-                    locale={locale}
-                    className="font-extrabold text-ink"
-                    trim
-                  />
-                </span>
-              </span>
-            </Link>
+              name={text(item.title, locale)}
+              image={item.imageKey}
+              meta={
+                item.durationMinutes < 60
+                  ? [card('mins', { value: item.durationMinutes })]
+                  : [card('hrs', { value: Math.round((item.durationMinutes / 60) * 10) / 10 })]
+              }
+              includes={[]}
+              priceMinor={item.fromPriceMinor}
+              currency={currency}
+              locale={locale}
+              fromLabel={card('from')}
+              vatLabel={card('vat')}
+              ctaLabel={card('check')}
+              wish={{ slug: item.slug, save: card('save'), saved: card('saved') }}
+            />
           </li>
         ))}
       </ul>
