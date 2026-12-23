@@ -115,7 +115,13 @@ export function LandingAdventures({ prices, currency }: PriceProps) {
       return price ? (
         <>
           {t('separately')} {'\u00b7'}{' '}
-          <Price amountMinor={price} currency={currency} locale={locale} trim />
+          <Price
+            amountMinor={price}
+            currency={currency}
+            locale={locale}
+            className="whitespace-nowrap"
+            trim
+          />
         </>
       ) : (
         t('separately')

@@ -185,6 +185,16 @@ for (const locale of locales) {
       }
     });
 
+    test('mosaic prices stay on one line', async ({ page }) => {
+      await gotoLocale(page, '/', locale);
+      const amounts = page.locator('#adventures li a span.min-w-0 > span');
+      await expect(amounts.first()).toBeVisible();
+      for (const amount of await amounts.all()) {
+        const lines = await amount.evaluate((el) => el.getClientRects().length);
+        expect(lines, (await amount.textContent()) ?? '').toBe(1);
+      }
+    });
+
     test('package names are never cut off', async ({ page }) => {
       await gotoLocale(page, '/', locale);
       for (const title of await page.locator('#packages article h3 > span').all()) {
