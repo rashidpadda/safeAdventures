@@ -105,6 +105,8 @@ Data: `User.staffRole` (`owner|admin|reservations|finance`, default `owner` for 
 | T9 | `admin/content/journal/page.tsx`, `admin/settings/page.tsx`, `components/admin/legacy-site-tab.tsx` | Move Journal and Site |
 | T10 | `admin/tours/page.tsx`, `admin/bookings/page.tsx`, `admin/page.tsx` | Move Products and Bookings; `/admin` becomes the dashboard route; old console retired |
 
+T8 to T10 are under-counted: the Services, Products and Site tabs are functions inside `admin-console.tsx`, so each also needs an extracted component file and an edit to the console. They will be split into more tasks (roughly four to six extra) before hand-over, to keep the 3-file limit.
+
 Acceptance: C; every old tab works at its new URL (the Tester saves one change in each); deep links survive reload.
 
 ### A1 Dashboard and Today
