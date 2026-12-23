@@ -40,9 +40,15 @@ for (const locale of locales) {
       await assertHeadingOrder(page);
       await assertNoOverflow(page, `trade ${locale}`);
       await assertTapTargets(page, 'main');
-      // Stats, audience cards, benefits, notes: all flagged.
-      expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(10);
-      await expect(page.locator('main dl dd[data-placeholder]')).toHaveCount(3);
+      // Audience cards, benefits, notes: all flagged. Unfilled figures are not rendered.
+      expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(6);
+      await expect(page.locator('main dl')).toHaveCount(0);
+      await expect(page.locator('main')).not.toContainText('[');
+      const form = (await page.locator('main form').boundingBox())!;
+      const width = page.viewportSize()!.width;
+      // The form keeps the page gutter on both sides (A-07).
+      expect(form.x).toBeGreaterThanOrEqual(20);
+      expect(form.x + form.width).toBeLessThanOrEqual(width - 20);
       const text = await page.locator('main').innerText();
       for (const forbidden of FORBIDDEN) expect(text, forbidden).not.toContain(forbidden);
       expect(errors).toEqual([]);

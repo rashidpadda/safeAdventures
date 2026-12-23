@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { TRADE_CLAIMS, TRADE_HERO_PHOTO, TRADE_LOGIN_ENABLED } from '@/content/pages/trade';
 import { Link } from '@/i18n/routing';
 import { photoSrc } from '@/lib/media';
+import { hasToken, withoutTokenSentences } from '@/lib/placeholders';
 import { TradeForm } from './message-form';
 import { WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
@@ -26,6 +27,7 @@ function Heading({ id, kicker, title }: { id: string; kicker: string; title: str
 /**
  * /trade: hero, who it is for, how it works, and the application with its side cards. All figures,
  * rates, promises and unbuilt benefits come from `TRADE_CLAIMS` and carry `data-placeholder`.
+ * Figures, and sentences holding one, are left out while they are still bracket tokens.
  * The partner log-in entry points exist only while `TRADE_LOGIN_ENABLED`.
  */
 export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
@@ -33,6 +35,8 @@ export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
   const locale = useLocale();
   const pick = (value: { en: string; ar: string }) => (locale === 'ar' ? value.ar : value.en);
   const claims = TRADE_CLAIMS;
+  const real = (value: { en: string; ar: string }) => withoutTokenSentences(pick(value));
+  const stats = claims.stats.filter((stat) => !hasToken(stat.value));
   return (
     <>
       <section className="border-b border-line bg-peach/60">
@@ -67,21 +71,20 @@ export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
                 </Button>
               ) : null}
             </div>
-            <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-line-strong pt-6 lg:gap-6">
-              {claims.stats.map((stat) => (
-                <div key={stat.value} className="flex flex-col-reverse justify-end">
-                  <dt className="mt-1 text-[12.5px] leading-snug text-ink-muted lg:text-sm">
-                    {pick(stat.label)}
-                  </dt>
-                  <dd
-                    data-placeholder
-                    className="text-[13px] font-extrabold leading-tight text-ink [overflow-wrap:normal] sm:text-lg lg:text-xl"
-                  >
-                    {stat.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {stats.length ? (
+              <dl className="mt-8 grid gap-3 border-t border-line-strong pt-6 min-[360px]:grid-cols-3 lg:gap-6">
+                {stats.map((stat) => (
+                  <div key={stat.value} className="flex flex-col-reverse justify-end">
+                    <dt className="mt-1 text-[12.5px] leading-snug text-ink-muted lg:text-sm">
+                      {pick(stat.label)}
+                    </dt>
+                    <dd className="text-[13px] font-extrabold leading-tight text-ink [overflow-wrap:normal] sm:text-lg lg:text-xl">
+                      {stat.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
           </div>
           <div className="relative">
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-stone">
@@ -119,9 +122,11 @@ export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
                   <Icon className="h-6 w-6" aria-hidden />
                 </span>
                 <h3 className="mt-4 text-lg font-extrabold text-ink">{pick(audience.title)}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">
-                  {pick(audience.text)}
-                </p>
+                {real(audience.text) ? (
+                  <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">
+                    {real(audience.text)}
+                  </p>
+                ) : null}
               </li>
             );
           })}
@@ -143,9 +148,11 @@ export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
                   </span>
                   <div data-placeholder={i === 1 ? '' : undefined}>
                     <h3 className="text-base font-extrabold text-ink">{pick(step.title)}</h3>
-                    <p className="mt-1 text-[15px] leading-relaxed text-ink-muted">
-                      {pick(step.text)}
-                    </p>
+                    {real(step.text) ? (
+                      <p className="mt-1 text-[15px] leading-relaxed text-ink-muted">
+                        {real(step.text)}
+                      </p>
+                    ) : null}
                   </div>
                 </li>
               ))}
@@ -174,21 +181,23 @@ export function TradeLanding({ hasWhatsApp }: { hasWhatsApp: boolean }) {
         aria-labelledby="trade-apply"
         className="mx-auto max-w-[1320px] scroll-mt-24 px-5 py-14 sm:px-10 lg:py-24"
       >
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
-          <div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+          <div className="min-w-0">
             <Heading id="trade-apply" kicker={t('applyKicker')} title={t('applyTitle')} />
             <p data-placeholder className="mt-3 text-[15px] leading-relaxed text-ink-muted">
               {pick(claims.applyNote)}
             </p>
-            <TradeForm replyNote={pick(claims.replyNote)} />
+            <TradeForm replyNote={real(claims.replyNote)} />
           </div>
           <div className="space-y-4 lg:pt-24">
             {hasWhatsApp ? (
               <div className="rounded-3xl bg-ink p-6 text-surface">
                 <h3 className="text-lg font-extrabold">{t('questionsTitle')}</h3>
-                <p data-placeholder className="mt-2 text-[15px] leading-relaxed text-surface/80">
-                  {pick(claims.whatsappHours)}
-                </p>
+                {real(claims.whatsappHours) ? (
+                  <p data-placeholder className="mt-2 text-[15px] leading-relaxed text-surface/80">
+                    {real(claims.whatsappHours)}
+                  </p>
+                ) : null}
                 <Button asChild variant="whatsapp" className="mt-4 h-12 w-full">
                   <WhatsAppLink>
                     <MessageCircle className="h-5 w-5" aria-hidden />
