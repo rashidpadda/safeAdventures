@@ -116,7 +116,7 @@ export function CartView() {
       <>
         <CheckoutSteps current={1} />
         <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-10 lg:py-16">
-          <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[44px]">
+          <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[40px]">
             {t('title')}
           </h1>
           {failed ? (
@@ -250,7 +250,7 @@ export function CartView() {
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
           <div className="min-w-0">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-              <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[44px]">
+              <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[40px]">
                 {t('title')}
               </h1>
               <p className="text-sm text-ink-muted">
@@ -462,7 +462,7 @@ export function CheckoutForm() {
       <>
         <CheckoutSteps current={2} />
         <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-10 lg:py-16">
-          <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[44px]">
+          <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[40px]">
             {t('title')}
           </h1>
           {loadFailed ? (
@@ -608,7 +608,7 @@ export function CheckoutForm() {
       >
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-10">
           <div className="min-w-0">
-            <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[44px]">
+            <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[40px]">
               {t('title')}
             </h1>
             <p className="mt-2 text-[15px] text-ink-muted">

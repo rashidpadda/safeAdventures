@@ -67,7 +67,7 @@ export function OrderHero({
           )}
         </span>
         <div className="min-w-0">
-          <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink [text-wrap:balance] lg:text-[46px]">
+          <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink [text-wrap:balance] lg:text-[40px]">
             {headline}
           </h1>
           {sentence ? (
