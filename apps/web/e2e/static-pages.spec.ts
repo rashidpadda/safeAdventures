@@ -51,15 +51,14 @@ for (const locale of locales) {
   }) => {
     await consent(page);
     await gotoLocale(page, '/why-us/safety', locale);
-    // Six rules, five timeline steps, the callout and the four stats.
+    // Six rules, five timeline steps and the callout. Stats and licence number are still unfilled.
     await expect(page.locator('#why-rules ~ ul > li[data-placeholder]')).toHaveCount(6);
     await expect(page.locator('#why-timeline ~ ol > li[data-placeholder]')).toHaveCount(5);
     await expect(
       page.locator('section[aria-labelledby="why-not-for-everyone"] [data-placeholder]').first(),
     ).toBeVisible();
-    await expect(page.locator('dl dd[data-placeholder]')).toHaveCount(4);
-    // The badge exists twice (phone and desktop placement): one of them is visible.
-    await expect(page.getByText('[DTCM NO.]').filter({ visible: true }).first()).toBeVisible();
+    await expect(page.locator('main dl')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('[');
   });
 
   for (const slug of legalSlugs) {

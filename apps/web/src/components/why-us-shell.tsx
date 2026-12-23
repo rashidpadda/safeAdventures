@@ -14,7 +14,7 @@ import {
 import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import { photoSrc } from '@/lib/media';
-import { placeholder } from '@/lib/placeholders';
+import { businessValue } from '@/lib/placeholders';
 import { WhatsAppLink } from './site-settings';
 import { WhyUsSafety } from './why-us-safety';
 import { Button } from './ui/button';
@@ -84,15 +84,18 @@ export function WhyUsShell({
   const isSafety = topic === 'safety';
   const pick = (value: { en: string; ar: string }) => (locale === 'ar' ? value.ar : value.en);
   const title = t(`tabs.${tabLabelKey(topic)}`);
+  const dtcm = businessValue('dtcm');
   const badge = (
     <>
       <p className="text-sm font-extrabold text-ink">{t('licensed')}</p>
-      <p className="mt-0.5 text-[13px] text-ink-muted">
-        {t('licenceNo')}{' '}
-        <span data-placeholder dir="ltr" className="font-semibold text-ink">
-          {placeholder('dtcm')}
-        </span>
-      </p>
+      {dtcm ? (
+        <p className="mt-0.5 text-[13px] text-ink-muted">
+          {t('licenceNo')}{' '}
+          <span dir="ltr" className="font-semibold text-ink">
+            {dtcm}
+          </span>
+        </p>
+      ) : null}
     </>
   );
   return (

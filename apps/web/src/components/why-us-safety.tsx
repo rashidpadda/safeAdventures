@@ -11,7 +11,8 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import type { ComponentType } from 'react';
 import { WHY_US_SAFETY_CLAIMS, WHY_US_STATS, type SafetyIcon } from '@/content/pages/why-us';
-import { placeholder } from '@/lib/placeholders';
+import { cn } from '@/lib/cn';
+import { businessValue, hasToken } from '@/lib/placeholders';
 
 const ICONS: Record<SafetyIcon, ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
   lead: UserCheck,
@@ -45,28 +46,35 @@ export function WhyUsSafety() {
   const locale = useLocale();
   const pick = (value: { en: string; ar: string }) => (locale === 'ar' ? value.ar : value.en);
   const claims = WHY_US_SAFETY_CLAIMS;
+  const stats = WHY_US_STATS.filter(({ value }) => !hasToken(value));
+  const dtcm = businessValue('dtcm');
   return (
     <>
-      <section
-        aria-label={t('stats.label')}
-        className="mx-auto max-w-[1320px] px-5 pt-10 sm:px-10 lg:pt-16"
-      >
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-line shadow-card ring-1 ring-line lg:grid-cols-4">
-          {WHY_US_STATS.map(({ key, value }) => (
-            <div key={key} className="flex flex-col-reverse justify-end bg-surface p-5 lg:p-7">
-              <dt className="mt-1 text-[13px] leading-snug text-ink-muted lg:text-sm">
-                {t(`stats.${key}`)}
-              </dt>
-              <dd
-                data-placeholder
-                className="text-[22px] font-extrabold leading-none text-ink lg:text-[32px]"
-              >
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {stats.length ? (
+        <section
+          aria-label={t('stats.label')}
+          className="mx-auto max-w-[1320px] px-5 pt-10 sm:px-10 lg:pt-16"
+        >
+          <dl
+            className={cn(
+              'grid gap-px overflow-hidden rounded-3xl bg-line shadow-card ring-1 ring-line',
+              stats.length > 1 && 'grid-cols-2',
+              stats.length > 2 && 'lg:grid-cols-4',
+            )}
+          >
+            {stats.map(({ key, value }) => (
+              <div key={key} className="flex flex-col-reverse justify-end bg-surface p-5 lg:p-7">
+                <dt className="mt-1 text-[13px] leading-snug text-ink-muted lg:text-sm">
+                  {t(`stats.${key}`)}
+                </dt>
+                <dd className="text-[22px] font-extrabold leading-none text-ink lg:text-[32px]">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
 
       <section
         aria-labelledby="why-rules"
@@ -168,9 +176,11 @@ export function WhyUsSafety() {
           <li className="inline-flex items-center gap-2.5 rounded-2xl bg-surface px-4 py-3 text-sm shadow-card ring-1 ring-line">
             <ShieldCheck className="h-5 w-5 text-terracotta-deep" aria-hidden />
             <span className="font-bold text-ink">{t('licensed')}</span>
-            <span data-placeholder dir="ltr" className="text-ink-muted">
-              {placeholder('dtcm')}
-            </span>
+            {dtcm ? (
+              <span dir="ltr" className="text-ink-muted">
+                {dtcm}
+              </span>
+            ) : null}
           </li>
         </ul>
       </section>
