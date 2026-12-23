@@ -461,3 +461,15 @@ test('member since shows the year of createdAt in the desktop sidebar', async ({
   if (isDesktop(page)) await expect(line).toBeVisible();
   else await expect(line).toBeHidden();
 });
+
+// Needs the API and `E2E_API=1`: the seed catalog is longer than one short page.
+test('@api a saved trip far down the catalog still shows on the wishlist', async ({ page }) => {
+  test.skip(!process.env.E2E_API, 'E2E_API not set: API is not running');
+  await consent(page);
+  const list = await page.context().request.get('/v1/catalog/products?pageSize=60');
+  const items = (await list.json()).items as { slug: string }[];
+  expect(items.length).toBeGreaterThan(24);
+  const last = items[items.length - 1]!.slug;
+  await gotoLocale(page, `/wishlist?ids=${last}`, 'en');
+  await expect(page.locator(`main ul a[href$="/${last}"]`).first()).toBeVisible();
+});
