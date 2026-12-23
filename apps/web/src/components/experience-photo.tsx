@@ -21,6 +21,7 @@ export const PHOTOS = new Set([
   'desert-campfire',
   'camel-caravan',
   'dune-cars',
+  'safari-guests',
   'stargazing',
   'dune-meditation',
   'sand-slide',

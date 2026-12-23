@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { photoSrc } from '@/lib/media';
 
 /** Library photo behind the dark panel. */
-const PANEL_PHOTO = 'dune-cars';
+const PANEL_PHOTO = 'safari-guests';
 
 /**
  * Page shell of /login, /register, /forgot and /reset. From `lg`: one large rounded card, dark
