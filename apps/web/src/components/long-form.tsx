@@ -193,7 +193,7 @@ export function LongForm({
             {navTitle}
           </p>
           <nav aria-label={navTitle}>
-            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-10 sm:px-10 lg:mx-0 lg:grid lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 pb-1 sm:-mx-10 sm:px-10 lg:mx-0 lg:grid lg:gap-0.5 lg:overflow-visible lg:px-0 lg:py-0">
               {siblings.map((item) => (
                 <li key={item.href} className="shrink-0">
                   <Link

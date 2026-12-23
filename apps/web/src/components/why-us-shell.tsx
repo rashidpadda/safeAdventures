@@ -129,7 +129,7 @@ export function WhyUsShell({
           </nav>
 
           <nav aria-label={t('topics')} className="mt-3">
-            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 pt-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
               {WHY_US_TABS.map((tab) => (
                 <li key={tab} className="shrink-0">
                   <Link
@@ -233,8 +233,10 @@ export function WhyUsShell({
                   <span className="text-lg font-extrabold text-ink">
                     {t(`tabs.${tabLabelKey(tab)}`)}
                   </span>
-                  <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-ink-muted">
-                    {tab === 'trade' ? why('partnersBody') : why(WHY_US_BODY_KEY[tab])}
+                  <span className="mt-2 text-[15px] leading-relaxed text-ink-muted">
+                    {firstSentence(
+                      tab === 'trade' ? why('partnersBody') : why(WHY_US_BODY_KEY[tab]),
+                    )}
                   </span>
                   <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-bold text-terracotta-deep">
                     {t('readMore')}

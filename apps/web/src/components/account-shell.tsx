@@ -249,7 +249,7 @@ export function AccountShell({
             </div>
           </div>
           <nav aria-label={t('nav')} className="mt-4 lg:mt-6">
-            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-10 sm:px-10 lg:mx-0 lg:grid lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+            <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 pb-1 sm:-mx-10 sm:px-10 lg:mx-0 lg:grid lg:gap-0.5 lg:overflow-visible lg:px-0 lg:py-0">
               {nav.map(({ key, label, count, icon: Icon }) => (
                 <li key={key} className="shrink-0">
                   <button
