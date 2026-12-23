@@ -335,16 +335,20 @@ export function TradeForm({ replyNote }: { replyNote?: string }) {
         checked={values.agreed}
         onChange={(e) => set('agreed', e.currentTarget.checked)}
         error={errorText('agreed')}
-        label={t.rich('agree', {
-          privacy: (chunks) => (
-            <Link
-              href="/legal/privacy"
-              className="inline-block py-3.5 font-bold text-terracotta-deep underline underline-offset-4"
-            >
-              {chunks}
-            </Link>
-          ),
-        })}
+        label={
+          <span>
+            {t.rich('agree', {
+              privacy: (chunks) => (
+                <Link
+                  href="/legal/privacy"
+                  className="inline-block py-3.5 font-bold text-terracotta-deep underline underline-offset-4"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </span>
+        }
       />
 
       {status === 'failed' ? (

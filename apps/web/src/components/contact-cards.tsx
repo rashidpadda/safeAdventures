@@ -16,6 +16,20 @@ const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 export const directionsHref = (address: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
+/** An address may break at the "@" before it breaks anywhere else. */
+function breakableEmail(email: string) {
+  const at = email.indexOf('@');
+  return at < 0 ? (
+    email
+  ) : (
+    <>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </>
+  );
+}
+
 /** Peach band: breadcrumb, kicker, H1 and lead. The reply-time card only appears with real data. */
 export function ContactHero() {
   const t = useTranslations('contact.hero');
@@ -97,7 +111,7 @@ export function ContactCards({ channels }: { channels: ContactChannels }) {
             <Mail className="h-6 w-6" aria-hidden />
           </span>
           <h2 className="mt-4 text-lg font-extrabold text-ink">{t('email')}</h2>
-          <p className={value}>{channels.email}</p>
+          <p className={value}>{breakableEmail(channels.email)}</p>
           <Button
             asChild
             variant="ghost"
@@ -147,7 +161,7 @@ export function ContactCards({ channels }: { channels: ContactChannels }) {
               key: 'email',
               icon: Mail,
               href: `mailto:${channels.email}`,
-              text: channels.email,
+              text: breakableEmail(channels.email),
               ltr: false,
             },
             ...(channels.address
