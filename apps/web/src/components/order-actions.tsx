@@ -4,7 +4,7 @@ import { CalendarPlus, Check, Download, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { buildIcs } from '@/lib/ics';
-import { text } from '@/lib/locale';
+import { listText, text } from '@/lib/locale';
 import type { OrderData } from './order-view';
 import { Button } from './ui/button';
 
@@ -18,13 +18,14 @@ export function OrderActions({ order, email }: { order: OrderData; email: string
   const guests = (index: number) => {
     const pax = order.items[index]?.pax;
     if (!pax) return '';
-    return [
-      pax.adult ? t('adults', { count: pax.adult }) : '',
-      pax.child ? t('children', { count: pax.child }) : '',
-      pax.infant ? t('infants', { count: pax.infant }) : '',
-    ]
-      .filter(Boolean)
-      .join(', ');
+    return listText(
+      [
+        pax.adult ? t('adults', { count: pax.adult }) : '',
+        pax.child ? t('children', { count: pax.child }) : '',
+        pax.infant ? t('infants', { count: pax.infant }) : '',
+      ].filter(Boolean),
+      locale,
+    );
   };
 
   function addToCalendar() {

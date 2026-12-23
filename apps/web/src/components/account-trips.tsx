@@ -1,5 +1,6 @@
 'use client';
 
+import { listText } from '@/lib/locale';
 import { formatMoney } from '@safeadventures/shared';
 import { CalendarDays, Clock, MapPin, Users } from 'lucide-react';
 import Image from 'next/image';
@@ -41,14 +42,16 @@ function useFormat() {
 function guestsText(
   t: ReturnType<typeof useTranslations>,
   pax: { adult: number; child: number; infant: number },
+  locale: string,
 ) {
-  return [
-    pax.adult ? t('adults', { count: pax.adult }) : '',
-    pax.child ? t('children', { count: pax.child }) : '',
-    pax.infant ? t('infants', { count: pax.infant }) : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
+  return listText(
+    [
+      pax.adult ? t('adults', { count: pax.adult }) : '',
+      pax.child ? t('children', { count: pax.child }) : '',
+      pax.infant ? t('infants', { count: pax.infant }) : '',
+    ].filter(Boolean),
+    locale,
+  );
 }
 
 function Pill({ tone, children }: { tone: 'green' | 'grey' | 'red'; children: string }) {
@@ -67,6 +70,7 @@ function Pill({ tone, children }: { tone: 'green' | 'grey' | 'red'; children: st
 }
 
 function UpcomingCard({ order, onChanged }: { order: AccountOrder; onChanged: () => void }) {
+  const locale = useLocale();
   const t = useTranslations('accountTrips');
   const o = useTranslations('order');
   const { pick, day, clock, money } = useFormat();
@@ -132,7 +136,7 @@ function UpcomingCard({ order, onChanged }: { order: AccountOrder; onChanged: ()
           ) : null}
           <li className="flex items-center gap-2">
             <Users className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden />
-            {guestsText(o, item.pax)}
+            {guestsText(o, item.pax, locale)}
           </li>
         </ul>
         {more > 0 ? (
@@ -175,6 +179,7 @@ function UpcomingCard({ order, onChanged }: { order: AccountOrder; onChanged: ()
 }
 
 function PastRow({ order }: { order: AccountOrder }) {
+  const locale = useLocale();
   const t = useTranslations('accountTrips');
   const o = useTranslations('order');
   const { pick, day } = useFormat();
@@ -191,7 +196,7 @@ function PastRow({ order }: { order: AccountOrder }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-[15px] font-bold text-ink">{pick(item.title)}</p>
         <p className="mt-0.5 text-[13px] text-ink-muted">
-          {day(item.date)} · {guestsText(o, item.pax)} ·{' '}
+          {day(item.date)} · {guestsText(o, item.pax, locale)} ·{' '}
           <span dir="ltr" className="inline-block">
             {order.reference}
           </span>
