@@ -109,7 +109,7 @@ function PasswordField({
 function Heading({ title, lead }: { title: string; lead?: string }) {
   return (
     <header>
-      <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[40px]">
+      <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[40px]">
         {title}
       </h1>
       {lead ? <p className="mt-2.5 text-[15px] leading-relaxed text-ink-muted">{lead}</p> : null}

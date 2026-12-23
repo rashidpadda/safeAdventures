@@ -168,7 +168,9 @@ export function AccountShell({
     if (page === 'wishlist') return <>{children}</>;
     return (
       <div className="mx-auto max-w-md px-5 py-20 text-center sm:px-10">
-        <h1 className="text-[32px] font-extrabold leading-tight text-ink">{t('loginTitle')}</h1>
+        <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em] text-ink lg:text-[40px]">
+          {t('loginTitle')}
+        </h1>
         <p className="mt-3 text-[15px] text-ink-muted">{t('loginText')}</p>
         <Button asChild className="mt-6 h-12 w-full sm:w-auto">
           <Link href="/login">{t('loginCta')}</Link>
