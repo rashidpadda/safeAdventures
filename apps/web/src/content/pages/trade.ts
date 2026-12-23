@@ -69,8 +69,8 @@ export const TRADE_CLAIMS = {
     {
       title: { en: 'We check', ar: 'نراجع الطلب' },
       text: {
-        en: 'We confirm your trade licence and reply within [REPLY TIME].',
-        ar: 'نتحقق من رخصتكم التجارية ونرد خلال [REPLY TIME].',
+        en: 'We confirm your trade licence. We reply within [REPLY TIME].',
+        ar: 'نتحقق من رخصتكم التجارية. نرد خلال [REPLY TIME].',
       },
     },
     {
