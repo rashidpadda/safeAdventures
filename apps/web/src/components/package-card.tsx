@@ -58,8 +58,11 @@ export function PackageCard({
   wish?: { slug: string; save: string; saved: string };
   /** Always the vertical board card (category listing). Default: compact row below `md`, vertical from `md` (home). */
   stacked?: boolean;
-  /** Rating line, already formatted: `value` such as "4.9" and `reviews` such as "(386 reviews)". */
-  rating?: { value: string; reviews: string };
+  /**
+   * Rating line, already formatted: `value` such as "4.9" and `reviews` such as "(386 reviews)".
+   * `null` keeps an empty row so cards in a list with ratings stay aligned.
+   */
+  rating?: { value: string; reviews: string } | null;
   /** Optional fourth line without a tick, used instead of "+N more included" when there is no more. */
   note?: string;
   /** Star in front of the badge text ("Most popular"). */
@@ -80,6 +83,8 @@ export function PackageCard({
         meta: 'flex-wrap gap-y-1 text-[13px] font-semibold text-teal',
         clock: 'block',
         title: 'mt-3 text-xl leading-snug',
+        clamp: 'line-clamp-2 md:min-h-[2lh]',
+        dot: '',
         list: 'grid',
         foot: 'mt-auto pt-5',
         label: 'block whitespace-nowrap text-[13px] font-medium text-ink-muted',
@@ -98,7 +103,10 @@ export function PackageCard({
         body: 'md:px-5 md:pb-5 md:pt-5',
         meta: 'flex-wrap gap-y-0.5 md:gap-y-1 md:text-[13px] md:font-semibold md:text-teal',
         clock: 'hidden md:block',
-        title: 'mt-1 text-[22px] leading-[1.15] md:mt-3 md:text-xl md:leading-snug',
+        title:
+          'mt-1 break-words text-base leading-[1.15] min-[390px]:text-[22px] md:mt-3 md:text-xl md:leading-snug',
+        clamp: 'md:line-clamp-2 md:min-h-[2lh]',
+        dot: 'max-md:hidden',
         list: 'hidden md:grid',
         foot: 'mt-1.5 md:mt-auto',
         label: 'block whitespace-nowrap text-[11.5px] font-semibold text-ink-muted md:text-xs',
@@ -168,7 +176,7 @@ export function PackageCard({
           {meta.map((item, index) => (
             <span key={item} className="inline-flex items-center gap-2.5">
               {index > 0 ? (
-                <span aria-hidden className="h-1 w-1 rounded-full bg-ink-muted/50" />
+                <span aria-hidden className={cn('h-1 w-1 rounded-full bg-ink-muted/50', v.dot)} />
               ) : null}
               {item}
             </span>
@@ -177,10 +185,10 @@ export function PackageCard({
         <h3 className={cn('font-bold tracking-tight text-ink', v.title)}>
           {stacked ? (
             <Link href={href} className="-my-2.5 block py-2.5 hover:underline">
-              <span className="line-clamp-2 md:min-h-[2lh]">{name}</span>
+              <span className={v.clamp}>{name}</span>
             </Link>
           ) : (
-            <span className="line-clamp-2 md:min-h-[2lh]">{name}</span>
+            <span className={cn('block', v.clamp)}>{name}</span>
           )}
         </h3>
         {rating ? (
@@ -189,27 +197,29 @@ export function PackageCard({
             <span dir="ltr">{rating.value}</span>
             <span className="font-medium text-ink-muted">{rating.reviews}</span>
           </p>
-        ) : (
+        ) : rating === null ? (
           <span aria-hidden className={cn('mt-2 h-4', v.reserve)} />
-        )}
-        <ul
-          className={cn(
-            'mb-5 mt-4 gap-2.5 border-t border-line pt-4 text-sm font-medium text-ink/80',
-            v.list,
-          )}
-        >
-          {shown.map((line) => (
-            <li key={line} className="flex items-center gap-2.5">
-              <Check className="h-4 w-4 shrink-0 text-success" aria-hidden />
-              {line}
-            </li>
-          ))}
-          {more > 0 && moreIncluded ? (
-            <li className="ps-[26px] font-semibold text-teal">{moreIncluded(more)}</li>
-          ) : note ? (
-            <li className="ps-[26px]">{note}</li>
-          ) : null}
-        </ul>
+        ) : null}
+        {shown.length || note ? (
+          <ul
+            className={cn(
+              'mb-5 mt-4 gap-2.5 border-t border-line pt-4 text-sm font-medium text-ink/80',
+              v.list,
+            )}
+          >
+            {shown.map((line) => (
+              <li key={line} className="flex items-center gap-2.5">
+                <Check className="h-4 w-4 shrink-0 text-success" aria-hidden />
+                {line}
+              </li>
+            ))}
+            {more > 0 && moreIncluded ? (
+              <li className="ps-[26px] font-semibold text-teal">{moreIncluded(more)}</li>
+            ) : note ? (
+              <li className="ps-[26px]">{note}</li>
+            ) : null}
+          </ul>
+        ) : null}
         <div className={cn('flex flex-col items-stretch gap-3', v.foot)}>
           {priceMinor ? (
             <p className="leading-none">

@@ -890,7 +890,7 @@ function ListingCard({
               value: entry.ratingAvg.toFixed(1),
               reviews: t('reviews', { count: entry.ratingCount }),
             }
-          : undefined
+          : null
       }
       priceMinor={entry.fromPriceMinor}
       currency={currency}

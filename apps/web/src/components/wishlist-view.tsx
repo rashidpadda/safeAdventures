@@ -149,7 +149,7 @@ function Content({ products }: { products: WishProduct[] }) {
                         value: item.ratingAvg.toFixed(1),
                         reviews: card('reviews', { count: item.ratingCount }),
                       }
-                    : undefined
+                    : null
                 }
                 wish={
                   shared ? undefined : { slug: item.slug, save: card('save'), saved: card('saved') }
