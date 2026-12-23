@@ -170,7 +170,7 @@ export function LandingAdventures({ prices, currency }: PriceProps) {
             aria-expanded={all}
             aria-controls="adventures-more"
             onClick={() => setAll((v) => !v)}
-            className="inline-flex h-[52px] shrink-0 items-center gap-3 self-start rounded-full border border-white/30 px-6 text-sm font-medium transition-colors hover:bg-white/10"
+            className="inline-flex h-12 shrink-0 items-center gap-3 self-start rounded-[14px] border border-white/30 px-6 text-sm font-bold transition-colors hover:bg-white/10"
           >
             {all ? t('fewer') : t('seeAll', { count: items.length })}
             <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
