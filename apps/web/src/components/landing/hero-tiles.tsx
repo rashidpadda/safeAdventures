@@ -86,7 +86,7 @@ export function HeroTiles({ prices, currency }: PriceProps) {
       <div
         role="tablist"
         aria-label={t('tilesLabel')}
-        className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 pb-3 pt-1 [scroll-padding-inline:1.25rem] sm:mx-0 sm:mt-8 sm:justify-center sm:gap-3.5 sm:overflow-visible sm:px-0 sm:pb-0"
+        className="no-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-5 pb-3 pt-1 [scroll-padding-inline:1.25rem] sm:mt-8 sm:gap-3.5 sm:[justify-content:safe_center] lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0"
       >
         {tiles.map((item, i) => {
           const Icon = ICONS[item.key as keyof typeof ICONS];

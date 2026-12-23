@@ -79,6 +79,19 @@ for (const locale of locales) {
       await assertNoOverflow(page, `hero tabs ${locale}`);
     });
 
+    test('every hero tab can be scrolled fully into view on tablets', async ({ page }) => {
+      for (const width of [640, 768, 850]) {
+        await page.setViewportSize({ width, height: 900 });
+        await gotoLocale(page, '/', locale);
+        for (const tab of await page.getByRole('tab').all()) {
+          await tab.scrollIntoViewIfNeeded();
+          const box = (await tab.boundingBox())!;
+          expect(box.x, `${width}px`).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width, `${width}px`).toBeLessThanOrEqual(width);
+        }
+      }
+    });
+
     test('hero card has Book now and WhatsApp of 44px+, DTCM badge inside it', async ({ page }) => {
       await gotoLocale(page, '/', locale);
       const card = page.locator('#hero-card');
