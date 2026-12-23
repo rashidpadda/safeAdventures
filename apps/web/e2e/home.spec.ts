@@ -256,14 +256,12 @@ for (const locale of locales) {
       expect(await page.evaluate(() => sessionStorage.getItem('sa_loaded'))).toBeNull();
     });
 
-    test('unconfirmed claims are marked data-placeholder and shown as tokens', async ({ page }) => {
+    test('unfilled ratings and review cards are not rendered', async ({ page }) => {
       await gotoLocale(page, '/', locale);
-      const marked = page.locator('[data-placeholder]');
-      expect(await marked.count()).toBeGreaterThanOrEqual(4);
+      await expect(page.locator('#reviews-title')).toHaveCount(0);
       const text = await page.locator('main').innerText();
-      for (const forbidden of ['1,284', '180,000', '12 years'])
+      for (const forbidden of ['1,284', '180,000', '12 years', '['])
         expect(text).not.toContain(forbidden);
-      expect(text).toContain('[RATING]');
     });
   });
 }
