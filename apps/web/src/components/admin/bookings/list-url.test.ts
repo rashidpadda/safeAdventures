@@ -38,7 +38,8 @@ test('changing a filter returns to the first page; changing the page keeps the f
 
 test('the export takes the filters and leaves the paging out', () => {
   const query = exportQueryOf(from('q=x&tab=pending&page=3'));
-  assert.deepEqual(orderExportQuerySchema.parse(query), {
+  // Compared as it would be sent: absent filters are dropped.
+  assert.deepEqual(JSON.parse(JSON.stringify(orderExportQuerySchema.parse(query))), {
     q: 'x',
     tab: 'pending',
     sort: '-bookedAt',
