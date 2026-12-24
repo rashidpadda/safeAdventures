@@ -291,6 +291,7 @@ Reviews (A7) follows only after OQ9, in the same C → U → P order.
 
 - **No fixed idempotency keys.** Stripe saves the first answer under a key, 500s included, so a fixed key can stay stuck. Before refunding, list the payment's refunds in Stripe (leave out failed and canceled ones) and refund only what is missing; the key is unique per attempt. The order claim prevents concurrent cancels.
 - **A replaced checkout cannot be paid.** A new checkout from the same cart marks the cart's older unpaid orders, pending or expired, as superseded and expires their Stripe sessions. A payment that still arrives for a superseded order is refunded, never confirmed.
+- **Never supersede a paid checkout.** If expiring the old session fails, read the session: when Stripe says it is paid, leave that order unmarked so its webhook confirms it. A superseded order (`supersededAt`, status `failed`) is not a payment failure: P6 leaves it out of attention.
 - **A confirmation removes only its own cart items** (matched by item id), not the whole cart.
 
 ## 5. Owner questions
