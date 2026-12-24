@@ -79,3 +79,17 @@ test('a copy is hidden with its own ids, and a removed tour is gone', async () =
   assert.deepEqual(dataOf(await client.remove(copy.id)), { ok: true });
   assert.deepEqual(await client.get(copy.id), { ok: false, error: 'notFound' });
 });
+
+test('a copy of a tour with the longest address and name still fits the contract', async () => {
+  const client = make();
+  const slug = `${'a'.repeat(39)}-${'b'.repeat(40)}`;
+  const long = { en: 'N'.repeat(200), ar: 'ن'.repeat(200) };
+  const source = dataOf(await client.create({ ...request, slug, title: long }));
+  for (const copy of [await client.duplicate(source.id), await client.duplicate(source.id)]) {
+    const tour = dataOf(copy);
+    assert.deepEqual(productSchema.safeParse(tour).error?.issues ?? [], []);
+    assert.ok(tour.title.en.endsWith('(copy)'));
+  }
+  const slugs = dataOf(await client.list()).map((tour) => tour.slug);
+  assert.equal(new Set(slugs).size, slugs.length);
+});

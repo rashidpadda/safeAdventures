@@ -8,7 +8,7 @@ import {
 import { failed, refused, succeeded } from '../client-result.ts';
 import type { MockOptions } from '../mock-server.ts';
 import type { TourRecordsClient } from './client.ts';
-import { createTourStore, type TourStore } from './mock-store.ts';
+import { createTourStore, freeName, titled, type TourStore } from './mock-store.ts';
 
 const slugTaken = () => refused('slug_taken' as const);
 
@@ -38,8 +38,7 @@ function newTour(request: CreateProductRequest, id: string, order: number): Prod
 
 /** A hidden copy placed after its source, with its own web address and ids. */
 function copiedTour(source: Product, { nextId, isSlugTaken, copyOf }: TourStore): Product {
-  let slug = `${source.slug}-copy`;
-  for (let number = 2; isSlugTaken(slug); number += 1) slug = `${source.slug}-copy-${number}`;
+  const slug = freeName(source.slug, '-copy', isSlugTaken);
   const copy = copyOf(source);
   const variants = copy.variants.map((variant) => {
     const id = nextId();
@@ -57,7 +56,7 @@ function copiedTour(source: Product, { nextId, isSlugTaken, copyOf }: TourStore)
     slug,
     status: 'hidden',
     order: source.order + 1,
-    title: { en: `${en} (copy)`, ar: ar ? `${ar} (نسخة)` : '' },
+    title: { en: titled(en, ' (copy)'), ar: ar ? titled(ar, ' (نسخة)') : '' },
     variants,
     addons: copy.addons.map((addon) => ({ ...addon, id: nextId() })),
   };
