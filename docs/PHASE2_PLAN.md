@@ -172,6 +172,8 @@ Rules: capacity never below booked + held; inventory changes in a transaction; c
 
 Acceptance: C; a closed date cannot be booked on the storefront; lowering capacity below bookings is refused with a message; month and week views agree. Depends: A0, A3 (variants).
 
+Ruled before U18: the contract gains `partnerHold` per slot and a day `note` (both already listed under Data but missing from it). Seats left are capacity minus booked, held and partner hold, and capacity cannot go below their sum. `slots` in a day's PUT is a merge by package and time, so only changed slots are sent. Closing days asks to confirm, says how many booked guests are on them, and cancels nothing. P13/P14 make checkout respect the partner hold.
+
 ### A5 Customers and partners
 
 Boards: `AdminCustomers`, `AdminPartners`.
@@ -210,6 +212,8 @@ Note: today a usage limit is counted at payment and checked when the code is app
 Acceptance: C; existing codes behave as before; a paused code is refused; limits hold under parallel checkouts. Depends: A0.
 
 ### A9 Team and settings
+
+P12, required: the old settings form PUTs the site document without `business`. The API keeps the stored `business` when it is absent (merge, never replace), test first; otherwise a save there wipes the licence numbers, TRN and booking pause.
 
 Ruled on the team screen: a member carries `isInvitePending` (invited, no password set yet; shown as "Invite sent"). The staff guard (P2) loads the user on every admin request, refuses an inactive one and uses the stored role, never the one in the token; P11 also revokes the refresh tokens of a deactivated member. The dialogs' promises stay as written and must be true before the team screen goes live.
 
