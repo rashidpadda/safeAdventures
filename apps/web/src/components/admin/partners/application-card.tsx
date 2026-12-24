@@ -35,7 +35,7 @@ export function ApplicationCard({
       className="space-y-2 rounded-2xl border border-line bg-surface p-4 text-sm"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="min-w-0 text-base font-extrabold [overflow-wrap:anywhere]">{name}</h2>
+        <h3 className="min-w-0 text-base font-extrabold [overflow-wrap:anywhere]">{name}</h3>
         <StatusPill tone={TONES[status]} label={words.statuses[status]} />
       </div>
       <p className="text-ink-muted [overflow-wrap:anywhere]">

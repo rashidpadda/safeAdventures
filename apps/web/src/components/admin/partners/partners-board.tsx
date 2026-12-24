@@ -37,9 +37,13 @@ export function PartnersBoard() {
     if (state.error === 'forbidden') return <StatePanel kind="noPermission" />;
     return <StatePanel kind="error" onRetry={reload} />;
   }
+  const waiting = state.data.filter(
+    ({ status }) => status === 'pending' || status === 'info_requested',
+  ).length;
   return (
     <>
       {isStale ? <StaleNotice onRefresh={refresh} /> : null}
+      <h2 className="text-lg font-extrabold">{words.heading(waiting)}</h2>
       {state.data.length === 0 ? (
         <StatePanel kind="empty" title={words.none} />
       ) : (

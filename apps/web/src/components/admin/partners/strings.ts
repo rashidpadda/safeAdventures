@@ -4,6 +4,8 @@ export const partnerStrings = {
   title: 'Partners',
   description: 'Applications from hotels and travel agents.',
   list: 'Applications',
+  heading: (waiting: number) => `Applications, ${waiting} waiting`,
+  discard: 'Discard the note you typed?',
   none: 'No applications yet.',
   statuses: {
     pending: 'Waiting',
