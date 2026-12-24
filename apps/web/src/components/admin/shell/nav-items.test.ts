@@ -58,3 +58,13 @@ test('the phone bar follows the sidebar: no entry without a permission or a scre
   assert.deepEqual(ids(['bookings.read'], 'unavailable'), ['bookings']);
   assert.deepEqual(ids(['content.write'], 'mock'), []);
 });
+
+test('the team is listed for those who manage it, once it has data', () => {
+  const system = (source: 'mock' | 'unavailable') =>
+    visibleNavGroups(['team.manage'], 'unavailable', source).flatMap((group) => group.items);
+  assert.deepEqual(
+    system('mock').map((item) => item.href),
+    ['/admin/team'],
+  );
+  assert.deepEqual(system('unavailable'), []);
+});
