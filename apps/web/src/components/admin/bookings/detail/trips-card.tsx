@@ -1,6 +1,7 @@
 import { formatMoney, type OrderDetail } from '@safeadventures/shared';
 import { Card } from '@/components/admin/ui/card';
 import { formatDay, formatMoment } from '@/components/admin/ui/format-date';
+import { priceLineLabel } from './detail-view';
 import { detailStrings as words } from './strings';
 
 const money = (amountMinor: number) => formatMoney(amountMinor, 'AED', 'en');
@@ -13,7 +14,7 @@ function Prices({ item }: { item: OrderDetail['items'][number] }) {
       {item.priceLines?.map((line) => (
         <div key={line.label} className={ROW}>
           <dt>
-            {line.quantity} {line.label} × {money(line.unitMinor)}
+            {priceLineLabel(line.quantity, line.label)} × {money(line.unitMinor)}
           </dt>
           <dd className="font-bold">{money(line.totalMinor)}</dd>
         </div>
