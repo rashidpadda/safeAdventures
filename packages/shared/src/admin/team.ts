@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { objectIdSchema, timestampSchema } from './common';
 import { STAFF_ROLES } from './permissions';
 
+/** Why the API refuses an invitation or a change; the screen explains each. */
+export const TEAM_REFUSALS = ['email_taken', 'own_account', 'last_owner'] as const;
+export type TeamRefusal = (typeof TEAM_REFUSALS)[number];
+
 export const teamMemberSchema = z
   .object({
     id: objectIdSchema,
