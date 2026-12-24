@@ -21,6 +21,7 @@ export const detailStrings = {
   requests: 'Requests',
   activity: 'Activity and notes',
   noActivity: 'Nothing recorded yet.',
+  allActivity: 'All activity and notes',
   note: 'Note',
   actions: {
     'order.cancel': 'Booking cancelled',
