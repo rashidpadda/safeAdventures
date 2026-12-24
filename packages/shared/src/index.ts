@@ -18,3 +18,4 @@ export * from './admin/order-actions';
 export * from './admin/availability';
 export * from './admin/partners';
 export * from './admin/payments';
+export * from './admin/promos';
