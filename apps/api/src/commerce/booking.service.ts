@@ -295,11 +295,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       start: row.start!.toISOString(),
     }));
 
-    let replaced: string[] = [];
+    const paidAlready = await this.expireOlderSessions(String(cart._id));
     const session = await this.connection.startSession();
     try {
       await session.withTransaction(async () => {
-        replaced = await this.state.supersede(String(cart._id), session);
+        await this.state.supersede(String(cart._id), paidAlready, session);
         for (const row of stored) {
           const active = await this.state.activeQty(row.variantId, row.date, row.slot, session);
           await this.inventory.updateOne(
@@ -386,8 +386,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     } finally {
       await session.endSession();
     }
-
-    await this.expireSessions(replaced);
 
     let checkoutUrl: string | null = null;
     if (provider === 'stripe') {
@@ -721,19 +719,37 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  /** So a replaced checkout cannot be paid. A late payment is refunded if this does not work. */
-  private async expireSessions(orderIds: string[]) {
+  /**
+   * Expires the Stripe pages of the orders a new checkout is about to replace, so they cannot be
+   * paid. Returns the orders that were paid already. Runs first: once an order is marked replaced,
+   * its payment is refunded.
+   */
+  private async expireOlderSessions(cartId: string): Promise<string[]> {
+    const orderId = { $in: await this.state.replaceableIds(cartId) };
     const payments = await this.payments
-      .find({ orderId: { $in: orderIds }, provider: 'stripe', providerRef: /^cs_/ })
+      .find({ orderId, provider: 'stripe', providerRef: /^cs_/ })
       .lean();
-    if (payments.length === 0) return;
+    if (payments.length === 0) return [];
     const stripe = new Stripe(this.config.get<string>('STRIPE_SECRET_KEY') ?? '');
+    const paid: string[] = [];
     for (const payment of payments) {
       try {
         await stripe.checkout.sessions.expire(payment.providerRef);
       } catch (error) {
         this.logger.warn(error instanceof Error ? error.message : 'Stripe session not expired');
+        if (await this.isPaidSession(stripe, payment.providerRef)) paid.push(payment.orderId);
       }
+    }
+    return paid;
+  }
+
+  /** False when Stripe cannot say: a payment that does arrive is then refunded. */
+  private async isPaidSession(stripe: Stripe, sessionId: string) {
+    try {
+      return (await stripe.checkout.sessions.retrieve(sessionId)).payment_status === 'paid';
+    } catch (error) {
+      this.logger.warn(error instanceof Error ? error.message : 'Stripe session not read');
+      return false;
     }
   }
 

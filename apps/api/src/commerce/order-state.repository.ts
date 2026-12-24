@@ -47,23 +47,31 @@ export class OrderStateRepository {
     }
   }
 
+  /** The cart's unpaid orders, pending or expired, that no checkout has replaced yet. */
+  async replaceableIds(cartId: string, session?: ClientSession): Promise<string[]> {
+    const query = this.orders.find({
+      cartId,
+      status: { $in: OPEN_STATUSES },
+      supersededAt: null,
+    });
+    if (session) query.session(session);
+    const older = await query.select('_id').lean();
+    return older.map((order) => String(order._id));
+  }
+
   /**
-   * Marks the cart's older unpaid orders, pending or expired, as replaced by a new checkout: their
-   * seats are released and they can never be confirmed. Returns their ids.
+   * Marks those orders as replaced by a new checkout: their seats are released and they can never
+   * be confirmed. `keep` are orders Stripe says were paid: their webhook still confirms them.
    */
-  async supersede(cartId: string, session: ClientSession): Promise<string[]> {
-    const older = await this.orders
-      .find({ cartId, status: { $in: OPEN_STATUSES }, supersededAt: null })
-      .select('_id')
-      .session(session);
-    const ids = older.map((order) => String(order._id));
+  async supersede(cartId: string, keep: string[], session: ClientSession) {
+    const older = await this.replaceableIds(cartId, session);
+    const ids = older.filter((orderId) => !keep.includes(orderId));
     for (const orderId of ids) await this.releaseHolds(orderId, session);
     await this.orders.updateMany(
       { _id: { $in: ids } },
       { $set: { status: 'failed', supersededAt: new Date() } },
       { session },
     );
-    return ids;
   }
 
   /** Closes an order that has taken no money. False when it is no longer open. */

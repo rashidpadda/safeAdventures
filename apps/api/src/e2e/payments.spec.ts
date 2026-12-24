@@ -9,6 +9,9 @@ const mockStripe = {
   refunds: [] as { key?: string; intent: string; amount: number; status: string }[],
   failedKeys: new Set<string>(),
   expired: [] as string[],
+  /** Sessions the guest has already paid: Stripe refuses to expire them. */
+  paid: new Set<string>(),
+  isRetrieveDown: false,
   shouldFailRefund: false,
   shouldLoseAnswer: false,
   sessions: 0,
@@ -23,7 +26,12 @@ jest.mock('stripe', () => ({
           return { id: `cs_test_${mockStripe.sessions}`, url: 'https://pay.example.test' };
         },
         expire: async (id: string) => {
+          if (mockStripe.paid.has(id)) throw new Error('This session is complete');
           mockStripe.expired.push(id);
+        },
+        retrieve: async (id: string) => {
+          if (mockStripe.isRetrieveDown) throw new Error('Stripe is unavailable');
+          return { id, payment_status: mockStripe.paid.has(id) ? 'paid' : 'unpaid' };
         },
       },
     };
@@ -75,6 +83,8 @@ afterAll(async () => {
 beforeEach(() => {
   mockStripe.refunds.length = 0;
   mockStripe.expired.length = 0;
+  mockStripe.paid.clear();
+  mockStripe.isRetrieveDown = false;
   mockStripe.shouldFailRefund = false;
   mockStripe.shouldLoseAnswer = false;
   jest.restoreAllMocks();
@@ -334,6 +344,27 @@ describe('A replaced checkout cannot be paid', () => {
     await pay(first);
     expect(mockStripe.refunds).toHaveLength(1);
     expect(await stateOf(first)).toMatchObject({ order: 'failed', vouchers: 0 });
+  });
+});
+
+describe('A checkout the guest already paid', () => {
+  it('T15 is not replaced, so its late webhook confirms it', async () => {
+    const first = await newOrder();
+    mockStripe.paid.add(first.session);
+    await checkOutAgain(first);
+    await pay(first);
+    expect(mockStripe.refunds).toHaveLength(0);
+    expect(await stateOf(first)).toMatchObject({ order: 'confirmed', payment: 'paid' });
+  });
+
+  it('T16 is replaced when Stripe cannot say whether it was paid', async () => {
+    const first = await newOrder();
+    mockStripe.paid.add(first.session);
+    mockStripe.isRetrieveDown = true;
+    await checkOutAgain(first);
+    await pay(first);
+    expect(mockStripe.refunds).toHaveLength(1);
+    expect(await stateOf(first)).toMatchObject({ order: 'failed', payment: 'refunded' });
   });
 });
 
