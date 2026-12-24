@@ -30,6 +30,6 @@ export const kitStrings = {
   },
   sample: {
     title: 'Sample data',
-    body: 'These records are invented. Nothing you do here changes a real booking.',
+    body: 'Changes here are not saved and do not touch real records.',
   },
 } as const;

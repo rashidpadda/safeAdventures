@@ -15,7 +15,9 @@ async function open(page: Page, query = '') {
 
 test('the list is marked as sample data, fits the screen and passes axe', async ({ page }) => {
   await open(page);
-  await expect(page.getByText('These records are invented.')).toBeVisible();
+  await expect(
+    page.getByText('Changes here are not saved and do not touch real records.'),
+  ).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Bookings' })).toBeVisible();
   await expect(page.getByText('36 bookings')).toBeVisible();
   await expect(references(page)).toHaveCount(25);
