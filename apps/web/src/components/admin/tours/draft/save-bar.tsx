@@ -4,7 +4,7 @@ import { ActionError } from '@/components/admin/ui/action-error';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { draftStrings as words } from './strings';
-import { useKeepFocusClear } from './use-keep-focus-clear';
+import { useKeepFocusClear } from '@/components/admin/ui/use-keep-focus-clear';
 import type { TourDraft } from './use-tour-draft';
 
 /** Shown while something is unsaved. On phones it sits above the bottom bar. */
