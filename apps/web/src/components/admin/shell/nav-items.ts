@@ -60,6 +60,16 @@ export function visibleNavGroups(
   }).filter((group) => group.items.length > 0);
 }
 
+/** The screens of the phone's bottom bar, taken from the sidebar so the same rules apply. */
+export function bottomBarItems(
+  permissions: readonly Permission[],
+  dashboardSource: ModuleSource = moduleSource('dashboard'),
+): NavItem[] {
+  return visibleNavGroups(permissions, dashboardSource)
+    .flatMap((group) => group.items)
+    .filter((item) => item.id === 'dashboard' || item.id === 'bookings');
+}
+
 export function isCurrentPath(pathname: string, href: string): boolean {
   // Every admin address starts with "/admin", so the dashboard matches only itself.
   if (href === '/admin') return pathname === href;

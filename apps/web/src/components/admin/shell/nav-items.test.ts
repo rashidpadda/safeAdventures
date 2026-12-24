@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isCurrentPath, visibleNavGroups } from './nav-items.ts';
+import { bottomBarItems, isCurrentPath, visibleNavGroups } from './nav-items.ts';
 
 const hrefs = (permissions: Parameters<typeof visibleNavGroups>[0]) =>
   visibleNavGroups(permissions).flatMap((group) => group.items.map((item) => item.href));
@@ -49,4 +49,12 @@ test('the dashboard is listed only once it has data; otherwise the menu is as be
 test('/admin is current only on itself, not on every admin screen', () => {
   assert.equal(isCurrentPath('/admin', '/admin'), true);
   assert.equal(isCurrentPath('/admin/bookings', '/admin'), false);
+});
+
+test('the phone bar follows the sidebar: no entry without a permission or a screen', () => {
+  const ids = (...args: Parameters<typeof bottomBarItems>) =>
+    bottomBarItems(...args).map((item) => item.id);
+  assert.deepEqual(ids(['bookings.read'], 'mock'), ['dashboard', 'bookings']);
+  assert.deepEqual(ids(['bookings.read'], 'unavailable'), ['bookings']);
+  assert.deepEqual(ids(['content.write'], 'mock'), []);
 });
