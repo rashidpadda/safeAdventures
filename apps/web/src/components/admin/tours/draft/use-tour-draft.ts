@@ -12,6 +12,8 @@ import {
   type FieldErrors,
   type TourEdits,
 } from './tour-changes';
+import { canShowPhoto } from './photo-check';
+import { draftStrings } from './strings';
 import { withoutBlankRows } from './list-edits';
 
 /**
@@ -22,6 +24,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
   const [edits, setEdits] = useState<TourEdits>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSlugTaken, setSlugTaken] = useState(false);
+  const [isCheckingPhoto, setCheckingPhoto] = useState(false);
   const { isBusy, error, run, reset } = useClientAction();
   const changes = changesOf(tour, edits);
 
@@ -43,6 +46,12 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     const found = fieldErrorsOf(cleaned);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
+    if (cleaned.imageKey !== undefined) {
+      setCheckingPhoto(true);
+      const isShowable = await canShowPhoto(cleaned.imageKey);
+      setCheckingPhoto(false);
+      if (!isShowable) return setErrors({ imageKey: draftStrings.photoNotLoaded });
+    }
     // What the server will keep: trimmed, so the saved values are no longer seen as changes.
     const request = updateProductRequestSchema.parse(cleaned);
     const result = await run(async () => (await toursClient()).update(tour.id, request));
@@ -59,7 +68,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     saved: tour,
     changed: changedFields(changes),
     errors,
-    isBusy,
+    isBusy: isBusy || isCheckingPhoto,
     error,
     isSlugTaken,
     edit,

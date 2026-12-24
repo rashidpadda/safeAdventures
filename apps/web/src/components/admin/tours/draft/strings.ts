@@ -8,6 +8,7 @@ export const draftStrings = {
   discard: 'Discard',
   invalid: (names: string[]) => `Fix ${names.join(', ')}, then save.`,
   slugTaken: 'Another tour already uses that web address.',
+  photoNotLoaded: 'This photo could not be loaded.',
   leave: 'You have unsaved changes. Leave and lose them?',
   fields: {
     title: 'Name',
