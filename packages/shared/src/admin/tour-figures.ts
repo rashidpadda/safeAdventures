@@ -19,9 +19,24 @@ export interface TourOrder {
 export type CapacityOf = (productId: string) => number | null;
 
 /**
- * Money is counted for a tour only when the booking paid: its share is the trip's line total.
- * A cancelled or unpaid booking adds nothing.
+ * Each trip with its part of what the booking actually paid, in proportion to its line total, so a
+ * discount comes off every trip. The parts add up to the exact amount collected.
  */
+function withCollected(order: TourOrder) {
+  const collectedMinor = paidMinorOf(order.payments);
+  const totalMinor = order.items.reduce((sum, item) => sum + item.lineTotalMinor, 0);
+  const upTo = (lines: number) =>
+    totalMinor === 0 ? 0 : Math.round((collectedMinor * lines) / totalMinor);
+  let before = 0;
+  return order.items.map((item) => {
+    const after = before + item.lineTotalMinor;
+    const collected = upTo(after) - upTo(before);
+    before = after;
+    return { ...item, collectedMinor: collected };
+  });
+}
+
+/** Counts bookings that travel. A cancelled or unpaid booking adds nothing. */
 export function tourFiguresOf(
   orders: readonly TourOrder[],
   range: { from: string; to: string },
@@ -30,8 +45,9 @@ export function tourFiguresOf(
   const rows = new Map<string, Omit<TourReport[number], 'fillRate'>>();
   for (const order of orders) {
     if (order.status !== 'paid' && order.status !== 'confirmed') continue;
-    const trips = order.items.filter((item) => item.date >= range.from && item.date <= range.to);
-    const isPaid = paidMinorOf(order.payments) > 0;
+    const trips = withCollected(order).filter(
+      (item) => item.date >= range.from && item.date <= range.to,
+    );
     for (const productId of new Set(trips.map((item) => item.productId))) {
       const own = trips.filter((item) => item.productId === productId);
       const row = rows.get(productId) ?? {
@@ -44,7 +60,7 @@ export function tourFiguresOf(
       const party = partyOf(own);
       row.bookings += 1;
       row.guests += party.adult + party.child + party.infant;
-      if (isPaid) row.revenueMinor += own.reduce((sum, item) => sum + item.lineTotalMinor, 0);
+      row.revenueMinor += own.reduce((sum, item) => sum + item.collectedMinor, 0);
       rows.set(productId, row);
     }
   }

@@ -39,3 +39,29 @@ test('without a known capacity there is no fill rate, and never more than full',
   assert.equal(tourFiguresOf(orders, range, () => null)[0]?.fillRate, null);
   assert.equal(tourFiguresOf(orders, range, () => 1)[0]?.fillRate, 1);
 });
+
+test('a discount comes off the tours: only what was collected is reported', () => {
+  const promo: TourOrder = {
+    status: 'confirmed',
+    items: [trip('a', '2027-01-05', 2, 25800)],
+    payments: [{ status: 'paid', amountMinor: 20800 }],
+  };
+  assert.equal(tourFiguresOf([promo], range, () => null)[0]?.revenueMinor, 20800);
+});
+
+test('collected money is spread over the trips in proportion, to the exact fils', () => {
+  const twoTours: TourOrder = {
+    status: 'confirmed',
+    items: [
+      trip('a', '2027-01-05', 2, 10000),
+      trip('b', '2027-01-06', 2, 10000),
+      trip('c', '2027-01-06', 2, 10000),
+    ],
+    payments: [{ status: 'paid', amountMinor: 10000 }],
+  };
+  const rows = tourFiguresOf([twoTours], range, () => null);
+  assert.deepEqual(rows.map((row) => row.revenueMinor).sort(), [3333, 3333, 3334]);
+  // A trip outside the range keeps its share: it is not moved onto the ones inside.
+  const narrow = tourFiguresOf([twoTours], { from: '2027-01-05', to: '2027-01-05' }, () => null);
+  assert.equal(narrow[0]?.revenueMinor, 3333);
+});
