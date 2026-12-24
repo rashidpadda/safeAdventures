@@ -5,6 +5,7 @@ import {
   type Customer,
   type CustomerDetail,
   type CustomerSegment,
+  type CustomerSort,
 } from '@safeadventures/shared';
 import { failed, succeeded } from '../client-result.ts';
 import { csvOf } from '../csv.ts';
@@ -12,7 +13,25 @@ import { createMockServer, type MockOptions } from '../mock-server.ts';
 import type { CustomersClient } from './client.ts';
 import { createCustomerFixtures } from './fixtures.ts';
 
-const HEADER = ['Name', 'Email', 'Phone', 'Bookings', 'Spend AED', 'Last trip', 'Next trip'];
+const HEADER = [
+  'Name',
+  'Email',
+  'Phone',
+  'Bookings',
+  'Spend AED',
+  'Last trip',
+  'Next trip',
+  'First channel',
+];
+
+const SORTS: Record<CustomerSort, (a: Customer, b: Customer) => number> = {
+  // Dates compare as text. "9999" is after every one, so people with no trip ahead come last.
+  nextTrip: (a, b) => {
+    const [first, second] = [a.nextTrip ?? '9999', b.nextTrip ?? '9999'];
+    return first < second ? -1 : first > second ? 1 : 0;
+  },
+  '-spend': (a, b) => b.spendMinor - a.spendMinor,
+};
 
 const IN_SEGMENT: Record<CustomerSegment, (person: Customer) => boolean> = {
   all: () => true,
@@ -38,7 +57,7 @@ export function createMockCustomersClient(options: MockOptions = {}): CustomersC
   const people = createCustomerFixtures(options.now?.());
   const server = createMockServer(people, options);
 
-  const matching = (segment: CustomerSegment, q?: string) => {
+  const matching = (segment: CustomerSegment, sort: CustomerSort, q?: string) => {
     const text = q?.trim().toLowerCase() ?? '';
     return server
       .visible()
@@ -47,7 +66,8 @@ export function createMockCustomersClient(options: MockOptions = {}): CustomersC
         [person.name, person.email, person.phone].some((value) =>
           value.toLowerCase().includes(text),
         ),
-      );
+      )
+      .sort(SORTS[sort]);
   };
 
   return {
@@ -55,8 +75,8 @@ export function createMockCustomersClient(options: MockOptions = {}): CustomersC
       server.answer(() => {
         const query = customerListQuerySchema.safeParse(input);
         if (!query.success) return failed('refused');
-        const { segment, q, page, pageSize } = query.data;
-        const found = matching(segment, q);
+        const { segment, sort, q, page, pageSize } = query.data;
+        const found = matching(segment, sort, q);
         const items = found.slice((page - 1) * pageSize, page * pageSize).map(summaryOf);
         return succeeded({ items, total: found.length, page, pageSize });
       }),
@@ -69,7 +89,8 @@ export function createMockCustomersClient(options: MockOptions = {}): CustomersC
       server.answer(() => {
         const query = customerExportQuerySchema.safeParse(input);
         if (!query.success) return failed('refused');
-        const lines = matching(query.data.segment, query.data.q).map((person) => [
+        const { segment, sort, q } = query.data;
+        const lines = matching(segment, sort, q).map((person) => [
           person.name,
           person.email,
           person.phone,
@@ -77,6 +98,7 @@ export function createMockCustomersClient(options: MockOptions = {}): CustomersC
           (person.spendMinor / 100).toFixed(2),
           person.lastTrip ?? '',
           person.nextTrip ?? '',
+          person.source ?? '',
         ]);
         return succeeded(csvOf(HEADER, lines));
       }),

@@ -56,3 +56,22 @@ test('the export holds every matching person, safely quoted', async () => {
   assert.equal(result.data.trim().split('\r\n').length - 1, (await list()).total);
   assert.match(result.data, /"'=Test Formula Guest"/);
 });
+
+test('the next trip comes first, or the highest spend', async () => {
+  const byTrip = (await list()).items.map((person) => person.nextTrip);
+  const ahead = byTrip.filter((date) => date !== null);
+  assert.deepEqual(byTrip, [...[...ahead].sort(), ...byTrip.slice(ahead.length).map(() => null)]);
+  const spends = (await list({ sort: '-spend' })).items.map((person) => person.spendMinor);
+  assert.deepEqual(
+    spends,
+    [...spends].sort((a, b) => b - a),
+  );
+});
+
+test('the export keeps phone numbers plain and names the first channel', async () => {
+  const result = await client().exportCsv({});
+  assert.ok(result.ok);
+  assert.match(result.data, /"First channel"/);
+  assert.match(result.data, /"\+\d/);
+  assert.doesNotMatch(result.data, /"'\+\d/);
+});

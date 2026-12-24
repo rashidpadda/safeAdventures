@@ -9,7 +9,9 @@ export interface CsvAmount {
 
 function cell(value: string | CsvAmount): string {
   if (typeof value !== 'string') return `"${(value.amountMinor / 100).toFixed(2)}"`;
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  // A phone number starts with "+" but holds nothing a spreadsheet could run.
+  const isPhone = /^\+[\d ]+$/.test(value);
+  const safe = !isPhone && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
