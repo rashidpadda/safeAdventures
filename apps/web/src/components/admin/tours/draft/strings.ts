@@ -29,6 +29,7 @@ export const draftStrings = {
     pickupZones: 'Pickup areas',
     itinerary: 'Itinerary',
     faqs: 'Questions and answers',
+    imageKey: 'Photo',
   },
   errors: {
     title: 'Enter the name in English.',
@@ -50,5 +51,6 @@ export const draftStrings = {
     pickupZones: 'Up to 40 rows of 600 characters.',
     itinerary: 'Up to 30 stops: titles of 200 characters, descriptions of 1500.',
     faqs: 'Up to 30 questions of 200 characters, answers of 1500.',
+    imageKey: 'Use a library photo or a link starting with https://.',
   },
 } as const;
