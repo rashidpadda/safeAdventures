@@ -124,3 +124,74 @@ test('the meeting point is checked, and badges can be changed', async ({ page })
   await expect(page.getByRole('checkbox', { name: 'Top rated' })).toBeChecked();
   await assertNoOverflow(page, 'tour details');
 });
+
+/** WCAG contrast of an element's text against the first painted background behind it. */
+const contrastOf = (element: Element) => {
+  const channels = (colour: string) => colour.match(/[\d.]+/g)!.map(Number);
+  let behind: Element | null = element;
+  let background = [255, 255, 255];
+  while (behind) {
+    const colour = channels(getComputedStyle(behind).backgroundColor);
+    if (colour.length === 3 || colour[3] === 1) {
+      background = colour;
+      break;
+    }
+    behind = behind.parentElement;
+  }
+  const luminance = ([red, green, blue]: number[]) =>
+    [red!, green!, blue!]
+      .map((value) => value / 255)
+      .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0);
+  const [light, dark] = [
+    luminance(channels(getComputedStyle(element).color)),
+    luminance(background),
+  ].sort((a, b) => b - a);
+  return (light! + 0.05) / (dark! + 0.05);
+};
+
+test('both buttons of the save bar can be read', async ({ page }) => {
+  await openEvening(page);
+  await name(page).fill('Test Sunset Safari');
+  for (const label of ['Discard', 'Save']) {
+    const button = saveBar(page).getByRole('button', { name: label });
+    expect(await button.evaluate(contrastOf), label).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test('signing out with unsaved changes asks first', async ({ page }) => {
+  await openEvening(page);
+  await name(page).fill('Test Sunset Safari');
+  let question = '';
+  page.once('dialog', (dialog) => {
+    question = dialog.message();
+    void dialog.dismiss();
+  });
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  expect(question).toContain('unsaved changes');
+  await expect(name(page)).toHaveValue('Test Sunset Safari');
+});
+
+test.describe('with the phone keyboard open', () => {
+  test.use({ viewport: { width: 390, height: 420 } });
+
+  test('the save bar never covers the field being typed in', async ({ page }) => {
+    await openEvening(page);
+    for (const label of ['Name', 'Summary', 'Policy shown to guests', 'Meeting point', 'Name']) {
+      const field = page.getByRole('textbox', { name: label, exact: true });
+      // Left just under where the bar will be, as a tap near the bottom leaves it.
+      await field.evaluate((element) =>
+        window.scrollBy(0, element.getBoundingClientRect().bottom - window.innerHeight + 4),
+      );
+      await field.focus();
+      await field.pressSequentially('!');
+      await expect
+        .poll(async () => {
+          const box = await field.boundingBox();
+          const bar = await saveBar(page).boundingBox();
+          return Math.round(box!.y + box!.height - bar!.y);
+        }, label)
+        .toBeLessThanOrEqual(0);
+    }
+  });
+});
