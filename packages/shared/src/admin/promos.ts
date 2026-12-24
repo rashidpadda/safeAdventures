@@ -1,6 +1,6 @@
 /** `/v1/admin/promos`. Everything here needs `pricing.write`. One code per order (OQ10). */
 import { z } from 'zod';
-import { amountMinorSchema, countSchema, isoDateSchema, objectIdSchema } from './common';
+import { amountMinorSchema, clearable, countSchema, isoDateSchema, objectIdSchema } from './common';
 
 export const promoDiscountSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('percent'), percent: z.number().int().min(1).max(100) }).strict(),
@@ -14,7 +14,8 @@ const rules = z
     discount: promoDiscountSchema,
     minSpendMinor: amountMinorSchema,
     usageLimit: countSchema.positive(),
-    perGuestLimit: countSchema.positive(),
+    /** Null means a guest may use the code any number of times. */
+    perGuestLimit: countSchema.positive().nullable(),
     isFirstBookingOnly: z.boolean(),
     minPax: countSchema.positive(),
     /** Empty means every tour. */
@@ -24,7 +25,7 @@ const rules = z
   })
   .strict();
 
-const isForwardRange = (promo: { validFrom?: string; validTo?: string }) =>
+const isForwardRange = (promo: { validFrom?: string | null; validTo?: string | null }) =>
   !promo.validFrom || !promo.validTo || promo.validFrom <= promo.validTo;
 const rangeProblem = { message: '"validFrom" is after "validTo"', path: ['validTo'] };
 
@@ -34,10 +35,14 @@ export const createPromoRequestSchema = rules
   .refine(isForwardRange, rangeProblem);
 export type CreatePromoRequest = z.infer<typeof createPromoRequestSchema>;
 
-/** `PATCH /:id`: edit or pause. The code itself never changes. */
+/** `PATCH /:id`: edit or pause (see `clearable`). The code itself never changes. */
 export const updatePromoRequestSchema = rules
   .partial()
-  .extend({ isActive: z.boolean().optional() })
+  .extend({
+    validFrom: clearable(isoDateSchema),
+    validTo: clearable(isoDateSchema),
+    isActive: z.boolean().optional(),
+  })
   .refine((change) => Object.keys(change).length > 0, 'Nothing to change')
   .refine(isForwardRange, rangeProblem);
 export type UpdatePromoRequest = z.infer<typeof updatePromoRequestSchema>;

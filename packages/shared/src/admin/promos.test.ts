@@ -55,3 +55,17 @@ test('stats cover a number of days', () => {
   assert.deepEqual(promoStatsQuerySchema.parse({ days: '30' }), { days: 30 });
   assertContract(promoStatsSchema, [{ code: 'TEST50', redemptions: 2, discountMinor: 10000 }]);
 });
+
+test('a code may have no per-guest limit', () => {
+  assert.ok(createPromoRequestSchema.safeParse({ ...create, perGuestLimit: null }).success);
+  assert.ok(updatePromoRequestSchema.safeParse({ perGuestLimit: null }).success);
+});
+
+test('the dates of a code can be removed', () => {
+  assert.deepEqual(updatePromoRequestSchema.parse({ validFrom: null, validTo: null }), {
+    validFrom: null,
+    validTo: null,
+  });
+  // Only stored optional fields can be cleared.
+  assert.equal(updatePromoRequestSchema.safeParse({ usageLimit: null }).success, false);
+});
