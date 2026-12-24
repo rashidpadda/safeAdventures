@@ -184,3 +184,21 @@ test('the desktop layout is the packages table', async ({ page }) => {
     'Details',
   ]);
 });
+
+test('the new package dialog is kind to mistakes', async ({ page }) => {
+  await openPricing(page);
+  await page.getByRole('button', { name: 'Add package' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add a package' });
+  await dialog.getByRole('button', { name: 'Add package' }).click();
+  // The first wrong box takes the focus, and its message goes once it is being corrected.
+  const name = dialog.getByRole('textbox', { name: 'Package name' });
+  await expect(name).toBeFocused();
+  await name.fill('Test Sunset');
+  await expect(dialog.getByText('Enter the package name in English.')).toHaveCount(0);
+  page.once('dialog', (question) => void question.dismiss());
+  await page.keyboard.press('Escape');
+  await expect(name).toHaveValue('Test Sunset');
+  page.once('dialog', (question) => void question.accept());
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
