@@ -18,11 +18,17 @@ async function firstTour() {
   return { client, tour, variant, read };
 }
 const name = { en: 'Test Sunset Package', ar: '' };
+/** A price for every guest the sample package allows. */
+const pricesFrom = (adultMinor: number) => [
+  { paxType: 'adult' as const, amountMinor: adultMinor },
+  { paxType: 'child' as const, amountMinor: 100 },
+  { paxType: 'infant' as const, amountMinor: 0 },
+];
 
 test('a new base price moves the "from" price, in exact fils', async () => {
   const { client, tour, variant, read } = await firstTour();
   await client.updateVariant(tour.id, variant.id, {
-    prices: [{ paxType: 'adult', amountMinor: 10001 }],
+    prices: pricesFrom(10001),
   });
   assert.equal((await read()).fromPriceMinor, 10001);
 });
@@ -36,7 +42,7 @@ test('a package gets its web name from the server and starts active', async () =
       ...fields,
       name,
       cutoffMinutes: 0,
-      prices: [{ paxType: 'adult', amountMinor: 5000 }],
+      prices: pricesFrom(5000),
     }),
   );
   assert.equal(created.slug, 'test-sunset-package');
@@ -94,7 +100,7 @@ test('two packages or extras with the same name get different web names', async 
   const { client, tour, variant } = await firstTour();
   const { kind, minPax, maxPax, allowChild, allowInfant, slots, capacity } = variant;
   const fields = { kind, minPax, maxPax, allowChild, allowInfant, slots, capacity };
-  const prices = [{ paxType: 'adult' as const, amountMinor: 5000 }];
+  const prices = pricesFrom(5000);
   const twin = { ...fields, name, cutoffMinutes: 0, prices };
   const first = dataOf(await client.createVariant(tour.id, twin));
   const second = dataOf(await client.createVariant(tour.id, twin));
@@ -103,4 +109,13 @@ test('two packages or extras with the same name get different web names', async 
   const one = dataOf(await client.createAddon(tour.id, extra));
   const two = dataOf(await client.createAddon(tour.id, extra));
   assert.notEqual(one.slug, two.slug);
+});
+
+test('a change that leaves an allowed guest without a price is refused', async () => {
+  const { client, tour, variant, read } = await firstTour();
+  const adultOnly = await client.updateVariant(tour.id, variant.id, {
+    prices: [{ paxType: 'adult', amountMinor: 12900 }],
+  });
+  assert.deepEqual(adultOnly, { ok: false, error: 'refused' });
+  assert.equal((await read()).variants[0]?.prices.length, 3);
 });

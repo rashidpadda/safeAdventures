@@ -58,9 +58,13 @@ function variantOf(seed: Seed, name: string, position: number): Product['variant
     capacity: isPrivate ? 6 : 40,
     cutoffMinutes: 180,
     isActive: true,
-    prices: [
-      { paxType: isPrivate ? 'vehicle' : 'adult', amountMinor: seed.adultMinor * (position + 1) },
-    ],
+    prices: isPrivate
+      ? [{ paxType: 'vehicle', amountMinor: seed.adultMinor * (position + 1) }]
+      : [
+          { paxType: 'adult', amountMinor: seed.adultMinor * (position + 1) },
+          { paxType: 'child', amountMinor: Math.round(seed.adultMinor * 0.75) },
+          { paxType: 'infant', amountMinor: 0 },
+        ],
   };
   return { ...variant, priceRules: [] };
 }

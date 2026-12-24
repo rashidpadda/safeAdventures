@@ -2,6 +2,7 @@
 import {
   createAddonRequestSchema,
   createVariantRequestSchema,
+  hasEveryPrice,
   updateAddonRequestSchema,
   updateVariantRequestSchema,
   type Addon,
@@ -67,7 +68,8 @@ function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient
           if (!current) return failed('notFound');
           const { priceRules: rules, ...fields } = current;
           const saved = { ...fields, ...request.data };
-          if (saved.maxPax < saved.minPax) return failed('refused');
+          // The merged package is judged: the change alone may not name everything.
+          if (saved.maxPax < saved.minPax || !hasEveryPrice(saved)) return failed('refused');
           const next = { ...saved, priceRules: rules };
           const variants = tour.variants.map((entry) => (entry.id === variantId ? next : entry));
           return { row: { ...tour, variants }, data: saved };
