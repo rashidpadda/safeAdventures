@@ -1,6 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { bookingsClient } from './bookings-client';
@@ -21,6 +22,17 @@ export function useBookingsList() {
     const search = urlFromFilters(withFilter(filters, next));
     router[history](search ? `${pathname}?${search}` : pathname, { scroll: false });
   }
+
+  // An old or hand-typed page number past the end goes to the last page.
+  const data = query.state.status === 'ready' ? query.state.data : null;
+  const isPastEnd = data && data.page === filters.page && data.total > 0 && !data.items.length;
+  const lastPage = isPastEnd ? Math.ceil(data.total / data.pageSize) : null;
+  const lastPageUrl =
+    lastPage === null ? null : urlFromFilters(withFilter(filters, { page: lastPage }));
+  useEffect(() => {
+    if (lastPageUrl === null) return;
+    router.replace(lastPageUrl ? `${pathname}?${lastPageUrl}` : pathname, { scroll: false });
+  }, [lastPageUrl, pathname, router]);
 
   return { filters, change, ...query };
 }
