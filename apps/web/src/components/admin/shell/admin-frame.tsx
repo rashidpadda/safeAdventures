@@ -1,15 +1,20 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { usePathname } from '@/i18n/routing';
 import { MobileNav } from './mobile-nav';
 import { Sidebar } from './sidebar';
 import { useStaff } from './staff-context';
 import { shellStrings } from './strings';
 import { TopBar } from './top-bar';
 
+const WEBSITE_SCREENS = ['/admin/products', '/admin/content', '/admin/settings'];
+
 /** The admin's page layout. English and left-to-right in both locales (PHASE2_PLAN, OQ2). */
 export function AdminFrame({ children }: { children: ReactNode }) {
   const staff = useStaff();
+  const pathname = usePathname();
+  const savesToWebsite = WEBSITE_SCREENS.some((screen) => pathname.startsWith(screen));
   return (
     <div dir="ltr" lang="en" className="flex min-h-screen bg-ivory text-ink">
       <a
@@ -25,7 +30,10 @@ export function AdminFrame({ children }: { children: ReactNode }) {
         <TopBar staffName={staff.name} start={<MobileNav staff={staff} />} />
         <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 lg:px-10">
           {children}
-          <p className="mt-8 text-xs text-ink-muted">{shellStrings.savedNote}</p>
+          {/* Only where saving changes the website; never under sample data. */}
+          {savesToWebsite ? (
+            <p className="mt-8 text-xs text-ink-muted">{shellStrings.savedNote}</p>
+          ) : null}
         </main>
       </div>
     </div>
