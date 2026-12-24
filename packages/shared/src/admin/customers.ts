@@ -21,7 +21,14 @@ export const customerIdSchema = z.string().regex(/^[a-f\d]{64}$/, 'Not a custome
 export const CUSTOMER_SEGMENTS = ['all', 'upcoming', 'returning'] as const;
 export type CustomerSegment = (typeof CUSTOMER_SEGMENTS)[number];
 
-const filters = { segment: z.enum(CUSTOMER_SEGMENTS).default('all') };
+/** `nextTrip`: those with a trip ahead first, soonest first. `-spend`: the highest spend first. */
+export const CUSTOMER_SORTS = ['nextTrip', '-spend'] as const;
+export type CustomerSort = (typeof CUSTOMER_SORTS)[number];
+
+const filters = {
+  segment: z.enum(CUSTOMER_SEGMENTS).default('all'),
+  sort: z.enum(CUSTOMER_SORTS).default('nextTrip'),
+};
 export const customerListQuerySchema = listQuerySchema.extend(filters);
 export type CustomerListQuery = z.infer<typeof customerListQuerySchema>;
 export const customerExportQuerySchema = listQuerySchema

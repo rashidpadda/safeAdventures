@@ -47,3 +47,9 @@ test('segments are the three that real data can answer', () => {
   assert.ok(customerExportQuerySchema.safeParse({ q: 'test' }).success);
   assert.equal(customerExportQuerySchema.safeParse({ page: 2 }).success, false);
 });
+
+test('customers are sorted by next trip unless spend is asked for', () => {
+  assert.equal(customerListQuerySchema.parse({}).sort, 'nextTrip');
+  assert.equal(customerListQuerySchema.parse({ sort: '-spend' }).sort, '-spend');
+  assert.equal(customerListQuerySchema.safeParse({ sort: 'name' }).success, false);
+});
