@@ -153,6 +153,8 @@ Session ended while saving (ruled after the save bar fixes, due with U14): a `si
 
 Tour photo (ruled after the Photos review): a photo is a name from the library (the list lives in `packages/shared`), an upload, or an `https` link; any other word is refused by the contract, and by the API in P7. The screen does not save a photo whose preview fails to load. The server never fetches a pasted link.
 
+Package prices (ruled after U13a): a package keeps an adult or a per-vehicle price, otherwise the guest would see "From AED 0". The shared contract enforces it, and P7 does too.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
