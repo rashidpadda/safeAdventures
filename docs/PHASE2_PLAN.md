@@ -336,6 +336,7 @@ Reviews (A7) follows only after OQ9, in the same C → U → P order.
 | OQ14 | Drivers, vehicles, pickup board, driver app: in scope?                                                               | Not in Phase 2.                                                                                                              |
 | OQ15 | External channels (GetYourGuide, Viator) and a WhatsApp inbox: needed? Which provider?                               | Not built. Source shows Website only.                                                                                        |
 | OQ16 | "Reports", "Add-ons" and "Pickups and fleet" have no boards. Do you want designs?                                    | Add-ons are edited inside each tour; the others are not in the menu.                                                         |
+| OQ17 | May an extra (add-on) be free, at AED 0?                                                                             | Yes, as the current admin API already allows.                                                                                |
 
 ---
 
