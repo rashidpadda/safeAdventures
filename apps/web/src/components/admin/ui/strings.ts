@@ -20,4 +20,8 @@ export const kitStrings = {
       `Showing ${first} to ${last} of ${total.toLocaleString('en')}`,
   },
   dialog: { close: 'Close' },
+  sample: {
+    title: 'Sample data',
+    body: 'These records are invented. Nothing you do here changes a real booking.',
+  },
 } as const;
