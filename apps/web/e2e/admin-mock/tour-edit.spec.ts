@@ -195,3 +195,14 @@ test.describe('with the phone keyboard open', () => {
     }
   });
 });
+
+test('a part refund without its percentage is not saved', async ({ page }) => {
+  await openEvening(page);
+  await page.getByRole('combobox', { name: 'Cancellation' }).selectOption('partial');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('for a part refund a percentage')).toBeVisible();
+  await expect(saveBar(page)).toContainText('1 unsaved change');
+  await page.getByRole('spinbutton', { name: 'Refund percent' }).fill('25');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(saveBar(page)).toHaveCount(0);
+});
