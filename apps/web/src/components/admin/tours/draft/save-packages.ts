@@ -21,3 +21,17 @@ export async function savePackages(
   }
   return { saved, failedIds, result: failure ?? succeeded(null) };
 }
+
+/**
+ * The packages whose edits are done with: those sent without failing, and those with nothing left
+ * to send because the latest read already holds what was typed.
+ */
+export function settledIds(
+  latest: readonly { id: string }[],
+  changes: readonly { variant: { id: string } }[],
+  failedIds: readonly string[],
+) {
+  const waiting = new Set(failedIds);
+  const sent = new Set(changes.map(({ variant }) => variant.id));
+  return latest.map(({ id }) => id).filter((id) => !sent.has(id) || !waiting.has(id));
+}

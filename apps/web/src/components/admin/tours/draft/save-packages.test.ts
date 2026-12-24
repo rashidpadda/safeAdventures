@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { failed, succeeded } from '../../../../lib/admin-api/client-result.ts';
 import { createTourFixtures } from '../../../../lib/admin-api/tours/fixtures.ts';
-import { savePackages } from './save-packages.ts';
+import { savePackages, settledIds } from './save-packages.ts';
 
 const [tour] = createTourFixtures();
 const [first, second] = tour?.variants ?? [];
@@ -38,4 +38,10 @@ test('when all are saved nothing is left and the result is a success', async () 
   );
   assert.deepEqual(outcome.failedIds, []);
   assert.equal(outcome.result.ok, true);
+});
+
+test('an edit that the latest read already holds is settled, not left waiting', () => {
+  const variants = [{ id: 'same' }, { id: 'sent' }, { id: 'failed' }];
+  const changes = [{ variant: { id: 'sent' } }, { variant: { id: 'failed' } }];
+  assert.deepEqual(settledIds(variants, changes, ['failed']), ['same', 'sent']);
 });
