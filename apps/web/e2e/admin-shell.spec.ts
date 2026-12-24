@@ -35,7 +35,7 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
 }
 
 const screens = [
-  { path: '/admin/bookings', nav: 'Bookings', heading: /.+/ },
+  { path: '/admin/bookings-classic', nav: 'Bookings', heading: /.+/ },
   { path: '/admin/products', nav: 'Products and prices', heading: 'Products and prices' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
@@ -78,7 +78,7 @@ for (const screen of screens) {
 test('/admin opens the bookings screen', async ({ page }) => {
   await mockApi(page, { status: 200, role: 'admin' });
   await gotoLocale(page, '/admin');
-  await expect(page).toHaveURL(/\/en\/admin\/bookings$/);
+  await expect(page).toHaveURL(/\/en\/admin\/bookings-classic$/);
 });
 
 test('a signed-out visitor is sent to log in, with the way back', async ({ page }) => {
@@ -210,4 +210,38 @@ test('without the mock flag a booking address says it is not available yet', asy
   await gotoLocale(page, `/admin/bookings/${'0'.repeat(23)}1`);
   await expect(page.getByText('Not available yet')).toBeVisible();
   await expect(page.getByText('SA-TEST')).toHaveCount(0);
+});
+
+/** Release safety (PHASE2_PLAN): a build without the mock flag is a working admin panel. */
+test('the menu lists only screens that exist, at the addresses they always had', async ({
+  page,
+}) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await gotoLocale(page, '/admin');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) < 1024) {
+    await page.getByRole('button', { name: 'Open the menu' }).click();
+  }
+  const links = page.getByRole('navigation', { name: 'Admin' }).getByRole('link');
+  await expect(links).toHaveText(screens.map((screen) => screen.nav));
+  const hrefs = await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')));
+  expect(hrefs).toEqual(screens.map((screen) => `/en${screen.path}`));
+});
+
+for (const path of ['/admin/dashboard', '/admin/calendar', '/admin/customers', '/admin/team']) {
+  test(`${path} has no screen yet and says so`, async ({ page }) => {
+    await mockApi(page, { status: 200, role: 'admin' });
+    await gotoLocale(page, path);
+    await expect(page.getByText('Not available yet')).toBeVisible();
+    await expect(page.getByText('Page not found')).toHaveCount(0);
+  });
+}
+
+test('nothing on a normal build talks about sample data', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  for (const screen of screens) {
+    await gotoLocale(page, screen.path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText(/sample data|SA-TEST/i), screen.path).toHaveCount(0);
+  }
 });
