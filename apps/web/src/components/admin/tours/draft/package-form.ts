@@ -15,6 +15,7 @@ export type PaxType = (typeof PRICE_PAX_TYPES)[number];
 
 export interface PackageForm {
   name: string;
+  nameAr: string;
   kind: Variant['kind'];
   minPax: string;
   maxPax: string;
@@ -35,6 +36,7 @@ const NUMBERS = ['minPax', 'maxPax', 'capacity', 'cutoffMinutes'] as const;
 export function formOf(variant: Variant): PackageForm {
   return {
     name: variant.name.en,
+    nameAr: variant.name.ar,
     kind: variant.kind,
     minPax: String(variant.minPax),
     maxPax: String(variant.maxPax),
@@ -97,7 +99,8 @@ function changedBoxes(variant: Variant, form: PackageForm, mayPrice: boolean) {
   const saved = formOf(variant);
   const has = (field: PackageField) => !isSame(form[field], saved[field]);
   const request: Record<string, unknown> = {};
-  if (has('name')) request.name = { en: form.name, ar: variant.name.ar };
+  // One field with two boxes: the untouched one comes from the package as last read.
+  if (has('name') || has('nameAr')) request.name = { en: form.name, ar: form.nameAr };
   for (const field of ['kind', 'allowChild', 'allowInfant', 'isActive'] as const) {
     if (has(field)) request[field] = form[field];
   }
@@ -142,6 +145,7 @@ export function packageChangeOf(variant: Variant, form: PackageForm, mayPrice = 
 export function emptyPackageForm(): PackageForm {
   return {
     name: '',
+    nameAr: '',
     kind: 'shared',
     minPax: '1',
     maxPax: '6',
@@ -158,7 +162,7 @@ export function emptyPackageForm(): PackageForm {
 /** What adding this package would send, with a message for each box the contract refuses. */
 export function newPackageOf(form: PackageForm) {
   const result = createVariantRequestSchema.safeParse({
-    name: { en: form.name, ar: '' },
+    name: { en: form.name, ar: form.nameAr },
     kind: form.kind,
     minPax: numberOf(form.minPax),
     maxPax: numberOf(form.maxPax),

@@ -9,6 +9,7 @@ export const packageStrings = {
     maxPax: 'Most guests',
     allowChild: 'Children can book',
     allowInfant: 'Infants can come',
+    nameAr: 'Name in Arabic',
     slots: 'Departure times',
     capacity: 'Capacity per departure',
     cutoffMinutes: 'Booking closes (minutes before)',
@@ -17,6 +18,7 @@ export const packageStrings = {
   },
   errors: {
     name: 'Enter the package name in English.',
+    nameAr: 'The Arabic name has up to 120 characters.',
     kind: 'Choose a type.',
     minPax: 'Enter a whole number from 1 to 200.',
     maxPax: 'Enter a whole number from 1 to 200, not below the fewest.',

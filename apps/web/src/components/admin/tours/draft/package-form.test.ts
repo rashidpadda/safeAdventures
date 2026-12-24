@@ -166,3 +166,16 @@ test('a price cannot be removed by emptying its box', () => {
   const emptied = { ...form, prices: { ...form.prices, child: '' } };
   assert.ok(packageChangeOf(off, emptied)?.errors.prices);
 });
+
+test('the Arabic name is sent with the English of the latest read', () => {
+  const latest = { ...shared, name: { en: 'Renamed', ar: '' } };
+  const form = mergedForm(latest, { nameAr: 'قياسي' });
+  assert.deepEqual(packageChangeOf(latest, form)?.request, {
+    name: { en: 'Renamed', ar: 'قياسي' },
+  });
+});
+
+test('a new package may have an Arabic name, but not only that', () => {
+  const form = { ...emptyPackageForm(), name: '', nameAr: 'قياسي' };
+  assert.ok(newPackageOf(form).errors.name);
+});
