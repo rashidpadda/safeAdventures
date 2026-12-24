@@ -76,3 +76,37 @@ test('a package is taken off sale, and discard restores', async ({ page }) => {
   await reopen(page);
   await expect(offered).not.toBeChecked();
 });
+
+test('a package is added from its own dialog, and the page draft stays', async ({ page }) => {
+  await openPricing(page);
+  await card(page, 'Standard').getByRole('textbox', { name: 'Adult' }).fill('130');
+  await page.getByRole('button', { name: 'Add package' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add a package' });
+  await dialog.getByRole('button', { name: 'Add package' }).click();
+  await expect(dialog.getByText('Enter the package name in English.')).toBeVisible();
+  await dialog.getByRole('textbox', { name: 'Package name' }).fill('Test Sunset');
+  await dialog.getByRole('textbox', { name: 'Departure times' }).fill('17:00');
+  await dialog.getByRole('spinbutton', { name: 'Capacity per departure' }).fill('20');
+  await dialog.getByRole('textbox', { name: 'Adult' }).fill('99.50');
+  await assertNoOverflow(page, 'new package dialog');
+  await dialog.getByRole('button', { name: 'Add package' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(card(page, 'Test Sunset')).toBeVisible();
+  await expect(card(page, 'Standard').getByRole('textbox', { name: 'Adult' })).toHaveValue('130');
+  await expect(saveBar(page)).toContainText('1 unsaved change: Package: Standard');
+  await expect(page.getByText('Website "from" price: AED 99.50')).toBeVisible();
+});
+
+test('a package that cannot be added says so and keeps what was typed', async ({ page }) => {
+  await openPricing(page);
+  await page.getByRole('button', { name: 'Add package' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add a package' });
+  await dialog.getByRole('textbox', { name: 'Package name' }).fill('Test Sunset');
+  await dialog.getByRole('textbox', { name: 'Departure times' }).fill('17:00');
+  await dialog.getByRole('spinbutton', { name: 'Capacity per departure' }).fill('20');
+  await dialog.getByRole('textbox', { name: 'Adult' }).fill('99');
+  await page.evaluate(() => localStorage.setItem('sa_mock_state', 'error'));
+  await dialog.getByRole('button', { name: 'Add package' }).click();
+  await expect(dialog.getByRole('alert').last()).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Package name' })).toHaveValue('Test Sunset');
+});
