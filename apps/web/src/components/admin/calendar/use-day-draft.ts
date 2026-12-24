@@ -1,6 +1,6 @@
 'use client';
 
-import type { AvailabilityDay } from '@safeadventures/shared';
+import type { AvailabilityDay, CloseDaysResponse } from '@safeadventures/shared';
 import { useState } from 'react';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { calendarClient } from './calendar-client';
@@ -14,19 +14,31 @@ export function useDayDraft(tourId: string, day: AvailabilityDay, onSaved: () =>
   const [refusal, setRefusal] = useState<string | null>(null);
   const { isBusy, error, run, reset } = useClientAction();
 
+  // Closing is asked about first: who is booked, or null when nothing is being asked.
+  const [affected, setAffected] = useState<CloseDaysResponse['bookings'] | null>(null);
+
   function change(patch: DayEdits) {
+    // The boxes stay enabled while saving, so focus is not lost; typing is just not taken.
+    if (isBusy) return;
     setEdits((current) => ({ ...current, ...patch }));
     setWrong([]);
     setRefusal(null);
     reset();
   }
 
-  async function save() {
+  async function save(isConfirmed = false) {
+    setAffected(null);
     const planned = dayChangeOf(tourId, day, edits);
     if (!planned) return setEdits({});
     setWrong(planned.wrong);
     if (planned.wrong.length > 0) return;
     setRefusal(null);
+    if (planned.request.isClosed && !isConfirmed) {
+      const range = { productId: tourId, from: day.date, to: day.date };
+      const preview = await run(async () => (await calendarClient()).previewClose(range));
+      if (preview?.ok) setAffected(preview.data.bookings);
+      return;
+    }
     const result = await run(async () =>
       (await calendarClient()).updateDay(day.date, planned.request),
     );
@@ -56,6 +68,8 @@ export function useDayDraft(tourId: string, day: AvailabilityDay, onSaved: () =>
     refusal,
     error,
     isBusy,
+    affected,
+    cancelClosing: () => setAffected(null),
     save,
   };
 }
