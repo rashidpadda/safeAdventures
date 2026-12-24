@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import type { ClientError, ClientResult } from '@/lib/admin-api/client-result';
+import { failed, type ClientError, type ClientResult } from '@/lib/admin-api/client-result';
 
 /**
  * One change through a data client: it cannot be sent twice while in flight. A session that ended
@@ -21,7 +21,8 @@ export function useClientAction() {
       inFlight.current = true;
       setBusy(true);
       setError(null);
-      const result = await call();
+      // A client should answer, not throw; if one does, the form must not stay stuck.
+      const result = await call().catch(() => failed('unknown'));
       inFlight.current = false;
       setBusy(false);
       if (!result.ok) setError(result.error);
