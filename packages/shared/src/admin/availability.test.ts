@@ -16,12 +16,13 @@ const day = {
   date: '2027-01-10',
   isClosed: true,
   reason: 'Weather',
-  slots: [{ variantId: ID, slot: '14:30', capacity: 40, booked: 6, held: 0 }],
+  note: 'Road works, leave early.',
+  slots: [{ variantId: ID, slot: '14:30', capacity: 40, booked: 6, held: 0, partnerHold: 4 }],
 };
 
 test('a month of availability is strict', () => {
-  assertContract(availabilityMonthSchema, [day], ['reason']);
-  assertContract(availabilityDaySchema, day, ['reason']);
+  assertContract(availabilityMonthSchema, [day], ['reason', 'note']);
+  assertContract(availabilityDaySchema, day, ['reason', 'note']);
   assert.deepEqual(availabilityQuerySchema.parse({ productId: ID, month: '2027-01' }), {
     productId: ID,
     month: '2027-01',
@@ -92,4 +93,15 @@ test('changing or clearing only the reason is a change', () => {
   for (const reason of [null, 'Camp maintenance']) {
     assert.ok(updateDayRequestSchema.safeParse({ productId: ID, reason }).success, String(reason));
   }
+});
+
+test('a day update changes seats or a partner hold, slot by slot, or the note', () => {
+  const slot = { variantId: ID, slot: '14:30' };
+  const update = (change: object) => updateDayRequestSchema.safeParse({ productId: ID, ...change });
+  assert.ok(update({ slots: [{ ...slot, partnerHold: 4 }] }).success);
+  assert.ok(update({ note: 'Leave early.' }).success);
+  assert.ok(update({ note: null }).success);
+  assert.equal(update({ slots: [slot] }).success, false);
+  assert.equal(update({ slots: [{ ...slot, capacity: -1 }] }).success, false);
+  assert.equal(update({ note: 'x'.repeat(501) }).success, false);
 });

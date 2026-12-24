@@ -13,6 +13,12 @@ import {
 } from './common';
 
 const reasonSchema = z.string().trim().min(1).max(200);
+/** For drivers and the office; guests never see it. */
+const noteSchema = z.string().trim().min(1).max(500);
+
+/** Why the API refuses a change of a day; the screen explains each. */
+export const AVAILABILITY_REFUSALS = ['below_taken'] as const;
+export type AvailabilityRefusal = (typeof AVAILABILITY_REFUSALS)[number];
 
 /** `GET …?productId&month` */
 export const availabilityQuerySchema = z
@@ -28,6 +34,7 @@ export const availabilityDaySchema = z
     date: isoDateSchema,
     isClosed: z.boolean(),
     reason: z.string().optional(),
+    note: z.string().optional(),
     slots: z.array(
       z
         .object({
@@ -36,6 +43,8 @@ export const availabilityDaySchema = z
           capacity: countSchema,
           booked: countSchema,
           held: countSchema,
+          /** Kept back for partners; not sold online. */
+          partnerHold: countSchema,
         })
         .strict(),
     ),
@@ -44,22 +53,39 @@ export const availabilityDaySchema = z
 export type AvailabilityDay = z.infer<typeof availabilityDaySchema>;
 export const availabilityMonthSchema = z.array(availabilityDaySchema);
 
-/** `PUT …/:date` (see `clearable`); answers with the day. Capacity below booked plus held is refused by the API. */
+/** Seats still for sale. Capacity may never go below what these three have taken. */
+export const seatsTaken = (slot: { booked: number; held: number; partnerHold: number }) =>
+  slot.booked + slot.held + slot.partnerHold;
+export const seatsLeft = (slot: Parameters<typeof seatsTaken>[0] & { capacity: number }) =>
+  Math.max(slot.capacity - seatsTaken(slot), 0);
+
+/** A change to one departure; the others on the day are left as they are. */
+const slotChangeSchema = z
+  .object({
+    variantId: objectIdSchema,
+    slot: slotSchema,
+    capacity: countSchema.optional(),
+    partnerHold: countSchema.optional(),
+  })
+  .strict()
+  .refine(
+    (change) => change.capacity !== undefined || change.partnerHold !== undefined,
+    'Nothing to change',
+  );
+
+/** `PUT …/:date` (see `clearable`); answers with the day. */
 export const updateDayRequestSchema = z
   .object({
     productId: objectIdSchema,
     isClosed: z.boolean().optional(),
     reason: clearable(reasonSchema),
-    slots: z
-      .array(
-        z.object({ variantId: objectIdSchema, slot: slotSchema, capacity: countSchema }).strict(),
-      )
-      .min(1)
-      .optional(),
+    note: clearable(noteSchema),
+    slots: z.array(slotChangeSchema).min(1).optional(),
   })
   .strict()
   .refine(
-    (day) => day.isClosed !== undefined || day.slots !== undefined || day.reason !== undefined,
+    ({ isClosed, slots, reason, note }) =>
+      [isClosed, slots, reason, note].some((value) => value !== undefined),
     'Nothing to change',
   );
 export type UpdateDayRequest = z.infer<typeof updateDayRequestSchema>;
