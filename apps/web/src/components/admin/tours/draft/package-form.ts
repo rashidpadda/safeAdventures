@@ -1,6 +1,7 @@
 /** A package as the boxes on screen hold it, and what saving it would send. Pure. */
 import {
   createVariantRequestSchema,
+  hasEveryPrice,
   PRICE_PAX_TYPES,
   updateVariantRequestSchema,
   variantBasePrice,
@@ -49,27 +50,49 @@ export function formOf(variant: Variant): PackageForm {
   };
 }
 
-/** The guest types to offer a price box for. */
+/** What the person typed over the saved package: only the boxes they changed. */
+export type PackageEdit = Partial<PackageForm>;
+
+export function mergedForm(variant: Variant, edit: PackageEdit = {}): PackageForm {
+  const saved = formOf(variant);
+  return { ...saved, ...edit, prices: { ...saved.prices, ...edit.prices } };
+}
+
+/** Adds a change to the edit; a box typed back to the saved value is forgotten. */
+export function withEdit(variant: Variant, edit: PackageEdit, patch: PackageEdit): PackageEdit {
+  const saved = formOf(variant);
+  const next: PackageEdit = { ...edit, ...patch };
+  for (const field of Object.keys(next) as PackageField[]) {
+    if (field !== 'prices' && next[field] === saved[field]) delete next[field];
+  }
+  const typed = Object.entries({ ...edit.prices, ...patch.prices }).filter(
+    ([type, text]) => text !== (saved.prices[type as PaxType] ?? ''),
+  );
+  if (typed.length === 0) delete next.prices;
+  else next.prices = Object.fromEntries(typed);
+  return next;
+}
+
+/** The guest types with a price box: per vehicle only one, per person those the package takes. */
 export function priceBoxesOf(variant: Pick<Variant, 'prices'>, form: PackageForm): PaxType[] {
   const stored = variant.prices.map((price) => price.paxType);
-  if (form.kind !== 'shared' && (stored.includes('vehicle') || stored.length === 0)) {
+  if (form.kind !== 'shared' && (stored.includes('vehicle') || !stored.includes('adult'))) {
     return ['vehicle'];
   }
-  const allowed: PaxType[] = [
+  return [
     'adult',
     ...(form.allowChild ? (['child'] as const) : []),
     ...(form.allowInfant ? (['infant'] as const) : []),
   ];
-  return PRICE_PAX_TYPES.filter((type) => allowed.includes(type) || stored.includes(type));
 }
 
-/** Typed prices in fils; a box left empty sets no price. Null when one cannot be read. */
-function pricesOf(form: PackageForm) {
-  const typed = PRICE_PAX_TYPES.flatMap((paxType) => {
+/** The shown boxes' prices in fils; an empty box sets none. Null when one cannot be read. */
+function pricesOf(form: PackageForm, boxes: readonly PaxType[]) {
+  const typed = boxes.flatMap((paxType) => {
     const text = form.prices[paxType]?.trim() ?? '';
     return text ? [{ paxType, amountMinor: aedToMinor(text) }] : [];
   });
-  return typed.every((price) => price.amountMinor !== null) ? typed : null;
+  return typed.every((price) => price.amountMinor !== null) ? (typed as Variant['prices']) : null;
 }
 
 const isSame = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
@@ -80,14 +103,20 @@ const timesOf = (text: string) =>
     .map((time) => time.trim())
     .filter(Boolean);
 
-/** The request for the changed boxes, with a message for each box that is refused; null when none changed. */
-export function packageChangeOf(variant: Variant, form: PackageForm) {
+function errorsFrom(issues: readonly { path: (string | number)[] }[]): PackageErrors {
+  return Object.fromEntries(
+    issues.map(({ path }) => {
+      const field = path[0] as PackageField;
+      return [field, packageStrings.errors[field]];
+    }),
+  );
+}
+
+/** The changed boxes as a request body, before the contract has judged it. */
+function changedBoxes(variant: Variant, form: PackageForm, mayPrice: boolean) {
   const saved = formOf(variant);
   const has = (field: PackageField) => !isSame(form[field], saved[field]);
-  const prices = pricesOf(form);
-  const hasPrices = prices === null || !isSame(prices, pricesOf(saved));
   const request: Record<string, unknown> = {};
-
   if (has('name')) request.name = { en: form.name, ar: variant.name.ar };
   for (const field of ['kind', 'allowChild', 'allowInfant', 'isActive'] as const) {
     if (has(field)) request[field] = form[field];
@@ -99,31 +128,28 @@ export function packageChangeOf(variant: Variant, form: PackageForm) {
     if (has(field) || (isLimit && limitsChanged)) request[field] = numberOf(form[field]);
   }
   if (has('slots')) request.slots = timesOf(form.slots);
-  if (hasPrices) request.prices = prices ?? [];
-
-  if (Object.keys(request).length === 0) return null;
-
-  const errors: PackageErrors = {};
-  const result = updateVariantRequestSchema.safeParse(request);
-  for (const issue of result.success ? [] : result.error.issues) {
-    const field = issue.path[0] as PackageField;
-    errors[field] = packageStrings.errors[field];
+  // Only the boxes on screen are compared and sent; a hidden or disabled one never is.
+  const boxes = priceBoxesOf(variant, form);
+  const prices = pricesOf(form, boxes);
+  if (mayPrice && (prices === null || !isSame(prices, pricesOf(saved, boxes)))) {
+    request.prices = prices ?? [];
   }
-  return { request: (result.success ? result.data : request) as UpdateVariantRequest, errors };
+  return { request, prices };
 }
 
-/** The "from" price the website would show with these boxes, by the storefront's own rule. */
-export function previewFromPrice(packages: readonly { variant: Variant; form: PackageForm }[]) {
-  const bases = packages.map(({ variant, form }) =>
-    variantBasePrice({
-      priceRules: (pricesOf(form) ?? variant.prices).map((price) => ({
-        paxType: price.paxType,
-        amountMinor: price.amountMinor ?? 0,
-        priority: 0,
-      })),
-    }),
-  );
-  return bases.length ? Math.min(...bases) : 0;
+/** The request for what changed, with a message for each refused box; null when nothing did. */
+export function packageChangeOf(variant: Variant, form: PackageForm, mayPrice = true) {
+  const { request, prices } = changedBoxes(variant, form, mayPrice);
+  if (Object.keys(request).length === 0) return null;
+
+  const result = updateVariantRequestSchema.safeParse(request);
+  const errors = errorsFrom(result.success ? [] : result.error.issues);
+  // Judged as the package would be afterwards: the request may not name everything.
+  const { kind, allowChild, allowInfant } = form;
+  if (!hasEveryPrice({ kind, allowChild, allowInfant, prices: prices ?? [] })) {
+    errors.prices = packageStrings.errors.prices;
+  }
+  return { request: (result.success ? result.data : request) as UpdateVariantRequest, errors };
 }
 
 export function emptyPackageForm(): PackageForm {
@@ -154,12 +180,17 @@ export function newPackageOf(form: PackageForm) {
     slots: timesOf(form.slots),
     capacity: numberOf(form.capacity),
     cutoffMinutes: numberOf(form.cutoffMinutes),
-    prices: pricesOf(form) ?? [],
+    prices: pricesOf(form, priceBoxesOf({ prices: [] }, form)) ?? [],
   });
-  const errors: PackageErrors = {};
-  for (const issue of result.success ? [] : result.error.issues) {
-    const field = issue.path[0] as PackageField;
-    errors[field] = packageStrings.errors[field];
-  }
+  const errors = errorsFrom(result.success ? [] : result.error.issues);
   return { request: result.success ? result.data : null, errors };
+}
+
+/** The "from" price the website would show; null while a package has no adult or vehicle price. */
+export function previewFromPrice(packages: readonly { variant: Variant; form: PackageForm }[]) {
+  const bases = packages.map(({ variant, form }) => {
+    const prices = pricesOf(form, priceBoxesOf(variant, form)) ?? [];
+    return variantBasePrice({ priceRules: prices.map((price) => ({ ...price, priority: 0 })) });
+  });
+  return bases.length && bases.every((base) => base > 0) ? Math.min(...bases) : null;
 }

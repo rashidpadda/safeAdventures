@@ -7,6 +7,9 @@ import {
   newPackageOf,
   packageChangeOf,
   priceBoxesOf,
+  mergedForm,
+  previewFromPrice,
+  withEdit,
 } from './package-form.ts';
 
 const [tour] = createTourFixtures();
@@ -21,7 +24,15 @@ test('only what changed is sent, with prices in fils', () => {
   const form = formOf(shared);
   const changed = { ...form, capacity: '35', prices: { ...form.prices, adult: '130.50' } };
   assert.deepEqual(packageChangeOf(shared, changed), {
-    request: { capacity: 35, prices: [{ paxType: 'adult', amountMinor: 13050 }] },
+    request: {
+      capacity: 35,
+      // The price list is one field: every box on screen goes with it.
+      prices: [
+        { paxType: 'adult', amountMinor: 13050 },
+        { paxType: 'child', amountMinor: 9675 },
+        { paxType: 'infant', amountMinor: 0 },
+      ],
+    },
     errors: {},
   });
 });
@@ -69,11 +80,59 @@ test('a filled new package is what the contract takes, with prices in fils', () 
     name: 'Test Sunset',
     slots: '08:00, 14:30',
     capacity: '20',
-    prices: { adult: '99.50' },
+    prices: { adult: '99.50', child: '50', infant: '0' },
   };
   const { request, errors } = newPackageOf(form);
   assert.deepEqual(errors, {});
   assert.deepEqual(request?.slots, ['08:00', '14:30']);
-  assert.deepEqual(request?.prices, [{ paxType: 'adult', amountMinor: 9950 }]);
+  assert.deepEqual(
+    request?.prices.map((price) => price.amountMinor),
+    [9950, 5000, 0],
+  );
   assert.equal(request?.name.ar, '');
+});
+
+test('a guest type that is allowed needs its price', () => {
+  const noChildPrice = { ...shared, prices: [{ paxType: 'adult' as const, amountMinor: 12900 }] };
+  const ticked = { ...noChildPrice, allowChild: false, allowInfant: false };
+  const change = packageChangeOf(ticked, { ...formOf(ticked), allowChild: true });
+  assert.ok(change?.errors.prices);
+  const turnedShared = packageChangeOf(private_, { ...formOf(private_), kind: 'shared' });
+  assert.ok(turnedShared?.errors.prices);
+});
+
+test('a box that is not on screen is never sent or judged', () => {
+  const form = formOf(shared);
+  const hidden = { ...form, allowChild: false, prices: { ...form.prices, child: 'abc' } };
+  assert.deepEqual(packageChangeOf(shared, hidden), {
+    request: { allowChild: false },
+    errors: {},
+  });
+  assert.equal(packageChangeOf(shared, form, false), null);
+});
+
+test('only the fields the person changed are kept, so a later read is not undone', () => {
+  const edit = withEdit(shared, {}, { capacity: '35' });
+  assert.deepEqual(edit, { capacity: '35' });
+  const elsewhere = {
+    ...shared,
+    prices: [{ paxType: 'adult' as const, amountMinor: 20000 }, ...shared.prices.slice(1)],
+  };
+  assert.deepEqual(packageChangeOf(elsewhere, mergedForm(elsewhere, edit))?.request, {
+    capacity: 35,
+  });
+  assert.deepEqual(withEdit(shared, edit, { capacity: String(shared.capacity) }), {});
+  const priced = withEdit(shared, {}, { prices: { adult: '150' } });
+  assert.deepEqual(priced, { prices: { adult: '150' } });
+});
+
+test('a time listed twice is refused', () => {
+  assert.ok(packageChangeOf(shared, { ...formOf(shared), slots: '08:00, 08:00' })?.errors.slots);
+});
+
+test('without an adult or vehicle price there is no from price to show', () => {
+  const form = formOf(shared);
+  const emptied = { ...form, prices: { ...form.prices, adult: '' } };
+  assert.equal(previewFromPrice([{ variant: shared, form: emptied }]), null);
+  assert.equal(previewFromPrice([{ variant: shared, form }]), 12900);
 });
