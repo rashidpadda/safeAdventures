@@ -32,6 +32,7 @@ export const shellStrings = {
     websiteText: 'Website text',
     journal: 'Journal',
     settings: 'Settings',
+    team: 'Team and roles',
   },
   roles: {
     owner: 'Owner',

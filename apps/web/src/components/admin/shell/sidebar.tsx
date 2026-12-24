@@ -9,6 +9,7 @@ import {
   Settings,
   Tag,
   Ticket,
+  Users,
   Type,
   type LucideIcon,
 } from 'lucide-react';
@@ -28,6 +29,7 @@ const ICONS: Record<NavItemId, LucideIcon> = {
   websiteText: Type,
   journal: Newspaper,
   settings: Settings,
+  team: Users,
 };
 
 /** The dark admin navigation. Used as the fixed column and inside the mobile drawer. */

@@ -54,15 +54,20 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 
 const DASHBOARD: NavItem = { id: 'dashboard', href: '/admin', permission: 'bookings.read' };
 
+const TEAM: NavItem = { id: 'team', href: '/admin/team', permission: 'team.manage' };
+
+/** Screens new in Phase 2 are listed only once they have data. */
+const hasData = (source: ModuleSource) => source === 'mock' || source === 'live';
+
 export function visibleNavGroups(
   permissions: readonly Permission[],
   dashboardSource: ModuleSource = moduleSource('dashboard'),
+  teamSource: ModuleSource = moduleSource('team'),
 ): NavGroup[] {
-  // There was no dashboard before Phase 2: it is listed only once it has data.
-  const hasDashboard = dashboardSource === 'mock' || dashboardSource === 'live';
   return NAV_GROUPS.map((group) => {
-    const all =
-      group.id === 'operations' && hasDashboard ? [DASHBOARD, ...group.items] : group.items;
+    let all = group.items;
+    if (group.id === 'operations' && hasData(dashboardSource)) all = [DASHBOARD, ...all];
+    if (group.id === 'system' && hasData(teamSource)) all = [...all, TEAM];
     return { ...group, items: all.filter((item) => permissions.includes(item.permission)) };
   }).filter((group) => group.items.length > 0);
 }
