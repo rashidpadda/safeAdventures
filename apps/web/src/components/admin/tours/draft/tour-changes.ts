@@ -29,6 +29,18 @@ export function changesOf(tour: Product, edits: TourEdits): TourEdits {
   );
 }
 
+/** Adds one change to the edits; a value put back to the saved one is forgotten. */
+export function withField<Field extends DraftField>(
+  tour: Product,
+  edits: TourEdits,
+  field: Field,
+  value: Product[Field],
+): TourEdits {
+  const next: TourEdits = { ...edits, [field]: value };
+  if (isSame(value, tour[field])) delete next[field];
+  return next;
+}
+
 export function changedFields(changes: TourEdits): DraftField[] {
   return FIELDS.filter((field) => field in changes);
 }

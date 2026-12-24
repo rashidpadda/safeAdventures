@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTourFixtures } from '../../../../lib/admin-api/tours/fixtures.ts';
-import { changesOf, fieldErrorsOf } from './tour-changes.ts';
+import { changesOf, fieldErrorsOf, withField } from './tour-changes.ts';
 import { withKind, withNumber } from './cancellation-edits.ts';
 
 const [tour] = createTourFixtures();
@@ -46,4 +46,12 @@ test('switching a policy away and back brings the saved figures with it', () => 
   const back = withKind(withKind(saved, 'non_refundable', saved), saved.kind, saved);
   assert.deepEqual(changesOf(tour, { cancellation: back }), {});
   assert.equal(withKind(saved, 'partial', saved).hours, 24);
+});
+
+test('only what the person changed is kept, so a later read is not undone', () => {
+  const edits = withField(tour, {}, 'durationMinutes', 90);
+  const elsewhere = { ...tour, slug: 'changed-elsewhere' };
+  assert.deepEqual(changesOf(elsewhere, edits), { durationMinutes: 90 });
+  assert.deepEqual(withField(tour, edits, 'durationMinutes', tour.durationMinutes), {});
+  assert.deepEqual(withField(tour, {}, 'slug', tour.slug), {});
 });
