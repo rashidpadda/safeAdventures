@@ -136,3 +136,17 @@ test('without an adult or vehicle price there is no from price to show', () => {
   assert.equal(previewFromPrice([{ variant: shared, form: emptied }]), null);
   assert.equal(previewFromPrice([{ variant: shared, form }]), 12900);
 });
+
+test('the new package dialog sends no hidden box', () => {
+  const form = {
+    ...emptyPackageForm(),
+    name: 'Test Car',
+    slots: '08:00',
+    capacity: '2',
+    prices: { adult: '10', child: '5', vehicle: '500' },
+  };
+  const car = newPackageOf({ ...form, kind: 'private' as const });
+  assert.deepEqual(car.request?.prices, [{ paxType: 'vehicle', amountMinor: 50000 }]);
+  const adultsOnly = newPackageOf({ ...form, allowChild: false, allowInfant: false });
+  assert.deepEqual(adultsOnly.request?.prices, [{ paxType: 'adult', amountMinor: 1000 }]);
+});
