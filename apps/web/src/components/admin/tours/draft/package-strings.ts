@@ -1,0 +1,38 @@
+/** Words of a package's boxes, their errors and the price labels. */
+export const packageStrings = {
+  changed: (name: string) => `Package: ${name}`,
+  newName: 'Package',
+  fields: {
+    name: 'Package name',
+    kind: 'Type',
+    minPax: 'Fewest guests',
+    maxPax: 'Most guests',
+    allowChild: 'Children can book',
+    allowInfant: 'Infants can come',
+    slots: 'Departure times',
+    capacity: 'Capacity per departure',
+    cutoffMinutes: 'Booking closes (minutes before)',
+    isActive: 'Offered on the website',
+    prices: 'Base prices (AED, VAT included)',
+  },
+  errors: {
+    name: 'Enter the package name in English.',
+    kind: 'Choose a type.',
+    minPax: 'Enter a whole number from 1 to 200.',
+    maxPax: 'Enter a whole number from 1 to 200, not below the fewest.',
+    allowChild: 'This value is not valid.',
+    allowInfant: 'This value is not valid.',
+    slots: 'Times as 08:00, separated by commas; at least one.',
+    capacity: 'Enter a whole number from 1 to 1000.',
+    cutoffMinutes: 'Enter whole minutes, from 0 to 10080.',
+    isActive: 'This value is not valid.',
+    prices:
+      'Give an adult or per-vehicle price. Amounts are dirhams with up to two decimals, like 129.50.',
+  },
+  kinds: { shared: 'Shared', private: 'Private', vip: 'VIP' },
+  times: 'Like 08:00, 14:30',
+  pax: { adult: 'Adult', child: 'Child', infant: 'Infant', vehicle: 'Per vehicle' },
+  from: (price: string) => `Website "from" price: ${price}`,
+  noPricing: 'Your role cannot change prices.',
+  packages: 'Packages and base prices',
+} as const;
