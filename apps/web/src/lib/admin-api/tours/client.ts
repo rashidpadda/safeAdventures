@@ -8,6 +8,7 @@ import type {
   PriceRuleRecord,
   Product,
   ProductRefusal,
+  UploadRefusal,
   ServiceOption,
   updateAddonRequestSchema,
   updatePriceRuleRequestSchema,
@@ -32,6 +33,8 @@ type Saved<Data> = Promise<ClientResult<Data>>;
 export interface TourRecordsClient {
   list(): Saved<Product[]>;
   listServices(): Saved<ServiceOption[]>;
+  /** Stores a photo and gives the key to put on a tour. Check it with `uploadProblemOf` first. */
+  uploadImage(file: File): Promise<ClientResult<{ imageKey: string }, UploadRefusal>>;
   get(productId: string): Saved<Product>;
   create(request: CreateProductInput): Promise<ClientResult<Product, ProductRefusal>>;
   update(

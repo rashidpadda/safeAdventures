@@ -99,3 +99,12 @@ test('every sample tour belongs to one of the listed services', async () => {
   const slugs = new Set(dataOf(await client.listServices()).map((service) => service.slug));
   for (const tour of dataOf(await client.list())) assert.ok(slugs.has(tour.categorySlug));
 });
+
+test('sample data cannot store a photo, and says so', async () => {
+  const file = new File(['x'], 'photo.png', { type: 'image/png' });
+  assert.deepEqual(await make().uploadImage(file), {
+    ok: false,
+    error: 'refused',
+    reason: 'upload_unavailable',
+  });
+});

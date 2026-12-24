@@ -73,6 +73,8 @@ export function tourRecords(store: TourStore): TourRecordsClient {
   return {
     list: () => server.answer(() => succeeded(copyOf([...server.visible()]))),
     listServices: () => server.answer(() => succeeded(copyOf(SAMPLE_SERVICES))),
+    // Nothing here can hold a file, and showing another photo as the upload would mislead.
+    uploadImage: () => server.answer(() => refused('upload_unavailable' as const)),
     get: (productId) =>
       server.answer(() => {
         const tour = find(productId);
