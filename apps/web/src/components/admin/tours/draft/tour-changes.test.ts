@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTourFixtures } from '../../../../lib/admin-api/tours/fixtures.ts';
-import { changesOf, fieldErrorsOf, withField } from './tour-changes.ts';
+import { changesOf, fieldErrorsOf, rebasedEdits, withField } from './tour-changes.ts';
 import { withKind, withNumber } from './cancellation-edits.ts';
 
 const [tour] = createTourFixtures();
@@ -54,4 +54,14 @@ test('only what the person changed is kept, so a later read is not undone', () =
   assert.deepEqual(changesOf(elsewhere, edits), { durationMinutes: 90 });
   assert.deepEqual(withField(tour, edits, 'durationMinutes', tour.durationMinutes), {});
   assert.deepEqual(withField(tour, {}, 'slug', tour.slug), {});
+});
+
+test('an edit made on an older read keeps the newer text of the other language', () => {
+  const froms = { title: tour.title };
+  const edits = { title: { ...tour.title, ar: 'عربي' }, durationMinutes: 90 };
+  const later = { ...tour, title: { en: 'Renamed', ar: tour.title.ar } };
+  assert.deepEqual(rebasedEdits(edits, froms, later), {
+    title: { en: 'Renamed', ar: 'عربي' },
+    durationMinutes: 90,
+  });
 });

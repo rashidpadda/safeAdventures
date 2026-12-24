@@ -9,10 +9,12 @@ import {
   changedFields,
   changesOf,
   fieldErrorsOf,
+  rebasedEdits,
   withField,
   type DraftField,
   type FieldErrors,
   type TourEdits,
+  type TourFroms,
 } from './tour-changes';
 import { canShowPhoto } from './photo-check';
 import { packageStrings } from './package-strings';
@@ -38,7 +40,12 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
   const [answered, setAnswered] = useState<{ read: Product; saved: Product } | null>(null);
   const base = answered?.read === tour ? answered.saved : tour;
   const { permissions } = useStaff();
-  const [edits, setEdits] = useState<TourEdits>({});
+  const [typed, setTyped] = useState<{ edits: TourEdits; froms: TourFroms }>({
+    edits: {},
+    froms: {},
+  });
+  // Carried onto the latest read, so an older value of an untouched language never comes back.
+  const edits = rebasedEdits(typed.edits, typed.froms, base);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSlugTaken, setSlugTaken] = useState(false);
   const [isCheckingPhoto, setCheckingPhoto] = useState(false);
@@ -47,13 +54,21 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
   const packages = usePackageDrafts(base, permissions.includes('pricing.write'));
 
   function edit<Field extends DraftField>(field: Field, value: Product[Field]) {
-    setEdits((current) => withField(base, current, field, value));
+    setTyped((current) => ({
+      edits: withField(base, rebasedEdits(current.edits, current.froms, base), field, value),
+      froms: { ...rebasedFroms(current.froms), [field]: base[field] },
+    }));
     setErrors((current) => ({ ...current, [field]: undefined }));
     setSlugTaken(false);
   }
 
+  /** Every kept edit now stands on the latest read. */
+  function rebasedFroms(froms: TourFroms): TourFroms {
+    return Object.fromEntries(Object.keys(froms).map((key) => [key, base[key as DraftField]]));
+  }
+
   function discard() {
-    setEdits({});
+    setTyped({ edits: {}, froms: {} });
     setErrors({});
     setSlugTaken(false);
     packages.discard();
@@ -77,15 +92,24 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     const result = await run(async () => {
       const client = await toursClient();
       if (changedFields(changes).length > 0) {
+        // Read again first: someone may have changed the other language since this page was read.
+        const read = await client.get(tour.id);
+        if (!read.ok) return read;
+        const onLatest = rebasedEdits(typed.edits, typed.froms, read.data);
         // What the server will keep: trimmed, so the saved values are no longer seen as changes.
-        const request = updateProductRequestSchema.parse(cleaned);
+        const request = updateProductRequestSchema.parse(
+          withoutBlankRows(changesOf(read.data, onLatest)),
+        );
         const answer = await client.update(tour.id, request);
         if (!answer.ok) return answer;
         latest = answer.data;
         const sent = new Set(Object.keys(changes));
-        setEdits((current) =>
-          Object.fromEntries(Object.entries(current).filter(([field]) => !sent.has(field))),
-        );
+        setTyped((current) => ({
+          ...current,
+          edits: Object.fromEntries(
+            Object.entries(current.edits).filter(([field]) => !sent.has(field)),
+          ),
+        }));
       }
       const rest = await packages.saveAll(client);
       if (rest.saved.length > 0) latest = withPackages(latest ?? base, rest.saved);

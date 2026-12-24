@@ -1,9 +1,12 @@
 /** What the draft of a tour differs in, and what the contract would refuse. Pure. */
 import { updateProductRequestSchema, type Product } from '@safeadventures/shared';
+import { rebased } from './rebased.ts';
 import { draftStrings } from './strings.ts';
 
 export type DraftField = keyof typeof draftStrings.fields;
 export type TourEdits = Partial<Pick<Product, DraftField>>;
+/** What each edited field held when it was typed over. */
+export type TourFroms = TourEdits;
 export type FieldErrors = Partial<Record<DraftField, string>>;
 
 const FIELDS = Object.keys(draftStrings.fields) as DraftField[];
@@ -39,6 +42,16 @@ export function withField<Field extends DraftField>(
   const next: TourEdits = { ...edits, [field]: value };
   if (isSame(value, tour[field])) delete next[field];
   return next;
+}
+
+/** The edits as they apply to this read of the tour (see `rebased`). */
+export function rebasedEdits(edits: TourEdits, froms: TourFroms, tour: Product): TourEdits {
+  return Object.fromEntries(
+    FIELDS.filter((field) => field in edits).map((field) => {
+      const from = field in froms ? froms[field] : tour[field];
+      return [field, rebased<unknown>(edits[field], from, tour[field])];
+    }),
+  );
 }
 
 export function changedFields(changes: TourEdits): DraftField[] {
