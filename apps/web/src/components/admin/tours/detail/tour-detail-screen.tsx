@@ -18,6 +18,8 @@ import { toursClient } from '../tours-client';
 import { DetailsTab } from './details-tab';
 import { tourDetailStrings as words } from './strings';
 import { TourActions } from './tour-actions';
+import { PlaceSection } from './place-section';
+import { TermsSection } from './terms-section';
 import { TourGlance } from './tour-glance';
 
 function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
@@ -44,6 +46,11 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
       />
       <TourGlance tour={tour} serviceName={service?.name.en ?? tour.categorySlug} />
       <DetailsTab draft={draft} />
+      <TermsSection
+        draft={draft}
+        services={services.state.status === 'ready' ? services.state.data : []}
+      />
+      <PlaceSection draft={draft} />
       <SaveBar draft={draft} />
     </>
   );
