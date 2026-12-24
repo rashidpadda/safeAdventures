@@ -12,6 +12,7 @@ const capacity = (page: Page) =>
     .getByRole('textbox', { name: /^Capacity/ })
     .first();
 const save = (page: Page) => panel(page).getByRole('button', { name: 'Save day' });
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 async function openCalendar(page: Page) {
   await signInAsStaff(page);
@@ -24,11 +25,13 @@ test('month and week agree on the seats left', async ({ page }) => {
   await openCalendar(page);
   const label = (await fifteenth(page).locator('.sr-only').textContent()) ?? '';
   const left = /: (.+)$/.exec(label)?.[1] ?? '';
-  expect(left).toMatch(/seats? left/);
-  await page.getByRole('tab', { name: 'Week' }).click();
-  await expect(page.getByRole('button', { name: / 15 [A-Z][a-z]+ / })).toContainText(left);
-  await assertNoOverflow(page, 'calendar week');
-  await page.getByRole('tab', { name: 'Month' }).click();
+  expect(left).toMatch(/seats? left, \d+ cars? left/);
+  if (!isPhone(page)) {
+    await page.getByRole('tab', { name: 'Week' }).click();
+    await expect(page.getByRole('button', { name: / 15 [A-Z][a-z]+ / })).toContainText(left);
+    await assertNoOverflow(page, 'calendar week');
+    await page.getByRole('tab', { name: 'Month' }).click();
+  }
   await assertNoOverflow(page, 'calendar month');
   const results = await new AxeBuilder({ page }).analyze();
   expect(
@@ -50,6 +53,8 @@ test('capacity is changed, but never below the seats taken', async ({ page }) =>
   await save(page).click();
   await expect(panel(page)).toContainText('of 900');
   await expect(capacity(page)).toHaveValue('900');
+  // Saving must not throw the keyboard off the button that was used.
+  await expect(save(page)).toBeFocused();
 });
 
 test('stopping sales closes the day on the grid', async ({ page }) => {
@@ -57,6 +62,13 @@ test('stopping sales closes the day on the grid', async ({ page }) => {
   await panel(page).getByRole('checkbox', { name: 'Stop online sales this day' }).check();
   await panel(page).getByRole('textbox', { name: 'Note for drivers' }).fill('Leave early.');
   await save(page).click();
+  // Closing asks first, and says who is booked.
+  const confirm = page.getByRole('dialog', { name: 'Stop online sales this day?' });
+  await expect(confirm).toContainText(/booked guests are on these days/);
+  await confirm.getByRole('button', { name: 'Keep it open' }).click();
+  await expect(save(page)).toBeFocused();
+  await save(page).click();
+  await confirm.getByRole('button', { name: 'Stop sales' }).click();
   await expect(fifteenth(page)).toHaveAccessibleName(/: Closed$/);
 });
 
@@ -106,4 +118,18 @@ test('the guest list of a day is shown by departure', async ({ page }) => {
   await expect(dialog).toContainText('Test Guest 01');
   await expect(dialog).toContainText('Test Hotel');
   await assertNoOverflow(page, 'guest list');
+});
+
+test('a phone shows a strip of days and the departures of one', async ({ page }) => {
+  await openCalendar(page);
+  const strip = page.getByRole('list', { name: 'Days' });
+  if (!isPhone(page)) {
+    await expect(strip).toHaveCount(0);
+    return;
+  }
+  await expect(page.getByRole('tab', { name: 'Month' })).toHaveCount(0);
+  await expect(strip.getByRole('listitem').first()).toBeVisible();
+  await expect(fifteenth(page)).toBeInViewport();
+  await expect(panel(page).getByRole('meter').first()).toBeVisible();
+  await assertNoOverflow(page, 'calendar phone');
 });
