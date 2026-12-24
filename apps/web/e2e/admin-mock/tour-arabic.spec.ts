@@ -54,3 +54,25 @@ test('search engine texts are edited in both languages, never Arabic alone', asy
   await save(page);
   await expect(english).toHaveValue('Test search title');
 });
+
+test('package and extra names take Arabic where their English is', async ({ page }) => {
+  await openArabic(page);
+  await page.getByRole('tab', { name: 'Pricing' }).click();
+  await page.getByRole('button', { name: 'Edit Test quad bike' }).click();
+  const extra = page.getByRole('dialog', { name: 'Edit the extra' });
+  const box = extra.getByRole('textbox', { name: 'Name in Arabic' });
+  await expect(box).toHaveAttribute('dir', 'rtl');
+  await box.fill('دراجة');
+  await extra.getByRole('button', { name: 'Save extra' }).click();
+  await expect(extra).toHaveCount(0);
+  await page.getByRole('button', { name: 'Edit Test quad bike' }).click();
+  await expect(box).toHaveValue('دراجة');
+  await extra.getByRole('button', { name: 'Cancel' }).click();
+
+  const toggle = page.getByRole('button', { name: 'Details of Standard' });
+  if (await toggle.isVisible()) await toggle.click();
+  const name = page.getByRole('textbox', { name: 'Name in Arabic' }).first();
+  await name.fill('قياسي');
+  await save(page);
+  await expect(name).toHaveValue('قياسي');
+});

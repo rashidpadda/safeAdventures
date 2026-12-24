@@ -25,7 +25,7 @@ async function openExtras(page: Page) {
 test('an extra is added, edited and taken off sale', async ({ page }) => {
   await openExtras(page);
   await page.getByRole('button', { name: 'Add extra' }).click();
-  await dialog(page).getByRole('textbox', { name: 'Name' }).fill('Test camel ride');
+  await dialog(page).getByRole('textbox', { name: 'Name', exact: true }).fill('Test camel ride');
   await dialog(page).getByRole('textbox', { name: 'Price (AED)' }).fill('45.50');
   await dialog(page).getByRole('button', { name: 'Save extra' }).click();
   await expect(dialog(page)).toHaveCount(0);
@@ -64,8 +64,8 @@ test('bad boxes are explained, and the page draft is untouched', async ({ page }
   await page.getByRole('button', { name: 'Add extra' }).click();
   await dialog(page).getByRole('button', { name: 'Save extra' }).click();
   await expect(dialog(page).getByText('Give the extra a name')).toBeVisible();
-  await expect(dialog(page).getByRole('textbox', { name: 'Name' })).toBeFocused();
-  await dialog(page).getByRole('textbox', { name: 'Name' }).fill('Test camel ride');
+  await expect(dialog(page).getByRole('textbox', { name: 'Name', exact: true })).toBeFocused();
+  await dialog(page).getByRole('textbox', { name: 'Name', exact: true }).fill('Test camel ride');
   await dialog(page).getByRole('textbox', { name: 'Price (AED)' }).fill('45');
   await dialog(page).getByRole('button', { name: 'Save extra' }).click();
   await expect(rows(page)).toHaveCount(2);
@@ -87,7 +87,7 @@ test('a very long name without spaces stays inside the page', async ({ page }) =
   await openExtras(page);
   await page.getByRole('button', { name: 'Add extra' }).click();
   const long = 'x'.repeat(160);
-  await dialog(page).getByRole('textbox', { name: 'Name' }).fill(long);
+  await dialog(page).getByRole('textbox', { name: 'Name', exact: true }).fill(long);
   await dialog(page).getByRole('textbox', { name: 'Price (AED)' }).fill('45');
   await dialog(page).getByRole('button', { name: 'Save extra' }).click();
   await expect(rows(page)).toHaveCount(2);
