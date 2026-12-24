@@ -205,3 +205,30 @@ test('the new package dialog is kind to mistakes', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 });
+
+test('writing the same amount another way shows no old price', async ({ page }) => {
+  await openPricing(page);
+  await card(page, 'Standard').getByRole('textbox', { name: 'Adult' }).fill('129');
+  await expect(page.getByText('Was AED')).toHaveCount(0);
+  await expect(saveBar(page)).toHaveCount(0);
+});
+
+test('the on-sale switch is big enough to tap, and a row with an error can be closed', async ({
+  page,
+}) => {
+  await openPricing(page);
+  if (!isTable(page)) return;
+  const area = card(page, 'Standard')
+    .locator('label')
+    .filter({
+      has: page.getByRole('checkbox', { name: 'Offered on the website' }),
+    });
+  const box = await area.boundingBox();
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  const details = await more(page, 'Standard');
+  await details.getByRole('textbox', { name: 'Departure times' }).fill('25:00');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(details).toBeVisible();
+  await page.getByRole('button', { name: 'Details of Standard' }).click();
+  await expect(details).toHaveCount(0);
+});

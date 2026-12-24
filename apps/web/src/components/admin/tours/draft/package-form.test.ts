@@ -33,9 +33,12 @@ test('only what changed is sent, with prices in fils', () => {
   });
 });
 
-test('both guest limits are sent together, so they can be judged together', () => {
+test('one guest limit goes alone, and is judged against the other', () => {
   const change = packageChangeOf(shared, { ...formOf(shared), minPax: '9' });
   assert.ok(change?.errors.maxPax);
+  assert.deepEqual(packageChangeOf(shared, { ...formOf(shared), minPax: '2' })?.request, {
+    minPax: 2,
+  });
 });
 
 test('bad numbers, times and prices are named by their box', () => {

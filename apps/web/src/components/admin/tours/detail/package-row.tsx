@@ -1,5 +1,5 @@
 import type { Product } from '@safeadventures/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TextInput } from '@/components/ui/field';
 import { formOf, priceBoxesOf, type PaxType } from '../draft/package-form';
 import { packageStrings as words } from '../draft/package-strings';
@@ -69,13 +69,16 @@ function StockCells({ variant, drafts }: Omit<RowProps, 'mayPrice'>) {
         />
       </td>
       <td className={CELL}>
-        <input
-          type="checkbox"
-          aria-label={words.fields.isActive}
-          className="h-6 w-6 accent-terracotta"
-          checked={form.isActive}
-          onChange={(event) => drafts.edit(variant, { isActive: event.target.checked })}
-        />
+        {/* The label is the tap area; the box alone is too small. */}
+        <label className="grid h-11 w-11 cursor-pointer place-items-center">
+          <input
+            type="checkbox"
+            aria-label={words.fields.isActive}
+            className="h-6 w-6 cursor-pointer accent-terracotta"
+            checked={form.isActive}
+            onChange={(event) => drafts.edit(variant, { isActive: event.target.checked })}
+          />
+        </label>
       </td>
     </>
   );
@@ -127,10 +130,14 @@ function ExtraRows({
 
 /** A package as a row of the board's table; its other boxes open underneath. */
 export function PackageRow({ variant, drafts, mayPrice, columns }: RowProps & { columns: number }) {
-  const [isOpen, setOpen] = useState(false);
-  // An error on a hidden box opens the row; one on a column is listed under it.
-  const errors = Object.keys(drafts.errors[variant.id] ?? {});
-  const isShown = isOpen || errors.some((field) => !IN_ROW.has(field));
+  const [isShown, setShown] = useState(false);
+  // A new error on a hidden box opens the row, which can still be closed again.
+  const hidden = Object.keys(drafts.errors[variant.id] ?? {})
+    .filter((field) => !IN_ROW.has(field))
+    .join();
+  useEffect(() => {
+    if (hidden) setShown(true);
+  }, [hidden]);
   return (
     <>
       <tr className="border-t border-line">
@@ -150,7 +157,7 @@ export function PackageRow({ variant, drafts, mayPrice, columns }: RowProps & { 
             aria-label={words.detailsOf(variant.name.en)}
             aria-expanded={isShown}
             className="h-11 rounded-xl border border-line-strong px-3 text-sm font-bold"
-            onClick={() => setOpen(!isShown)}
+            onClick={() => setShown(!isShown)}
           >
             {words.columns.details}
           </button>
