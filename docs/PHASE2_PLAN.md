@@ -246,7 +246,7 @@ Each row is split into tasks of at most 3 files in the order spec → service �
 |---|---|
 | **P1** | **Double-refund fix** (single-flight cancel, idempotency key). First API task. Customer cancel behaviour otherwise unchanged; full storefront `@api` suite |
 | P2 | Staff guard, `@Can`, `GET me`, route-walking spec, `Origin` check, `ZodValidationPipe` |
-| P3–P5 | Orders: list; detail; export, resend, pickup, cancel with amount |
+| P3–P5 | Orders: list (includes `paymentMode`, also in contract C2, so the cancel dialog can state exactly what is refunded); detail; export, resend, pickup, cancel with amount |
 | P6 | Dashboard and reports (collected money only) |
 | P7–P10 | Catalog: create and fields; variants and add-ons; shared pricing rules; price rules |
 | P11–P12 | Team and audit; settings, placeholders, booking pause |

@@ -178,3 +178,5 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 | 3   | Two simultaneous cancels of one booking (customer or admin) can both attempt a refund and both release the seats.                                                                       | From reading `commerce/booking.service.ts`; **not reproduced** | P1, first task of the API stage (not yet done)      |
 
 Update this table with the commit of each fix, and keep it until the fixes are in the code that goes live.
+
+**Backporting defects 1 and 2:** the fix commits will not cherry-pick onto the live branch. They depend on F16 (`authFetch`) and on files that Phase 2 moved or added (the cancel client and the kit dialog). Bringing them over means a small rewrite of `AdminView` there.
