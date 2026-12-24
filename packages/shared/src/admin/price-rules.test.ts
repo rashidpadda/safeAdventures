@@ -54,3 +54,17 @@ test('switching between a price and a percentage clears the other one', () => {
     assert.equal(updatePriceRuleRequestSchema.safeParse(change).success, false);
   }
 });
+
+test('only a child or an infant may be priced at 0', () => {
+  for (const paxType of ['adult', 'vehicle']) {
+    const free = { ...rule, paxType, amountMinor: 0 };
+    assert.equal(createPriceRuleRequestSchema.safeParse(free).success, false);
+    assert.equal(
+      updatePriceRuleRequestSchema.safeParse({ paxType, amountMinor: 0 }).success,
+      false,
+    );
+  }
+  for (const paxType of ['child', 'infant']) {
+    assert.ok(createPriceRuleRequestSchema.safeParse({ ...rule, paxType, amountMinor: 0 }).success);
+  }
+});

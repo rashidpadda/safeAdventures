@@ -18,6 +18,18 @@ const daysOfWeekSchema = z.array(z.number().int().min(0).max(6)).max(7);
 /** Applies when booked at least this many days ahead. */
 const leadDaysSchema = z.number().int().min(1).max(365);
 
+/** A rule may make a child or an infant free, never an adult or a vehicle. */
+function isPriceAllowed({
+  paxType,
+  amountMinor,
+}: {
+  paxType?: string;
+  amountMinor?: number | null;
+}) {
+  return amountMinor !== 0 || (paxType !== 'adult' && paxType !== 'vehicle');
+}
+const freeProblem = { message: 'The adult or vehicle price is above 0', path: ['amountMinor'] };
+
 const fields = z
   .object({
     paxType: z.enum(PRICE_PAX_TYPES),
@@ -51,7 +63,8 @@ export const createPriceRuleRequestSchema = fields
     (rule) => (rule.amountMinor === undefined) !== (rule.percent === undefined),
     'Give a price or a percentage',
   )
-  .refine(isForwardRange, rangeProblem);
+  .refine(isForwardRange, rangeProblem)
+  .refine(isPriceAllowed, freeProblem);
 export type CreatePriceRuleRequest = z.infer<typeof createPriceRuleRequestSchema>;
 
 /** `PATCH …/:ruleId` (see `clearable`). `DELETE …/:ruleId` answers `{ ok }`. */
@@ -68,7 +81,9 @@ export const updatePriceRuleRequestSchema = fields
   .refine((rule) => Object.keys(rule).length > 0, 'Nothing to change')
   .refine((rule) => !hasBoth(rule), 'Give a price or a percentage, not both')
   .refine(keepsOne, 'A rule needs a price or a percentage')
-  .refine(isForwardRange, rangeProblem);
+  .refine(isForwardRange, rangeProblem)
+  // Without a guest type here, the server judges the rule as merged with the stored one.
+  .refine(isPriceAllowed, freeProblem);
 export type UpdatePriceRuleRequest = z.infer<typeof updatePriceRuleRequestSchema>;
 
 export const priceRuleSchema = fields.extend({ id: objectIdSchema, variantId: objectIdSchema });
