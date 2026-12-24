@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createOrderFixtures } from '../../../../lib/admin-api/orders/fixtures.ts';
-import { activityOf, contactLinks, guestCountOf } from './detail-view.ts';
+import { activityOf, contactLinks, guestCountOf, priceLineLabel } from './detail-view.ts';
 
 const [first] = createOrderFixtures(new Date('2027-01-10T08:00:00Z'));
 assert.ok(first);
@@ -46,4 +46,11 @@ test('contact links carry only digits to WhatsApp', () => {
     call: 'tel:+971500000000',
     email: 'mailto:a@example.test',
   });
+});
+
+test('price lines read as people, and other labels stay as they are', () => {
+  assert.equal(priceLineLabel(2, 'Adult'), '2 adults');
+  assert.equal(priceLineLabel(1, 'Child'), '1 child');
+  assert.equal(priceLineLabel(3, 'Child'), '3 children');
+  assert.equal(priceLineLabel(1, 'Test quad bike'), '1 Test quad bike');
 });

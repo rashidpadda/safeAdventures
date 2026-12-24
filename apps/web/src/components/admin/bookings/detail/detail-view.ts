@@ -43,3 +43,13 @@ export function contactLinks({ phone, email }: { phone: string; email: string })
     email: `mailto:${email}`,
   };
 }
+
+const isPersonWord = (word: string): word is keyof typeof detailStrings.people =>
+  word in detailStrings.people;
+
+/** "2 adults" for the quote's pax lines; any other label is a name and is left alone. */
+export function priceLineLabel(quantity: number, label: string): string {
+  const word = label.toLowerCase();
+  if (!isPersonWord(word)) return `${quantity} ${label}`;
+  return `${quantity} ${detailStrings.people[word][quantity === 1 ? 0 : 1]}`;
+}
