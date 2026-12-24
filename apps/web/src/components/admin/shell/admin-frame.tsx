@@ -10,11 +10,12 @@ import { useStaff } from './staff-context';
 import { shellStrings } from './strings';
 import { TopBar } from './top-bar';
 
-/** Screens whose saves reach the website. The tours on sample data save nowhere. */
+/** Screens whose saves reach the website. A screen on sample data saves nowhere. */
 const WEBSITE_SCREENS = [
   ...(moduleSource('tours') === 'mock' ? [] : ['/admin/products']),
   '/admin/content',
-  '/admin/settings',
+  // The earlier form under the settings always saves for real.
+  moduleSource('settings') === 'mock' ? '/admin/settings/website' : '/admin/settings',
 ];
 
 /** The admin's page layout. English and left-to-right in both locales (PHASE2_PLAN, OQ2). */
