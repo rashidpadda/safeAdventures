@@ -5,6 +5,8 @@ import {
   orderListQuerySchema,
   orderNoteRequestSchema,
   pickupRequestSchema,
+  type CancelOrderResponse,
+  type CancelRefusal,
   type OrderDetail,
 } from '@safeadventures/shared';
 import { failed, succeeded } from '../client-result.ts';
@@ -43,9 +45,9 @@ function changes({ answer, onRow }: Server, now: () => Date): Omit<OrdersClient,
       answer(() => {
         const request = cancelOrderRequestSchema.safeParse(input);
         if (!request.success) return failed('refused');
-        return onRow(orderId, (row) => {
+        return onRow<CancelOrderResponse, CancelRefusal>(orderId, (row) => {
           const result = cancelled(row, request.data, now());
-          if (!result) return { refused: 'refund_too_high' as const };
+          if (!result) return { refused: 'refund_too_high' };
           return { row: result.order, data: result.answer };
         });
       }),
