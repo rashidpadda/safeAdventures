@@ -206,3 +206,14 @@ test('a part refund without its percentage is not saved', async ({ page }) => {
   await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(saveBar(page)).toHaveCount(0);
 });
+
+test('switching the cancellation kind and back leaves nothing unsaved', async ({ page }) => {
+  await openEvening(page);
+  const kind = page.getByRole('combobox', { name: 'Cancellation' });
+  const hours = page.getByRole('spinbutton', { name: 'Hours before the start' });
+  await kind.selectOption('non_refundable');
+  await expect(hours).toHaveCount(0);
+  await kind.selectOption('free_until_hours');
+  await expect(hours).toHaveValue('24');
+  await expect(saveBar(page)).toHaveCount(0);
+});
