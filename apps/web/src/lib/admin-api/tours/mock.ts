@@ -1,0 +1,117 @@
+/** Creating, changing, copying and removing sample tours, the way the API does it. */
+import {
+  createProductRequestSchema,
+  updateProductRequestSchema,
+  type CreateProductRequest,
+  type Product,
+} from '@safeadventures/shared';
+import { failed, refused, succeeded } from '../client-result.ts';
+import type { MockOptions } from '../mock-server.ts';
+import type { TourRecordsClient } from './client.ts';
+import { createTourStore, type TourStore } from './mock-store.ts';
+
+const slugTaken = () => refused('slug_taken' as const);
+
+function newTour(request: CreateProductRequest, id: string, order: number): Product {
+  return {
+    ...request,
+    id,
+    order,
+    status: 'hidden',
+    featured: false,
+    highlights: [],
+    inclusions: [],
+    exclusions: [],
+    importantInfo: [],
+    whatToBring: [],
+    pickupZones: [],
+    itinerary: [],
+    faqs: [],
+    badges: [],
+    vehicle: null,
+    currency: 'AED',
+    fromPriceMinor: 0,
+    variants: [],
+    addons: [],
+  };
+}
+
+/** A hidden copy placed after its source, with its own web address and ids. */
+function copiedTour(source: Product, { nextId, isSlugTaken, copyOf }: TourStore): Product {
+  let slug = `${source.slug}-copy`;
+  for (let number = 2; isSlugTaken(slug); number += 1) slug = `${source.slug}-copy-${number}`;
+  const copy = copyOf(source);
+  const variants = copy.variants.map((variant) => {
+    const id = nextId();
+    const priceRules = variant.priceRules.map((rule) => ({
+      ...rule,
+      id: nextId(),
+      variantId: id,
+    }));
+    return { ...variant, id, priceRules };
+  });
+  const { en, ar } = copy.title;
+  return {
+    ...copy,
+    id: nextId(),
+    slug,
+    status: 'hidden',
+    order: source.order + 1,
+    title: { en: `${en} (copy)`, ar: ar ? `${ar} (نسخة)` : '' },
+    variants,
+    addons: copy.addons.map((addon) => ({ ...addon, id: nextId() })),
+  };
+}
+
+export function tourRecords(store: TourStore): TourRecordsClient {
+  const { tours, server, copyOf, find, nextId, isSlugTaken } = store;
+  const keep = (tour: Product) => {
+    tours.push(tour);
+    tours.sort((left, right) => left.order - right.order);
+    return succeeded(copyOf(tour));
+  };
+  return {
+    list: () => server.answer(() => succeeded(copyOf([...server.visible()]))),
+    get: (productId) =>
+      server.answer(() => {
+        const tour = find(productId);
+        return tour ? succeeded(copyOf(tour)) : failed('notFound');
+      }),
+    create: (input) =>
+      server.answer(() => {
+        const request = createProductRequestSchema.safeParse(input);
+        if (!request.success) return failed('refused');
+        if (isSlugTaken(request.data.slug)) return slugTaken();
+        const last = Math.max(0, ...tours.map((tour) => tour.order));
+        return keep(newTour(request.data, nextId(), last + 1));
+      }),
+    update: (productId, input) =>
+      server.answer(() => {
+        const request = updateProductRequestSchema.safeParse(input);
+        if (!request.success) return failed('refused');
+        const { slug } = request.data;
+        if (slug && isSlugTaken(slug, productId)) return slugTaken();
+        return server.onRow<Product>(productId, (tour) => {
+          const changed = { ...tour, ...request.data };
+          return { row: changed, data: copyOf(changed) };
+        });
+      }),
+    duplicate: (productId) =>
+      server.answer(() => {
+        const source = find(productId);
+        return source ? keep(copiedTour(source, store)) : failed('notFound');
+      }),
+    remove: (productId) =>
+      server.answer(() => {
+        if (!find(productId)) return failed('notFound');
+        tours.splice(
+          tours.findIndex((tour) => tour.id === productId),
+          1,
+        );
+        return succeeded({ ok: true });
+      }),
+  };
+}
+
+export const createMockTourRecords = (options: MockOptions = {}) =>
+  tourRecords(createTourStore(options));

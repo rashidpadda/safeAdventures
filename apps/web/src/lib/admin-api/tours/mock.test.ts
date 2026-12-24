@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { productSchema } from '@safeadventures/shared';
+import type { ClientResult } from '../client-result.ts';
+import type { CreateProductInput } from './client.ts';
+import { createMockTourRecords } from './mock.ts';
+
+const make = () => createMockTourRecords({ delayMs: 0, scenario: () => 'normal' });
+function dataOf<Data>(result: ClientResult<Data, string>): Data {
+  assert.ok(result.ok, JSON.stringify(result));
+  return result.data;
+}
+/** A client and the first two sample tours. */
+async function withTours() {
+  const client = make();
+  const [first, second] = dataOf(await client.list());
+  assert.ok(first && second);
+  return { client, first, second };
+}
+const text = { en: 'Test New Tour', ar: '' };
+const request: CreateProductInput = {
+  slug: 'test-new-tour',
+  type: 'safari',
+  categorySlug: 'desert-safaris',
+  citySlug: 'dubai',
+  title: text,
+  summary: text,
+  description: text,
+  meetingPoint: { lat: 25, lng: 55, text },
+  durationMinutes: 60,
+  confirmationType: 'instant',
+  cancellation: { kind: 'non_refundable', summary: text },
+  seoTitle: text,
+  seoDescription: text,
+  imageKey: 'dune-bashing',
+};
+
+test('a new tour is hidden, last in the list, and its Arabic stays empty', async () => {
+  const client = make();
+  const created = dataOf(await client.create(request));
+  assert.equal(productSchema.safeParse(created).success, true);
+  assert.equal(created.status, 'hidden');
+  assert.equal(created.title.ar, '');
+  const list = dataOf(await client.list());
+  assert.equal(list.at(-1)?.id, created.id);
+});
+
+test('a web address already in use is refused on create and on change', async () => {
+  const { client, first, second } = await withTours();
+  const create = await client.create({ ...request, slug: first.slug });
+  const change = await client.update(second.id, { slug: first.slug });
+  for (const result of [create, change]) {
+    assert.deepEqual(result, { ok: false, error: 'refused', reason: 'slug_taken' });
+  }
+  assert.equal(dataOf(await client.update(first.id, { slug: first.slug })).slug, first.slug);
+});
+
+test('a change is kept, and what a caller got cannot change the store', async () => {
+  const { client, first } = await withTours();
+  first.title.en = 'Changed outside';
+  assert.equal(dataOf(await client.get(first.id)).title.en, 'Test Evening Safari');
+  await client.update(first.id, { status: 'hidden' });
+  assert.equal(dataOf(await client.get(first.id)).status, 'hidden');
+});
+
+test('an invalid change is refused and an unknown tour is not found', async () => {
+  const { client, first } = await withTours();
+  assert.deepEqual(await client.update(first.id, {}), { ok: false, error: 'refused' });
+  assert.deepEqual(await client.get('0'.repeat(24)), { ok: false, error: 'notFound' });
+});
+
+test('a copy is hidden with its own ids, and a removed tour is gone', async () => {
+  const { client, first } = await withTours();
+  const copy = dataOf(await client.duplicate(first.id));
+  assert.equal(copy.status, 'hidden');
+  assert.equal(copy.slug, `${first.slug}-copy`);
+  assert.notEqual(copy.variants[0]?.id, first.variants[0]?.id);
+  assert.equal(dataOf(await client.duplicate(first.id)).slug, `${first.slug}-copy-2`);
+  assert.deepEqual(dataOf(await client.remove(copy.id)), { ok: true });
+  assert.deepEqual(await client.get(copy.id), { ok: false, error: 'notFound' });
+});
