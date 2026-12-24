@@ -24,6 +24,7 @@ export const kitStrings = {
     action: 'Refresh',
   },
   dialog: { close: 'Close' },
+  leave: 'You have unsaved changes. Leave and lose them?',
   openSignIn: 'Open the sign-in page',
   actionErrors: {
     signedOut: 'Your session ended. Sign in in a new tab, then try again.',

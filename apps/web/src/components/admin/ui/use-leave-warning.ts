@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { confirmLeave, setLeaveQuestion } from '@/components/admin/ui/leave-guard';
-import { draftStrings } from './strings';
+import { confirmLeave, setLeaveQuestion } from './leave-guard';
+import { kitStrings } from './strings';
 
 /**
  * Asks before unsaved changes are lost by a reload, closing the tab, a link or signing out. The browser's Back
@@ -11,7 +11,7 @@ import { draftStrings } from './strings';
 export function useLeaveWarning(isUnsaved: boolean) {
   useEffect(() => {
     if (!isUnsaved) return;
-    setLeaveQuestion(draftStrings.leave);
+    setLeaveQuestion(kitStrings.leave);
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;

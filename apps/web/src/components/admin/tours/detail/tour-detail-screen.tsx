@@ -14,7 +14,7 @@ import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { Link } from '@/i18n/routing';
 import { isMockDataEnabled } from '@/lib/admin-api/registry';
 import { SaveBar } from '../draft/save-bar';
-import { useLeaveWarning } from '../draft/use-leave-warning';
+import { useLeaveWarning } from '@/components/admin/ui/use-leave-warning';
 import { useTourDraft } from '../draft/use-tour-draft';
 import { toursStrings } from '../strings';
 import { toursClient } from '../tours-client';
