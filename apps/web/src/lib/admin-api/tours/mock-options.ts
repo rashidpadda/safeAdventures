@@ -1,0 +1,105 @@
+/** Packages and extras of the sample tours, and the whole mock client put together. */
+import {
+  createAddonRequestSchema,
+  createVariantRequestSchema,
+  updateAddonRequestSchema,
+  updateVariantRequestSchema,
+  type Addon,
+  type Product,
+  type Variant,
+} from '@safeadventures/shared';
+import { failed, succeeded, type ClientResult } from '../client-result.ts';
+import type { MockOptions } from '../mock-server.ts';
+import type { TourOptionsClient, ToursClient } from './client.ts';
+import { fromPriceOf } from './fixtures.ts';
+import { priceRules } from './mock-rules.ts';
+import { createTourStore, type TourStore } from './mock-store.ts';
+import { tourRecords } from './mock.ts';
+
+const webNameOf = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'option';
+
+type OptionsClient = Pick<
+  TourOptionsClient,
+  'createVariant' | 'updateVariant' | 'createAddon' | 'updateAddon'
+>;
+
+function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient {
+  /** Keeps what `work` makes of the tour, with its "from" price worked out again. */
+  function onTour<Data>(
+    productId: string,
+    work: (tour: Product) => { row: Product; data: Data } | ClientResult<never>,
+  ): ClientResult<Data> {
+    const tour = server.visible().find((entry) => entry.id === productId);
+    if (!tour) return failed('notFound');
+    const result = work(tour);
+    if ('ok' in result) return result;
+    Object.assign(tour, result.row, { fromPriceMinor: fromPriceOf(result.row.variants) });
+    return succeeded(copyOf(result.data));
+  }
+
+  return {
+    createVariant: (productId, input) =>
+      server.answer(() => {
+        const request = createVariantRequestSchema.safeParse(input);
+        if (!request.success) return failed('refused');
+        const { name } = request.data;
+        const variant: Variant = {
+          ...request.data,
+          id: nextId(),
+          slug: webNameOf(name.en),
+          isActive: true,
+        };
+        return onTour(productId, (tour) => ({
+          row: { ...tour, variants: [...tour.variants, { ...variant, priceRules: [] }] },
+          data: variant,
+        }));
+      }),
+    updateVariant: (productId, variantId, input) =>
+      server.answer(() => {
+        const request = updateVariantRequestSchema.safeParse(input);
+        if (!request.success) return failed('refused');
+        return onTour(productId, (tour) => {
+          const current = tour.variants.find((entry) => entry.id === variantId);
+          if (!current) return failed('notFound');
+          const { priceRules: rules, ...fields } = current;
+          const saved = { ...fields, ...request.data };
+          if (saved.maxPax < saved.minPax) return failed('refused');
+          const next = { ...saved, priceRules: rules };
+          const variants = tour.variants.map((entry) => (entry.id === variantId ? next : entry));
+          return { row: { ...tour, variants }, data: saved };
+        });
+      }),
+    createAddon: (productId, input) =>
+      server.answer(() => {
+        const request = createAddonRequestSchema.safeParse(input);
+        if (!request.success) return failed('refused');
+        const slug = webNameOf(request.data.name.en);
+        const addon: Addon = { ...request.data, id: nextId(), slug, isActive: true };
+        return onTour(productId, (tour) => ({
+          row: { ...tour, addons: [...tour.addons, addon] },
+          data: addon,
+        }));
+      }),
+    updateAddon: (productId, addonId, input) =>
+      server.answer(() => {
+        const request = updateAddonRequestSchema.safeParse(input);
+        if (!request.success) return failed('refused');
+        return onTour(productId, (tour) => {
+          const current = tour.addons.find((entry) => entry.id === addonId);
+          if (!current) return failed('notFound');
+          const next = { ...current, ...request.data };
+          const addons = tour.addons.map((entry) => (entry.id === addonId ? next : entry));
+          return { row: { ...tour, addons }, data: next };
+        });
+      }),
+  };
+}
+
+export function createMockToursClient(options: MockOptions = {}): ToursClient {
+  const store = createTourStore(options);
+  return { ...tourRecords(store), ...packagesAndExtras(store), ...priceRules(store) };
+}
