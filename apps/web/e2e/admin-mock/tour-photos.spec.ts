@@ -38,6 +38,29 @@ test('only an https link is accepted', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('a link is saved only when its photo loads', async ({ page }) => {
+  await page.route('https://photos.example.test/**', (route) =>
+    route.request().url().endsWith('missing.jpg')
+      ? route.fulfill({ status: 404 })
+      : route.fulfill({
+          contentType: 'image/png',
+          body: Buffer.from(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+            'base64',
+          ),
+        }),
+  );
+  await openPhotos(page);
+  const link = page.getByRole('textbox', { name: 'Or a link to a photo' });
+  await link.fill('https://photos.example.test/missing.jpg');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('This photo could not be loaded.')).toBeVisible();
+  await expect(saveBar(page)).toContainText('1 unsaved change');
+  await link.fill('https://photos.example.test/found.jpg');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(saveBar(page)).toHaveCount(0);
+});
+
 test('upload is checked here, and says it is not available on sample data', async ({ page }) => {
   await openPhotos(page);
   await upload(page, 'note.txt', 'text/plain', 10);
