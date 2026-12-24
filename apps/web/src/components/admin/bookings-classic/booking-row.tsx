@@ -1,8 +1,8 @@
 'use client';
 
-import { formatMoney } from '@safeadventures/shared';
+import { cancelActionFor, formatMoney } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cancelOrder, type CancelResult } from '@/lib/admin-api/cancel-order';
 import { CancelConfirm } from './cancel-confirm';
 import { bookingsClassicStrings as words } from './strings';
@@ -33,33 +33,47 @@ export function BookingRow({ order }: { order: ClassicOrder }) {
   }
 
   const status = result?.ok ? result.status : order.status;
+  const action = cancelActionFor(status);
+  // The button leaves once the booking is closed, so focus moves to what happened.
+  const outcome = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (result?.ok) outcome.current?.focus();
+  }, [result]);
+
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
       <span>
         {order.reference} · {order.email} · {status}
       </span>
       {/* Order totals and charges are always in AED, whatever currency the customer viewed. */}
-      {result?.ok && result.refundMinor !== null ? (
-        <span role="status" className="font-bold text-ink">
-          {words.refund(formatMoney(result.refundMinor, 'AED', locale))}
+      {result?.ok ? (
+        <span ref={outcome} role="status" tabIndex={-1} className="font-bold text-ink">
+          {result.refundMinor === null
+            ? words.noNewRefund
+            : words.refund(formatMoney(result.refundMinor, 'AED', locale))}
         </span>
       ) : null}
-      <button
-        type="button"
-        className="min-h-11 text-gold aria-disabled:opacity-50"
-        // Not `disabled`: the button must be able to take focus back from the confirm step.
-        aria-disabled={isCancelling}
-        onClick={() => setConfirming(!isCancelling)}
-      >
-        {t('cancel')}
-      </button>
-      <CancelConfirm
-        isOpen={isConfirming}
-        onOpenChange={setConfirming}
-        onConfirm={() => void handleCancel()}
-        reference={order.reference}
-        totalMinor={order.totalMinor}
-      />
+      {action ? (
+        <>
+          <button
+            type="button"
+            className="min-h-11 text-gold aria-disabled:opacity-50"
+            // Not `disabled`: the button must be able to take focus back from the confirm step.
+            aria-disabled={isCancelling}
+            onClick={() => setConfirming(!isCancelling)}
+          >
+            {action === 'cancel' ? words.cancelOnly : t('cancel')}
+          </button>
+          <CancelConfirm
+            isOpen={isConfirming}
+            onOpenChange={setConfirming}
+            onConfirm={() => void handleCancel()}
+            action={action}
+            reference={order.reference}
+            totalMinor={order.totalMinor}
+          />
+        </>
+      ) : null}
       {result && !result.ok ? (
         <p role="alert" className="w-full font-medium text-danger">
           {words[result.reason]}

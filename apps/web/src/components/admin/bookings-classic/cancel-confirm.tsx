@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMoney } from '@safeadventures/shared';
+import { formatMoney, type CancelAction } from '@safeadventures/shared';
 import { useLocale } from 'next-intl';
 import { Dialog } from '@/components/admin/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -11,12 +11,14 @@ export function CancelConfirm({
   isOpen,
   onOpenChange,
   onConfirm,
+  action,
   reference,
   totalMinor,
 }: {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onConfirm: () => void;
+  action: CancelAction;
   reference: string;
   totalMinor: number;
 }) {
@@ -26,7 +28,11 @@ export function CancelConfirm({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={words.confirmTitle(reference)}
-      description={words.confirmBody(formatMoney(totalMinor, 'AED', locale))}
+      description={
+        action === 'cancel'
+          ? words.confirmBodyUnpaid
+          : words.confirmBody(formatMoney(totalMinor, 'AED', locale))
+      }
       footer={
         <>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

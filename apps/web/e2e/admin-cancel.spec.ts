@@ -10,7 +10,11 @@ const order = {
   totalMinor: 12900,
 };
 
-async function openBookings(page: Page, cancel: (route: Route) => unknown) {
+async function openBookings(
+  page: Page,
+  cancel: (route: Route) => unknown,
+  status: string = order.status,
+) {
   const sent: string[] = [];
   await page
     .context()
@@ -32,7 +36,7 @@ async function openBookings(page: Page, cancel: (route: Route) => unknown) {
         json: { bookingsToday: 1, revenueTodayMinor: 12900, topProducts: [] },
       });
     }
-    if (path === '/v1/admin/orders') return route.fulfill({ json: [order] });
+    if (path === '/v1/admin/orders') return route.fulfill({ json: [{ ...order, status }] });
     if (path === '/v1/admin/orders/o1/cancel') {
       sent.push(path);
       return cancel(route);
@@ -41,7 +45,7 @@ async function openBookings(page: Page, cancel: (route: Route) => unknown) {
   });
   await gotoLocale(page, '/admin/bookings-classic');
   const row = page.getByRole('listitem').filter({ hasText: order.reference });
-  await expect(row).toContainText('confirmed');
+  await expect(row).toContainText(status);
   return { row, sent };
 }
 
@@ -138,3 +142,38 @@ for (const dismissal of ['Keep booking', 'Close', 'Escape']) {
     expect(sent).toHaveLength(0);
   });
 }
+
+for (const status of ['cancelled', 'refunded', 'partially_refunded', 'something_new']) {
+  test(`a ${status} booking offers no cancellation`, async ({ page }) => {
+    const { row } = await openBookings(page, (route) => route.abort(), status);
+    await expect(row.getByRole('button')).toHaveCount(0);
+  });
+}
+
+for (const status of ['pending_payment', 'failed']) {
+  test(`a ${status} booking can be cancelled, with no refund promised`, async ({ page }) => {
+    const { row, sent } = await openBookings(
+      page,
+      (route) => route.fulfill({ status: 201, json: { id: 'o1', status: 'cancelled' } }),
+      status,
+    );
+    await expect(row.getByRole('button', { name: 'Cancel and refund' })).toHaveCount(0);
+    await row.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('nothing is refunded');
+    await expect(dialog).not.toContainText(/refunded in full|AED/);
+    await dialog.getByRole('button', { name: 'Yes, cancel booking' }).click();
+    await expect(row).toContainText('cancelled');
+    await expect(row.getByRole('button')).toHaveCount(0);
+    expect(sent).toHaveLength(1);
+  });
+}
+
+test('after a cancellation the button goes and focus moves to the outcome', async ({ page }) => {
+  const { row } = await openBookings(page, (route) =>
+    route.fulfill({ status: 201, json: { status: 'refunded', refundMinor: 12900 } }),
+  );
+  await requestCancel(page);
+  await expect(row.getByRole('button')).toHaveCount(0);
+  await expect(row.getByRole('status')).toBeFocused();
+});
