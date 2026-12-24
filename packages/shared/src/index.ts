@@ -23,3 +23,4 @@ export * from './admin/team';
 export * from './admin/settings';
 export * from './admin/audit';
 export * from './admin/customers';
+export * from './admin/price-rules';
