@@ -3,9 +3,11 @@ export type PageItem = number | 'gap';
 
 export function pageRange(page: number, pageSize: number, total: number) {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const last = Math.min(total, page * pageSize);
-  return { first, last, pageCount };
+  // A list can shrink under the reader: show the last page rather than an impossible range.
+  const shown = Math.min(Math.max(1, page), pageCount);
+  const first = total === 0 ? 0 : (shown - 1) * pageSize + 1;
+  const last = Math.min(total, shown * pageSize);
+  return { first, last, pageCount, page: shown };
 }
 
 /** First page, last page and the current page with its neighbours; longer jumps become a gap. */

@@ -9,7 +9,7 @@ const BUTTON =
 
 /** "Showing 1 to 25 of 60" with numbered pages. Renders nothing for an empty list. */
 export function Pager({
-  page,
+  page: requestedPage,
   pageSize,
   total,
   onPageChange,
@@ -19,7 +19,7 @@ export function Pager({
   total: number;
   onPageChange: (page: number) => void;
 }) {
-  const { first, last, pageCount } = pageRange(page, pageSize, total);
+  const { first, last, pageCount, page } = pageRange(requestedPage, pageSize, total);
   if (total === 0) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">

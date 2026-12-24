@@ -19,7 +19,11 @@ test('a gap never hides only one page', () => {
 });
 
 test('the range names the first and last row on the page', () => {
-  assert.deepEqual(pageRange(1, 25, 60), { first: 1, last: 25, pageCount: 3 });
-  assert.deepEqual(pageRange(3, 25, 60), { first: 51, last: 60, pageCount: 3 });
-  assert.deepEqual(pageRange(1, 25, 0), { first: 0, last: 0, pageCount: 1 });
+  assert.deepEqual(pageRange(1, 25, 60), { first: 1, last: 25, pageCount: 3, page: 1 });
+  assert.deepEqual(pageRange(3, 25, 60), { first: 51, last: 60, pageCount: 3, page: 3 });
+  assert.deepEqual(pageRange(1, 25, 0), { first: 0, last: 0, pageCount: 1, page: 1 });
+});
+
+test('a page past the end shows the last page', () => {
+  assert.deepEqual(pageRange(11, 10, 10), { first: 1, last: 10, pageCount: 1, page: 1 });
 });
