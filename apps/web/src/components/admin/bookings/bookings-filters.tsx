@@ -19,8 +19,12 @@ export function BookingsFilters({
   onChange: (change: Partial<ListFilters>) => void;
 }) {
   const [text, setText] = useState(filters.q ?? '');
-  // Back and reload change the address: the box follows it.
-  useEffect(() => setText(filters.q ?? ''), [filters.q]);
+  // Back and reload change the address: the box follows it. The address holds the trimmed words,
+  // so it must not overwrite a box that only differs by the space being typed.
+  useEffect(() => {
+    const stored = filters.q ?? '';
+    setText((typed) => (typed.trim() === stored ? typed : stored));
+  }, [filters.q]);
   useEffect(() => {
     if (text.trim() === (filters.q ?? '')) return;
     const timer = setTimeout(() => onChange({ q: text.trim() }), SEARCH_PAUSE_MS);
