@@ -45,3 +45,10 @@ test('the export takes the filters and leaves the paging out', () => {
     sort: '-bookedAt',
   });
 });
+
+test('choosing a date past the other one moves the other with it', () => {
+  const to = from('tripTo=2027-01-05');
+  assert.deepEqual(withFilter(to, { tripFrom: '2027-01-20' }).tripTo, '2027-01-20');
+  const start = from('tripFrom=2027-01-20');
+  assert.deepEqual(withFilter(start, { tripTo: '2027-01-05' }).tripFrom, '2027-01-05');
+});

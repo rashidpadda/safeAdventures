@@ -30,7 +30,13 @@ export function urlFromFilters(filters: ListFilters): string {
 }
 
 export function withFilter(filters: ListFilters, change: Partial<ListFilters>): ListFilters {
-  return { ...filters, page: 1, ...change };
+  const next = { ...filters, page: 1, ...change };
+  // The date just chosen wins: the other follows rather than leaving an impossible range.
+  if (next.tripFrom && next.tripTo && next.tripFrom > next.tripTo) {
+    if (change.tripFrom) next.tripTo = next.tripFrom;
+    else next.tripFrom = next.tripTo;
+  }
+  return next;
 }
 
 /** Everything but the paging: an export is of all the matches. */
