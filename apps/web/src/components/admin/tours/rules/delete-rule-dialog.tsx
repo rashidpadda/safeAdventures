@@ -10,12 +10,12 @@ import { ruleStrings as words } from './strings';
 
 export function DeleteRuleDialog({
   rule,
-  name,
+  label,
   onClose,
   onDeleted,
 }: {
   rule: PriceRuleRecord;
-  name: string;
+  label: string;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -33,7 +33,7 @@ export function DeleteRuleDialog({
       isOpen
       onOpenChange={(isOpen) => !isOpen && onClose()}
       title={words.deleteTitle}
-      description={words.deleteBody(name)}
+      description={words.deleteBody(label)}
       isLocked={isBusy}
       footer={
         <>
