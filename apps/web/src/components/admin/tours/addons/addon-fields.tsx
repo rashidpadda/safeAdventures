@@ -22,6 +22,18 @@ export function AddonFields({
           />
         )}
       </Field>
+      <Field id="addon-name-ar" label={words.fields.nameAr}>
+        {(field) => (
+          <TextInput
+            {...field}
+            dir="rtl"
+            lang="ar"
+            maxLength={160}
+            value={form.nameAr}
+            onChange={(event) => onChange({ nameAr: event.target.value })}
+          />
+        )}
+      </Field>
       <Field id="addon-price" label={words.fields.price} error={errors.price}>
         {(field) => (
           <TextInput

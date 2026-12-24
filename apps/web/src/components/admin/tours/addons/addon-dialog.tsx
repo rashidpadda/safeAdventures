@@ -7,6 +7,7 @@ import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { useRefusedFocus } from '@/components/admin/ui/use-refused-focus';
 import { Button } from '@/components/ui/button';
+import { rebased } from '../draft/rebased';
 import { toursClient } from '../tours-client';
 import { AddonFields } from './addon-fields';
 import {
@@ -19,6 +20,19 @@ import {
 } from './addon-form';
 import { addonStrings as words } from './strings';
 
+/** Reads the extra again first, so only what was typed is laid over it. */
+async function sendChange(tourId: string, opened: Addon, form: AddonForm) {
+  const client = await toursClient();
+  const read = await client.get(tourId);
+  if (!read.ok) return read;
+  const latest = read.data.addons.find((entry) => entry.id === opened.id) ?? opened;
+  const typed = rebased(form, addonFormOf(opened), addonFormOf(latest));
+  const request = addonChangeOf(latest, typed)?.request;
+  return request
+    ? client.updateAddon(tourId, latest.id, request)
+    : { ok: true as const, data: latest };
+}
+
 /** Sends a new extra, or what changed on a stored one. Null when nothing is to be sent. */
 function requestOf(tourId: string, addon: Addon | undefined, form: AddonForm) {
   if (!addon) {
@@ -29,9 +43,7 @@ function requestOf(tourId: string, addon: Addon | undefined, form: AddonForm) {
   const change = addonChangeOf(addon, form);
   if (!change) return { errors: {}, send: null };
   const isValid = Object.keys(change.errors).length === 0;
-  const send = isValid
-    ? async () => (await toursClient()).updateAddon(tourId, addon.id, change.request)
-    : null;
+  const send = isValid ? () => sendChange(tourId, addon, form) : null;
   return { errors: change.errors, send };
 }
 
