@@ -11,3 +11,4 @@ export * from './admin/permissions';
 export * from './admin/common';
 export * from './admin/orders';
 export * from './admin/dashboard';
+export * from './admin/reports';
