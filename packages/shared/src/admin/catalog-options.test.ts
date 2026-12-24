@@ -52,3 +52,41 @@ test('a package keeps an adult or a per-vehicle price', () => {
   assert.equal(accepts('child'), false);
   assert.equal(accepts('child', 'infant'), false);
 });
+
+const price = (paxType: string, amountMinor: number) => ({ paxType, amountMinor });
+const acceptsNew = (change: object) =>
+  createVariantRequestSchema.safeParse({ ...newVariant, ...change }).success;
+
+test('a per-person package prices every guest type it allows; free is a typed 0', () => {
+  const shared = { kind: 'shared', allowChild: true, allowInfant: true };
+  const all = [price('adult', 100), price('child', 0), price('infant', 0)];
+  assert.equal(acceptsNew({ ...shared, prices: all }), true);
+  assert.equal(acceptsNew({ ...shared, prices: all.slice(0, 2) }), false);
+  assert.equal(acceptsNew({ ...shared, prices: [all[0], all[2]] }), false);
+  assert.equal(acceptsNew({ ...shared, allowInfant: false, prices: all.slice(0, 2) }), true);
+  assert.equal(acceptsNew({ ...shared, prices: [price('vehicle', 100)] }), false);
+});
+
+test('a package priced per vehicle needs only the vehicle price', () => {
+  assert.equal(acceptsNew({ kind: 'private', prices: [price('vehicle', 100)] }), true);
+  assert.equal(acceptsNew({ kind: 'vip', prices: [price('vehicle', 100)] }), true);
+});
+
+test('the adult or vehicle price is above zero', () => {
+  const accepts = (...prices: object[]) => updateVariantRequestSchema.safeParse({ prices }).success;
+  assert.equal(accepts(price('adult', 0)), false);
+  assert.equal(accepts(price('vehicle', 0)), false);
+  assert.equal(accepts(price('adult', 1), price('child', 0)), true);
+});
+
+test('a departure time is given once', () => {
+  assert.equal(updateVariantRequestSchema.safeParse({ slots: ['08:00', '08:00'] }).success, false);
+});
+
+test('a change that names everything about guests is judged like a new package', () => {
+  const change = { kind: 'shared', allowChild: true, allowInfant: false };
+  const update = (prices: object[]) =>
+    updateVariantRequestSchema.safeParse({ ...change, prices }).success;
+  assert.equal(update([price('adult', 100)]), false);
+  assert.equal(update([price('adult', 100), price('child', 50)]), true);
+});

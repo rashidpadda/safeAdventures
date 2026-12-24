@@ -28,7 +28,11 @@ export const sampleVariant = {
   capacity: 40,
   cutoffMinutes: 180,
   isActive: true,
-  prices: [{ paxType: 'adult', amountMinor: 12900 }],
+  prices: [
+    { paxType: 'adult', amountMinor: 12900 },
+    { paxType: 'child', amountMinor: 9900 },
+    { paxType: 'infant', amountMinor: 0 },
+  ],
 };
 
 export const sampleAddon = {

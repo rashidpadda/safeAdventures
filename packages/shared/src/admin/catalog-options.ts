@@ -30,7 +30,11 @@ const variantFields = z
     maxPax: z.number().int().min(1).max(200),
     allowChild: z.boolean(),
     allowInfant: z.boolean(),
-    slots: z.array(slotSchema).min(1).max(48),
+    slots: z
+      .array(slotSchema)
+      .min(1)
+      .max(48)
+      .refine((slots) => new Set(slots).size === slots.length, 'A time is listed twice'),
     /** Bookings per time slot: seats for shared packages, vehicles otherwise. */
     capacity: z.number().int().min(1).max(1000),
     /** Booking closes this long before departure. */
@@ -44,6 +48,14 @@ const variantFields = z
       .refine(
         (prices) => prices.some(({ paxType }) => paxType === 'adult' || paxType === 'vehicle'),
         'Give an adult or per-vehicle price',
+      )
+      .refine(
+        (prices) =>
+          prices.every(
+            ({ paxType, amountMinor }) =>
+              amountMinor > 0 || (paxType !== 'adult' && paxType !== 'vehicle'),
+          ),
+        'The adult or vehicle price is above 0',
       ),
   })
   .strict();
@@ -53,13 +65,37 @@ const isOrdered = (limits: { minPax?: number; maxPax?: number }) =>
 const orderProblem = { message: 'The maximum is below the minimum', path: ['maxPax'] };
 const isChange = (change: object) => Object.keys(change).length > 0;
 
-export const createVariantRequestSchema = variantFields.refine(isOrdered, orderProblem);
+interface Guests {
+  kind?: (typeof VARIANT_KINDS)[number];
+  allowChild?: boolean;
+  allowInfant?: boolean;
+  prices?: readonly { paxType: string }[];
+}
+
+/**
+ * True when every guest the package takes can be charged: per vehicle, the vehicle price is
+ * enough; per person, each allowed guest type needs its own. Without it they cannot book.
+ * True also while one of these is not given: whoever merges a change judges the result.
+ */
+export function hasEveryPrice({ kind, allowChild, allowInfant, prices }: Guests): boolean {
+  if (kind === undefined || allowChild === undefined || allowInfant === undefined) return true;
+  if (prices === undefined) return true;
+  const has = (type: string) => prices.some(({ paxType }) => paxType === type);
+  if (kind !== 'shared' && has('vehicle')) return true;
+  return has('adult') && (!allowChild || has('child')) && (!allowInfant || has('infant'));
+}
+const priceProblem = { message: 'A guest type has no price', path: ['prices'] };
+
+export const createVariantRequestSchema = variantFields
+  .refine(isOrdered, orderProblem)
+  .refine(hasEveryPrice, priceProblem);
 export type CreateVariantRequest = z.infer<typeof createVariantRequestSchema>;
 export const updateVariantRequestSchema = variantFields
   .partial()
   .extend({ isActive: z.boolean().optional() })
   .refine(isChange, 'Nothing to change')
-  .refine(isOrdered, orderProblem);
+  .refine(isOrdered, orderProblem)
+  .refine(hasEveryPrice, priceProblem);
 export type UpdateVariantRequest = z.infer<typeof updateVariantRequestSchema>;
 
 /** Create and update answer with the package. */
