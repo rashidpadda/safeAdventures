@@ -14,7 +14,9 @@ export function SaveBar({ draft }: { draft: TourDraft }) {
   useKeepFocusClear(bar, isShown);
   if (!isShown) return null;
   function problemText() {
-    if (Object.values(draft.errors).some(Boolean)) return words.invalid;
+    // Named, because the field may be on the tab that is not open.
+    const marked = draft.changed.filter((field) => draft.errors[field]);
+    if (marked.length > 0) return words.invalid(marked.map((field) => words.fields[field]));
     if (draft.isSlugTaken) return words.slugTaken;
     return draft.error ? kitStrings.actionErrors[draft.error] : null;
   }

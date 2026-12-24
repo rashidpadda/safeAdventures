@@ -12,6 +12,7 @@ import {
   type FieldErrors,
   type TourEdits,
 } from './tour-changes';
+import { withoutBlankRows } from './list-edits';
 
 /**
  * The unsaved edits of one tour. What counts as a change is worked out against the saved tour, so
@@ -38,11 +39,12 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
   }
 
   async function save() {
-    const found = fieldErrorsOf(changes);
+    const cleaned = withoutBlankRows(changes);
+    const found = fieldErrorsOf(cleaned);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     // What the server will keep: trimmed, so the saved values are no longer seen as changes.
-    const request = updateProductRequestSchema.parse(changes);
+    const request = updateProductRequestSchema.parse(cleaned);
     const result = await run(async () => (await toursClient()).update(tour.id, request));
     if (!result?.ok) {
       setSlugTaken(result?.error === 'refused' && result.reason === 'slug_taken');
