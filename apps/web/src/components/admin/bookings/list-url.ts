@@ -1,0 +1,34 @@
+/** The bookings filters live in the address, so reload and back keep them. */
+import { orderListQuerySchema, type OrderListQuery } from '@safeadventures/shared';
+
+const KEYS = ['q', 'tab', 'tripFrom', 'tripTo', 'sort', 'page'] as const;
+const DEFAULTS = orderListQuerySchema.parse({});
+
+export type ListFilters = OrderListQuery;
+
+/** Values are added one at a time: one that the contract refuses is left at its default. */
+export function filtersFromUrl(params: Pick<URLSearchParams, 'get'>): ListFilters {
+  let accepted: Record<string, string> = {};
+  for (const key of KEYS) {
+    const value = params.get(key);
+    if (!value) continue;
+    const next = { ...accepted, [key]: value };
+    if (orderListQuerySchema.safeParse(next).success) accepted = next;
+  }
+  return orderListQuerySchema.parse(accepted);
+}
+
+export function urlFromFilters(filters: ListFilters): string {
+  const params = new URLSearchParams();
+  for (const key of KEYS) {
+    const value = filters[key];
+    if (value !== undefined && value !== '' && value !== DEFAULTS[key]) {
+      params.set(key, String(value));
+    }
+  }
+  return params.toString();
+}
+
+export function withFilter(filters: ListFilters, change: Partial<ListFilters>): ListFilters {
+  return { ...filters, page: 1, ...change };
+}
