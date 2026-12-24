@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { bookingsClient } from './bookings-client';
@@ -17,9 +17,18 @@ export function useBookingsList() {
     (await bookingsClient()).list(filters),
   );
 
+  // The address updates a moment after a change. A second change made in that moment builds on
+  // what was last asked for, not on the address still on screen.
+  const address = urlFromFilters(filters);
+  const latest = useRef(filters);
+  useEffect(() => {
+    latest.current = filtersFromUrl(new URLSearchParams(address));
+  }, [address]);
+
   /** `push` for steps worth going back to (tab, page); `replace` while typing and picking. */
   function change(next: Partial<ListFilters>, history: 'push' | 'replace' = 'replace') {
-    const search = urlFromFilters(withFilter(filters, next));
+    latest.current = withFilter(latest.current, next);
+    const search = urlFromFilters(latest.current);
     router[history](search ? `${pathname}?${search}` : pathname, { scroll: false });
   }
 
