@@ -7,6 +7,7 @@ import { controlClass } from '@/components/ui/field';
 import { cn } from '@/lib/cn';
 import type { ListFilters } from './list-url';
 import { bookingsStrings as words } from './strings';
+import { TourFilter } from './tour-filter';
 
 const CONTROL = cn(controlClass, 'h-11 w-auto text-sm');
 const SEARCH_PAUSE_MS = 300;
@@ -44,6 +45,11 @@ export function BookingsFilters({
           />
         </label>
       ))}
+      <TourFilter
+        className={cn(CONTROL, 'max-w-[220px] pe-8')}
+        value={filters.productId}
+        onChange={(productId) => onChange({ productId })}
+      />
       <label className="flex items-center gap-2 text-sm font-semibold">
         {words.sort}
         <select

@@ -21,6 +21,8 @@ export const bookingsStrings = {
   search: 'Reference, guest name or phone',
   tripFrom: 'Trip from',
   tripTo: 'Trip to',
+  tour: 'Tour',
+  allTours: 'All tours',
   sort: 'Sort',
   sorts: {
     '-bookedAt': 'Newest booked',
