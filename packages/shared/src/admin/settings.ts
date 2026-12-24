@@ -4,6 +4,7 @@
  * Empty text means "not set": the storefront keeps its placeholder.
  */
 import { z } from 'zod';
+import type { SiteSettings } from '../site';
 
 const line = z.string().trim().max(200);
 const localized = z.object({ en: line, ar: line }).strict();
@@ -21,3 +22,6 @@ export const businessSettingsSchema = z
   })
   .strict();
 export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
+
+/** The whole document `GET/PUT /v1/admin/site` carries. A save sends all of it. */
+export type SiteDocument = SiteSettings & { business: BusinessSettings };
