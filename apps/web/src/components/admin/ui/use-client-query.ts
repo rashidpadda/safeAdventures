@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ClientError, ClientResult } from '@/lib/admin-api/client-result';
+import type { ClientResult } from '@/lib/admin-api/client-result';
+import { nextQueryState, type QueryState } from './query-state';
 import { useSignInRedirect } from './use-sign-in-redirect';
 
-export type QueryState<Data> =
-  { status: 'loading' } | { status: 'ready'; data: Data } | { status: 'error'; error: ClientError };
+export type { QueryState };
 
 /**
  * Reads from a data client. It reads again when `key` changes, keeping the last answer on screen
@@ -16,16 +16,15 @@ export function useClientQuery<Data>(key: string, load: () => Promise<ClientResu
   const [attempt, setAttempt] = useState(0);
   const latest = useRef(load);
   latest.current = load;
+  const shownKey = useRef<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
     void latest.current().then((result) => {
       if (!isCurrent) return;
-      setState(
-        result.ok
-          ? { status: 'ready', data: result.data }
-          : { status: 'error', error: result.error },
-      );
+      const isReread = shownKey.current === key;
+      if (result.ok) shownKey.current = key;
+      setState((current) => nextQueryState(current, result, isReread));
     });
     return () => {
       isCurrent = false;
