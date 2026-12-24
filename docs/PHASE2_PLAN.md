@@ -149,7 +149,7 @@ Known limit (accepted): the browser's Back button does not warn about unsaved to
 
 Cancellation policy (ruled after the Details review): `free_until_hours` requires `hours`; `partial` requires `hours` and `percent`; `non_refundable` carries neither. Without them the engine reads 0 hours, which means a full refund right up to the start. The contract enforces it now; P7 enforces the same on every write, and checks stored products for missing values.
 
-Session ended while saving (ruled after the save bar fixes, due with U14): a `signedOut` answer to a save does not redirect. The screen keeps the draft and says to sign in in a new tab and save again. Reads still redirect. The same applies to every later form.
+Session ended while saving (ruled after the save bar fixes, due with U14): a `signedOut` answer to a save does not redirect. The screen keeps the draft and says to sign in in a new tab and save again. Reads still redirect. The same applies to every later form. Signing in in the second tab is checked against the live API when the first admin module goes live (not yet verified).
 
 Tour photo (ruled after the Photos review): a photo is a name from the library (the list lives in `packages/shared`), an upload, or an `https` link; any other word is refused by the contract, and by the API in P7. The screen does not save a photo whose preview fails to load. The server never fetches a pasted link.
 
