@@ -5,6 +5,7 @@ import {
   type CreatePriceRuleRequest,
   type PriceRuleRecord,
   type UpdatePriceRuleRequest,
+  type Variant,
 } from '@safeadventures/shared';
 import { aedToMinor, minorToAed } from '../draft/money-text.ts';
 import { ruleStrings } from './strings.ts';
@@ -23,10 +24,10 @@ export interface RuleForm {
 
 export type RuleErrors = Partial<Record<keyof typeof ruleStrings.errors, string>>;
 
-export function emptyRuleForm(variantId: string): RuleForm {
+export function emptyRuleForm(variant: Pick<Variant, 'id' | 'prices'>): RuleForm {
   return {
-    variantId,
-    paxType: 'adult',
+    variantId: variant.id,
+    paxType: variant.prices[0]?.paxType ?? 'adult',
     mode: 'amount',
     value: '',
     validFrom: '',
@@ -52,7 +53,8 @@ export function ruleFormOf(rule: PriceRuleRecord): RuleForm {
   };
 }
 
-const numberOf = (text: string) => (text.trim() === '' ? Number.NaN : Number(text));
+/** A plain whole number: `Number` alone would also take "0x10" and "1e1". */
+const numberOf = (text: string) => (/^[+-]?\d+$/.test(text.trim()) ? Number(text) : Number.NaN);
 
 /** The stored values the boxes stand for; `null` marks an empty condition. */
 function valuesOf(form: RuleForm) {

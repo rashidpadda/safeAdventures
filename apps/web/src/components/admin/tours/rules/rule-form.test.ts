@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import type { PriceRuleRecord } from '@safeadventures/shared';
 import { emptyRuleForm, newRuleOf, ruleChangeOf, ruleFormOf } from './rule-form.ts';
 
+const shared = { id: '1'.repeat(24), prices: [{ paxType: 'adult' as const, amountMinor: 100 }] };
+
 const stored: PriceRuleRecord = {
   id: '0'.repeat(24),
   variantId: '1'.repeat(24),
@@ -16,7 +18,7 @@ const stored: PriceRuleRecord = {
 };
 
 test('a new rule sends one way of pricing, in fils, and leaves empty conditions out', () => {
-  const form = { ...emptyRuleForm(stored.variantId), value: '149.50' };
+  const form = { ...emptyRuleForm(shared), value: '149.50' };
   assert.deepEqual(newRuleOf(form), {
     request: { paxType: 'adult', amountMinor: 14950, priority: 10, isActive: true },
     errors: {},
@@ -28,7 +30,7 @@ test('a new rule sends one way of pricing, in fils, and leaves empty conditions 
 });
 
 test('bad boxes are named', () => {
-  const form = emptyRuleForm(stored.variantId);
+  const form = emptyRuleForm(shared);
   assert.deepEqual(Object.keys(newRuleOf(form).errors), ['value']);
   const backwards = { ...form, value: '10', validFrom: '2027-02-01', validTo: '2027-01-01' };
   assert.deepEqual(Object.keys(newRuleOf(backwards).errors), ['validTo']);
@@ -50,4 +52,22 @@ test('an edit sends only what changed; an emptied condition is cleared with null
     percent: 10,
   });
   assert.deepEqual(ruleChangeOf(stored, { ...form, value: '149.00' }), null);
+});
+
+test('a new rule starts on a guest type the package really has', () => {
+  const vehicle = { id: shared.id, prices: [{ paxType: 'vehicle' as const, amountMinor: 100 }] };
+  assert.equal(emptyRuleForm(vehicle).paxType, 'vehicle');
+});
+
+test('a percentage is typed as a plain whole number', () => {
+  const form = { ...emptyRuleForm(shared), mode: 'percent' as const };
+  for (const value of ['0x10', '1e1', ' ']) assert.ok(newRuleOf({ ...form, value }).errors.value);
+});
+
+test('an adult or vehicle price of 0 is refused, a free child is not', () => {
+  const form = { ...emptyRuleForm(shared), value: '0' };
+  assert.ok(newRuleOf(form).errors.value);
+  assert.deepEqual(newRuleOf({ ...form, paxType: 'child' }).errors, {});
+  const child: PriceRuleRecord = { ...stored, paxType: 'child', amountMinor: 0 };
+  assert.ok(ruleChangeOf(child, { ...ruleFormOf(child), paxType: 'adult' })?.errors.value);
 });

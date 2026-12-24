@@ -50,7 +50,9 @@ export function RuleDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [start] = useState(() => (rule ? ruleFormOf(rule) : emptyRuleForm(variants[0]?.id ?? '')));
+  const [start] = useState(() =>
+    rule ? ruleFormOf(rule) : emptyRuleForm(variants[0] ?? { id: '', prices: [] }),
+  );
   const [form, setForm] = useState(start);
   const [errors, setErrors] = useState<RuleErrors>({});
   const { isBusy, error, run } = useClientAction();
