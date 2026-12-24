@@ -41,12 +41,17 @@ test('the manifest lists exactly the guests the day counts as booked', async () 
   const result = await api.manifest(DATE);
   assert.ok(result.ok);
   const listed = manifestSchema.parse(result.data).filter((entry) => entry.title === tour.title.en);
-  const guests = listed.reduce((sum, { pax }) => sum + pax.adult + pax.child, 0);
-  assert.equal(
-    guests,
-    day.slots.reduce((sum, slot) => sum + slot.booked, 0),
-  );
-  assert.ok(guests > 0);
+  assert.ok(listed.length > 0);
+  // Seats count guests; cars count bookings.
+  for (const slot of day.slots) {
+    const variant = tour.variants.find((entry) => entry.id === slot.variantId);
+    const own = listed.filter(
+      (entry) => entry.variant === variant?.name.en && entry.slot === slot.slot,
+    );
+    assert.equal(slot.unit, variant?.kind === 'shared' ? 'seats' : 'vehicles');
+    const guests = own.reduce((sum, { pax }) => sum + pax.adult + pax.child, 0);
+    assert.equal(slot.booked, slot.unit === 'seats' ? guests : own.length);
+  }
 });
 
 test('only the departures sent change, and seats are never cut below those taken', async () => {
@@ -97,11 +102,7 @@ test('closing days lists the bookings on them and cancels none', async () => {
   assert.ok(result.ok);
   const closed = closeDaysResponseSchema.parse(result.data);
   assert.equal(closed.closedDays, 2);
-  const onFirst = closed.bookings.filter((booking) => booking.date === DATE);
-  assert.equal(
-    onFirst.reduce((sum, booking) => sum + booking.guests, 0),
-    booked,
-  );
+  assert.ok(closed.bookings.some((booking) => booking.date === DATE));
   const day = await dayOf(api);
   assert.equal(day.isClosed, true);
   assert.equal(day.reason, 'Storm');

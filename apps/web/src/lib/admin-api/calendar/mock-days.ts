@@ -30,15 +30,11 @@ export function createDayStore() {
       isClosed,
       ...(reason ? { reason } : {}),
       ...(note ? { note } : {}),
-      slots: departuresOf(tour, date).map(({ variantId, slot, capacity, partnerHold, booked }) => ({
-        variantId,
-        slot,
-        capacity,
-        partnerHold,
-        booked,
-        held: 0,
-        ...seats.get(keyOf({ variantId, slot })),
-      })),
+      slots: departuresOf(tour, date).map((departure) => {
+        const { variantId, slot, unit, capacity, partnerHold, booked } = departure;
+        const figures = { variantId, slot, unit, capacity, partnerHold, booked, held: 0 };
+        return { ...figures, ...seats.get(keyOf(departure)) };
+      }),
     };
   }
 

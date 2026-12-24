@@ -5,10 +5,11 @@ export interface SampleDeparture {
   variantId: string;
   variant: string;
   slot: string;
+  unit: 'seats' | 'vehicles';
   capacity: number;
   partnerHold: number;
   bookings: Manifest;
-  /** Guests in `bookings`. */
+  /** In `unit`: guests for seats, bookings for cars. */
   booked: number;
 }
 
@@ -19,10 +20,18 @@ function seed(text: string): number {
   return value;
 }
 
-function bookingsFor(tour: Product, variant: string, date: string, slot: string, seats: number) {
+/** `bookings` parties of one to four; with `guests` given, as many as make that many. */
+function bookingsFor(
+  tour: Product,
+  variant: string,
+  date: string,
+  slot: string,
+  size: { guests: number } | { bookings: number },
+) {
   const bookings: Manifest = [];
-  let left = seats;
-  for (let number = 1; left > 0; number += 1) {
+  let left = 'guests' in size ? size.guests : Number.POSITIVE_INFINITY;
+  const most = 'bookings' in size ? size.bookings : Number.POSITIVE_INFINITY;
+  for (let number = 1; left > 0 && number <= most; number += 1) {
     const party = Math.min(1 + (seed(`${date}${slot}${number}`) % 4), left);
     const id = seed(`${tour.id}${variant}${date}${slot}${number}`);
     bookings.push({
@@ -46,20 +55,15 @@ export function departuresOf(tour: Product, date: string): SampleDeparture[] {
     .filter((variant) => variant.isActive)
     .flatMap((variant, position) =>
       variant.slots.map((slot) => {
+        const unit = variant.kind === 'shared' ? ('seats' as const) : ('vehicles' as const);
         const partnerHold = position === 0 && variant.capacity >= 10 ? 4 : 0;
         const room = variant.capacity - partnerHold;
         const booked = seed(`${tour.id}${variant.id}${date}${slot}`) % (room + 1);
-        const bookings = bookingsFor(tour, variant.name.en, date, slot, booked);
+        const size = unit === 'seats' ? { guests: booked } : { bookings: booked };
+        const bookings = bookingsFor(tour, variant.name.en, date, slot, size);
         const { capacity, id: variantId } = variant;
-        return {
-          variantId,
-          variant: variant.name.en,
-          slot,
-          capacity,
-          partnerHold,
-          bookings,
-          booked,
-        };
+        const name = variant.name.en;
+        return { variantId, variant: name, slot, unit, capacity, partnerHold, bookings, booked };
       }),
     );
 }
