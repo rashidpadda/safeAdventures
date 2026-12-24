@@ -183,6 +183,8 @@ Omitted: country, review rate, tags, segments messaging, partner revenue, invoic
 
 Acceptance: C; one person with several orders appears once; approve is idempotent. Depends: A0, A2.
 
+Ruled before U25: omit the board's privacy sentence (nothing is deleted automatically, OQ13), its headline figures and the partner table, none of which have data. A partner decision is recorded only: no screen text may promise a login, rates, a link or a message to them. Approve and reject ask to confirm and are final; after "ask for details" either is still possible. Customer search text stays out of the page address; P19 does not log query strings.
+
 ### A6 Payments and refunds
 
 Boards: `AdminPayments`, `AdminRefundsMobile`.
