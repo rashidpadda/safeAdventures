@@ -1,0 +1,162 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mergeSiteSettings } from '@safeadventures/shared';
+import { gotoLocale } from './helpers';
+
+/**
+ * The access cookie lasts 15 minutes. Each screen is opened, the cookie is then "expired" (the mock
+ * answers 401, as the API's guard does), and one action must refresh once and succeed.
+ */
+const profile = {
+  id: '64b000000000000000000001',
+  name: 'Test Staff 01',
+  email: 'staff01@example.test',
+  role: 'admin',
+};
+const text = (en: string) => ({ en, ar: en });
+const category = {
+  _id: 'c1',
+  slug: 'desert-safaris',
+  group: 'experiences',
+  name: text('Desert safaris'),
+  description: text('Dunes'),
+  order: 1,
+};
+const product = {
+  id: 'p1',
+  slug: 'test-safari',
+  type: 'experience',
+  categorySlug: 'desert-safaris',
+  status: 'published',
+  order: 1,
+  featured: false,
+  title: text('Test Safari'),
+  summary: text('Summary'),
+  description: text('Description'),
+  highlights: [],
+  inclusions: [],
+  exclusions: [],
+  importantInfo: [],
+  badges: [],
+  imageKey: 'dune-bashing',
+  durationMinutes: 360,
+  fromPriceMinor: 12900,
+  vehicle: null,
+  variants: [],
+  addons: [],
+};
+const post = {
+  _id: 'b1',
+  slug: 'test-post',
+  title: text('Test post'),
+  excerpt: text('Excerpt'),
+  body: text('Body'),
+  category: text('News'),
+  publishedAt: '2026-01-01',
+  relatedProductSlugs: [],
+};
+const order = {
+  id: 'o1',
+  reference: 'SA-10001',
+  email: 'guest01@example.test',
+  status: 'confirmed',
+  totalMinor: 12900,
+};
+
+function answer(path: string) {
+  if (path === '/v1/me') return profile;
+  if (path === '/v1/admin/summary')
+    return { bookingsToday: 1, revenueTodayMinor: 12900, topProducts: [] };
+  if (path === '/v1/admin/orders') return [order];
+  if (path === '/v1/admin/site') return mergeSiteSettings({});
+  if (path === '/v1/admin/catalog/categories') return [category];
+  if (path === '/v1/admin/catalog/products') return [product];
+  if (path === '/v1/admin/posts') return [post];
+  return {};
+}
+
+async function mockSession(page: Page) {
+  const session = { isExpired: false, refreshes: 0, writes: [] as string[] };
+  await page
+    .context()
+    .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+  await page.route('**/v1/**', (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === '/v1/auth/refresh') {
+      session.isExpired = false;
+      session.refreshes += 1;
+      return route.fulfill({ json: {} });
+    }
+    if (session.isExpired) return route.fulfill({ status: 401, json: {} });
+    if (request.method() !== 'GET') session.writes.push(`${request.method()} ${path}`);
+    return route.fulfill({ json: answer(path) });
+  });
+  return session;
+}
+
+const saves = [
+  {
+    path: '/admin/content/categories',
+    button: 'Save service',
+    write: 'PATCH /v1/admin/catalog/categories/c1',
+  },
+  { path: '/admin/settings', button: 'Save site settings', write: 'PUT /v1/admin/site' },
+  { path: '/admin/content/home', button: 'Save home page', write: 'PUT /v1/admin/site' },
+  { path: '/admin/content/website-text', button: 'Save text', write: 'PUT /v1/admin/site' },
+];
+
+for (const screen of saves) {
+  test(`${screen.path} saves after the access cookie expired`, async ({ page }) => {
+    const session = await mockSession(page);
+    await gotoLocale(page, screen.path);
+    const save = page.getByRole('button', { name: screen.button }).first();
+    await expect(save).toBeVisible();
+    session.isExpired = true;
+    await save.click();
+    await expect.poll(() => session.writes).toEqual([screen.write]);
+    expect(session.refreshes).toBe(1);
+  });
+}
+
+test('the product editor saves after the access cookie expired', async ({ page }) => {
+  const session = await mockSession(page);
+  await gotoLocale(page, '/admin/products');
+  await page.getByRole('button', { name: 'Edit' }).click();
+  session.isExpired = true;
+  await page.getByRole('button', { name: 'Save changes' }).first().click();
+  await expect.poll(() => session.writes).toEqual(['PATCH /v1/admin/catalog/products/p1']);
+  expect(session.refreshes).toBe(1);
+});
+
+test('the journal saves after the access cookie expired', async ({ page }) => {
+  const session = await mockSession(page);
+  await gotoLocale(page, '/admin/content/journal');
+  await page.getByRole('button', { name: /edit/i }).first().click();
+  session.isExpired = true;
+  await page.getByRole('button', { name: /save/i }).first().click();
+  await expect.poll(() => session.writes).toEqual(['PATCH /v1/admin/posts/b1']);
+  expect(session.refreshes).toBe(1);
+});
+
+test('cancel and refund reaches the API after the access cookie expired', async ({ page }) => {
+  const session = await mockSession(page);
+  await gotoLocale(page, '/admin/bookings-classic');
+  const cancel = page.getByRole('button', { name: /cancel/i }).filter({ hasText: /refund/i });
+  await expect(cancel).toBeVisible();
+  session.isExpired = true;
+  await cancel.click();
+  await expect.poll(() => session.writes).toEqual(['POST /v1/admin/orders/o1/cancel']);
+  expect(session.refreshes).toBe(1);
+});
+
+test('the bookings screen loads with an expired access cookie', async ({ page }) => {
+  const session = await mockSession(page);
+  await page.addInitScript(() => localStorage.setItem('sa_session', '1'));
+  // Expire as soon as the gate has let the staff member in.
+  page.on('response', (response) => {
+    if (response.url().endsWith('/v1/me') && session.refreshes === 0) session.isExpired = true;
+  });
+  await gotoLocale(page, '/admin/bookings-classic');
+  await expect(page.getByText('SA-10001')).toBeVisible();
+  expect(session.refreshes).toBe(1);
+});

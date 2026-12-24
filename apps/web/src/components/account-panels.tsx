@@ -7,6 +7,7 @@ import { useRouter } from '@/i18n/routing';
 import { Search } from 'lucide-react';
 import { Button } from './ui/button';
 import { Field, TextInput } from './ui/field';
+import { authFetch } from '@/lib/session';
 
 type LookupProblem = 'email' | 'reference' | 'missing' | 'network' | null;
 
@@ -117,13 +118,13 @@ export function AdminView() {
   const [denied, setDenied] = useState(false);
 
   useEffect(() => {
-    void fetch('/v1/admin/summary', { credentials: 'include' }).then(async (response) => {
+    void authFetch('/v1/admin/summary').then(async (response) => {
       if (!response.ok) {
         setDenied(true);
         return;
       }
       setData(await response.json());
-      const list = await fetch('/v1/admin/orders', { credentials: 'include' });
+      const list = await authFetch('/v1/admin/orders');
       if (list.ok) setOrders(await list.json());
     });
   }, []);
@@ -158,10 +159,7 @@ export function AdminView() {
             <button
               className="text-gold"
               onClick={async () => {
-                await fetch(`/v1/admin/orders/${order.id}/cancel`, {
-                  method: 'POST',
-                  credentials: 'include',
-                });
+                await authFetch(`/v1/admin/orders/${order.id}/cancel`, { method: 'POST' });
                 setOrders((current) =>
                   current.map((item) =>
                     item.id === order.id ? { ...item, status: 'refunded' } : item,
