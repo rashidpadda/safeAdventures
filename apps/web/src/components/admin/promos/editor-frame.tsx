@@ -32,19 +32,14 @@ function Buttons({ isBusy, formId, onClose }: FrameProps) {
   );
 }
 
-/** Beside the list, so it stays in view; the keyboard goes to it and back again. */
+/** Beside the list, so it stays in view. The board returns the keyboard to what opened it. */
 function Panel(props: FrameProps) {
-  const panel = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const opener = document.activeElement;
-    panel.current?.focus();
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => panel.current?.focus(), []);
   useLeaveWarning(props.isTyped);
   return (
-    <section ref={panel} tabIndex={-1} aria-label={props.title} className="min-w-0">
+    // The card inside is the named region; this box only takes the focus.
+    <div ref={panel} tabIndex={-1} className="min-w-0">
       <Card title={props.title} description={words.body}>
         <div className="space-y-4">
           {props.children}
@@ -53,7 +48,7 @@ function Panel(props: FrameProps) {
           </div>
         </div>
       </Card>
-    </section>
+    </div>
   );
 }
 

@@ -1,5 +1,6 @@
 import { formatMoney, type Promo, type PromoStats } from '@safeadventures/shared';
 import { DataTable, type DataTableColumn } from '@/components/admin/ui/data-table';
+import { cn } from '@/lib/cn';
 import {
   EditButton,
   PromoButtons,
@@ -14,6 +15,8 @@ interface Props {
   promos: Promo[];
   stats: PromoStats | null;
   actions: PromoActions;
+  /** An editor beside the list leaves no room for the table below 1440. */
+  isBesideEditor: boolean;
 }
 
 const revenueOf = (stats: PromoStats | null, code: string) => {
@@ -67,10 +70,10 @@ function columnsOf({ stats, actions }: Props): DataTableColumn<Promo>[] {
 
 /** A table on a wide screen; cards below that, as the columns do not fit. */
 export function PromoList(props: Props) {
-  const { promos, actions } = props;
+  const { promos, actions, isBesideEditor } = props;
   return (
     <>
-      <div className="hidden xl:block">
+      <div className={cn('hidden', isBesideEditor ? 'min-[1440px]:block' : 'xl:block')}>
         <DataTable
           label={words.table}
           columns={columnsOf(props)}
@@ -78,7 +81,10 @@ export function PromoList(props: Props) {
           getRowKey={(promo) => promo.id}
         />
       </div>
-      <ul aria-label={words.table} className="space-y-3 xl:hidden">
+      <ul
+        aria-label={words.table}
+        className={cn('space-y-3', isBesideEditor ? 'min-[1440px]:hidden' : 'xl:hidden')}
+      >
         {promos.map((promo) => (
           <li key={promo.id} className="rounded-2xl border border-line bg-surface p-3.5 text-sm">
             <div className="flex items-start justify-between gap-3">
