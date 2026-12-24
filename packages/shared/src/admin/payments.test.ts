@@ -23,6 +23,7 @@ const list = {
       currency: 'AED',
       amountMinor: 12900,
       status: 'refunded',
+      refundableMinor: 0,
     },
   ],
   total: 1,

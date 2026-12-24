@@ -52,6 +52,8 @@ export const paymentRowSchema = z
     currency: baseCurrencySchema,
     amountMinor: amountMinorSchema,
     status: z.enum(PAYMENT_STATUSES),
+    /** What can still be refunded on the booking; 0 on refund rows and money not yet taken. */
+    refundableMinor: amountMinorSchema,
   })
   .strict();
 export type PaymentRow = z.infer<typeof paymentRowSchema>;
