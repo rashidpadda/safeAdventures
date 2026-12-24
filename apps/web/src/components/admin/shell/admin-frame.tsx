@@ -17,10 +17,10 @@ export function AdminFrame({ children }: { children: ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar staffName={staff.name} start={<MobileNav staff={staff} />} />
-        <div className="mx-auto w-full max-w-6xl px-4 py-8 lg:px-10">
+        <main id="content" className="mx-auto w-full max-w-6xl px-4 py-8 lg:px-10">
           {children}
           <p className="mt-8 text-xs text-ink-muted">{shellStrings.savedNote}</p>
-        </div>
+        </main>
       </div>
     </div>
   );

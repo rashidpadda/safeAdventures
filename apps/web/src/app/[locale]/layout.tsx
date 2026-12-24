@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { apiGet, sampleCategories } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
+import { ContentLandmark } from '@/components/content-landmark';
 import { CookieBanner } from '@/components/cookie-banner';
 import { FloatingWhatsApp } from '@/components/landing/effects';
 import { WishlistNotice } from '@/components/wishlist-notice';
@@ -75,7 +76,7 @@ export default async function LocaleLayout({
               <TopBar announcement={settings.announcement} locale={locale} />
               <SiteHeader categories={navCategories} currency={currency} />
             </StorefrontOnly>
-            <main id="content">{children}</main>
+            <ContentLandmark>{children}</ContentLandmark>
             <StorefrontOnly>
               <SiteFooter categories={navCategories} currency={currency} />
               <CookieBanner />
