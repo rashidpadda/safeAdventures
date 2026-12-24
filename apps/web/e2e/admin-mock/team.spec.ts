@@ -87,3 +87,28 @@ test('only an owner sees the team', async ({ page }) => {
   await expect(page.getByText('No access')).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
 });
+
+test('switching someone on says what that does', async ({ page }) => {
+  await openTeam(page);
+  await page.getByRole('button', { name: 'Switch on Test Staff 05' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Switch on Test Staff 05' });
+  await expect(dialog).toContainText('can sign in again');
+  await expect(dialog).not.toContainText('new role');
+});
+
+test('a typed invitation is not lost by accident, and errors clear on typing', async ({ page }) => {
+  await openTeam(page);
+  await page.getByRole('button', { name: 'Invite someone' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Invite someone' });
+  await dialog.getByRole('button', { name: 'Send invitation' }).click();
+  const name = dialog.getByRole('textbox', { name: 'Name' });
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await name.fill('Test Staff 09');
+  await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+  page.once('dialog', (question) => void question.dismiss());
+  await page.keyboard.press('Escape');
+  await expect(name).toHaveValue('Test Staff 09');
+  page.once('dialog', (question) => void question.accept());
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});

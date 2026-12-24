@@ -38,10 +38,22 @@ export function InviteDialog({ onClose, onSaved }: { onClose: () => void; onSave
     }
   }
 
+  function change(patch: Partial<typeof form>) {
+    setForm((current) => ({ ...current, ...patch }));
+    setWrong((current) => current.filter((box) => !(box in patch)));
+    setRefusal(null);
+  }
+
+  // Esc, the cross and a click outside ask first; the Cancel button says what it does.
+  function dismiss() {
+    const isTyped = Boolean(form.name || form.email);
+    if (!isTyped || window.confirm(words.discard)) onClose();
+  }
+
   return (
     <Dialog
       isOpen
-      onOpenChange={(isOpen) => !isOpen && onClose()}
+      onOpenChange={(isOpen) => !isOpen && dismiss()}
       title={words.invite}
       description={words.inviteBody}
       isLocked={isBusy}
@@ -76,17 +88,14 @@ export function InviteDialog({ onClose, onSaved }: { onClose: () => void; onSave
                 type={key === 'email' ? 'email' : 'text'}
                 maxLength={key === 'email' ? 120 : 80}
                 value={form[key]}
-                onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+                onChange={(event) => change({ [key]: event.target.value })}
               />
             )}
           </Field>
         ))}
-        <RoleField
-          value={form.staffRole}
-          onChange={(staffRole) => setForm({ ...form, staffRole })}
-        />
+        <RoleField value={form.staffRole} onChange={(staffRole) => change({ staffRole })} />
       </form>
-      {error ? (
+      {error && (refusal || error !== 'refused') ? (
         <p role="alert" className="text-sm font-medium text-danger">
           <ActionError error={error} message={refusal ?? undefined} />
         </p>
