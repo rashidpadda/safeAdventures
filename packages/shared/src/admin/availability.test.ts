@@ -77,3 +77,13 @@ test('the manifest is strict', () => {
     },
   ]);
 });
+
+test('the reason for closing is 1 to 200 characters; a day update may clear it', () => {
+  const close = (reason: string) =>
+    closeDaysRequestSchema.safeParse({ from: '2027-01-10', to: '2027-01-10', reason }).success;
+  assert.equal(close('x'.repeat(200)), true);
+  for (const reason of ['', '   ', 'x'.repeat(201)]) assert.equal(close(reason), false);
+  assert.ok(
+    updateDayRequestSchema.safeParse({ productId: ID, isClosed: false, reason: null }).success,
+  );
+});

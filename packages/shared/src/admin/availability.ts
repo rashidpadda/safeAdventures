@@ -3,7 +3,14 @@
  * `catalog.write`; the manifest needs `bookings.read`.
  */
 import { z } from 'zod';
-import { countSchema, isoDateSchema, objectIdSchema, paxSchema, slotSchema } from './common';
+import {
+  clearable,
+  countSchema,
+  isoDateSchema,
+  objectIdSchema,
+  paxSchema,
+  slotSchema,
+} from './common';
 
 const reasonSchema = z.string().trim().min(1).max(200);
 
@@ -37,12 +44,12 @@ export const availabilityDaySchema = z
 export type AvailabilityDay = z.infer<typeof availabilityDaySchema>;
 export const availabilityMonthSchema = z.array(availabilityDaySchema);
 
-/** `PUT …/:date`; answers with the day. Capacity below booked plus held is refused by the API. */
+/** `PUT …/:date` (see `clearable`); answers with the day. Capacity below booked plus held is refused by the API. */
 export const updateDayRequestSchema = z
   .object({
     productId: objectIdSchema,
     isClosed: z.boolean().optional(),
-    reason: reasonSchema.optional(),
+    reason: clearable(reasonSchema),
     slots: z
       .array(
         z.object({ variantId: objectIdSchema, slot: slotSchema, capacity: countSchema }).strict(),
