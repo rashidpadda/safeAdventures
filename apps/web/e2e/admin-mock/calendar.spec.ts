@@ -73,3 +73,34 @@ test('the calendar needs the catalogue permission', async ({ page }) => {
   await gotoLocale(page, '/admin/calendar');
   await expect(page.getByText('No access')).toBeVisible();
 });
+
+test('closing dates says who is booked, asks, and cancels nothing', async ({ page }) => {
+  await openCalendar(page);
+  await page.getByRole('button', { name: 'Close dates' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Close dates' });
+  const next = dialog.getByRole('button', { name: 'Check bookings' });
+  await next.click();
+  await expect(dialog.getByRole('textbox', { name: 'Reason' })).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+  await dialog.getByRole('textbox', { name: 'Reason' }).fill('Sandstorm');
+  await next.click();
+  await expect(dialog).toContainText(/\d+ booked guests are on these days/);
+  await expect(dialog.getByRole('listitem').first()).toContainText('SA-TEST');
+  await dialog.getByRole('button', { name: 'Close these dates' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(fifteenth(page)).toHaveAccessibleName(/: Closed$/);
+  await expect(panel(page)).toContainText('Sandstorm');
+  await expect(panel(page)).toContainText(/[1-9]\d* booked of/);
+});
+
+test('the guest list of a day is shown by departure', async ({ page }) => {
+  await openCalendar(page);
+  await panel(page).getByRole('button', { name: 'Guest list' }).click();
+  const dialog = page.getByRole('dialog', { name: /Guest list/ });
+  await expect(dialog.getByRole('heading', { name: /14:30/ }).first()).toBeVisible();
+  await expect(dialog).toContainText('Test Guest 01');
+  await expect(dialog).toContainText('Test Hotel');
+  await assertNoOverflow(page, 'guest list');
+});

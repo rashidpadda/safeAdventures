@@ -10,6 +10,7 @@ import { Tabs } from '@/components/admin/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { shiftMonth, shiftWeek, type CalendarView } from './calendar-view';
+import { CloseDialog } from './close-dialog';
 import { LEVEL_STYLES } from './day-cell';
 import { DayPanel } from './day-panel';
 import { monthTitle } from './date-words';
@@ -25,6 +26,9 @@ const PANEL_ID = 'calendar-days';
 export function CalendarBoard({ tour, today }: { tour: Product; today: string }) {
   const [view, setView] = useState<CalendarView>('month');
   const [selected, setSelected] = useState(today);
+  const [isClosing, setClosing] = useState(false);
+  // Part of the panel's key: after a closing it starts again from what was saved.
+  const [closedCount, setClosedCount] = useState(0);
   const { state, isStale, reload, refresh } = useCalendarDays(tour.id, selected, view);
   // Choosing another day would drop what is typed for this one, so it asks first.
   const select = (date: string) => {
@@ -57,6 +61,9 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
         <Button variant="outline" size="sm" onClick={() => select(today)}>
           {words.today}
         </Button>
+        <Button size="sm" className="ms-auto" onClick={() => confirmLeave() && setClosing(true)}>
+          {words.closeDates}
+        </Button>
       </div>
       <Tabs
         label={words.viewsLabel}
@@ -85,9 +92,26 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
           </ul>
         </div>
         {day ? (
-          <DayPanel key={`${tour.id}|${day.date}`} tour={tour} day={day} onSaved={refresh} />
+          <DayPanel
+            key={`${tour.id}|${day.date}|${closedCount}`}
+            tour={tour}
+            day={day}
+            onSaved={refresh}
+          />
         ) : null}
       </div>
+      {isClosing ? (
+        <CloseDialog
+          tour={tour}
+          start={selected}
+          onClose={() => setClosing(false)}
+          onClosed={() => {
+            setClosing(false);
+            setClosedCount((count) => count + 1);
+            refresh();
+          }}
+        />
+      ) : null}
     </>
   );
 }
