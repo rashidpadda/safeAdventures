@@ -245,3 +245,16 @@ test('nothing on a normal build talks about sample data', async ({ page }) => {
     await expect(page.getByText(/sample data|SA-TEST/i), screen.path).toHaveCount(0);
   }
 });
+
+test.describe('the phone bottom bar in a build without the flag', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('has no dead entry: Bookings and More only', async ({ page }) => {
+    await mockApi(page, { status: 200, role: 'admin' });
+    await gotoLocale(page, '/admin/settings');
+    const bar = page.getByRole('navigation', { name: 'Shortcuts' });
+    await expect(bar.getByRole('link')).toHaveText(['Bookings']);
+    await expect(bar.getByRole('link')).toHaveAttribute('href', '/en/admin/bookings-classic');
+    await expect(bar.getByRole('button', { name: 'More' })).toBeVisible();
+  });
+});
