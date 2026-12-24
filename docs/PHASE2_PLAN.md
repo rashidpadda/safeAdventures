@@ -67,7 +67,7 @@ Rule for the build: **a control that has no working backend is not rendered.** N
 - **Money:** integer minor units + currency. **Dates:** Gulf time (`Asia/Dubai`) for "today", trip date and day grouping.
 - **Permissions:** a pure map `can(staffRole, permission)` in `packages/shared`; the API enforces it, the web only hides.
 - **Tests:** every API task writes the failing spec first (`apps/api/src/e2e/admin-*.spec.ts`). Web: Playwright with mocked `/v1/admin/*`, plus `@api` flows the coordinator runs.
-- **Environment limit:** the team's sessions cannot run the API (MongoDB download blocked); the coordinator runs API and `@api` tests. An API task is done only after that run passes. Fixing the block in the environment would remove this bottleneck.
+- **API tests:** the Phase 2 Developer and Tester sessions can run the API (`MONGO_MEMORY=true`, `E2E_API=1`). Each runs its own API and `@api` tests; the coordinator does the final run.
 - **Task size:** ≤3 files, one commit. A new controller also touches `app.module.ts`, which counts.
 
 Permissions: `bookings.read`, `bookings.write`, `refunds.issue`, `catalog.write`, `pricing.write`, `partners.manage`, `reports.read`, `content.write`, `team.manage`, `settings.write`.
@@ -302,7 +302,6 @@ F 15, C 9, U 28, P about 50 after splitting. **About 100 tasks** (the earlier es
 
 ## 8. Risks
 
-- The team cannot run the API locally, so server bugs are found only at the coordinator's run.
 - UI first: a screen may assume something the data cannot give. The contract review in stage C is the guard; a contract change in stage P needs the Tech Lead.
 - P1, P15 and P18 change code that takes money. Each needs the full storefront `@api` suite.
 - Mock screens can be mistaken for working ones. The banner, the production build refusal and the registry are mandatory.
