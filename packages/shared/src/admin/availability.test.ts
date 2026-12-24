@@ -18,7 +18,17 @@ const day = {
   isClosed: true,
   reason: 'Weather',
   note: 'Road works, leave early.',
-  slots: [{ variantId: ID, slot: '14:30', capacity: 40, booked: 6, held: 0, partnerHold: 4 }],
+  slots: [
+    {
+      variantId: ID,
+      slot: '14:30',
+      unit: 'seats',
+      capacity: 40,
+      booked: 6,
+      held: 0,
+      partnerHold: 4,
+    },
+  ],
 };
 
 test('a month of availability is strict', () => {

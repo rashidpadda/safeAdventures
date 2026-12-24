@@ -40,6 +40,8 @@ export const availabilityDaySchema = z
         .object({
           variantId: objectIdSchema,
           slot: slotSchema,
+          /** What the four figures count: seats on a shared package, cars otherwise. */
+          unit: z.enum(['seats', 'vehicles']),
           capacity: countSchema,
           booked: countSchema,
           held: countSchema,
