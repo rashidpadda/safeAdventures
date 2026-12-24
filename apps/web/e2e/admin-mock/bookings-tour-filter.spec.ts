@@ -30,3 +30,23 @@ test('without catalogue rights there is no tour filter', async ({ page }) => {
   await expect(page.getByRole('combobox', { name: 'Sort' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Tour' })).toHaveCount(0);
 });
+
+test('a tour in the address that is not in the list is named, and can be cleared', async ({
+  page,
+}) => {
+  await signInAsStaff(page);
+  await gotoLocale(page, `/admin/bookings?productId=${'0'.repeat(24)}`);
+  const tour = page.getByRole('combobox', { name: 'Tour' });
+  await expect(tour.locator('option:checked')).toHaveText('Unknown tour');
+  await tour.selectOption({ label: 'All tours' });
+  await expect(page).not.toHaveURL(/productId/);
+  await expect(page.getByRole('table')).toBeVisible();
+});
+
+test('a tour filter can be cleared by someone who cannot see the tour names', async ({ page }) => {
+  await signInAsStaff(page, undefined, 'reservations');
+  await gotoLocale(page, '/admin/bookings?productId=000000000000000000002329');
+  await page.getByRole('button', { name: 'Show all tours' }).click();
+  await expect(page).not.toHaveURL(/productId/);
+  await expect(page.getByRole('button', { name: 'Show all tours' })).toHaveCount(0);
+});
