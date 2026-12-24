@@ -15,7 +15,8 @@ export function useKeepFocusClear(bar: RefObject<HTMLElement | null>, isShown: b
     const clear = () => {
       const focused = document.activeElement;
       if (!focused?.matches('input, textarea, select')) return;
-      const field = focused.getBoundingClientRect();
+      // With what sits under the box: its note or error.
+      const field = (focused.parentElement ?? focused).getBoundingClientRect();
       const hidden = field.bottom + GAP - element.getBoundingClientRect().top;
       // A field taller than the space left keeps its top in view instead.
       const distance = Math.min(hidden, field.top - GAP);
