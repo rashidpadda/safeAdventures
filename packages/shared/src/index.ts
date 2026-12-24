@@ -13,3 +13,4 @@ export * from './admin/orders';
 export * from './admin/dashboard';
 export * from './admin/reports';
 export * from './admin/order-list';
+export * from './admin/order-detail';
