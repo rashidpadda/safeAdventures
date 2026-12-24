@@ -14,7 +14,8 @@ import { amountMinorSchema, baseCurrencySchema, objectIdSchema } from './common'
 import { priceRuleSchema } from './price-rules';
 
 export const PRODUCT_STATUSES = ['published', 'hidden'] as const;
-export const PRODUCT_BADGES = ['bestseller', 'top_rated', 'free_cancellation'] as const;
+/** Every badge found in stored products. */
+export const PRODUCT_BADGES = ['bestseller', 'top_rated', 'free_cancellation', 'instant'] as const;
 
 /** Everything the database requires and has no default for. */
 const required = z
@@ -63,9 +64,8 @@ const optionalContent = z
     itinerary: z
       .array(z.object({ title: localizedText(200), body: localizedText(1500) }).strict())
       .max(30),
-    faqs: z
-      .array(z.object({ question: localizedText(200), answer: localizedText(1500) }).strict())
-      .max(30),
+    /** `q` and `a` are the stored names, which the storefront reads. */
+    faqs: z.array(z.object({ q: localizedText(200), a: localizedText(1500) }).strict()).max(30),
     badges: z.array(z.enum(PRODUCT_BADGES)),
     vehicle: z
       .object({

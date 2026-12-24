@@ -70,7 +70,7 @@ export const sampleProduct = {
   importantInfo: [text],
   itinerary: [{ title: text, body: text }],
   whatToBring: [text],
-  faqs: [{ question: text, answer: text }],
+  faqs: [{ q: text, a: text }],
   pickupZones: [text],
   badges: ['bestseller'],
   currency: 'AED',
