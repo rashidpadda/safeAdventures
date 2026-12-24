@@ -283,6 +283,12 @@ Reviews (A7) follows only after OQ9, in the same C → U → P order.
 
 **P1b, late payment.** Seats are held 15 minutes but the Stripe page stays open about 45, so late payments are normal. In `finalize`, inside the transaction: only a payment in `requires_action`, `failed` or `cancelled` can be applied (a refunded one never re-opens an order). Every item needs seats: convert its hold, or claim free seats with a conditional update. An expired or superseded (`failed`) order with seats free is confirmed. A `cancelled` order, or one without seats, is not revived: refund in Stripe (key `late-<paymentId>`, outside the transaction), mark the payment `refunded`, add a note to the order, email the guest, and record the event only after the refund succeeded so Stripe retries a failure.
 
+**Changes after review of P1/P1b (c9209ef):**
+
+- **No fixed idempotency keys.** Stripe saves the first answer under a key, 500s included, so a fixed key can stay stuck. Before refunding, list the payment's refunds in Stripe (leave out failed and canceled ones) and refund only what is missing; the key is unique per attempt. The order claim prevents concurrent cancels.
+- **A replaced checkout cannot be paid.** A new checkout from the same cart marks the cart's older unpaid orders, pending or expired, as superseded and expires their Stripe sessions. A payment that still arrives for a superseded order is refunded, never confirmed.
+- **A confirmation removes only its own cart items** (matched by item id), not the whole cart.
+
 ## 5. Owner questions
 
 | #    | Question                                                                                                             | Default if unanswered                                                                                                        |
