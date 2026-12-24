@@ -34,7 +34,7 @@ export function moduleSource(adminModule: AdminModule, isMock = isMockDataEnable
 
 /** Throws when a production build would ship sample data. Only e2e may opt in, never the live site. */
 export function assertMockDataAllowed(env: Record<string, string | undefined>): void {
-  if (env.NEXT_PUBLIC_ADMIN_DATA !== 'mock' || env.NODE_ENV !== 'production') return;
+  if (env.NEXT_PUBLIC_ADMIN_DATA !== 'mock' || env.NODE_ENV === 'development') return;
   if (env.ADMIN_ALLOW_MOCK_BUILD === '1' && env.VERCEL_ENV !== 'production') return;
   throw new Error(
     'NEXT_PUBLIC_ADMIN_DATA=mock is not allowed in a production build. Unset it to build.',

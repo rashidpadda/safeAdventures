@@ -29,6 +29,12 @@ test('development and builds without mock data are never refused', () => {
   assert.doesNotThrow(() => assertMockDataAllowed({ NODE_ENV: 'production' }));
 });
 
+test('only development may skip the check: any other environment is treated as a build', () => {
+  for (const NODE_ENV of ['test', 'staging', undefined]) {
+    assert.throws(() => assertMockDataAllowed({ ...production, NODE_ENV }), /mock/i, NODE_ENV);
+  }
+});
+
 test('without the flag a module shows its old screen, or says it is not available', () => {
   assert.equal(moduleSource('bookings', false), 'legacy');
   assert.equal(moduleSource('tours', false), 'legacy');
