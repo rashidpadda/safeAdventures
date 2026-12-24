@@ -13,7 +13,7 @@ import { csvOf } from '../csv.ts';
 import { createMockServer, type MockOptions } from '../mock-server.ts';
 import type { PaymentsClient } from './client.ts';
 import { createPaymentRows, dayOfRow } from './fixtures.ts';
-import { refundableOf, totalsOf, withRefund } from './mock-sums.ts';
+import { refundableOf, totalsOf, withRefund, withRefundable } from './mock-sums.ts';
 
 const HEADER = ['Date', 'Booking', 'Guest', 'Method', 'Type', 'Amount AED', 'VAT AED', 'Status'];
 const dirhams = (minor: number) => (minor / 100).toFixed(2);
@@ -42,7 +42,9 @@ export function createMockPaymentsClient({
         if (!query.success) return failed('refused');
         const found = matching(query.data);
         const { page, pageSize } = query.data;
-        const items = found.slice((page - 1) * pageSize, page * pageSize);
+        const items = found
+          .slice((page - 1) * pageSize, page * pageSize)
+          .map((row) => withRefundable(rows, row));
         const answer = { items, total: found.length, page, pageSize, totals: totalsOf(found) };
         return succeeded(structuredClone(answer));
       }),

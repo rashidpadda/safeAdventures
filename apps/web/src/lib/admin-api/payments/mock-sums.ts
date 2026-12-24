@@ -26,6 +26,12 @@ export function refundableOf(rows: readonly PaymentRow[], orderId: string): numb
   return paidMinorOf(own.filter((row) => row.type === 'payment')) - sum(refundsOf(own));
 }
 
+/** The row with what is left to give back on its booking. */
+export function withRefundable(rows: readonly PaymentRow[], row: PaymentRow): PaymentRow {
+  const isTaken = row.type === 'payment' && paidMinorOf([row]) > 0;
+  return { ...row, refundableMinor: isTaken ? refundableOf(rows, row.orderId) : 0 };
+}
+
 export function withRefund(
   rows: readonly PaymentRow[],
   orderId: string,

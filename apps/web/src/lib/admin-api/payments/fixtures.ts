@@ -9,10 +9,12 @@ const rowsOf = (order: OrderDetail): PaymentRow[] => {
     guestName: order.contact.name,
     currency: order.currency,
   };
+  // Worked out when the rows are listed, as it changes with every refund.
   const payments = order.payments.map((payment) => ({
     ...common,
     ...payment,
     type: 'payment' as const,
+    refundableMinor: 0,
   }));
   const [first] = order.payments;
   if (!first || order.refundedMinor === 0) return payments;
@@ -23,6 +25,7 @@ const rowsOf = (order: OrderDetail): PaymentRow[] => {
     type: 'refund' as const,
     amountMinor: order.refundedMinor,
     status: 'refunded' as const,
+    refundableMinor: 0,
   };
   return [...payments, refund];
 };
