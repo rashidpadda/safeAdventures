@@ -213,7 +213,7 @@ Acceptance: C; existing codes behave as before; a paused code is refused; limits
 
 ### A9 Team and settings
 
-P12, required: the old settings form PUTs the site document without `business`. The API keeps the stored `business` when it is absent (merge, never replace), test first; otherwise a save there wipes the licence numbers, TRN and booking pause.
+P12, required: the old settings form PUTs the site document without `business`. The API keeps the stored `business` when it is absent (merge, never replace), test first; otherwise a save there wipes the licence numbers, TRN and booking pause. Keeping it when absent is not enough: the old form sends back the whole document it loaded, so once `GET` returns `business` it would restore a stale copy and could reopen paused booking. In the same P12 change the old form drops `business` before saving, with a test.
 
 Ruled on the team screen: a member carries `isInvitePending` (invited, no password set yet; shown as "Invite sent"). The staff guard (P2) loads the user on every admin request, refuses an inactive one and uses the stored role, never the one in the token; P11 also revokes the refresh tokens of a deactivated member. The dialogs' promises stay as written and must be true before the team screen goes live.
 
