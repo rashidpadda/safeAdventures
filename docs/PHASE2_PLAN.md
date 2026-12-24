@@ -185,6 +185,8 @@ Acceptance: C; one person with several orders appears once; approve is idempoten
 
 Ruled before U25: omit the board's privacy sentence (nothing is deleted automatically, OQ13), its headline figures and the partner table, none of which have data. A partner decision is recorded only: no screen text may promise a login, rates, a link or a message to them. Approve and reject ask to confirm and are final; after "ask for details" either is still possible. Customer search text stays out of the page address; P19 does not log query strings.
 
+Ruled on U26: build the customers sort (next trip first by default, or highest spend) as a `sort` parameter. Omit the "First channel" filter (the website is the only source) and the "Spend" filter (no bands are defined).
+
 ### A6 Payments and refunds
 
 Boards: `AdminPayments`, `AdminRefundsMobile`.
