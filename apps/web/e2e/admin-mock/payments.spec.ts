@@ -58,20 +58,73 @@ test('a part refund is checked, confirmed, and leaves the booking active', async
   await expect(page.getByRole('status').filter({ hasText: 'Refunded AED 10.00' })).toBeVisible();
 });
 
-test('an unanswered refund is not retried: the payments are read again', async ({ page }) => {
-  await openPayments(page);
+async function reachQuestion(page: Page) {
   await refundButton(page).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: 'Amount (AED)' }).fill('10');
   await dialog.getByRole('textbox', { name: 'Reason' }).fill('x');
+  return dialog;
+}
+
+test('pressing Enter twice never refunds past the question', async ({ page }) => {
+  await openPayments(page);
+  const dialog = await reachQuestion(page);
+  await dialog.getByRole('button', { name: 'Review refund' }).focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(150);
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(page.getByText('Refunded AED 10.00')).toHaveCount(0);
+});
+
+test('an unanswered refund is sent again only after a read that works', async ({ page }) => {
+  await openPayments(page);
+  const dialog = await reachQuestion(page);
   await dialog.getByRole('button', { name: 'Review refund' }).click();
   await setState(page, 'error');
   await dialog.getByRole('button', { name: 'Refund AED 10.00' }).click();
   await expect(dialog.getByRole('alert')).toContainText('could not confirm');
-  await expect(dialog.getByRole('button', { name: /^Refund AED/ })).toHaveCount(0);
+  const confirm = dialog.getByRole('button', { name: 'Refund AED 10.00' });
+  await expect(confirm).toHaveCount(0);
+  // The read fails too: still nothing can be sent.
+  await dialog.getByRole('button', { name: 'Reload payments' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('could not be read');
+  await expect(confirm).toHaveCount(0);
   await setState(page, 'normal');
   await dialog.getByRole('button', { name: 'Reload payments' }).click();
+  await expect(dialog).toContainText('No refund was recorded');
+  await confirm.click();
   await expect(dialog).toHaveCount(0);
+});
+
+test('leaving an unanswered refund with a failed read blocks refunding', async ({ page }) => {
+  await openPayments(page);
+  const dialog = await reachQuestion(page);
+  await dialog.getByRole('button', { name: 'Review refund' }).click();
+  await setState(page, 'error');
+  await dialog.getByRole('button', { name: 'Refund AED 10.00' }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
+  await expect(refundButton(page)).toBeDisabled();
+  await setState(page, 'normal');
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(refundButton(page)).toBeEnabled();
+});
+
+test('after a full refund the keyboard is not left nowhere', async ({ page }) => {
+  await openPayments(page);
+  await refundButton(page).click();
+  const dialog = page.getByRole('dialog');
+  const hint = await dialog.getByText(/^Up to AED/).textContent();
+  const whole = (hint ?? '').replace(/[^0-9.]/g, '');
+  await dialog.getByRole('textbox', { name: 'Amount (AED)' }).fill(whole);
+  await dialog.getByRole('textbox', { name: 'Reason' }).fill('x');
+  await dialog.getByRole('button', { name: 'Review refund' }).click();
+  await dialog.getByRole('button', { name: /^Refund AED/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: /^Refunded AED/ })).toBeFocused();
 });
 
 test('without the refund permission there is no refund button', async ({ page }) => {
