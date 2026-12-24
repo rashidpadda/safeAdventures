@@ -35,6 +35,18 @@ function Basics({ idPrefix, form, errors, isInRow, onChange }: PackageFieldsProp
           />
         )}
       </Field>
+      <Field id={id('name-ar')} label={words.fields.nameAr}>
+        {(field) => (
+          <TextInput
+            {...field}
+            dir="rtl"
+            lang="ar"
+            maxLength={120}
+            value={form.nameAr}
+            onChange={(event) => onChange({ nameAr: event.target.value })}
+          />
+        )}
+      </Field>
       <Field id={id('kind')} label={words.fields.kind} error={errors.kind}>
         {(field) => (
           <Select

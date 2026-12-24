@@ -91,10 +91,12 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     let latest: Product | null = null;
     const result = await run(async () => {
       const client = await toursClient();
-      if (changedFields(changes).length > 0) {
-        // Read again first: someone may have changed the other language since this page was read.
-        const read = await client.get(tour.id);
-        if (!read.ok) return read;
+      // Read again before sending a text: someone may have changed its other language.
+      const hasFields = changedFields(changes).length > 0;
+      const hasNames = packages.changes.some(({ request }) => request.name !== undefined);
+      const read = hasFields || hasNames ? await client.get(tour.id) : null;
+      if (read && !read.ok) return read;
+      if (hasFields && read) {
         const onLatest = rebasedEdits(typed.edits, typed.froms, read.data);
         // What the server will keep: trimmed, so the saved values are no longer seen as changes.
         const request = updateProductRequestSchema.parse(
@@ -111,7 +113,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
           ),
         }));
       }
-      const rest = await packages.saveAll(client);
+      const rest = await packages.saveAll(client, read?.data.variants);
       if (rest.saved.length > 0) latest = withPackages(latest ?? base, rest.saved);
       return rest.result;
     });

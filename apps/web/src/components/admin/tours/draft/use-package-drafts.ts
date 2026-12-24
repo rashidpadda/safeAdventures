@@ -22,10 +22,12 @@ export function usePackageDrafts(tour: Product, mayPrice: boolean) {
   const [unsavedIds, setUnsavedIds] = useState<readonly string[]>([]);
 
   const formFor = (variant: Package) => mergedForm(variant, edits[variant.id]);
-  const changes = tour.variants.flatMap((variant) => {
-    const change = packageChangeOf(variant, formFor(variant), mayPrice);
-    return change ? [{ variant, ...change }] : [];
-  });
+  const changesOn = (variants: readonly Package[]) =>
+    variants.flatMap((variant) => {
+      const change = packageChangeOf(variant, formFor(variant), mayPrice);
+      return change ? [{ variant, ...change }] : [];
+    });
+  const changes = changesOn(tour.variants);
 
   function edit(variant: Package, patch: PackageEdit) {
     setEdits((current) => ({
@@ -48,9 +50,12 @@ export function usePackageDrafts(tour: Product, mayPrice: boolean) {
     return changes.every((change) => Object.keys(change.errors).length === 0);
   }
 
-  /** Sends the changed packages. The ones that fail stay unsaved. */
-  async function saveAll(client: ToursClient) {
-    const { saved, failedIds, result } = await savePackages(client, tour.id, changes);
+  /**
+   * Sends the changed packages, worked out on `latest`, the packages as just read. The ones that
+   * fail stay unsaved.
+   */
+  async function saveAll(client: ToursClient, latest: readonly Package[] = tour.variants) {
+    const { saved, failedIds, result } = await savePackages(client, tour.id, changesOn(latest));
     const done = new Set(saved.map((variant) => variant.id));
     setEdits((current) =>
       Object.fromEntries(Object.entries(current).filter(([id]) => !done.has(id))),
