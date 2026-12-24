@@ -34,5 +34,5 @@ export const packageStrings = {
   pax: { adult: 'Adult', child: 'Child', infant: 'Infant', vehicle: 'Per vehicle' },
   from: (price: string) => `Website "from" price: ${price}`,
   noPricing: 'Your role cannot change prices.',
-  packages: 'Packages and base prices',
+  notSaved: 'This package was not saved.',
 } as const;

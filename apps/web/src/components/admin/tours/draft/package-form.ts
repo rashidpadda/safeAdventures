@@ -2,6 +2,7 @@
 import {
   PRICE_PAX_TYPES,
   updateVariantRequestSchema,
+  variantBasePrice,
   type UpdateVariantRequest,
   type Variant,
 } from '@safeadventures/shared';
@@ -110,4 +111,18 @@ export function packageChangeOf(variant: Variant, form: PackageForm) {
   const isPriced = prices?.some(({ paxType }) => paxType === 'adult' || paxType === 'vehicle');
   if (hasPrices && !isPriced) errors.prices = packageStrings.errors.prices;
   return { request: (result.success ? result.data : request) as UpdateVariantRequest, errors };
+}
+
+/** The "from" price the website would show with these boxes, by the storefront's own rule. */
+export function previewFromPrice(packages: readonly { variant: Variant; form: PackageForm }[]) {
+  const bases = packages.map(({ variant, form }) =>
+    variantBasePrice({
+      priceRules: (pricesOf(form) ?? variant.prices).map((price) => ({
+        paxType: price.paxType,
+        amountMinor: price.amountMinor ?? 0,
+        priority: 0,
+      })),
+    }),
+  );
+  return bases.length ? Math.min(...bases) : 0;
 }
