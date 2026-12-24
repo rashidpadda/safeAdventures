@@ -101,11 +101,8 @@ function changedBoxes(variant: Variant, form: PackageForm, mayPrice: boolean) {
   for (const field of ['kind', 'allowChild', 'allowInfant', 'isActive'] as const) {
     if (has(field)) request[field] = form[field];
   }
-  // Both limits travel together: each is only right beside the other.
-  const limitsChanged = has('minPax') || has('maxPax');
   for (const field of NUMBERS) {
-    const isLimit = field === 'minPax' || field === 'maxPax';
-    if (has(field) || (isLimit && limitsChanged)) request[field] = numberOf(form[field]);
+    if (has(field)) request[field] = numberOf(form[field]);
   }
   if (has('slots')) request.slots = timesOf(form.slots);
   // Only the boxes on screen are read; a hidden or disabled one never is. Prices merge by guest
@@ -129,6 +126,11 @@ export function packageChangeOf(variant: Variant, form: PackageForm, mayPrice = 
   const errors = errorsFrom(
     result.success || !Object.keys(request).length ? [] : result.error.issues,
   );
+  // The limits are only right beside each other, and one of them may not be in the request.
+  const limitsChanged = 'minPax' in request || 'maxPax' in request;
+  if (limitsChanged && numberOf(form.maxPax) < numberOf(form.minPax)) {
+    errors.maxPax = packageStrings.errors.maxPax;
+  }
   // Judged as the package would be afterwards, and only while it is on sale.
   const { kind, allowChild, allowInfant, isActive } = form;
   const isUnpriced =
