@@ -45,3 +45,19 @@ const isOrderStatus = (status: string): status is OrderStatus =>
 export function cancelActionFor(status: string): CancelAction | null {
   return isOrderStatus(status) ? CANCEL_ACTIONS[status] : null;
 }
+
+type Payment = { status: (typeof PAYMENT_STATUSES)[number]; amountMinor: number };
+
+/** Money that was taken, whether or not some of it has since gone back. */
+export function paidMinorOf(payments: readonly Payment[]): number {
+  return payments
+    .filter(({ status }) => ['paid', 'partially_refunded', 'refunded'].includes(status))
+    .reduce((sum, payment) => sum + payment.amountMinor, 0);
+}
+
+export function refundableMinorOf(order: {
+  payments: readonly Payment[];
+  refundedMinor: number;
+}): number {
+  return Math.max(0, paidMinorOf(order.payments) - order.refundedMinor);
+}

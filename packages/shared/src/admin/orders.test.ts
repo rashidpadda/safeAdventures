@@ -7,6 +7,8 @@ import {
   PAYMENT_MODES,
   PAYMENT_PROVIDERS,
   PAYMENT_STATUSES,
+  paidMinorOf,
+  refundableMinorOf,
   type CancelAction,
   type OrderStatus,
 } from './orders';
@@ -46,4 +48,24 @@ test('the value lists are the ones the API stores today', () => {
     'refunded',
     'partially_refunded',
   ]);
+});
+
+test('paid is the money that was taken; refundable is what has not gone back', () => {
+  const payments = [
+    { status: 'failed', amountMinor: 500 },
+    { status: 'partially_refunded', amountMinor: 500 },
+  ] as const;
+  assert.equal(paidMinorOf(payments), 500);
+  assert.equal(refundableMinorOf({ payments, refundedMinor: 200 }), 300);
+  assert.equal(refundableMinorOf({ payments, refundedMinor: 900 }), 0);
+});
+
+test('money that is only due or was cancelled was never taken', () => {
+  for (const status of ['requires_action', 'due', 'failed', 'cancelled'] as const) {
+    assert.equal(paidMinorOf([{ status, amountMinor: 500 }]), 0, status);
+  }
+  assert.equal(
+    refundableMinorOf({ payments: [{ status: 'refunded', amountMinor: 500 }], refundedMinor: 500 }),
+    0,
+  );
 });
