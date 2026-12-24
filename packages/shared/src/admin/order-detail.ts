@@ -30,6 +30,22 @@ const orderItemSchema = z
     /** Orders store which extras were bought and how many, not their price at the time. */
     addons: z.array(z.object({ name: z.string(), quantity: countSchema }).strict()),
     lineTotalMinor: amountMinorSchema,
+    /**
+     * The quote's lines as they were charged. Stored from task P4 on, so older orders have none.
+     * `label` is written with the line (the quote itself only gives a code such as "adult").
+     */
+    priceLines: z
+      .array(
+        z
+          .object({
+            label: z.string(),
+            quantity: countSchema,
+            unitMinor: amountMinorSchema,
+            totalMinor: amountMinorSchema,
+          })
+          .strict(),
+      )
+      .optional(),
     cancellationKind: z.enum(['free_until_hours', 'partial', 'non_refundable']),
     /** Null when the policy has no free period. */
     freeCancellationUntil: timestampSchema.nullable(),
@@ -63,6 +79,9 @@ export const orderDetailSchema = z
         totalMinor: amountMinorSchema,
       })
       .strict(),
+    /** Money already returned; what can still be refunded is the amount paid minus this. */
+    refundedMinor: amountMinorSchema,
+    cancelReason: z.string().nullable(),
     payments: z.array(
       z
         .object({

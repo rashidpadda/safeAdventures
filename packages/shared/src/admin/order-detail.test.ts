@@ -30,11 +30,14 @@ const sample = {
       pax: { adult: 2, child: 1, infant: 0 },
       addons: [{ name: 'Test extra', quantity: 1 }],
       lineTotalMinor: 38700,
+      priceLines: [{ label: 'Adult', quantity: 2, unitMinor: 12900, totalMinor: 25800 }],
       cancellationKind: 'free_until_hours',
       freeCancellationUntil: '2027-01-09T10:30:00.000Z',
     },
   ],
   totals: { subtotalMinor: 38700, discountMinor: 0, taxMinor: 1843, totalMinor: 38700 },
+  refundedMinor: 0,
+  cancelReason: null,
   payments: [{ id: ID, provider: 'stripe', status: 'paid', amountMinor: 38700, createdAt: at }],
   vouchers: [{ code: 'V-TEST', itemId: 'item-1' }],
   notes: [{ createdAt: at, text: 'Called the guest', author: 'staff01@example.test' }],
@@ -43,7 +46,7 @@ const sample = {
 };
 
 test('the order detail is strict and its amounts are whole', () => {
-  assertContract(orderDetailSchema, sample, ['promoCode']);
+  assertContract(orderDetailSchema, sample, ['promoCode', 'items.priceLines']);
 });
 
 test('a booking that cannot be cancelled for free has no deadline', () => {
