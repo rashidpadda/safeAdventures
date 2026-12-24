@@ -12,9 +12,22 @@ test('a save after the session ended keeps the draft and says what to do', async
   await page.evaluate(() => localStorage.setItem('sa_mock_state', 'signedOut'));
   const bar = page.getByRole('region', { name: 'Unsaved changes' });
   await bar.getByRole('button', { name: 'Save' }).click();
-  await expect(bar.getByRole('alert')).toHaveText(
+  await expect(bar.getByRole('alert')).toContainText(
     'Your session ended. Sign in in a new tab, then save again.',
   );
+  // The link opens beside the draft: no leave question, nothing lost.
+  const link = bar.getByRole('link', { name: 'Open the sign-in page' });
+  await expect(link).toHaveAttribute('href', '/en/admin/login');
+  await expect(link).toHaveAttribute('rel', /noopener/);
+  const questions: string[] = [];
+  page.on('dialog', (dialog) => {
+    questions.push(dialog.message());
+    void dialog.dismiss();
+  });
+  const opened = page.context().waitForEvent('page');
+  await link.click();
+  await (await opened).close();
+  expect(questions).toEqual([]);
   await expect(page).toHaveURL(/\/admin\/products\//);
   await expect(name).toHaveValue('Test Night Safari');
   // Signed in again elsewhere: the same draft saves.

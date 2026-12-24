@@ -15,7 +15,9 @@ export function useLeaveWarning(isUnsaved: boolean) {
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-      if (!link || link.getAttribute('href')?.startsWith('#')) return;
+      // A link that opens beside this page leaves the draft where it is.
+      if (!link || link.getAttribute('target') === '_blank') return;
+      if (link.getAttribute('href')?.startsWith('#')) return;
       if (confirmLeave()) return;
       event.preventDefault();
       event.stopPropagation();
