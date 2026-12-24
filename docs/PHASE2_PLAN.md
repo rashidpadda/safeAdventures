@@ -110,6 +110,8 @@ Omitted: live check-in status, late pickups, cars and drivers, WhatsApp chats, r
 
 Acceptance: C; figures equal a hand count on seeded data including one pay-on-arrival and one refund; a day with no departures renders. Depends: A0.
 
+Report rules (ruled during U6–U9): revenue is money collected, so money kept on a cancelled booking counts in that tour's revenue, split by line total with the remainder on the first line; the booking adds nothing to bookings, guests or fill rate. `reports/tours` returns `{ rows, totals: { bookings, guests, revenueMinor, fillRate } }`, with `totals.bookings` counting each order once.
+
 ### A2 Bookings and booking detail
 
 Boards: `AdminBookings`, `AdminBooking`, `AdminBookingMobile`.
