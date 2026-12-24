@@ -1,9 +1,9 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { kitStrings } from './strings';
 
-/** Modal window. Radix traps focus while it is open and returns it to the opener on close. */
+/** Modal window: focus is trapped while it is open and returns to the opener on close. */
 export function Dialog({
   isOpen,
   onOpenChange,
@@ -19,11 +19,21 @@ export function Dialog({
   footer?: ReactNode;
   children?: ReactNode;
 }) {
+  // Radix only returns focus to its own `Dialog.Trigger`; here the opener is remembered instead.
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <RadixDialog.Root open={isOpen} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
         <RadixDialog.Content
+          onOpenAutoFocus={() => {
+            const active = document.activeElement;
+            opener.current = active instanceof HTMLElement ? active : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            opener.current?.focus();
+          }}
           dir="ltr"
           lang="en"
           className="fixed inset-x-4 top-1/2 z-50 mx-auto max-h-[calc(100dvh-2rem)] max-w-lg -translate-y-1/2 overflow-y-auto rounded-3xl bg-surface p-6 text-ink shadow-card focus:outline-none"
