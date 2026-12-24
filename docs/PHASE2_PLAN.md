@@ -277,7 +277,11 @@ Each row is split into tasks of at most 3 files in the order spec → service �
 
 Reviews (A7) follows only after OQ9, in the same C → U → P order.
 
-**Consequence of UI first:** P1 comes after all screens, so the double-cancel race stays in the current code until then. If the storefront goes live earlier, it should be fixed separately before launch (coordinator and owner decide).
+**Owner decision (replaces the UI-first consequence):** P1 and P1b are fixed before the release branch is cut. They run after U10, before U11. Test first against a real replica set; the Tester validates with `E2E_API=1`. The conditional database updates live in a repository file, not the controller.
+
+**P1, one cancel per order.** Claim a paid or confirmed order with one conditional update on `cancellingAt` (a claim older than 5 minutes can be taken over). A second call meanwhile gets 409 `CANCEL_IN_PROGRESS`; a closed order is answered as today. The Stripe refund carries the idempotency key `cancel-<orderId>`; if it fails, release the claim and change nothing. `failOrder` only moves orders that are `pending_payment` or `failed`; if the order was paid in the meantime, cancel continues on the paid path.
+
+**P1b, late payment.** Seats are held 15 minutes but the Stripe page stays open about 45, so late payments are normal. In `finalize`, inside the transaction: only a payment in `requires_action`, `failed` or `cancelled` can be applied (a refunded one never re-opens an order). Every item needs seats: convert its hold, or claim free seats with a conditional update. An expired or superseded (`failed`) order with seats free is confirmed. A `cancelled` order, or one without seats, is not revived: refund in Stripe (key `late-<paymentId>`, outside the transaction), mark the payment `refunded`, add a note to the order, email the guest, and record the event only after the refund succeeded so Stripe retries a failure.
 
 ## 5. Owner questions
 
