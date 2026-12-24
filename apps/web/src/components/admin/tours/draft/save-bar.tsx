@@ -10,13 +10,12 @@ import type { TourDraft } from './use-tour-draft';
 /** Shown while something is unsaved. On phones it sits above the bottom bar. */
 export function SaveBar({ draft }: { draft: TourDraft }) {
   const bar = useRef<HTMLElement>(null);
-  const isShown = draft.changed.length > 0;
+  const isShown = draft.changedNames.length > 0;
   useKeepFocusClear(bar, isShown);
   if (!isShown) return null;
   function problemText() {
-    // Named, because the field may be on the tab that is not open.
-    const marked = draft.changed.filter((field) => draft.errors[field]);
-    if (marked.length > 0) return words.invalid(marked.map((field) => words.fields[field]));
+    // Named, because the box may be on a tab that is not open.
+    if (draft.markedNames.length > 0) return words.invalid(draft.markedNames);
     if (draft.isSlugTaken) return words.slugTaken;
     return draft.error ? kitStrings.actionErrors[draft.error] : null;
   }
@@ -28,7 +27,7 @@ export function SaveBar({ draft }: { draft: TourDraft }) {
       className="sticky bottom-[69px] z-20 flex flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-card sm:bottom-4"
     >
       <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold">
-        {words.summary(draft.changed.map((field) => words.fields[field]))}
+        {words.summary(draft.changedNames)}
       </p>
       {/* Light on the dark bar: the outline style alone is dark ink. */}
       <Button
