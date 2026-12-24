@@ -2,6 +2,7 @@ import { formatMoney, gulfDate, type OrderListItem } from '@safeadventures/share
 import { DataTable, type DataTableColumn } from '@/components/admin/ui/data-table';
 import { formatDay, formatMoment } from '@/components/admin/ui/format-date';
 import { StatusPill } from '@/components/admin/ui/status-pill';
+import { Link } from '@/i18n/routing';
 import { paymentLabel, statusViewOf } from './status-view';
 import { bookingsStrings as words } from './strings';
 
@@ -17,7 +18,12 @@ function columnsFor(today: string): DataTableColumn<OrderListItem>[] {
       isRowHeader: true,
       cell: (row) => (
         <>
-          <span className="whitespace-nowrap text-terracotta-deep">{row.reference}</span>
+          <Link
+            href={`/admin/bookings/${row.id}`}
+            className="inline-flex min-h-11 items-center whitespace-nowrap text-terracotta-deep underline underline-offset-4"
+          >
+            {row.reference}
+          </Link>
           <span className={NOTE}>{words.booked(formatMoment(row.bookedAt))}</span>
         </>
       ),
