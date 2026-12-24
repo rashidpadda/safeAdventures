@@ -111,11 +111,28 @@ test('two packages or extras with the same name get different web names', async 
   assert.notEqual(one.slug, two.slug);
 });
 
-test('a change that leaves an allowed guest without a price is refused', async () => {
+test('a price change merges by guest type, and switching a type off drops its price', async () => {
   const { client, tour, variant, read } = await firstTour();
-  const adultOnly = await client.updateVariant(tour.id, variant.id, {
-    prices: [{ paxType: 'adult', amountMinor: 12900 }],
+  await client.updateVariant(tour.id, variant.id, {
+    prices: [{ paxType: 'child', amountMinor: 100 }],
   });
-  assert.deepEqual(adultOnly, { ok: false, error: 'refused' });
-  assert.equal((await read()).variants[0]?.prices.length, 3);
+  const amounts = async () =>
+    Object.fromEntries(
+      (await read()).variants[0]?.prices.map((entry) => [entry.paxType, entry.amountMinor]) ?? [],
+    );
+  assert.deepEqual(await amounts(), { adult: 12900, child: 100, infant: 0 });
+  await client.updateVariant(tour.id, variant.id, { allowChild: false });
+  assert.deepEqual(await amounts(), { adult: 12900, infant: 0 });
+});
+
+test('a package on sale needs every price; one can always be taken off sale', async () => {
+  const { client, tour, variant } = await firstTour();
+  const change = (request: object) => client.updateVariant(tour.id, variant.id, request);
+  const refusedResult = { ok: false, error: 'refused' };
+  dataOf(await change({ allowChild: false }));
+  assert.deepEqual(await change({ allowChild: true }), refusedResult);
+  dataOf(await change({ isActive: false }));
+  dataOf(await change({ allowChild: true }));
+  assert.deepEqual(await change({ isActive: true }), refusedResult);
+  dataOf(await change({ isActive: true, prices: [{ paxType: 'child', amountMinor: 0 }] }));
 });
