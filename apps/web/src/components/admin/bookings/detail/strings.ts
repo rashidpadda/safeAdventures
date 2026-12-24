@@ -44,10 +44,6 @@ export const detailStrings = {
   cancelledBecause: 'Cancelled because',
   cancel: { cancel: 'Cancel booking', cancelAndRefund: 'Cancel booking and refund' },
   cancelTitle: (reference: string) => `Cancel booking ${reference}?`,
-  cancelBody: {
-    cancel: 'No payment has been received yet, so nothing is refunded now. This cannot be undone.',
-    cancelAndRefund: 'This cannot be undone. Choose what happens to the money.',
-  },
   cancelMoney: {
     unpaid: 'No payment has been received yet, so nothing is refunded now. This cannot be undone.',
     nothingLeft: 'Everything paid has already been refunded. This cannot be undone.',

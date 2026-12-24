@@ -38,6 +38,7 @@ export function PickupDialog({
       onOpenChange={(isOpen) => !isOpen && onClose()}
       title={words.pickupTitle}
       description={words.pickupBody}
+      isLocked={isBusy}
       footer={
         <Button type="submit" form="booking-pickup" disabled={isBusy}>
           {words.save}
