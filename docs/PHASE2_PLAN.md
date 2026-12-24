@@ -1,7 +1,8 @@
 # Phase 2 plan: admin panel
 
 Branch: `claude/admin-panel-phase2` (from `5591a52`). No merge into `main` or `claude/funny-faraday-fe8oxq`, no PR.
-Status: **draft for owner approval. No task goes to the Developer until the owner approves.**
+Status: **approved by the owner** (relayed by the coordinator), with the OQ defaults in force and one change: **UI first, contract first, then API** (section 4).
+Standards: `docs/ENGINEERING_STANDARDS.md` applies to every task.
 Boards: `docs/design/boards/Admin*.dc.html` (18). The boards win on layout. They do **not** win on data: their names, numbers and claims are sample content and are never copied into code.
 Companion: `docs/PHASE2_NOTES.md`, `docs/IMPLEMENTATION_PLAN.md` section 8.
 
@@ -44,10 +45,10 @@ Public data that admin screens will read: `PartnerApplication` (status `pending`
 
 ### 1.3 Defects found while planning (from code, **not reproduced**; fix test-first)
 
-1. **Double cancel race.** `booking.cancel` refunds, then updates inventory and status, with no lock and no Stripe idempotency key. Two simultaneous calls can both try to refund and both release seats. (Task A2-T4.)
-2. **Revenue overstated.** `summary` sums orders with status `confirmed`, which includes unpaid pay-on-arrival bookings. (Task A1-T1.)
-3. **Stale role.** `RolesGuard` trusts the role in the token, so a removed admin keeps access for up to 15 minutes. (Task A0-T2.)
-4. A Stripe payment whose stored reference is not a `pi_…` intent is marked refunded with no Stripe call. Rare path; A6-T2 makes it fail loudly.
+1. **Double cancel race.** `booking.cancel` refunds, then updates inventory and status, with no lock and no Stripe idempotency key. Two simultaneous calls can both try to refund and both release seats. (Task P1.)
+2. **Revenue overstated.** `summary` sums orders with status `confirmed`, which includes unpaid pay-on-arrival bookings. (Task P6.)
+3. **Stale role.** `RolesGuard` trusts the role in the token, so a removed admin keeps access for up to 15 minutes. (Task P2.)
+4. A Stripe payment whose stored reference is not a `pi_…` intent is marked refunded with no Stripe call. Rare path; Task P18 makes it fail loudly.
 
 ### 1.4 What the boards show that does not exist at all
 
@@ -61,7 +62,7 @@ Rule for the build: **a control that has no working backend is not rendered.** N
 
 - **Routes:** `/[locale]/admin/<module>`, one layout with sidebar and top bar. Components in `components/admin/<module>/`.
 - **Language:** English, left-to-right, also under `/ar/admin` (see OQ2). Strings live in one typed file per module, not in `messages/*.json`.
-- **API:** one controller per module in `apps/api/src/admin/`, each with a DTO (validated, Swagger). Shared types in `packages/shared/src/admin.ts`.
+- **API:** one NestJS module per domain in `apps/api/src/admin/<domain>/` (controller → service → model). Input and output are the zod schemas in `packages/shared/src/admin/`; `zod-to-json-schema` is approved for Swagger.
 - **Lists:** `?q&page&pageSize(≤100)&sort` in, `{ items, total, page, pageSize }` out.
 - **Money:** integer minor units + currency. **Dates:** Gulf time (`Asia/Dubai`) for "today", trip date and day grouping.
 - **Permissions:** a pure map `can(staffRole, permission)` in `packages/shared`; the API enforces it, the web only hides.
@@ -85,27 +86,14 @@ Common acceptance (**C**), applied to every module:
 - Every mutation appears in the audit log. Loading, empty and error states exist. axe: 0 serious/critical.
 - Storefront e2e stays green.
 
+Task lists are in section 4. Task ids written in this section (A2-T4 and so on) are replaced by the ids there.
+
 Paths below are under `/v1/admin`. "new" means the endpoint does not exist.
 
 ### A0 Shell and kit
 Boards: the sidebar and top bar of every desktop board; the bottom bar of the Mobile boards.
 API: `GET me` (new) → `{ id, name, email, staffRole, permissions[] }`; staff.
 Data: `User.staffRole` (`owner|admin|reservations|finance`, default `owner` for existing admins).
-
-| Task | Files | Content |
-|---|---|---|
-| T1 | `shared/src/admin.ts`, `shared/src/admin.test.ts`, `shared/src/index.ts` | Permission map and shared types, test first |
-| T2 | `api/e2e/admin-auth.spec.ts`, `auth/auth.guard.ts`, `schemas.ts` | `StaffGuard` + `@Can()`: reads role and active flag from the database |
-| T3 | `admin/admin.controller.ts`, `api/e2e/admin-auth.spec.ts` | `GET me`; a test that walks **every** registered `/admin` route and asserts 401 anonymous, 403 customer |
-| T4 | `web/lib/admin-fetch.ts`, `lib/admin-fetch.test.ts` | On `authFetch`: typed errors, list params |
-| T5 | `admin/layout.tsx`, `components/admin/shell.tsx`, `components/admin/nav.ts` | Sidebar, top bar, mobile bar, access states; storefront header and footer hidden |
-| T6 | `components/admin/ui/table.tsx`, `ui/card.tsx`, `ui/status-pill.tsx` | Kit |
-| T7 | `components/admin/ui/filters.tsx`, `ui/pager.tsx`, `ui/dialog.tsx` | Kit |
-| T8 | `admin/content/{services,home,text}/page.tsx` | Move three tabs to routes, unchanged |
-| T9 | `admin/content/journal/page.tsx`, `admin/settings/page.tsx`, `components/admin/legacy-site-tab.tsx` | Move Journal and Site |
-| T10 | `admin/tours/page.tsx`, `admin/bookings/page.tsx`, `admin/page.tsx` | Move Products and Bookings; `/admin` becomes the dashboard route; old console retired |
-
-T8 to T10 are under-counted: the Services, Products and Site tabs are functions inside `admin-console.tsx`, so each also needs an extracted component file and an edit to the console. They will be split into more tasks (roughly four to six extra) before hand-over, to keep the 3-file limit.
 
 Acceptance: C; every old tab works at its new URL (the Tester saves one change in each); deep links survive reload.
 
@@ -116,14 +104,6 @@ API (new):
 - `GET reports/tours?from&to` → `[{ productId, title, bookings, guests, revenueMinor, fillRate }]`; `reports.read`.
 
 Omitted: live check-in status, late pickups, cars and drivers, WhatsApp chats, reviews (until A7), day-sheet PDF, "New booking".
-
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-dashboard.spec.ts`, `admin/dashboard.controller.ts`, `app.module.ts` | `GET dashboard`; revenue = money actually collected (defect 2) |
-| T2 | `api/e2e/admin-dashboard.spec.ts`, `admin/dashboard.controller.ts`, `admin/dashboard.dto.ts` | `GET reports/tours` |
-| T3 | `admin/page.tsx`, `components/admin/dashboard/kpis.tsx`, `dashboard/departures.tsx` | |
-| T4 | `dashboard/attention.tsx`, `dashboard/tours-table.tsx`, `dashboard/sources.tsx` | |
-| T5 | `admin/today/page.tsx`, `dashboard/today.tsx` | Mobile Today |
 
 Acceptance: C; figures equal a hand count on seeded data including one pay-on-arrival and one refund; a day with no departures renders. Depends: A0.
 
@@ -141,18 +121,6 @@ API:
 Data: `Order.cancelReason`, `Order.refundedMinor`, `Order.cancellingAt`; index on `createdAt`, `status`, `items.date`.
 Omitted until decided: Change date (OQ5), Add trip, Edit guests, New booking (OQ6), Assign vehicle, invoice (OQ7).
 
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-orders.spec.ts`, `admin/orders.controller.ts`, `app.module.ts` | Paged, filtered list; old routes move here |
-| T2 | `admin/orders.dto.ts`, `admin/orders.controller.ts`, `api/e2e/admin-orders.spec.ts` | Detail |
-| T3 | `admin/orders.controller.ts`, `notifications/mail.service.ts`, `api/e2e/admin-orders.spec.ts` | CSV (formula-injection safe) and resend voucher |
-| T4 | `api/e2e/admin-cancel.spec.ts`, `commerce/booking.service.ts`, `schemas.ts` | Single-flight cancel, idempotency key, reason and refund amount (defect 1); customer cancel behaviour unchanged |
-| T5 | `admin/orders.controller.ts`, `admin/orders.dto.ts`, `api/e2e/admin-orders.spec.ts` | Pickup edit and new cancel body |
-| T6 | `admin/bookings/page.tsx`, `components/admin/bookings/list.tsx`, `bookings/filters.tsx` | List and tabs |
-| T7 | `admin/bookings/[id]/page.tsx`, `bookings/detail.tsx`, `bookings/activity.tsx` | Detail |
-| T8 | `bookings/actions.tsx`, `bookings/cancel-dialog.tsx` | Resend, pickup, note, cancel with refund preview |
-| T9 | `bookings/detail-mobile.tsx`, `bookings/detail.tsx` | Mobile detail |
-
 Acceptance: C; search by reference, name, phone; tab counts equal filtered totals; two parallel cancels give one refund; refund cannot exceed what was paid; CSV opens with non-Latin names intact. Depends: A0.
 
 ### A3 Tours and pricing
@@ -160,18 +128,6 @@ Board: `AdminTours`.
 API: existing catalog endpoints; `POST catalog/products` (new, creates **hidden**); `PATCH catalog/products/:id` extended with `itinerary, whatToBring, faqs, pickupZones, cancellation, seo`; `…/variants` and `…/addons` create, update, deactivate (new); `…/price-rules` CRUD (new): `{ paxType, amountMinor|percent, dateFrom?, dateTo?, weekdays?, leadDays?, priority, active }`; `catalog.write`, prices need `pricing.write`.
 Data: price-rule conditions the shared pricing engine lacks (lead time, percent) are added **in `packages/shared` first, test-first**, because checkout uses the same engine.
 Omitted: review counts until real, "Was AED" strike prices (needs legal basis, OQ10).
-
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-catalog.spec.ts`, `admin/admin-catalog.controller.ts` | Create product |
-| T2 | same two files | Extra content fields |
-| T3 | `api/e2e/admin-variants.spec.ts`, `admin/variants.controller.ts`, `app.module.ts` | Packages and add-ons |
-| T4 | `shared/src/pricing.ts`, `shared/src/pricing.test.ts` | Percent and lead-time rules; existing totals unchanged |
-| T5 | `api/e2e/admin-pricing.spec.ts`, `admin/pricing.controller.ts`, `app.module.ts` | Price rules |
-| T6 | `admin/tours/page.tsx`, `components/admin/tours/list.tsx`, `tours/header.tsx` | |
-| T7 | `tours/details-tab.tsx`, `tours/inclusions-tab.tsx`, `tours/photos-tab.tsx` | |
-| T8 | `tours/pricing-tab.tsx`, `tours/rules.tsx`, `tours/addons.tsx` | |
-| T9 | `tours/seo-tab.tsx`, `tours/save-bar.tsx`, `tours/preview.ts` | Arabic and SEO, unsaved-changes bar |
 
 Acceptance: C; a saved price shows on the storefront quote; an order already placed keeps its price; the TC totals in `docs/TEST_CASES.md` are unchanged with no new rules; a new product is invisible until published. Depends: A0.
 
@@ -181,14 +137,6 @@ API (new): `GET availability?productId&month` → days `{ date, closed, reason?,
 Data: `Inventory.note`, `Inventory.partnerHold`; `closed` uses the existing `blocked`.
 Rules: capacity never below booked + held; inventory changes in a transaction; closing a day does **not** cancel bookings, it lists them.
 
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-availability.spec.ts`, `admin/availability.controller.ts`, `app.module.ts` | Read month and day |
-| T2 | `admin/availability.controller.ts`, `admin/availability.dto.ts`, `api/e2e/admin-availability.spec.ts` | Write, close, guards |
-| T3 | same three | Manifest |
-| T4 | `admin/calendar/page.tsx`, `components/admin/calendar/month.tsx`, `calendar/day-panel.tsx` | |
-| T5 | `calendar/close-dialog.tsx`, `calendar/mobile.tsx`, `calendar/manifest.tsx` | |
-
 Acceptance: C; a closed date cannot be booked on the storefront; lowering capacity below bookings is refused with a message; month and week views agree. Depends: A0, A3 (variants).
 
 ### A5 Customers and partners
@@ -197,14 +145,6 @@ API (new): `GET customers?q&segment&page` → grouped by email from orders and a
 Data: `PartnerApplication.status|decidedBy|decidedAt|note`; new `Partner { company, email, type, commissionPct?, active }`.
 Omitted: country, review rate, tags, segments messaging, partner revenue, invoices, logins (no partner bookings exist yet: OQ11).
 
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-customers.spec.ts`, `admin/customers.controller.ts`, `app.module.ts` | List, detail, export |
-| T2 | `api/e2e/admin-partners.spec.ts`, `admin/partners.controller.ts`, `app.module.ts` | Applications and decisions |
-| T3 | `schemas.ts`, `models.module.ts`, `api/e2e/admin-partners.spec.ts` | `Partner` record on approval |
-| T4 | `admin/customers/page.tsx`, `components/admin/customers/list.tsx`, `customers/detail.tsx` | |
-| T5 | `admin/partners/page.tsx`, `components/admin/partners/applications.tsx`, `partners/list.tsx` | |
-
 Acceptance: C; one person with several orders appears once; approve is idempotent. Depends: A0, A2.
 
 ### A6 Payments and refunds
@@ -212,15 +152,6 @@ Boards: `AdminPayments`, `AdminRefundsMobile`.
 API (new): `GET payments?type&status&from&to&page` → `{ when, reference, guest, provider, type, amountMinor, status }` plus totals; `GET payments/export.csv` (VAT columns); `GET refund-requests`; `POST refund-requests/:id/{approve|decline}`; `POST orders/:id/refunds` `{ amountMinor, reason }` partial refund. `reports.read`; money actions `refunds.issue`.
 Data: new `Refund { orderId, amountMinor, reason, actorId, providerRefundId, status }`; `RefundRequest` only if OQ4 says guests request refunds.
 Omitted: payout, disputes, card brand and last 4, pay links (need Stripe data: OQ8). "Open Stripe" is a plain link.
-
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-payments.spec.ts`, `admin/payments.controller.ts`, `app.module.ts` | List, totals, export |
-| T2 | `api/e2e/admin-refunds.spec.ts`, `commerce/booking.service.ts`, `schemas.ts` | Refund ledger, partial refunds, fail loudly (defect 4) |
-| T3 | `admin/payments.controller.ts`, `admin/payments.dto.ts`, `api/e2e/admin-refunds.spec.ts` | Refund endpoint |
-| T4 | `admin/payments/page.tsx`, `components/admin/payments/table.tsx`, `payments/totals.tsx` | |
-| T5 | `payments/refund-dialog.tsx`, `payments/mobile.tsx` | Mobile refunds |
-| T6 (only if OQ4) | request endpoint, its spec, queue UI | Split before start |
 
 Acceptance: C; the sum of refunds never exceeds the payment; a failed Stripe call leaves status unchanged and shows the error; totals match the list. Live Stripe refunds are **not verifiable** until test keys exist. Depends: A0, A2.
 
@@ -231,14 +162,6 @@ Default if approved: on-site reviews from guests with a completed booking, moder
 API (new): `POST reviews` (guest, reference + email), `GET reviews?status&stars&productId`, `PATCH reviews/:id` `{ status, reply }`; `content.write`.
 Data: `Review { orderId, productId, rating 1–5, text, locale, status, reply }`, one per order item.
 
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-reviews.spec.ts`, `content/reviews.controller.ts`, `app.module.ts` | Submit |
-| T2 | `admin/reviews.controller.ts`, `app.module.ts`, `api/e2e/admin-reviews.spec.ts` | Moderate and reply |
-| T3 | `schemas.ts`, `models.module.ts` | Model (done before T1) |
-| T4 | `admin/reviews/page.tsx`, `components/admin/reviews/list.tsx`, `reviews/reply.tsx` | |
-| T5 | `reviews/mobile.tsx` | |
-
 Showing reviews on the storefront and a "write a review" page are **extra scope**, planned only after OQ9.
 
 ### A8 Promo codes
@@ -246,14 +169,6 @@ Boards: `AdminPromos`, `AdminPromosMobile`.
 API (new): `GET/POST promos`, `PATCH promos/:id` (pause, edit), `GET promos/stats?days`; `pricing.write`.
 Data: `Promo.active`, `productSlugs[]`, `perGuestLimit`, `firstBookingOnly`, `minPax`; redemption checks move into `packages/shared`, test-first.
 Note: today a usage limit is counted at payment and checked when the code is applied; A8-T1 tests whether the limit can be overrun.
-
-| Task | Files | Content |
-|---|---|---|
-| T1 | `shared/src/promo.ts`, `shared/src/promo.test.ts`, `shared/src/index.ts` | Rules |
-| T2 | `commerce/booking.service.ts`, `schemas.ts`, `api/e2e/promo-rules.spec.ts` | Enforce at apply **and** checkout |
-| T3 | `api/e2e/admin-promos.spec.ts`, `admin/promos.controller.ts`, `app.module.ts` | CRUD and stats |
-| T4 | `admin/promos/page.tsx`, `components/admin/promos/list.tsx`, `promos/editor.tsx` | |
-| T5 | `promos/mobile.tsx` | |
 
 Acceptance: C; existing codes behave as before; a paused code is refused; limits hold under parallel checkouts. Depends: A0.
 
@@ -265,36 +180,84 @@ Rules: the last owner cannot be removed or demoted; nobody changes their own rol
 Omitted: driver app, two-step sign-in (OQ3), editable role matrix (fixed in code), integrations, messages, logo upload.
 Effect on the storefront: saved licence, TRN and address replace the Phase 1 bracket placeholders.
 
-| Task | Files | Content |
-|---|---|---|
-| T1 | `api/e2e/admin-team.spec.ts`, `admin/team.controller.ts`, `app.module.ts` | Team |
-| T2 | `shared/src/site.ts`, `shared/src/site.test.ts`, `admin/admin-catalog.controller.ts` | Settings fields |
-| T3 | `web/lib/placeholders.ts`, `lib/placeholders.test.ts`, `components/site-settings.tsx` | Real values replace placeholders |
-| T4 | `commerce/booking.service.ts`, `api/e2e/booking-pause.spec.ts` | "Pause online booking" |
-| T5 | `admin/team/page.tsx`, `components/admin/team/list.tsx`, `team/invite.tsx` | |
-| T6 | `admin/settings/page.tsx`, `components/admin/settings/business.tsx`, `settings/booking.tsx` | |
-
 Acceptance: C; each role sees only what the matrix allows (table-driven test for all four); a deactivated user is refused on the next request. Depends: A0.
 
 ---
 
-## 4. Order of work
+## 4. Order of work and task list
 
-1. **A0** shell, guards, kit.
-2. **A2** bookings (daily operations; also fixes the cancel race).
-3. **A1** dashboard. It reuses A2 data.
-4. **A3** tours and pricing.
-5. **A9** team and settings (replaces the placeholders; enables non-admin staff).
-6. **A4** calendar.
-7. **A8** promos, then **A6** payments, then **A5** customers and partners.
-8. **A7** reviews, only after OQ9.
+Each task is at most 3 files and one commit. A task that turns out to need more is split by the Developer with the Tech Lead's agreement. Module names refer to section 3 (boards, endpoints, data, acceptance).
 
-This keeps your recommended start (A0, then A1/A2/A3) with A2 before A1. None of A1 to A3 can be done on existing APIs alone: the list, detail and dashboard endpoints are new.
+**Stage F (foundation) → Stage C (contracts) → Stage U (all screens on mock data) → Stage P (API, then switch to live).**
 
-Can ship on the defaults, without an owner answer: A0, A1, A2, A3, A4, A9, and the parts of A5, A6, A8 marked above. **Cannot:** A7.
-Each module ships on its own: build → coordinator API run → Tester PASS → next.
+Behaviour during stages U: the old working admin stays in use. A module shows its new screen only in mock mode or once `live` (standards section 2).
 
----
+### Stage F: foundation and shell (hand over first)
+
+| Task | Files | Content |
+|---|---|---|
+| F1 | `apps/web/eslint.config.mjs` | For `components/admin/**`, `app/[locale]/admin/**`, `lib/admin-api/**`: max-lines 200, no `any`, no non-null assertion |
+| F2 | `shared/src/admin/permissions.ts`, `permissions.test.ts`, `shared/src/index.ts` | Permission map, test first |
+| F3 | `shared/src/admin/common.ts`, `common.test.ts`, `shared/src/index.ts` | Paging, money, ids, errors, `me` schema |
+| F4 | `web/lib/admin-api/registry.ts`, `registry.test.ts`, `web/next.config.ts` | legacy/mock/live rule; production build refuses mock |
+| F5 | `components/admin/ui/card.tsx`, `ui/status-pill.tsx`, `ui/page-header.tsx` | Kit |
+| F6 | `ui/data-table.tsx`, `ui/pager.tsx`, `ui/state-panel.tsx` | Loading, empty, error, no-permission |
+| F7 | `ui/filter-bar.tsx`, `ui/tabs.tsx`, `ui/dialog.tsx` | Kit |
+| F8 | `components/admin/shell/sidebar.tsx`, `shell/top-bar.tsx`, `shell/nav-items.ts` | |
+| F9 | `app/[locale]/admin/layout.tsx`, `shell/mobile-nav.tsx`, `shell/access-gate.tsx` | Storefront header hidden; signed-out and non-staff states |
+| F10 | `components/admin/categories/categories-panel.tsx`, `admin/content/categories/page.tsx`, `admin-console.tsx` | Move Services out of the console |
+| F11 | `components/admin/settings/site-settings-form.tsx`, `admin/settings/page.tsx`, `admin-console.tsx` | Move Site |
+| F12 | `admin/content/home/page.tsx`, `admin/content/website-text/page.tsx`, `admin/content/journal/page.tsx` | Route the three existing components unchanged |
+| F13 | `components/admin/products/product-list.tsx`, `admin/products/page.tsx`, `admin-console.tsx` | Move the product list |
+| F14 | `products/product-editor.tsx`, `products/use-product-editor.ts`, `admin-console.tsx` | Move the editor; split further if over the size limit |
+| F15 | `admin/bookings-classic/page.tsx`, `admin/page.tsx`, `admin-console.tsx` | Old bookings view gets its route; console removed |
+
+F acceptance: every old tab works at its new URL (the Tester saves one change in each); deep links survive reload; kit passes axe.
+
+### Stage C: contracts (before the screens of that module)
+
+One task per domain, each `shared/src/admin/<domain>.ts`, its test, and `shared/src/index.ts`, covering **every** new endpoint in section 3:
+C1 dashboard and reports, C2 orders, C3 catalog and pricing, C4 availability, C5 customers, C6 partners, C7 payments and refunds, C8 promos, C9 team, settings and audit. Reviews (C10) waits for OQ9.
+
+### Stage U: screens on mock data
+
+Every module has one client task first: `lib/admin-api/<domain>/{client.ts, mock.ts, fixtures.ts}`. Then the screens, each with its e2e spec in a following task where 3 files would be exceeded.
+
+| Task | Module | Screens |
+|---|---|---|
+| U1–U5 | Bookings (A2) | client; list and filters; detail; actions and cancel dialog; mobile detail |
+| U6–U9 | Dashboard (A1) | client; KPIs and departures; attention, tours, sources; mobile Today |
+| U10–U14 | Tours (A3) | client; list; details, inclusions, photos; pricing, rules, add-ons; Arabic, SEO, save bar |
+| U15–U17 | Team and settings (A9) | client; team; settings |
+| U18–U20 | Calendar (A4) | client; month and day panel; close, manifest, mobile |
+| U21–U22 | Promos (A8) | client; list, editor, mobile |
+| U23–U24 | Payments (A6) | client; table, refund dialog, mobile |
+| U25–U27 | Customers and partners (A5) | client; customers; partners |
+| U28 | all | e2e sweep: states, 1024 overflow, axe |
+
+U acceptance: common acceptance C (section 3) against the mock, except API, audit and permission enforcement, which are checked in stage P.
+
+### Stage P: API, then switch to live
+
+Each row is split into tasks of at most 3 files in the order spec → service → controller/module. The last task of each group flips the module to `live` in the registry and adds its `http` client; no screen file changes.
+
+| Task | Content |
+|---|---|
+| **P1** | **Double-refund fix** (single-flight cancel, idempotency key). First API task. Customer cancel behaviour otherwise unchanged; full storefront `@api` suite |
+| P2 | Staff guard, `@Can`, `GET me`, route-walking spec, `Origin` check, `ZodValidationPipe` |
+| P3–P5 | Orders: list; detail; export, resend, pickup, cancel with amount |
+| P6 | Dashboard and reports (collected money only) |
+| P7–P10 | Catalog: create and fields; variants and add-ons; shared pricing rules; price rules |
+| P11–P12 | Team and audit; settings, placeholders, booking pause |
+| P13–P14 | Availability read; write, close, manifest |
+| P15–P16 | Promo rules in checkout; promo CRUD |
+| P17–P18 | Payments list and export; refund ledger and partial refunds |
+| P19–P20 | Customers; partners |
+| P21 | Remove `bookings-classic`, `AdminView`, mock flag paths no longer needed, legacy tokens in admin |
+
+Reviews (A7) follows only after OQ9, in the same C → U → P order.
+
+**Consequence of UI first:** P1 comes after all screens, so the double-cancel race stays in the current code until then. If the storefront goes live earlier, it should be fixed separately before launch (coordinator and owner decide).
 
 ## 5. Owner questions
 
@@ -334,13 +297,12 @@ Each module ships on its own: build → coordinator API run → Tester PASS → 
 
 ## 7. Size
 
-Listed tasks: A0 10, A1 5, A2 9, A3 9, A4 5, A5 5, A6 5 (+1 optional), A7 5, A8 5, A9 6. **Total 64, plus 1 optional.** A7 (5) waits for OQ9.
-Relative size: A2, A3 large; A0, A6 medium-large; A1, A4, A9 medium; A5, A7, A8 small-medium.
-Phase 1 needed extra fix rounds after most modules; expect the same here. The count does not include them.
+F 15, C 9, U 28, P about 50 after splitting. **About 100 tasks** (the earlier estimate of 64 did not include the contract stage, the mock layer, splitting the console, or the layered API files). Reviews are extra. Fix rounds are not counted.
 
 ## 8. Risks
 
 - The team cannot run the API locally, so server bugs are found only at the coordinator's run.
-- A2-T4, A6-T2, A8-T2 and A3-T4 change code that takes money. Each needs the full storefront `@api` suite, not only admin tests.
-- Changing `GET orders` to a paged shape breaks the old bookings tab; A0-T10 and A2-T1 are released together.
-- Boards assume operational data (drivers, channels, reviews) that the business may not have. Answer OQ9, OQ14 and OQ15 before expecting those screens.
+- UI first: a screen may assume something the data cannot give. The contract review in stage C is the guard; a contract change in stage P needs the Tech Lead.
+- P1, P15 and P18 change code that takes money. Each needs the full storefront `@api` suite.
+- Mock screens can be mistaken for working ones. The banner, the production build refusal and the registry are mandatory.
+- Boards assume operational data (drivers, channels, reviews) that the business may not have (OQ9, OQ14, OQ15).
