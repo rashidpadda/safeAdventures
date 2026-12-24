@@ -20,11 +20,13 @@ export function CancelAction({
   const [isOpen, setOpen] = useState(false);
   const [refunded, setRefunded] = useState<number | null>(null);
   const outcome = useRef<HTMLParagraphElement>(null);
-  // The button leaves with the cancellation, so focus moves to the outcome.
-  useEffect(() => {
-    if (refunded !== null) outcome.current?.focus();
-  }, [refunded]);
   const options = cancelOptionsFor(order, permissions);
+  // The dialog hands focus back to the button; the button leaves when the refreshed order
+  // arrives, and only then does focus move to the outcome.
+  const hasClosed = refunded !== null && !options;
+  useEffect(() => {
+    if (hasClosed) outcome.current?.focus();
+  }, [hasClosed]);
 
   return (
     <div className="mt-4 space-y-2">
