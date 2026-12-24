@@ -149,6 +149,8 @@ Known limit (accepted): the browser's Back button does not warn about unsaved to
 
 Cancellation policy (ruled after the Details review): `free_until_hours` requires `hours`; `partial` requires `hours` and `percent`; `non_refundable` carries neither. Without them the engine reads 0 hours, which means a full refund right up to the start. The contract enforces it now; P7 enforces the same on every write, and checks stored products for missing values.
 
+Session ended while saving (ruled after the save bar fixes, due with U14): a `signedOut` answer to a save does not redirect. The screen keeps the draft and says to sign in in a new tab and save again. Reads still redirect. The same applies to every later form.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
