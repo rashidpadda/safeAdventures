@@ -52,7 +52,7 @@ export function MemberDialog({
       isOpen
       onOpenChange={(isOpen) => !isOpen && onClose()}
       title={title}
-      description={kind === 'off' ? words.offBody : words.roleBody}
+      description={{ role: words.roleBody, off: words.offBody, on: words.onBody }[kind]}
       isLocked={isBusy}
       footer={
         <>
