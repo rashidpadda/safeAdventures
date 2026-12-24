@@ -32,6 +32,9 @@ export const draftStrings = {
     itinerary: 'Itinerary',
     faqs: 'Questions and answers',
     imageKey: 'Photo',
+    vehicle: 'Vehicle',
+    seoTitle: 'Search title',
+    seoDescription: 'Search description',
   },
   englishNeeded: (field: string) => `${field}: write the English beside each Arabic text.`,
   errors: {
@@ -55,5 +58,8 @@ export const draftStrings = {
     itinerary: 'Up to 30 stops: titles of 200 characters, descriptions of 1500.',
     faqs: 'Up to 30 questions of 200 characters, answers of 1500.',
     imageKey: 'Use a library photo or a link starting with https://, at most 500 characters.',
+    vehicle: 'Give the vehicle in English, with names of up to 120 and 80 characters.',
+    seoTitle: 'The search title has up to 120 characters.',
+    seoDescription: 'The search description has up to 300 characters.',
   },
 } as const;
