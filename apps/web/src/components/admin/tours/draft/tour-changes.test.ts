@@ -40,3 +40,10 @@ test('a change of policy keeps only what that kind uses', () => {
   assert.equal('percent' in withNumber(policy, 'percent', ''), false);
   assert.equal(withNumber(policy, 'hours', '48').hours, 48);
 });
+
+test('switching a policy away and back brings the saved figures with it', () => {
+  const saved = tour.cancellation;
+  const back = withKind(withKind(saved, 'non_refundable', saved), saved.kind, saved);
+  assert.deepEqual(changesOf(tour, { cancellation: back }), {});
+  assert.equal(withKind(saved, 'partial', saved).hours, 24);
+});

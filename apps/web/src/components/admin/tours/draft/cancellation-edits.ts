@@ -3,8 +3,14 @@ import type { Product } from '@safeadventures/shared';
 
 type Policy = Product['cancellation'];
 
-export function withKind(policy: Policy, kind: Policy['kind']): Policy {
-  const { summary, hours, percent } = policy;
+/**
+ * A figure the policy on screen no longer has comes back from the saved one, so switching kinds and
+ * back again loses nothing.
+ */
+export function withKind(policy: Policy, kind: Policy['kind'], saved: Policy = policy): Policy {
+  const { summary } = policy;
+  const hours = policy.hours ?? saved.hours;
+  const percent = policy.percent ?? saved.percent;
   if (kind === 'non_refundable') return { kind, summary };
   const window = hours === undefined ? {} : { hours };
   if (kind === 'free_until_hours') return { kind, ...window, summary };
