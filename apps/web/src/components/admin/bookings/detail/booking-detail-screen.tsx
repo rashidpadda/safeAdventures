@@ -34,10 +34,13 @@ function HeaderActions({
   onChanged: () => void;
 }) {
   const [isEditingPickup, setEditingPickup] = useState(false);
+  const isPhone = useMediaQuery('(max-width: 639px)');
   if (!canWrite) return null;
   return (
     <>
-      {order.vouchers.length > 0 ? <ResendVoucherButton orderId={order.id} /> : null}
+      {order.vouchers.length > 0 ? (
+        <ResendVoucherButton orderId={order.id} isCompact={isPhone} />
+      ) : null}
       <Button variant="outline" size="sm" onClick={() => setEditingPickup(true)}>
         {words.editPickup}
       </Button>
