@@ -7,6 +7,7 @@ import { confirmLeave } from '@/components/admin/ui/leave-guard';
 import { StaleNotice } from '@/components/admin/ui/stale-notice';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { Tabs } from '@/components/admin/ui/tabs';
+import { useMediaQuery } from '@/components/admin/ui/use-media-query';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { shiftMonth, shiftWeek, type CalendarView } from './calendar-view';
@@ -14,7 +15,8 @@ import { CloseDialog } from './close-dialog';
 import { LEVEL_STYLES } from './day-cell';
 import { DayPanel } from './day-panel';
 import { monthTitle } from './date-words';
-import { MonthGrid } from './month-grid';
+import { DayStrip } from './day-strip';
+import { MonthGrid, type DaysProps } from './month-grid';
 import { calendarStrings as words } from './strings';
 import { useCalendarDays } from './use-calendar-days';
 import { WeekList } from './week-list';
@@ -22,9 +24,19 @@ import { WeekList } from './week-list';
 const VIEWS = ['month', 'week'] as const;
 const PANEL_ID = 'calendar-days';
 
+const LAYOUTS = { month: MonthGrid, week: WeekList, strip: DayStrip };
+
+function Days({ view, ...props }: DaysProps & { view: keyof typeof LAYOUTS }) {
+  const Layout = LAYOUTS[view];
+  return <Layout {...props} />;
+}
+
 /** One tour's days: the grid or week, and the selected day beside it. */
 export function CalendarBoard({ tour, today }: { tour: Product; today: string }) {
-  const [view, setView] = useState<CalendarView>('month');
+  const [chosenView, setView] = useState<CalendarView>('month');
+  // A phone has its own layout: a strip of the month's days (board `AdminCalendarMobile`).
+  const isPhone = useMediaQuery('(max-width: 767px)');
+  const view = isPhone ? 'month' : chosenView;
   const [selected, setSelected] = useState(today);
   const [isClosing, setClosing] = useState(false);
   // Part of the panel's key: after a closing it starts again from what was saved.
@@ -65,21 +77,29 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
           {words.closeDates}
         </Button>
       </div>
-      <Tabs
-        label={words.viewsLabel}
-        value={view}
-        onChange={setView}
-        panelId={PANEL_ID}
-        items={VIEWS.map((id) => ({ id, label: words.views[id] }))}
-      />
+      {isPhone ? null : (
+        <Tabs
+          label={words.viewsLabel}
+          value={view}
+          onChange={setView}
+          panelId={PANEL_ID}
+          items={VIEWS.map((id) => ({ id, label: words.views[id] }))}
+        />
+      )}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div id={PANEL_ID} role="tabpanel" aria-label={words.views[view]} className="min-w-0">
+        <div
+          id={PANEL_ID}
+          role={isPhone ? undefined : 'tabpanel'}
+          aria-label={isPhone ? undefined : words.views[view]}
+          className="min-w-0"
+        >
           {state.status === 'ready' ? (
-            view === 'month' ? (
-              <MonthGrid days={state.data} selected={selected} onSelect={select} />
-            ) : (
-              <WeekList days={state.data} selected={selected} onSelect={select} />
-            )
+            <Days
+              view={isPhone ? 'strip' : view}
+              days={state.data}
+              selected={selected}
+              onSelect={select}
+            />
           ) : (
             <StatePanel kind="loading" />
           )}
