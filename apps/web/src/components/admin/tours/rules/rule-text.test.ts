@@ -32,3 +32,9 @@ test('whether it is running', () => {
   assert.equal(statusOf({ isActive: true, validTo: '2027-01-01' }, today), 'ended');
   assert.equal(statusOf({ isActive: true, validFrom: today, validTo: today }, today), 'running');
 });
+
+test('a rule for a guest type the package no longer has is not used', () => {
+  const rule = { isActive: true, paxType: 'vehicle' as const };
+  assert.equal(statusOf(rule, '2027-01-15', ['adult', 'child']), 'unused');
+  assert.equal(statusOf(rule, '2027-01-15', ['vehicle']), 'running');
+});

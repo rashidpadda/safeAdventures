@@ -36,10 +36,15 @@ export function changeText(rule: Pick<PriceRuleRecord, 'amountMinor' | 'percent'
 }
 
 export function statusOf(
-  rule: Pick<PriceRuleRecord, 'isActive' | 'validFrom' | 'validTo'>,
+  rule: Pick<PriceRuleRecord, 'isActive' | 'validFrom' | 'validTo'> & {
+    paxType?: PriceRuleRecord['paxType'];
+  },
   today: string,
+  /** The guest types the package has a price for. */
+  packageTypes: readonly PriceRuleRecord['paxType'][] = [],
 ): keyof typeof words.status {
   if (!rule.isActive) return 'off';
+  if (rule.paxType && packageTypes.length && !packageTypes.includes(rule.paxType)) return 'unused';
   if (rule.validFrom && rule.validFrom > today) return 'scheduled';
   return rule.validTo && rule.validTo < today ? 'ended' : 'running';
 }
