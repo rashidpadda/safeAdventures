@@ -93,6 +93,7 @@ test('an unanswered refund is sent again only after a read that works', async ({
   await setState(page, 'normal');
   await dialog.getByRole('button', { name: 'Reload payments' }).click();
   await expect(dialog).toContainText('No refund was recorded');
+  await expect(dialog.getByRole('button', { name: 'Back' })).toBeFocused();
   await confirm.click();
   await expect(dialog).toHaveCount(0);
 });
@@ -133,4 +134,16 @@ test('without the refund permission there is no refund button', async ({ page })
   await signInAsStaff(page, undefined, 'reservations');
   await gotoLocale(page, '/admin/payments');
   await expect(page.getByText('No access')).toBeVisible();
+});
+
+test('closing the refund dialog returns the keyboard to the button', async ({ page }) => {
+  await openPayments(page);
+  await refundButton(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(refundButton(page)).toBeFocused();
+  await expect(refundButton(page)).toBeEnabled();
+  await expect(refundButton(page)).toBeFocused();
 });

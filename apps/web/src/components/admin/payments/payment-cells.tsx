@@ -55,8 +55,12 @@ export function RefundAction({
       variant="outline"
       size="sm"
       aria-label={words.refundOf(row.reference)}
-      disabled={isBlocked}
-      onClick={() => onRefund(row)}
+      // Not `disabled`: the dialog returns the keyboard here while the list is being read again.
+      aria-disabled={isBlocked}
+      className="aria-disabled:opacity-50"
+      onClick={() => {
+        if (!isBlocked) onRefund(row);
+      }}
     >
       {words.refund}
     </Button>

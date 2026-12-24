@@ -11,8 +11,8 @@ export function RefundButtons({ state, onClose }: { state: RefundState; onClose:
   const back = useRef<HTMLSpanElement>(null);
   // The question takes the keyboard to "Back", so a second Enter cannot send the refund.
   useEffect(() => {
-    if (isAsking) back.current?.querySelector('button')?.focus();
-  }, [isAsking]);
+    if (isAsking && !isUnknown) back.current?.querySelector('button')?.focus();
+  }, [isAsking, isUnknown]);
 
   if (isUnknown) {
     return (
