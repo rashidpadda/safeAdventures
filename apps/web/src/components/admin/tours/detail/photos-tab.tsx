@@ -4,6 +4,7 @@ import { imageKeySchema } from '@safeadventures/shared';
 import { Card } from '@/components/admin/ui/card';
 import { ExperiencePhoto, PHOTOS } from '@/components/experience-photo';
 import { Field, Select, TextInput } from '@/components/ui/field';
+import { keyOfLink, linkOfKey } from '../draft/photo-link';
 import { draftStrings } from '../draft/strings';
 import type { TourDraft } from '../draft/use-tour-draft';
 import { PhotoUpload } from './photo-upload';
@@ -47,8 +48,8 @@ export function PhotosTab({ draft }: { draft: TourDraft }) {
               {...field}
               type="url"
               placeholder="https://"
-              value={isLibrary ? '' : key}
-              onChange={(event) => edit('imageKey', event.target.value.trim())}
+              value={linkOfKey(key)}
+              onChange={(event) => edit('imageKey', keyOfLink(event.target.value.trim()))}
             />
           )}
         </Field>

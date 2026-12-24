@@ -52,6 +52,6 @@ export const draftStrings = {
     pickupZones: 'Up to 40 rows of 600 characters.',
     itinerary: 'Up to 30 stops: titles of 200 characters, descriptions of 1500.',
     faqs: 'Up to 30 questions of 200 characters, answers of 1500.',
-    imageKey: 'Use a library photo or a link starting with https://.',
+    imageKey: 'Use a library photo or a link starting with https://, at most 500 characters.',
   },
 } as const;
