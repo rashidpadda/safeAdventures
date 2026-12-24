@@ -97,6 +97,8 @@ export const closeDaysRequestSchema = z
     from: isoDateSchema,
     to: isoDateSchema,
     reason: reasonSchema,
+    /** Answers with what closing would affect, and closes nothing. */
+    isPreview: z.boolean().optional(),
   })
   .strict()
   .refine((range) => range.from <= range.to, { message: '"from" is after "to"', path: ['to'] });

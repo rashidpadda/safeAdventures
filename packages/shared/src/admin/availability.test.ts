@@ -105,3 +105,8 @@ test('a day update changes seats or a partner hold, slot by slot, or the note', 
   assert.equal(update({ slots: [{ ...slot, capacity: -1 }] }).success, false);
   assert.equal(update({ note: 'x'.repeat(501) }).success, false);
 });
+
+test('closing can be asked for as a preview', () => {
+  const request = { from: '2027-01-10', to: '2027-01-10', reason: 'Storm', isPreview: true };
+  assert.ok(closeDaysRequestSchema.safeParse(request).success);
+});
