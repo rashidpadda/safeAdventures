@@ -64,7 +64,9 @@ test('stopping sales closes the day on the grid', async ({ page }) => {
   await save(page).click();
   // Closing asks first, and says who is booked.
   const confirm = page.getByRole('dialog', { name: 'Stop online sales this day?' });
-  await expect(confirm).toContainText(/booked guests are on these days/);
+  await expect(confirm).toContainText(/booked guests? (is|are) on these days/);
+  // The question names the day and the tour it is about.
+  await expect(confirm).toContainText(/15 [A-Z][a-z]+ \d{4}, Test Evening Safari/);
   await confirm.getByRole('button', { name: 'Keep it open' }).click();
   await expect(save(page)).toBeFocused();
   await save(page).click();
@@ -131,6 +133,12 @@ test('a phone shows a strip of days and the departures of one', async ({ page })
   await expect(strip.getByRole('listitem').first()).toBeVisible();
   await expect(fifteenth(page)).toBeInViewport();
   await expect(panel(page).getByRole('meter').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Month view' }).click();
+  await expect(strip).toHaveCount(0);
+  await expect(fifteenth(page)).toBeVisible();
+  await assertNoOverflow(page, 'calendar phone month');
+  await page.getByRole('button', { name: 'Day view' }).click();
+  await expect(strip).toBeVisible();
   await assertNoOverflow(page, 'calendar phone');
 });
 
@@ -150,4 +158,9 @@ test('the closing step restates dates and tours; wrong boxes take the focus', as
   await reason.press('Enter');
   await expect(dialog).toContainText(/15 [A-Z][a-z]+ \d{4} · All tours/);
   await expect(dialog).not.toContainText('1 booked guests');
+});
+
+test('the day says how much of it is booked, seats and cars apart', async ({ page }) => {
+  await openCalendar(page);
+  await expect(panel(page)).toContainText(/\d+ of \d+ seats booked · \d+ of \d+ cars booked/);
 });

@@ -37,6 +37,8 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
   // A phone has its own layout: a strip of the month's days (board `AdminCalendarMobile`).
   const isPhone = useMediaQuery('(max-width: 767px)');
   const view = isPhone ? 'month' : chosenView;
+  const [isPhoneMonth, setPhoneMonth] = useState(false);
+  const layout = isPhone ? (isPhoneMonth ? 'month' : 'strip') : view;
   const [selected, setSelected] = useState(today);
   const [isClosing, setClosing] = useState(false);
   // Part of the panel's key: after a closing it starts again from what was saved.
@@ -77,7 +79,15 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
           {words.closeDates}
         </Button>
       </div>
-      {isPhone ? null : (
+      {isPhone ? (
+        <button
+          type="button"
+          className="min-h-11 text-sm font-bold underline"
+          onClick={() => setPhoneMonth(!isPhoneMonth)}
+        >
+          {isPhoneMonth ? words.dayView : words.monthView}
+        </button>
+      ) : (
         <Tabs
           label={words.viewsLabel}
           value={view}
@@ -94,12 +104,7 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
           className="min-w-0"
         >
           {state.status === 'ready' ? (
-            <Days
-              view={isPhone ? 'strip' : view}
-              days={state.data}
-              selected={selected}
-              onSelect={select}
-            />
+            <Days view={layout} days={state.data} selected={selected} onSelect={select} />
           ) : (
             <StatePanel kind="loading" />
           )}
