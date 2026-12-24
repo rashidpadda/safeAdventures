@@ -211,6 +211,8 @@ Acceptance: C; existing codes behave as before; a paused code is refused; limits
 
 ### A9 Team and settings
 
+Ruled on the team screen: a member carries `isInvitePending` (invited, no password set yet; shown as "Invite sent"). The staff guard (P2) loads the user on every admin request, refuses an inactive one and uses the stored role, never the one in the token; P11 also revokes the refresh tokens of a deactivated member. The dialogs' promises stay as written and must be true before the team screen goes live.
+
 Ruled before U15: the team cannot deactivate themselves or remove the last owner; turning the booking pause on asks to confirm; a settings save is a fresh read plus only the typed fields, never overwriting one that changed meanwhile (P12 adds the `updatedAt` check); the old settings form stays reachable by a link from the new screen until the owner says where its other fields belong.
 
 Boards: `AdminTeam`, `AdminSettings`.
