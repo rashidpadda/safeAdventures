@@ -1,5 +1,6 @@
 /** Field rules shared by the catalogue contracts. Limits are the current API's. */
 import { z } from 'zod';
+import { PHOTO_LIBRARY } from '../photo-library';
 
 /** English and Arabic text. `required` asks for the English. */
 export function localizedText(max: number, { required = false } = {}) {
@@ -12,8 +13,11 @@ export const slugSchema = z
   .string()
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and dashes');
-/** A library photo, an uploaded photo, or an https link. */
+const LIBRARY = new Set<string>(PHOTO_LIBRARY);
+const UPLOADED_OR_LINKED = /^(\/v1\/assets\/[a-f0-9]{24}|https:\/\/\S+)$/;
+
+/** A library photo, an uploaded photo, or an https link. No other word. */
 export const imageKeySchema = z
   .string()
   .max(500)
-  .regex(/^([a-z0-9-]+|\/v1\/assets\/[a-f0-9]{24}|https:\/\/\S+)$/, 'Not a photo');
+  .refine((key) => LIBRARY.has(key) || UPLOADED_OR_LINKED.test(key), 'Not a photo');

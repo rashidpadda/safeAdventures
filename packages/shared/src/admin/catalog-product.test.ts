@@ -65,3 +65,13 @@ test('a cancellation policy carries exactly the figures its kind needs', () => {
   assert.equal(accepts({ kind: 'non_refundable', hours: 24 }), false);
   assert.equal(accepts({ kind: 'non_refundable', percent: 0 }), false);
 });
+
+test('a photo is a library name, an upload or an https link, and no other word', () => {
+  const accepts = (imageKey: string) => updateProductRequestSchema.safeParse({ imageKey }).success;
+  for (const key of ['camel', `/v1/assets/${'a'.repeat(24)}`, 'https://example.test/a.jpg']) {
+    assert.equal(accepts(key), true, key);
+  }
+  for (const key of ['nonsense', 'http://example.test/a.jpg', 'https://', '/v1/assets/abc', '']) {
+    assert.equal(accepts(key), false, key);
+  }
+});
