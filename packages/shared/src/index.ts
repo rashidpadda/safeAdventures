@@ -26,3 +26,4 @@ export * from './admin/customers';
 export * from './admin/price-rules';
 export * from './admin/catalog-options';
 export * from './admin/catalog-product';
+export * from './admin/order-tabs';
