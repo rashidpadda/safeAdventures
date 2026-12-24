@@ -93,3 +93,9 @@ test('a copy of a tour with the longest address and name still fits the contract
   const slugs = dataOf(await client.list()).map((tour) => tour.slug);
   assert.equal(new Set(slugs).size, slugs.length);
 });
+
+test('every sample tour belongs to one of the listed services', async () => {
+  const client = make();
+  const slugs = new Set(dataOf(await client.listServices()).map((service) => service.slug));
+  for (const tour of dataOf(await client.list())) assert.ok(slugs.has(tour.categorySlug));
+});
