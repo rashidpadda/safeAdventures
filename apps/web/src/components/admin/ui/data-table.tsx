@@ -22,12 +22,15 @@ export function DataTable<Row>({
   columns,
   rows,
   getRowKey,
+  footer,
 }: {
   /** Accessible name of the table. */
   label: string;
   columns: readonly DataTableColumn<Row>[];
   rows: readonly Row[];
   getRowKey: (row: Row) => string;
+  /** A closing row, for totals: what goes under each column, by column id. */
+  footer?: Readonly<Record<string, ReactNode>>;
 }) {
   return (
     <div
@@ -78,6 +81,27 @@ export function DataTable<Row>({
             </tr>
           ))}
         </tbody>
+        {footer ? (
+          <tfoot className="bg-ivory">
+            <tr className="border-t border-line">
+              {columns.map((column) => {
+                const Cell = column.isRowHeader ? 'th' : 'td';
+                return (
+                  <Cell
+                    key={column.id}
+                    scope={column.isRowHeader ? 'row' : undefined}
+                    className={cn(
+                      'px-3.5 py-3 font-bold',
+                      column.align === 'end' ? 'text-end' : 'text-start',
+                    )}
+                  >
+                    {footer[column.id]}
+                  </Cell>
+                );
+              })}
+            </tr>
+          </tfoot>
+        ) : null}
       </table>
     </div>
   );

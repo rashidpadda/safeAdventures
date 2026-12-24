@@ -41,8 +41,16 @@ export function ToursCard({
     if (state.status === 'error') return <StatePanel kind="error" onRetry={reload} />;
     if (state.data.rows.length === 0)
       return <p className="text-sm text-ink-muted">{words.noTours}</p>;
+    const { totals } = state.data;
     return (
       <DataTable
+        footer={{
+          tour: words.allTours,
+          bookings: totals.bookings,
+          guests: totals.guests,
+          revenue: formatMoney(totals.revenueMinor, 'AED', 'en'),
+          filled: percentText(totals.fillRate),
+        }}
         label={words.toursTable}
         columns={COLUMNS}
         rows={state.data.rows}
