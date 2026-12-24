@@ -1,7 +1,7 @@
 'use client';
 
+import { ActionError } from '@/components/admin/ui/action-error';
 import { useState, type FormEvent } from 'react';
-import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
 import { Field, TextArea } from '@/components/ui/field';
@@ -36,7 +36,7 @@ export function NoteForm({ orderId, onAdded }: { orderId: string; onAdded: () =>
       </Field>
       {error ? (
         <p role="alert" className="text-sm font-medium text-danger">
-          {kitStrings.actionErrors[error]}
+          <ActionError error={error} />
         </p>
       ) : null}
       <div className="flex justify-end">
