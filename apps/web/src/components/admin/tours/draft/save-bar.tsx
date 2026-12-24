@@ -17,6 +17,7 @@ export function SaveBar({ draft }: { draft: TourDraft }) {
     // Named, because the box may be on a tab that is not open.
     if (draft.markedNames.length > 0) return words.invalid(draft.markedNames);
     if (draft.isSlugTaken) return words.slugTaken;
+    if (draft.error === 'signedOut') return words.sessionEnded;
     return draft.error ? kitStrings.actionErrors[draft.error] : null;
   }
   const problem = problemText();

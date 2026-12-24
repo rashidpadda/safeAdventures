@@ -7,6 +7,7 @@ export const draftStrings = {
   saving: 'Saving…',
   discard: 'Discard',
   invalid: (names: string[]) => `Fix ${names.join(', ')}, then save.`,
+  sessionEnded: 'Your session ended. Sign in in a new tab, then save again.',
   slugTaken: 'Another tour already uses that web address.',
   photoNotLoaded: 'This photo could not be loaded.',
   leave: 'You have unsaved changes. Leave and lose them?',
