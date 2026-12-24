@@ -209,14 +209,14 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 
 ## 5. Admin (same site, role gated)
 
-Log in as `admin@safeadventures.test` / `SafeAdmin!2026`, then open `/en/admin`.
+Log in as `admin@safeadventures.test` / `SafeAdmin!2026`, then open `/en/admin`. It opens the bookings screen; the other screens are in the menu.
 
 ### TC-21 Customer cannot open operations
 
 1. Log in as the customer from TC-18.
 2. Open `/en/admin`.
 
-**Expected:** “Log in with an admin account to see operations.” No order list and no revenue figure.
+**Expected:** “No access”. No admin menu, no order list and no revenue figure. Signed out, the same address opens the login page instead.
 
 ### TC-22 Admin sees the guest booking
 
