@@ -12,9 +12,24 @@ const rows = (page: Page) =>
     .or(page.getByRole('list', { name: 'Codes' }).getByRole('listitem'));
 const row = (page: Page, code: string) => rows(page).filter({ hasText: code });
 
+const widthOf = (page: Page) => page.viewportSize()?.width ?? 0;
+const isDesktop = (page: Page) => widthOf(page) >= 1280;
+// A side panel beside the list on a desktop, a dialog below that.
+const editor = (page: Page, name: string) =>
+  page.getByRole(isDesktop(page) ? 'region' : 'dialog', { name, exact: true });
+/** The on/off control: a button in the table, a switch on a card. */
+const toggle = (page: Page, code: string) =>
+  isDesktop(page)
+    ? page.getByRole('button', { name: new RegExp(`^(Pause|Resume) ${code}$`) })
+    : page.getByRole('switch', { name: `${code} is on` });
+
 async function openPromos(page: Page) {
   await signInAsStaff(page);
   await gotoLocale(page, '/admin/promos');
+  // A phone leaves ended codes out until asked, as its board does.
+  const showEnded = page.getByRole('button', { name: 'Show ended codes' });
+  await expect(rows(page).first()).toBeVisible();
+  if (widthOf(page) < 768) await showEnded.click();
   await expect(rows(page)).toHaveCount(5);
 }
 
@@ -32,14 +47,18 @@ test('codes are listed with their figures, and filtered to the live ones', async
       .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
       .map((violation) => `${violation.id}: ${violation.nodes[0]?.target}`),
   ).toEqual([]);
+  // Revenue per code is shown at every width.
+  await expect(row(page, 'TESTFIRST')).toContainText('AED 8,020.00');
+  await page.getByRole('tab', { name: /^Ended/ }).click();
+  await expect(rows(page)).toHaveCount(1);
   await page.getByRole('tab', { name: /^Live/ }).click();
   await expect(rows(page)).toHaveCount(3);
 });
 
 test('a code is added, and mistakes are explained', async ({ page }) => {
   await openPromos(page);
-  await page.getByRole('button', { name: 'New code' }).click();
-  const dialog = page.getByRole('dialog', { name: 'New promo code' });
+  await page.getByRole('button', { name: /^New (promo )?code$/ }).click();
+  const dialog = editor(page, 'New promo code');
   const save = dialog.getByRole('button', { name: 'Save code' });
   const code = dialog.getByRole('textbox', { name: 'Code' });
   await save.click();
@@ -59,7 +78,7 @@ test('a code is added, and mistakes are explained', async ({ page }) => {
 test('a code is edited and paused', async ({ page }) => {
   await openPromos(page);
   await page.getByRole('button', { name: 'Edit TESTFIRST' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Edit TESTFIRST' });
+  const dialog = editor(page, 'Edit TESTFIRST');
   await dialog.getByRole('textbox', { name: 'Total uses' }).fill('2');
   await dialog.getByRole('button', { name: 'Save code' }).click();
   await expect(dialog.getByRole('alert')).toContainText('already used');
@@ -67,13 +86,40 @@ test('a code is edited and paused', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Save code' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(row(page, 'TESTFIRST')).toContainText('41 of 900 used');
-  await page.getByRole('button', { name: 'Pause TESTFIRST' }).click();
+  await toggle(page, 'TESTFIRST').focus();
+  await page.keyboard.press(isDesktop(page) ? 'Enter' : 'Space');
   await expect(row(page, 'TESTFIRST')).toContainText('Paused');
-  await expect(page.getByRole('button', { name: 'Resume TESTFIRST' })).toBeFocused();
+  await expect(toggle(page, 'TESTFIRST')).toBeFocused();
 });
 
 test('codes need the pricing permission', async ({ page }) => {
   await signInAsStaff(page, undefined, 'finance');
   await gotoLocale(page, '/admin/promos');
   await expect(page.getByText('No access')).toBeVisible();
+});
+
+test('leaving the live list by pausing keeps the keyboard in the list', async ({ page }) => {
+  await openPromos(page);
+  await page.getByRole('tab', { name: /^Live/ }).click();
+  await toggle(page, 'TESTFIRST').focus();
+  await page.keyboard.press(isDesktop(page) ? 'Enter' : 'Space');
+  await expect(rows(page)).toHaveCount(2);
+  await expect(page.getByRole('tabpanel')).toBeFocused();
+});
+
+test('a phone keeps the new-code button within reach', async ({ page }) => {
+  await openPromos(page);
+  if (widthOf(page) >= 768) return;
+  await expect(page.getByRole('button', { name: 'New promo code' })).toBeInViewport();
+});
+
+test('choosing no tour is explained on the list of tours', async ({ page }) => {
+  await openPromos(page);
+  await page.getByRole('button', { name: /^New (promo )?code$/ }).click();
+  const form = editor(page, 'New promo code');
+  await form.getByRole('checkbox', { name: 'Works on all tours' }).uncheck();
+  await form.getByRole('button', { name: 'Save code' }).click();
+  await expect(form.getByRole('group', { name: 'Tours' })).toHaveAccessibleDescription(
+    'Choose at least one tour.',
+  );
 });
