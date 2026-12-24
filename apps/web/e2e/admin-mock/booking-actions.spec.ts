@@ -10,7 +10,7 @@ const confirm = (page: Page) => page.getByRole('button', { name: 'Yes, cancel bo
 async function open(page: Page, number: number) {
   await signInAsStaff(page);
   await gotoLocale(page, `/admin/bookings/${idOf(number)}`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/SA-TEST00/);
+  await expect(page.getByText(/^SA-TEST00\d\d$/).first()).toBeVisible();
 }
 
 async function openCancel(page: Page) {

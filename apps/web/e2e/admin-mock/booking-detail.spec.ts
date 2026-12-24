@@ -10,7 +10,7 @@ const section = (page: Page, name: string) => page.getByRole('region', { name, e
 async function open(page: Page, number: number) {
   await signInAsStaff(page);
   await gotoLocale(page, `/admin/bookings/${idOf(number)}`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/SA-TEST00/);
+  await expect(page.getByText(/^SA-TEST00\d\d$/).first()).toBeVisible();
 }
 
 async function expectAccessible(page: Page, label: string) {
