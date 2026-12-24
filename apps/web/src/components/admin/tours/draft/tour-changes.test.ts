@@ -70,3 +70,8 @@ test('Arabic left without its English is named as that', () => {
   const errors = fieldErrorsOf({ highlights: [{ en: '', ar: 'عربي' }] });
   assert.equal(errors.highlights, 'Highlights: write the English beside each Arabic text.');
 });
+
+test('an emptied required text is asked for by its own message', () => {
+  const errors = fieldErrorsOf({ title: { en: '', ar: 'عربي' } });
+  assert.equal(errors.title, 'Enter the name in English.');
+});

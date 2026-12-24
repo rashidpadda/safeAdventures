@@ -63,8 +63,9 @@ export function fieldErrorsOf(changes: TourEdits): FieldErrors {
   if (changedFields(changes).length === 0) return {};
   const result = updateProductRequestSchema.safeParse(changes);
   if (result.success) return {};
+  // The first problem of a field is shown, so the reversed list lets it win.
   return Object.fromEntries(
-    result.error.issues.flatMap(({ path, message }) => {
+    [...result.error.issues].reverse().flatMap(({ path, message }) => {
       const field = FIELDS.find((candidate) => candidate === path[0]);
       if (!field) return [];
       const isOrphan = message === ENGLISH_NEEDED;
