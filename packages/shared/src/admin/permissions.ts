@@ -13,6 +13,7 @@ export const PERMISSIONS = [
   'content.write',
   'team.manage',
   'settings.write',
+  'customers.export',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -31,6 +32,8 @@ const ROLES_ALLOWED: Record<Permission, readonly StaffRole[]> = {
   'content.write': ['owner', 'admin'],
   'team.manage': ['owner'],
   'settings.write': ['owner'],
+  // Not on the board: PHASE2_PLAN OQ13 (personal data leaves the system).
+  'customers.export': ['owner', 'admin'],
 };
 
 export function can(role: StaffRole, permission: Permission): boolean {

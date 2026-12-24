@@ -14,6 +14,7 @@ const expected: Record<(typeof STAFF_ROLES)[number], Permission[]> = {
     'partners.manage',
     'reports.read',
     'content.write',
+    'customers.export',
   ],
   reservations: ['bookings.read', 'bookings.write'],
   finance: ['bookings.read', 'refunds.issue', 'partners.manage', 'reports.read'],
@@ -35,6 +36,13 @@ test('only the owner manages the team and the settings', () => {
       ['owner'],
     );
   }
+});
+
+test('only the owner and admin export customer data', () => {
+  assert.deepEqual(
+    STAFF_ROLES.filter((role) => can(role, 'customers.export')),
+    ['owner', 'admin'],
+  );
 });
 
 test('changing the returned list does not change what a role may do', () => {
