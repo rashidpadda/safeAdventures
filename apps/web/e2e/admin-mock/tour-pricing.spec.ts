@@ -216,27 +216,29 @@ test('writing the same amount another way shows no old price', async ({ page }) 
   await expect(saveBar(page)).toHaveCount(0);
 });
 
-test('the on-sale switch is big enough to tap, and a row with an error can be closed', async ({
-  page,
-}) => {
-  await openPricing(page);
-  if (!isTable(page)) return;
-  const area = card(page, 'Standard')
-    .locator('label')
-    .filter({
-      has: page.getByRole('checkbox', { name: 'Offered on the website' }),
-    });
-  const box = await area.boundingBox();
-  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
-  const details = await more(page, 'Standard');
-  await details.getByRole('textbox', { name: 'Departure times' }).fill('25:00');
-  await saveBar(page).getByRole('button', { name: 'Save' }).click();
-  await expect(details).toBeVisible();
-  const toggle = page.getByRole('button', { name: 'Details of Standard' });
-  await toggle.click();
-  await expect(details).toHaveCount(0);
-  // Saving again with the same mistake opens it again, or the mistake stays out of sight.
-  if (!isTable(page)) return;
-  await saveBar(page).getByRole('button', { name: 'Save' }).click();
-  await expect(details).toBeVisible();
+test.describe('the packages table', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the on-sale switch is big enough to tap, and a row with an error can be closed', async ({
+    page,
+  }) => {
+    await openPricing(page);
+    const area = card(page, 'Standard')
+      .locator('label')
+      .filter({
+        has: page.getByRole('checkbox', { name: 'Offered on the website' }),
+      });
+    const box = await area.boundingBox();
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    const details = await more(page, 'Standard');
+    await details.getByRole('textbox', { name: 'Departure times' }).fill('25:00');
+    await saveBar(page).getByRole('button', { name: 'Save' }).click();
+    await expect(details).toBeVisible();
+    const toggle = page.getByRole('button', { name: 'Details of Standard' });
+    await toggle.click();
+    await expect(details).toHaveCount(0);
+    // Saving again with the same mistake opens it again, or the mistake stays out of sight.
+    await saveBar(page).getByRole('button', { name: 'Save' }).click();
+    await expect(details).toBeVisible();
+  });
 });

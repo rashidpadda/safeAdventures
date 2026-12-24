@@ -107,10 +107,13 @@ test('leaving the live list by pausing keeps the keyboard in the list', async ({
   await expect(page.getByRole('tabpanel')).toBeFocused();
 });
 
-test('a phone keeps the new-code button within reach', async ({ page }) => {
-  await openPromos(page);
-  if (widthOf(page) >= 768) return;
-  await expect(page.getByRole('button', { name: 'New promo code' })).toBeInViewport();
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the new-code button stays within reach', async ({ page }) => {
+    await openPromos(page);
+    await expect(page.getByRole('button', { name: 'New promo code' })).toBeInViewport();
+  });
 });
 
 test('choosing no tour is explained on the list of tours', async ({ page }) => {
