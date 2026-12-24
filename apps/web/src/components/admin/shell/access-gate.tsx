@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { StatePanel } from '@/components/admin/ui/state-panel';
-import { Link, usePathname, useRouter } from '@/i18n/routing';
+import { useSignInRedirect } from '@/components/admin/ui/use-sign-in-redirect';
+import { Link } from '@/i18n/routing';
 import { fetchStaffAccess, type StaffAccess } from '@/lib/admin-api/staff-access';
 import { StaffContext } from './staff-context';
 import { shellStrings } from './strings';
@@ -13,19 +14,13 @@ import { shellStrings } from './strings';
  */
 export function AccessGate({ children }: { children: ReactNode }) {
   const [access, setAccess] = useState<StaffAccess | null>(null);
-  const router = useRouter();
-  const pathname = usePathname();
-
   const load = useCallback(() => {
     setAccess(null);
     void fetchStaffAccess().then(setAccess);
   }, []);
   useEffect(load, [load]);
 
-  const isSignedOut = access?.status === 'signedOut';
-  useEffect(() => {
-    if (isSignedOut) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [isSignedOut, pathname, router]);
+  useSignInRedirect(access?.status === 'signedOut');
 
   if (access?.status === 'allowed') {
     return <StaffContext.Provider value={access.staff}>{children}</StaffContext.Provider>;
