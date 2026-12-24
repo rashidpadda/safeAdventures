@@ -56,6 +56,8 @@ const DASHBOARD: NavItem = { id: 'dashboard', href: '/admin', permission: 'booki
 
 const TEAM: NavItem = { id: 'team', href: '/admin/team', permission: 'team.manage' };
 
+const CALENDAR: NavItem = { id: 'calendar', href: '/admin/calendar', permission: 'catalog.write' };
+
 /** Screens new in Phase 2 are listed only once they have data. */
 const hasData = (source: ModuleSource) => source === 'mock' || source === 'live';
 
@@ -63,11 +65,13 @@ export function visibleNavGroups(
   permissions: readonly Permission[],
   dashboardSource: ModuleSource = moduleSource('dashboard'),
   teamSource: ModuleSource = moduleSource('team'),
+  calendarSource: ModuleSource = moduleSource('calendar'),
 ): NavGroup[] {
   return NAV_GROUPS.map((group) => {
     let all = group.items;
     if (group.id === 'operations' && hasData(dashboardSource)) all = [DASHBOARD, ...all];
     if (group.id === 'system' && hasData(teamSource)) all = [...all, TEAM];
+    if (group.id === 'operations' && hasData(calendarSource)) all = [...all, CALENDAR];
     return { ...group, items: all.filter((item) => permissions.includes(item.permission)) };
   }).filter((group) => group.items.length > 0);
 }

@@ -12,6 +12,7 @@ import {
   Users,
   Type,
   type LucideIcon,
+  CalendarDays,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/brand-logo';
 import { Link, usePathname } from '@/i18n/routing';
@@ -30,6 +31,7 @@ const ICONS: Record<NavItemId, LucideIcon> = {
   journal: Newspaper,
   settings: Settings,
   team: Users,
+  calendar: CalendarDays,
 };
 
 /** The dark admin navigation. Used as the fixed column and inside the mobile drawer. */

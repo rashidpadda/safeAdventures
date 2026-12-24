@@ -33,6 +33,7 @@ export const shellStrings = {
     journal: 'Journal',
     settings: 'Settings',
     team: 'Team and roles',
+    calendar: 'Calendar',
   },
   roles: {
     owner: 'Owner',
