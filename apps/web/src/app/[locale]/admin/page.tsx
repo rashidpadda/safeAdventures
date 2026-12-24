@@ -1,8 +1,9 @@
 import { setRequestLocale } from 'next-intl/server';
-import { AdminConsole } from '@/components/admin-console';
+import { redirect } from '@/i18n/routing';
 
+/** The dashboard takes this address once it exists (task U7). */
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <AdminConsole />;
+  redirect({ href: '/admin/bookings-classic', locale });
 }
