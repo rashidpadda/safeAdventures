@@ -31,3 +31,22 @@ test('a screen stays selected on its sub-pages only', () => {
   assert.equal(isCurrentPath('/admin/products/abc', '/admin/products'), true);
   assert.equal(isCurrentPath('/admin/products-old', '/admin/products'), false);
 });
+
+test('the dashboard is listed only once it has data; otherwise the menu is as before', () => {
+  const owner = ['bookings.read'] as const;
+  for (const source of ['mock', 'live'] as const) {
+    assert.deepEqual(
+      visibleNavGroups(owner, source)[0]?.items.map((item) => item.href),
+      ['/admin', '/admin/bookings-classic'],
+    );
+  }
+  assert.deepEqual(
+    visibleNavGroups(owner, 'unavailable')[0]?.items.map((item) => item.id),
+    ['bookings'],
+  );
+});
+
+test('/admin is current only on itself, not on every admin screen', () => {
+  assert.equal(isCurrentPath('/admin', '/admin'), true);
+  assert.equal(isCurrentPath('/admin/bookings', '/admin'), false);
+});
