@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMoney, type Permission, type TourReport } from '@safeadventures/shared';
+import { formatMoney, type Permission, type TourRow } from '@safeadventures/shared';
 import { Card } from '@/components/admin/ui/card';
 import { DataTable, type DataTableColumn } from '@/components/admin/ui/data-table';
 import { StatePanel } from '@/components/admin/ui/state-panel';
@@ -9,7 +9,7 @@ import { dashboardClient } from './dashboard-client';
 import { dashboardStrings as words } from './strings';
 import { lastSevenDays, percentText } from './summary';
 
-type Row = TourReport[number];
+type Row = TourRow;
 const headers = words.tourColumns;
 const COLUMNS: DataTableColumn<Row>[] = [
   { id: 'tour', header: headers.tour, cell: (row) => row.title, isRowHeader: true },
@@ -39,12 +39,13 @@ export function ToursCard({
   function content() {
     if (state.status === 'loading') return <StatePanel kind="loading" />;
     if (state.status === 'error') return <StatePanel kind="error" onRetry={reload} />;
-    if (state.data.length === 0) return <p className="text-sm text-ink-muted">{words.noTours}</p>;
+    if (state.data.rows.length === 0)
+      return <p className="text-sm text-ink-muted">{words.noTours}</p>;
     return (
       <DataTable
         label={words.toursTable}
         columns={COLUMNS}
-        rows={state.data}
+        rows={state.data.rows}
         getRowKey={(row) => row.productId}
       />
     );
