@@ -4,6 +4,7 @@ import { formatMoney } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { cancelOrder, type CancelResult } from '@/lib/admin-api/cancel-order';
+import { CancelConfirm } from './cancel-confirm';
 import { bookingsClassicStrings as words } from './strings';
 
 export interface ClassicOrder {
@@ -21,7 +22,10 @@ export function BookingRow({ order }: { order: ClassicOrder }) {
   const [result, setResult] = useState<CancelResult | null>(null);
   const [isCancelling, setCancelling] = useState(false);
 
+  const [isConfirming, setConfirming] = useState(false);
+
   async function handleCancel() {
+    setConfirming(false);
     setCancelling(true);
     setResult(null);
     setResult(await cancelOrder(order.id));
@@ -42,12 +46,20 @@ export function BookingRow({ order }: { order: ClassicOrder }) {
       ) : null}
       <button
         type="button"
-        className="min-h-11 text-gold disabled:opacity-50"
-        disabled={isCancelling}
-        onClick={() => void handleCancel()}
+        className="min-h-11 text-gold aria-disabled:opacity-50"
+        // Not `disabled`: the button must be able to take focus back from the confirm step.
+        aria-disabled={isCancelling}
+        onClick={() => setConfirming(!isCancelling)}
       >
         {t('cancel')}
       </button>
+      <CancelConfirm
+        isOpen={isConfirming}
+        onOpenChange={setConfirming}
+        onConfirm={() => void handleCancel()}
+        reference={order.reference}
+        totalMinor={order.totalMinor}
+      />
       {result && !result.ok ? (
         <p role="alert" className="w-full font-medium text-danger">
           {words[result.reason]}
