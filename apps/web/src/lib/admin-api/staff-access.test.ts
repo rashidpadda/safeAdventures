@@ -38,3 +38,14 @@ test('a server error or an unreadable answer is not treated as signed out', () =
   assert.deepEqual(accessFromProfile(500, null), { status: 'error' });
   assert.deepEqual(accessFromProfile(200, { role: 'admin' }), { status: 'error' });
 });
+
+test('a staff role in the profile is honoured; without one an admin stays an owner', () => {
+  const result = accessFromProfile(200, { ...profile, staffRole: 'reservations' });
+  assert.equal(result.status, 'allowed');
+  if (result.status !== 'allowed') return;
+  assert.equal(result.staff.staffRole, 'reservations');
+  assert.deepEqual(result.staff.permissions, ['bookings.read', 'bookings.write']);
+  assert.deepEqual(accessFromProfile(200, { ...profile, staffRole: 'driver' }), {
+    status: 'error',
+  });
+});
