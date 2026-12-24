@@ -25,8 +25,8 @@ test('lists the safaris with their price, packages and whether they are live', a
   await expect(rows.first()).toContainText('Test Evening Safari');
   await expect(rows.first()).toContainText('From AED 129.00 · 2 packages');
   await expect(rows.first()).toContainText('Live');
-  // Nothing is offered until it has somewhere to go.
-  await expect(page.getByRole('tabpanel').getByRole('link')).toHaveCount(0);
+  // Each tour opens its own screen; there is no create form yet, so no button for one.
+  await expect(page.getByRole('tabpanel').getByRole('link')).toHaveCount(3);
   await expect(page.getByRole('button', { name: /new tour/i })).toHaveCount(0);
   await assertNoOverflow(page, '/admin/products');
   const results = await new AxeBuilder({ page }).analyze();
