@@ -145,6 +145,8 @@ Acceptance: C; a saved price shows on the storefront quote; an order already pla
 
 Parity with the old products screen, required before tours go live (P7): copy, delete (with a confirm step) and show/hide on the tour detail, and the filter by service on the list, although the board shows none of them. Removing one is the owner's decision.
 
+Known limit (accepted): the browser's Back button does not warn about unsaved tour changes, because the Next router gives no hook for it. Reload, closing the tab and links do warn.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
