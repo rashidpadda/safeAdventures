@@ -23,13 +23,15 @@ import { tourDetailStrings as words } from './strings';
 import { TourActions } from './tour-actions';
 import { PhotosTab } from './photos-tab';
 import { PlaceSection } from './place-section';
+import { PricingTab } from './pricing-tab';
 import { TermsSection } from './terms-section';
 import { TourGlance } from './tour-glance';
 
-const TAB_IDS = ['details', 'inclusions', 'photos'] as const;
+const TAB_IDS = ['details', 'pricing', 'inclusions', 'photos'] as const;
 const PANEL_ID = 'tour-part';
 
 function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
+  const { permissions } = useStaff();
   const services = useClientQuery('services', async () => (await toursClient()).listServices());
   const service =
     services.state.status === 'ready'
@@ -37,7 +39,7 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
       : undefined;
   const draft = useTourDraft(tour, onChanged);
   const [tab, setTab] = useState<(typeof TAB_IDS)[number]>('details');
-  const isUnsaved = draft.changed.length > 0;
+  const isUnsaved = draft.changedNames.length > 0;
   useLeaveWarning(isUnsaved);
   return (
     <>
@@ -61,6 +63,9 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
         items={TAB_IDS.map((id) => ({ id, label: words.tabs[id] }))}
       />
       <div id={PANEL_ID} role="tabpanel" aria-label={words.tabs[tab]} className="space-y-6">
+        {tab === 'pricing' ? (
+          <PricingTab tour={tour} draft={draft} permissions={permissions} />
+        ) : null}
         {tab === 'photos' ? <PhotosTab draft={draft} /> : null}
         {tab === 'inclusions' ? <InclusionsTab draft={draft} /> : null}
         {tab === 'details' ? (
