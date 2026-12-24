@@ -29,6 +29,7 @@ export const dashboardStrings = {
   },
   openBooking: 'Open booking',
   tours: 'Tours, last 7 days',
+  toursNote: 'Revenue is money collected, including 5% VAT.',
   toursTable: 'Tours in the last 7 days',
   tourColumns: {
     tour: 'Tour',

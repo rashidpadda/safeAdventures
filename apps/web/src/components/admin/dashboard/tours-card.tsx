@@ -50,5 +50,9 @@ export function ToursCard({
     );
   }
 
-  return <Card title={words.tours}>{content()}</Card>;
+  return (
+    <Card title={words.tours} description={words.toursNote}>
+      {content()}
+    </Card>
+  );
 }
