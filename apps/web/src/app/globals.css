@@ -35,6 +35,21 @@
   /* Font stacks: --font-sans / --font-arabic are set by next/font in the layout. */
   --font-ui: var(--font-sans), var(--font-arabic), system-ui, sans-serif;
 
+  /* Admin status pills (AdminBookings board): soft fill with a text colour of 4.5:1 or more. */
+  --tone-success: #0b6b34;
+  --tone-success-soft: #ddf7e7;
+  --tone-warning: #7a4800;
+  --tone-warning-soft: #fdf0d5;
+  --tone-danger: #9e2a1d;
+  --tone-danger-soft: #fbe4e1;
+  --tone-neutral: #3d5557;
+  --tone-neutral-soft: #ecefee;
+  --tone-info: #1d4c86;
+  --tone-info-soft: #e3eefb;
+  /* Text on the dark admin sidebar. */
+  --on-dark: #c9dad8;
+  --on-dark-muted: #8fb0ae;
+
   /* Legacy names (admin and not-yet-migrated pages), re-pointed to the new palette. */
   --jet: var(--ink);
   --desert-gold: var(--amber);
