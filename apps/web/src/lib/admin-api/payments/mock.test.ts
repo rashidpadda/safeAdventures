@@ -137,3 +137,8 @@ test('a booking can be looked up by its reference', async () => {
   assert.ok(found.items.length > 0);
   assert.ok(found.items.every((entry) => entry.reference === row.reference));
 });
+
+test('the forced empty state lists nothing', async () => {
+  const api = createMockPaymentsClient({ delayMs: 0, scenario: () => 'empty' });
+  assert.equal((await list(api)).total, 0);
+});

@@ -34,7 +34,7 @@ export function createMockPaymentsClient({
   const answered = new Map<string, RefundResponse>();
 
   const matching = ({ type, status, from, to, q }: PaymentExportQuery) =>
-    rows.filter(
+    (server.isEmpty() ? [] : rows).filter(
       (row) =>
         (!q || row.reference.toLowerCase().includes(q.trim().toLowerCase())) &&
         (!type || row.type === type) &&
