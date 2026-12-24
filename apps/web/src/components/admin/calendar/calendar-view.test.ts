@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AvailabilityDay } from '@safeadventures/shared';
-import { dayFigures, monthGrid, monthsNeeded, shiftMonth, weekDates } from './calendar-view.ts';
+import {
+  bookedFigures,
+  dayFigures,
+  monthGrid,
+  monthsNeeded,
+  shiftMonth,
+  weekDates,
+} from './calendar-view.ts';
 
 const slot = {
   variantId: 'a'.repeat(24),
@@ -58,4 +65,13 @@ test('a day is judged by all the seats taken, partner holds included', () => {
   const held = { ...day(60), slots: [{ ...slot, capacity: 100, booked: 60, partnerHold: 30 }] };
   assert.deepEqual(dayFigures(held), { seatsLeft: 10, carsLeft: null, level: 'high' });
   assert.equal(dayFigures(day(0, { isClosed: true })).level, 'closed');
+});
+
+test('the headline counts what is booked, seats and cars apart', () => {
+  const cars = { ...slot, unit: 'vehicles' as const, capacity: 6, booked: 3 };
+  const mixed = { ...day(60), slots: [{ ...slot, capacity: 100, booked: 60 }, cars] };
+  assert.deepEqual(bookedFigures(mixed), [
+    { unit: 'seats', booked: 60, capacity: 100 },
+    { unit: 'vehicles', booked: 3, capacity: 6 },
+  ]);
 });

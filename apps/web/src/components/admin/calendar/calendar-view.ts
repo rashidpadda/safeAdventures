@@ -71,3 +71,14 @@ export function dayFigures({ isClosed, slots }: AvailabilityDay) {
         : 'low';
   return { seatsLeft: seats?.left ?? null, carsLeft: cars?.left ?? null, level };
 }
+
+/** What is booked on a day, for each unit it has. Cars stay apart from seats. */
+export function bookedFigures({ slots }: AvailabilityDay) {
+  return (['seats', 'vehicles'] as const).flatMap((unit) => {
+    const own = slots.filter((slot) => slot.unit === unit);
+    if (own.length === 0) return [];
+    const booked = own.reduce((total, slot) => total + slot.booked, 0);
+    const capacity = own.reduce((total, slot) => total + slot.capacity, 0);
+    return [{ unit, booked, capacity }];
+  });
+}
