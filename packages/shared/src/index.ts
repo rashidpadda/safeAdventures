@@ -21,3 +21,4 @@ export * from './admin/payments';
 export * from './admin/promos';
 export * from './admin/team';
 export * from './admin/settings';
+export * from './admin/audit';
