@@ -105,7 +105,15 @@ function Prices({
             label={words.pax[paxType]}
             hint={priceNote(paxType, form, saved)}
           >
-            {(field) => <PriceInput {...field} paxType={paxType} form={form} onChange={onChange} />}
+            {(field) => (
+              <PriceInput
+                {...field}
+                aria-invalid={errors.prices ? true : undefined}
+                paxType={paxType}
+                form={form}
+                onChange={onChange}
+              />
+            )}
           </Field>
         ))}
       </div>

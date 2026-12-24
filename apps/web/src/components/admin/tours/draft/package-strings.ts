@@ -49,4 +49,5 @@ export const packageStrings = {
   addTitle: 'Add a package',
   addBody: 'It is saved at once and offered on the website while the tour is live.',
   cancel: 'Cancel',
+  discardNew: 'Discard this new package?',
 } as const;
