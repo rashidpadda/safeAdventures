@@ -136,3 +136,16 @@ test('a package on sale needs every price; one can always be taken off sale', as
   assert.deepEqual(await change({ isActive: true }), refusedResult);
   dataOf(await change({ isActive: true, prices: [{ paxType: 'child', amountMinor: 0 }] }));
 });
+
+test('a new package keeps only the prices its kind uses', async () => {
+  const { client, tour, variant } = await firstTour();
+  const { minPax, maxPax, allowChild, allowInfant, slots, capacity } = variant;
+  const created = dataOf(
+    await client.createVariant(tour.id, {
+      ...{ name, kind: 'private', minPax, maxPax, allowChild, allowInfant, slots, capacity },
+      cutoffMinutes: 0,
+      prices: [...pricesFrom(100), { paxType: 'vehicle', amountMinor: 900 }],
+    }),
+  );
+  assert.deepEqual(created.prices, [{ paxType: 'vehicle', amountMinor: 900 }]);
+});

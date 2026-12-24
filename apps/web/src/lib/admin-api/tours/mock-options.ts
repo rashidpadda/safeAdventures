@@ -55,7 +55,8 @@ function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient
         const { name } = request.data;
         return onTour(productId, (tour) => {
           const slug = webNameOf(name.en, tour.variants);
-          const variant: Variant = { ...request.data, id: nextId(), slug, isActive: true };
+          const prices = mergePrices(request.data.prices, undefined, request.data);
+          const variant: Variant = { ...request.data, prices, id: nextId(), slug, isActive: true };
           const variants = [...tour.variants, { ...variant, priceRules: [] }];
           return { row: { ...tour, variants }, data: variant };
         });
