@@ -132,12 +132,11 @@ function ExtraRows({
 export function PackageRow({ variant, drafts, mayPrice, columns }: RowProps & { columns: number }) {
   const [isShown, setShown] = useState(false);
   // A new error on a hidden box opens the row, which can still be closed again.
-  const hidden = Object.keys(drafts.errors[variant.id] ?? {})
-    .filter((field) => !IN_ROW.has(field))
-    .join();
+  // Each Save that finds errors makes a new object, so the same error opens the row again.
+  const found = drafts.errors[variant.id];
   useEffect(() => {
-    if (hidden) setShown(true);
-  }, [hidden]);
+    if (Object.keys(found ?? {}).some((field) => !IN_ROW.has(field))) setShown(true);
+  }, [found]);
   return (
     <>
       <tr className="border-t border-line">

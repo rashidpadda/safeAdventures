@@ -177,7 +177,8 @@ test('the desktop layout is the packages table', async ({ page }) => {
   await openPricing(page);
   await expect(page.getByRole('table', { name: 'Packages' })).toHaveCount(isTable(page) ? 1 : 0);
   if (!isTable(page)) return;
-  await expect(page.getByRole('columnheader')).toHaveText([
+  const packages = page.getByRole('table', { name: 'Packages' });
+  await expect(packages.getByRole('columnheader')).toHaveText([
     'Package',
     'Adult or vehicle',
     'Child',
@@ -229,6 +230,11 @@ test('the on-sale switch is big enough to tap, and a row with an error can be cl
   await details.getByRole('textbox', { name: 'Departure times' }).fill('25:00');
   await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(details).toBeVisible();
-  await page.getByRole('button', { name: 'Details of Standard' }).click();
+  const toggle = page.getByRole('button', { name: 'Details of Standard' });
+  await toggle.click();
   await expect(details).toHaveCount(0);
+  // Saving again with the same mistake opens it again, or the mistake stays out of sight.
+  if (!isTable(page)) return;
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(details).toBeVisible();
 });
