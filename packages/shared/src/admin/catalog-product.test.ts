@@ -50,3 +50,18 @@ test('an update changes something and never carries packages, extras or ratings'
     assert.equal(updateProductRequestSchema.safeParse(change).success, false);
   }
 });
+
+test('a cancellation policy carries exactly the figures its kind needs', () => {
+  const summary = { en: 'Policy', ar: '' };
+  const accepts = (cancellation: object) =>
+    updateProductRequestSchema.safeParse({ cancellation: { summary, ...cancellation } }).success;
+  assert.equal(accepts({ kind: 'free_until_hours', hours: 24 }), true);
+  assert.equal(accepts({ kind: 'free_until_hours', hours: 0 }), true);
+  assert.equal(accepts({ kind: 'partial', hours: 24, percent: 50 }), true);
+  assert.equal(accepts({ kind: 'non_refundable' }), true);
+  assert.equal(accepts({ kind: 'free_until_hours' }), false);
+  assert.equal(accepts({ kind: 'partial', hours: 24 }), false);
+  assert.equal(accepts({ kind: 'partial', percent: 50 }), false);
+  assert.equal(accepts({ kind: 'non_refundable', hours: 24 }), false);
+  assert.equal(accepts({ kind: 'non_refundable', percent: 0 }), false);
+});

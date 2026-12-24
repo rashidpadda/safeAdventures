@@ -21,6 +21,30 @@ export const PRODUCT_STATUSES = ['published', 'hidden'] as const;
 /** Every badge found in stored products. */
 export const PRODUCT_BADGES = ['bestseller', 'top_rated', 'free_cancellation', 'instant'] as const;
 
+/**
+ * A missing figure reads as 0 hours in the refund engine, which would mean a full refund right up
+ * to the start, so each kind must bring its own.
+ */
+const cancellationSchema = z
+  .object({
+    kind: z.enum(['free_until_hours', 'partial', 'non_refundable']),
+    hours: z.number().int().min(0).max(720).optional(),
+    percent: z.number().int().min(0).max(100).optional(),
+    summary: localizedText(300),
+  })
+  .strict()
+  .superRefine(({ kind, hours, percent }, context) => {
+    const report = (path: 'hours' | 'percent', message: string) =>
+      context.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+    if (kind === 'non_refundable') {
+      if (hours !== undefined) report('hours', 'A non-refundable tour has no deadline');
+      if (percent !== undefined) report('percent', 'A non-refundable tour refunds nothing');
+      return;
+    }
+    if (hours === undefined) report('hours', 'Give the hours before the start');
+    if (kind === 'partial' && percent === undefined) report('percent', 'Give the refund percent');
+  });
+
 /** Everything the database requires and has no default for. */
 const required = z
   .object({
@@ -40,14 +64,7 @@ const required = z
       .strict(),
     durationMinutes: z.number().int().min(15).max(1440),
     confirmationType: z.enum(['instant', 'on_request']),
-    cancellation: z
-      .object({
-        kind: z.enum(['free_until_hours', 'partial', 'non_refundable']),
-        hours: z.number().int().min(0).max(720).optional(),
-        percent: z.number().int().min(0).max(100).optional(),
-        summary: localizedText(300),
-      })
-      .strict(),
+    cancellation: cancellationSchema,
     seoTitle: localizedText(120),
     seoDescription: localizedText(300),
     imageKey: imageKeySchema,

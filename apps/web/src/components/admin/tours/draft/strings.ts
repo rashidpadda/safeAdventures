@@ -31,7 +31,7 @@ export const draftStrings = {
     slug: 'Use lowercase letters, numbers and dashes.',
     categorySlug: 'Choose a service.',
     confirmationType: 'Choose how bookings are confirmed.',
-    cancellation: 'Use whole hours up to 720 and a percentage from 0 to 100.',
+    cancellation: 'Give whole hours (0 to 720), and for a part refund a percentage from 0 to 100.',
     meetingPoint: 'Give the meeting point in English, with a valid latitude and longitude.',
     badges: 'This value is not valid.',
   },
