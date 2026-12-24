@@ -58,7 +58,10 @@ export const updateDayRequestSchema = z
       .optional(),
   })
   .strict()
-  .refine((day) => day.isClosed !== undefined || day.slots !== undefined, 'Nothing to change');
+  .refine(
+    (day) => day.isClosed !== undefined || day.slots !== undefined || day.reason !== undefined,
+    'Nothing to change',
+  );
 export type UpdateDayRequest = z.infer<typeof updateDayRequestSchema>;
 
 /** `POST …/close`. Without a product every tour is closed. Bookings are listed, not cancelled. */

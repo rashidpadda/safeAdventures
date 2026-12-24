@@ -87,3 +87,9 @@ test('the reason for closing is 1 to 200 characters; a day update may clear it',
     updateDayRequestSchema.safeParse({ productId: ID, isClosed: false, reason: null }).success,
   );
 });
+
+test('changing or clearing only the reason is a change', () => {
+  for (const reason of [null, 'Camp maintenance']) {
+    assert.ok(updateDayRequestSchema.safeParse({ productId: ID, reason }).success, String(reason));
+  }
+});
