@@ -4,6 +4,7 @@ import type { OrderDetail, Permission } from '@safeadventures/shared';
 import { useState, type ReactNode } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
+import { StaleNotice } from '@/components/admin/ui/stale-notice';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { useMediaQuery } from '@/components/admin/ui/use-media-query';
@@ -134,13 +135,18 @@ function Booking({
 
 export function BookingDetailScreen({ orderId }: { orderId: string }) {
   const { permissions } = useStaff();
-  const { state, reload, refresh } = useClientQuery(orderId, async () =>
+  const { state, isStale, reload, refresh } = useClientQuery(orderId, async () =>
     (await bookingsClient()).get(orderId),
   );
 
   function content() {
     if (state.status === 'ready') {
-      return <Booking order={state.data} permissions={permissions} onChanged={refresh} />;
+      return (
+        <>
+          {isStale ? <StaleNotice onRefresh={refresh} /> : null}
+          <Booking order={state.data} permissions={permissions} onChanged={refresh} />
+        </>
+      );
     }
     if (state.status === 'loading' || state.error === 'signedOut') {
       return <StatePanel kind="loading" />;

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { PageHeader } from '@/components/admin/ui/page-header';
 import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
+import { StaleNotice } from '@/components/admin/ui/stale-notice';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { StatusPill } from '@/components/admin/ui/status-pill';
 import { Tabs } from '@/components/admin/ui/tabs';
@@ -85,11 +86,16 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
 }
 
 function Loaded({ productId }: { productId: string }) {
-  const { state, reload, refresh } = useClientQuery(productId, async () =>
+  const { state, isStale, reload, refresh } = useClientQuery(productId, async () =>
     (await toursClient()).get(productId),
   );
   if (state.status === 'ready') {
-    return <Tour key={state.data.id} tour={state.data} onChanged={refresh} />;
+    return (
+      <>
+        {isStale ? <StaleNotice onRefresh={refresh} /> : null}
+        <Tour key={state.data.id} tour={state.data} onChanged={refresh} />
+      </>
+    );
   }
   if (state.status === 'loading' || state.error === 'signedOut') {
     return <StatePanel kind="loading" />;
