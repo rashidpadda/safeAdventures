@@ -48,6 +48,12 @@ export const detailStrings = {
     cancel: 'No payment has been received yet, so nothing is refunded now. This cannot be undone.',
     cancelAndRefund: 'This cannot be undone. Choose what happens to the money.',
   },
+  cancelMoney: {
+    unpaid: 'No payment has been received yet, so nothing is refunded now. This cannot be undone.',
+    nothingLeft: 'Everything paid has already been refunded. This cannot be undone.',
+    keepOnly: 'The payment stays with us. This cannot be undone.',
+    refund: 'This cannot be undone. Choose what happens to the money.',
+  },
   noRefundPermission:
     'Your role cannot refund, so the money stays. Ask an owner or finance to refund.',
   refundLegend: 'Refund',
