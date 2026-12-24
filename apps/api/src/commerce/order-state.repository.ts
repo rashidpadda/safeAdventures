@@ -47,6 +47,25 @@ export class OrderStateRepository {
     }
   }
 
+  /**
+   * Marks the cart's older unpaid orders, pending or expired, as replaced by a new checkout: their
+   * seats are released and they can never be confirmed. Returns their ids.
+   */
+  async supersede(cartId: string, session: ClientSession): Promise<string[]> {
+    const older = await this.orders
+      .find({ cartId, status: { $in: OPEN_STATUSES }, supersededAt: null })
+      .select('_id')
+      .session(session);
+    const ids = older.map((order) => String(order._id));
+    for (const orderId of ids) await this.releaseHolds(orderId, session);
+    await this.orders.updateMany(
+      { _id: { $in: ids } },
+      { $set: { status: 'failed', supersededAt: new Date() } },
+      { session },
+    );
+    return ids;
+  }
+
   /** Closes an order that has taken no money. False when it is no longer open. */
   async closeUnpaid(orderId: string, status: string): Promise<boolean> {
     return this.inTransaction(async (session) => {

@@ -324,6 +324,9 @@ export class Order {
   /** Set while a cancel is refunding, so a second call cannot refund again. */
   @Prop()
   cancellingAt?: Date;
+  /** A newer checkout from the same cart replaced this one: a payment for it is refunded. */
+  @Prop()
+  supersededAt?: Date;
   @Prop({ type: [String], default: [] })
   paymentIds: string[];
   @Prop()
