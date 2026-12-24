@@ -44,19 +44,16 @@ export function pageSchema<Item extends z.ZodTypeAny>(itemSchema: Item) {
     })
     .strict();
 }
-export interface Page<Item> {
-  items: Item[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
+export type Page<Item> = z.infer<ReturnType<typeof pageSchema<z.ZodType<Item>>>>;
 
 /** The error body the API sends. */
-export const apiErrorSchema = z.object({
-  statusCode: z.number().int(),
-  message: z.union([z.string(), z.array(z.string())]),
-  error: z.string().optional(),
-});
+export const apiErrorSchema = z
+  .object({
+    statusCode: z.number().int(),
+    message: z.union([z.string(), z.array(z.string())]),
+    error: z.string().optional(),
+  })
+  .strict();
 export type ApiError = z.infer<typeof apiErrorSchema>;
 
 /** `GET /v1/admin/me`: who is signed in and what they may do. */

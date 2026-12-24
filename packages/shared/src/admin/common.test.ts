@@ -53,6 +53,10 @@ test('ids are database ids and dates are real calendar days', () => {
 
 test('an API error carries one message or a list of them', () => {
   assert.ok(apiErrorSchema.safeParse({ statusCode: 403, message: 'No access' }).success);
+  assert.equal(
+    apiErrorSchema.safeParse({ statusCode: 403, message: 'No access', stack: 'x' }).success,
+    false,
+  );
   assert.ok(
     apiErrorSchema.safeParse({ statusCode: 400, message: ['a', 'b'], error: 'Bad Request' })
       .success,
