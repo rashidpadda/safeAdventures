@@ -6,8 +6,11 @@ import { Hold, Inventory, Order, Payment, Voucher } from '../schemas';
 import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
 const mockStripe = {
-  refunds: [] as { key?: string; intent: string; amount: number }[],
+  refunds: [] as { key?: string; intent: string; amount: number; status: string }[],
+  failedKeys: new Set<string>(),
+  expired: [] as string[],
   shouldFailRefund: false,
+  shouldLoseAnswer: false,
   sessions: 0,
 };
 jest.mock('stripe', () => ({
@@ -19,20 +22,32 @@ jest.mock('stripe', () => ({
           mockStripe.sessions += 1;
           return { id: `cs_test_${mockStripe.sessions}`, url: 'https://pay.example.test' };
         },
+        expire: async (id: string) => {
+          mockStripe.expired.push(id);
+        },
       },
     };
     refunds = {
+      list: async (params: { payment_intent: string }) => ({
+        data: mockStripe.refunds.filter((refund) => refund.intent === params.payment_intent),
+      }),
       create: async (
         params: { payment_intent: string; amount: number },
         options?: { idempotencyKey?: string },
       ) => {
         await new Promise((done) => setTimeout(done, 100));
-        if (mockStripe.shouldFailRefund) throw new Error('Stripe is unavailable');
-        // Stripe answers a repeated key with the first refund.
         const key = options?.idempotencyKey;
-        if (!key || !mockStripe.refunds.some((refund) => refund.key === key)) {
-          mockStripe.refunds.push({ key, intent: params.payment_intent, amount: params.amount });
+        // Stripe saves the first answer under a key, a failure included.
+        if (key && mockStripe.failedKeys.has(key)) throw new Error('Saved failure');
+        if (mockStripe.shouldFailRefund) {
+          if (key) mockStripe.failedKeys.add(key);
+          throw new Error('Stripe is unavailable');
         }
+        if (!key || !mockStripe.refunds.some((refund) => refund.key === key)) {
+          const { payment_intent: intent, amount } = params;
+          mockStripe.refunds.push({ key, intent, amount, status: 'succeeded' });
+        }
+        if (mockStripe.shouldLoseAnswer) throw new Error('Connection reset');
         return { id: 're_test' };
       },
     };
@@ -59,7 +74,9 @@ afterAll(async () => {
 });
 beforeEach(() => {
   mockStripe.refunds.length = 0;
+  mockStripe.expired.length = 0;
   mockStripe.shouldFailRefund = false;
+  mockStripe.shouldLoseAnswer = false;
   jest.restoreAllMocks();
 });
 
@@ -90,7 +107,8 @@ async function newOrder() {
   const id: string = start.body.orderId;
   const payment = await model<Payment>(Payment.name).findOne({ orderId: id }).lean();
   const seat = { variantId: item.variantId, date: item.date, slot: item.slot };
-  return { id, email, seat, session: payment!.providerRef, intent: `pi_${number}` };
+  const session = payment!.providerRef;
+  return { id, email, seat, session, intent: `pi_${number}`, browser, item };
 }
 type Booked = Awaited<ReturnType<typeof newOrder>>;
 
@@ -261,5 +279,71 @@ describe('P1b: late payment', () => {
     mockStripe.shouldFailRefund = false;
     expect(await pay(order)).toBe(200);
     expect(mockStripe.refunds).toHaveLength(1);
+  });
+});
+
+describe('Refunds ask Stripe first', () => {
+  it('T10 a refund Stripe made but never answered is not sent twice', async () => {
+    const order = await newOrder();
+    await pay(order);
+    mockStripe.shouldLoseAnswer = true;
+    expect((await cancel(order)).status).toBe(500);
+    mockStripe.shouldLoseAnswer = false;
+    expect((await cancel(order)).status).toBe(201);
+    expect(mockStripe.refunds).toHaveLength(1);
+    expect((await stateOf(order)).order).toBe('refunded');
+  });
+
+  it('T11 a refund Stripe reports as failed is sent again', async () => {
+    const order = await newOrder();
+    await pay(order);
+    mockStripe.refunds.push({ intent: order.intent, amount: 89900, status: 'failed' });
+    await cancel(order);
+    expect(mockStripe.refunds.filter((refund) => refund.status === 'succeeded')).toHaveLength(1);
+  });
+});
+
+/** The same cart checks out a second time, leaving the first order behind. */
+async function checkOutAgain(order: Booked) {
+  const start = await order.browser.post('/checkout/start', {
+    ...contact(order.email),
+    locale: 'en',
+  });
+  expect(start.status).toBe(201);
+  const id: string = start.body.orderId;
+  const payment = await model<Payment>(Payment.name).findOne({ orderId: id }).lean();
+  return { ...order, id, session: payment!.providerRef, intent: `${order.intent}_again` };
+}
+
+describe('A replaced checkout cannot be paid', () => {
+  it('T12 the older order is refunded and only the new one is confirmed', async () => {
+    const first = await newOrder();
+    const second = await checkOutAgain(first);
+    expect(mockStripe.expired).toContain(first.session);
+    await pay(first);
+    await pay(second);
+    expect(mockStripe.refunds.map((refund) => refund.intent)).toEqual([first.intent]);
+    expect(await stateOf(first)).toMatchObject({ order: 'failed', payment: 'refunded' });
+    expect(await stateOf(second)).toMatchObject({ order: 'confirmed', payment: 'paid' });
+  });
+
+  it('T13 an order that had already expired is replaced too', async () => {
+    const first = await newOrder();
+    await expire(first);
+    await checkOutAgain(first);
+    await pay(first);
+    expect(mockStripe.refunds).toHaveLength(1);
+    expect(await stateOf(first)).toMatchObject({ order: 'failed', vouchers: 0 });
+  });
+});
+
+describe('A confirmation leaves the rest of the cart', () => {
+  it('T14 removes only what was bought', async () => {
+    const order = await newOrder();
+    const added = { ...order.item, date: freshDate() };
+    expect((await order.browser.post('/cart/items', added)).status).toBe(201);
+    await pay(order);
+    const cart = await order.browser.get('/cart');
+    expect(cart.body.items.map((item: { date: string }) => item.date)).toEqual([added.date]);
   });
 });

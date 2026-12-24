@@ -31,6 +31,7 @@ import IORedis from 'ioredis';
 import { Connection, Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
 import { LatePaymentService } from './late-payment.service';
+import { refundUpTo } from './stripe-refunds';
 import {
   APPLICABLE_PAYMENT_STATUSES,
   OPEN_STATUSES,
@@ -294,17 +295,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       start: row.start!.toISOString(),
     }));
 
+    let replaced: string[] = [];
     const session = await this.connection.startSession();
     try {
       await session.withTransaction(async () => {
-        const pending = await this.orders
-          .find({ cartId: String(cart._id), status: 'pending_payment' })
-          .session(session);
-        for (const previous of pending) {
-          await this.state.releaseHolds(String(previous._id), session);
-          previous.status = 'failed';
-          await previous.save({ session });
-        }
+        replaced = await this.state.supersede(String(cart._id), session);
         for (const row of stored) {
           const active = await this.state.activeQty(row.variantId, row.date, row.slot, session);
           await this.inventory.updateOne(
@@ -391,6 +386,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     } finally {
       await session.endSession();
     }
+
+    await this.expireSessions(replaced);
 
     let checkoutUrl: string | null = null;
     if (provider === 'stripe') {
@@ -650,9 +647,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
         const current = await this.orders.findById(orderId).session(session);
         if (!current) return;
         const isOpen = OPEN_STATUSES.includes(current.status);
-        // A cancelled booking stays cancelled; an expired one comes back only with seats.
+        // Cancelled and replaced bookings stay closed; an expired one comes back only with seats.
         isUnbookable =
           current.status === 'cancelled' ||
+          Boolean(current.supersededAt) ||
           (isOpen && !(await this.state.takeSeats(orderId, items, session)));
         if (isUnbookable || !isOpen) {
           await session.abortTransaction();
@@ -698,7 +696,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     if (isUnbookable && paymentStatus === 'paid')
       await this.latePayments.refund(paymentId, providerRef, eventId);
     if (!created) return;
-    await this.carts.updateOne({ _id: order.cartId }, { $set: { items: [] } });
+    await this.carts.updateOne(
+      { _id: order.cartId },
+      { $pull: { items: { id: { $in: items.map((item) => item.id) } } } },
+    );
     const vouchers = await this.vouchers.find({ orderId: String(order._id) }).lean();
     await this.mail.sendBooking({
       to: order.email,
@@ -720,6 +721,22 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+  /** So a replaced checkout cannot be paid. A late payment is refunded if this does not work. */
+  private async expireSessions(orderIds: string[]) {
+    const payments = await this.payments
+      .find({ orderId: { $in: orderIds }, provider: 'stripe', providerRef: /^cs_/ })
+      .lean();
+    if (payments.length === 0) return;
+    const stripe = new Stripe(this.config.get<string>('STRIPE_SECRET_KEY') ?? '');
+    for (const payment of payments) {
+      try {
+        await stripe.checkout.sessions.expire(payment.providerRef);
+      } catch (error) {
+        this.logger.warn(error instanceof Error ? error.message : 'Stripe session not expired');
+      }
+    }
+  }
+
   private failOrder(orderId: string, status = 'failed') {
     return this.state.closeUnpaid(orderId, status);
   }
@@ -728,11 +745,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const payment = await this.payments.findOne({ orderId, status: 'paid' });
     if (!payment || amountMinor <= 0) return;
     if (payment.provider === 'stripe' && payment.providerRef.startsWith('pi_')) {
-      const stripe = new Stripe(this.config.get<string>('STRIPE_SECRET_KEY') ?? '');
-      await stripe.refunds.create(
-        { payment_intent: payment.providerRef, amount: amountMinor },
-        { idempotencyKey: `cancel-${orderId}` },
-      );
+      const key = this.config.get<string>('STRIPE_SECRET_KEY') ?? '';
+      await refundUpTo(key, payment.providerRef, amountMinor);
     }
     payment.status = amountMinor < payment.amountMinor ? 'partially_refunded' : 'refunded';
     await payment.save();
