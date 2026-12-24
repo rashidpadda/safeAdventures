@@ -13,14 +13,18 @@ import type { MockOptions } from '../mock-server.ts';
 import type { TourOptionsClient, ToursClient } from './client.ts';
 import { fromPriceOf } from './fixtures.ts';
 import { priceRules } from './mock-rules.ts';
-import { createTourStore, type TourStore } from './mock-store.ts';
+import { createTourStore, freeName, type TourStore } from './mock-store.ts';
 import { tourRecords } from './mock.ts';
 
-const webNameOf = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'option';
+/** Unique among the tour's other packages or extras, as the database requires. */
+function webNameOf(name: string, others: readonly { slug: string }[]) {
+  const base =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'option';
+  return freeName(base, '', (slug) => others.some((other) => other.slug === slug));
+}
 
 type OptionsClient = Pick<
   TourOptionsClient,
@@ -47,16 +51,12 @@ function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient
         const request = createVariantRequestSchema.safeParse(input);
         if (!request.success) return failed('refused');
         const { name } = request.data;
-        const variant: Variant = {
-          ...request.data,
-          id: nextId(),
-          slug: webNameOf(name.en),
-          isActive: true,
-        };
-        return onTour(productId, (tour) => ({
-          row: { ...tour, variants: [...tour.variants, { ...variant, priceRules: [] }] },
-          data: variant,
-        }));
+        return onTour(productId, (tour) => {
+          const slug = webNameOf(name.en, tour.variants);
+          const variant: Variant = { ...request.data, id: nextId(), slug, isActive: true };
+          const variants = [...tour.variants, { ...variant, priceRules: [] }];
+          return { row: { ...tour, variants }, data: variant };
+        });
       }),
     updateVariant: (productId, variantId, input) =>
       server.answer(() => {
@@ -77,12 +77,11 @@ function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient
       server.answer(() => {
         const request = createAddonRequestSchema.safeParse(input);
         if (!request.success) return failed('refused');
-        const slug = webNameOf(request.data.name.en);
-        const addon: Addon = { ...request.data, id: nextId(), slug, isActive: true };
-        return onTour(productId, (tour) => ({
-          row: { ...tour, addons: [...tour.addons, addon] },
-          data: addon,
-        }));
+        return onTour(productId, (tour) => {
+          const slug = webNameOf(request.data.name.en, tour.addons);
+          const addon: Addon = { ...request.data, id: nextId(), slug, isActive: true };
+          return { row: { ...tour, addons: [...tour.addons, addon] }, data: addon };
+        });
       }),
     updateAddon: (productId, addonId, input) =>
       server.answer(() => {

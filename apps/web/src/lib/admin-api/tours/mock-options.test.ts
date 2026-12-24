@@ -89,3 +89,18 @@ test('a price rule can swap a price for a percentage, but never hold both or nei
   dataOf(await client.deletePriceRule(variant.id, rule.id));
   assert.deepEqual((await read()).variants[0]?.priceRules, []);
 });
+
+test('two packages or extras with the same name get different web names', async () => {
+  const { client, tour, variant } = await firstTour();
+  const { kind, minPax, maxPax, allowChild, allowInfant, slots, capacity } = variant;
+  const fields = { kind, minPax, maxPax, allowChild, allowInfant, slots, capacity };
+  const prices = [{ paxType: 'adult' as const, amountMinor: 5000 }];
+  const twin = { ...fields, name, cutoffMinutes: 0, prices };
+  const first = dataOf(await client.createVariant(tour.id, twin));
+  const second = dataOf(await client.createVariant(tour.id, twin));
+  assert.deepEqual([first.slug, second.slug], ['test-sunset-package', 'test-sunset-package-2']);
+  const extra = { name, priceMinor: 500, perPax: true, maxQty: 2 };
+  const one = dataOf(await client.createAddon(tour.id, extra));
+  const two = dataOf(await client.createAddon(tour.id, extra));
+  assert.notEqual(one.slug, two.slug);
+});
