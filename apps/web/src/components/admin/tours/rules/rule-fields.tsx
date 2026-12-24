@@ -54,6 +54,12 @@ function Target({ variants, form, isStored, onChange }: RuleFieldsProps) {
                 {packageStrings.pax[paxType]}
               </option>
             ))}
+            {/* A stored rule whose guest type the package has since dropped. */}
+            {variant?.prices.some((price) => price.paxType === form.paxType) ? null : (
+              <option value={form.paxType}>
+                {words.notOnPackage(packageStrings.pax[form.paxType])}
+              </option>
+            )}
           </Select>
         )}
       </Field>
