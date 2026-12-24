@@ -245,6 +245,7 @@ Each row is split into tasks of at most 3 files in the order spec → service �
 | Task | Content |
 |---|---|
 | **P1** | **Double-refund fix** (single-flight cancel, idempotency key). First API task. Customer cancel behaviour otherwise unchanged; full storefront `@api` suite |
+| **P1b** | **Late payment on a closed order** (test first with a simulated webhook): `finalize` must not revive a cancelled or failed order without seats. If seats are still free, book them and confirm; otherwise record the payment, refund it and tell the customer. Also covers cancelling a `pending_payment` order Stripe has already charged. Full storefront `@api` suite |
 | P2 | Staff guard, `@Can`, `GET me`, route-walking spec, `Origin` check, `ZodValidationPipe` |
 | P3–P5 | Orders: list (includes `paymentMode`, also in contract C2, so the cancel dialog can state exactly what is refunded); detail; export, resend, pickup, cancel with amount |
 | P6 | Dashboard and reports (collected money only) |
