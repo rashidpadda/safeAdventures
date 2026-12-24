@@ -1,6 +1,8 @@
 /** What a change does to a sample order. Each function returns a new order. */
 import {
   cancelActionFor,
+  paidMinorOf,
+  refundableMinorOf,
   type CancelOrderRequest,
   type CancelOrderResponse,
   type OrderDetail,
@@ -22,16 +24,15 @@ const isCaptured = (payment: Payment) =>
 const isOpen = (payment: Payment) =>
   payment.status === 'requires_action' || payment.status === 'due';
 
-const paidMinor = (order: OrderDetail) =>
-  order.payments.filter(isCaptured).reduce((sum, payment) => sum + payment.amountMinor, 0);
-
 /**
  * Open payments are cancelled, captured ones show the refund, and failed or cancelled attempts
  * are left as the history they are.
  */
 function paymentsAfter(order: OrderDetail, refundMinor: number): Payment[] {
   const refunded =
-    order.refundedMinor + refundMinor < paidMinor(order) ? 'partially_refunded' : 'refunded';
+    order.refundedMinor + refundMinor < paidMinorOf(order.payments)
+      ? 'partially_refunded'
+      : 'refunded';
   return order.payments.map((payment) => {
     if (isOpen(payment)) return { ...payment, status: 'cancelled' };
     if (refundMinor > 0 && isCaptured(payment)) return { ...payment, status: refunded };
@@ -49,7 +50,7 @@ export function cancelled(
     return { order, answer: { status: order.status, refundMinor: 0 } };
   }
   const { refundMinor, reason } = request;
-  if (refundMinor > paidMinor(order) - order.refundedMinor) return null;
+  if (refundMinor > refundableMinorOf(order)) return null;
   const status = refundMinor > 0 ? 'refunded' : 'cancelled';
   const payments = paymentsAfter(order, refundMinor);
   return {
