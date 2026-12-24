@@ -12,12 +12,11 @@ import {
   resendVoucherResponseSchema,
 } from './order-actions';
 
-test('a cancellation needs a reason and may name a whole refund', () => {
-  assertContract(cancelOrderRequestSchema, { reason: 'Guest asked', refundMinor: 0 }, [
-    'refundMinor',
-  ]);
+test('a cancellation always names its reason and its refund', () => {
+  // No default: a client that forgets the amount must not refund everything.
+  assertContract(cancelOrderRequestSchema, { reason: 'Guest asked', refundMinor: 0 });
   for (const reason of ['', '   ', 'x'.repeat(501)]) {
-    assert.equal(cancelOrderRequestSchema.safeParse({ reason }).success, false);
+    assert.equal(cancelOrderRequestSchema.safeParse({ reason, refundMinor: 0 }).success, false);
   }
 });
 

@@ -6,11 +6,14 @@ import { z } from 'zod';
 import { amountMinorSchema } from './common';
 import { ORDER_STATUSES } from './orders';
 
-/** `POST …/cancel`. Without `refundMinor` the whole amount paid is refunded. */
+/**
+ * `POST …/cancel`. The refund is always stated (0 keeps the money), so a client bug can never
+ * refund everything by omission. The API still caps it at what was paid.
+ */
 export const cancelOrderRequestSchema = z
   .object({
     reason: z.string().trim().min(1).max(500),
-    refundMinor: amountMinorSchema.optional(),
+    refundMinor: amountMinorSchema,
   })
   .strict();
 export type CancelOrderRequest = z.infer<typeof cancelOrderRequestSchema>;
