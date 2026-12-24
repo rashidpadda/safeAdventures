@@ -161,6 +161,8 @@ Price changes (ruled after the U13a fix): `prices` in a package PATCH is a merge
 
 The merged package keeps only the prices its kind uses (`mergePrices`, mock and P7, on create too): a shared package drops the vehicle price; a private or VIP package that has a vehicle price drops the per-person prices. A leftover one would feed the website's "from" price.
 
+What counts as one field for saves (ruled before U14): a text with its two languages is one field, and so is a whole list (bullets, itinerary, FAQs). The screen builds it from the latest read plus the parts the person typed; two people changing the same field at once is last write wins. Package prices are the exception above (merged by guest type). Package and add-on Arabic names are edited where their English names are; Arabic is never filled in automatically.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
