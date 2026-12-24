@@ -40,7 +40,10 @@ export function DecisionDialog({
   return (
     <Dialog
       isOpen
-      onOpenChange={(isOpen) => !isOpen && onClose()}
+      // Esc, the cross and a click outside ask before dropping a note; Cancel says what it does.
+      onOpenChange={(isOpen) => {
+        if (!isOpen && (!note || window.confirm(words.discard))) onClose();
+      }}
       title={words.titles[decision](application.companyName)}
       description={words.bodies[decision]}
       isLocked={isBusy}

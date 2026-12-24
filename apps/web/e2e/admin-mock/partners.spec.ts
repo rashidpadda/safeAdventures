@@ -69,3 +69,14 @@ test('only those who manage partners can decide', async ({ page }) => {
   await openPartners(page, 'reservations');
   await expect(page.getByRole('button', { name: /Approve|Reject|Ask/ })).toHaveCount(0);
 });
+
+test('the heading counts who waits, and a typed note is kept', async ({ page }) => {
+  await openPartners(page);
+  await expect(page.getByRole('heading', { name: 'Applications, 2 waiting' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reject Test Travel Company 2' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Reject Test Travel Company 2?' });
+  await dialog.getByRole('textbox', { name: 'Note' }).fill('Licence expired.');
+  page.once('dialog', (question) => void question.dismiss());
+  await page.keyboard.press('Escape');
+  await expect(dialog.getByRole('textbox', { name: 'Note' })).toHaveValue('Licence expired.');
+});
