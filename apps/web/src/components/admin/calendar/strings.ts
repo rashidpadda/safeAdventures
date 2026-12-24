@@ -47,6 +47,8 @@ export const calendarStrings = {
   scope: 'Which tours',
   thisTour: (name: string) => `Only ${name}`,
   allTours: 'All tours',
+  tooLong: 'Choose at most 366 days.',
+  range: (from: string, to: string) => (from === to ? from : `${from} to ${to}`),
   closeErrors: {
     from: 'Choose the first day.',
     to: 'Choose a last day on or after the first.',
@@ -56,7 +58,7 @@ export const calendarStrings = {
   affected: (guests: number) =>
     guests === 0
       ? 'No one is booked on these days.'
-      : `${guests} booked guests are on these days. Closing cancels nothing: contact them yourself.`,
+      : `${guests} booked ${guests === 1 ? 'guest is' : 'guests are'} on these days. Closing cancels nothing: contact them yourself.`,
   bookingLine: (reference: string, date: string, guests: number) =>
     `${reference}, ${date}, ${guests} ${guests === 1 ? 'guest' : 'guests'}`,
   bookings: 'Bookings on these days',

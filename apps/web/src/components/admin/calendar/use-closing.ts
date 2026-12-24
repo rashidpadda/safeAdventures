@@ -6,6 +6,11 @@ import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { calendarClient } from './calendar-client';
 import type { CloseForm } from './close-fields';
 
+const DAY = 24 * 60 * 60 * 1000;
+/** As far as one closing reaches: a year, both ends included. */
+const isTooLong = ({ from, to }: { from: string; to: string }) =>
+  (Date.parse(to) - Date.parse(from)) / DAY >= 366;
+
 /** Three steps: see who is booked on the days, close them, read who to contact. */
 export function useClosing(tourId: string, start: string) {
   const [form, setForm] = useState<CloseForm>({
@@ -27,8 +32,10 @@ export function useClosing(tourId: string, start: string) {
       to: form.to,
       reason: form.reason,
     });
-    if (parsed.success) return parsed.data;
-    setWrong(parsed.error.issues.map((issue) => String(issue.path[0])));
+    if (parsed.success && !isTooLong(parsed.data)) return parsed.data;
+    setWrong(
+      parsed.success ? ['tooLong'] : parsed.error.issues.map((issue) => String(issue.path[0])),
+    );
     return null;
   }
 
