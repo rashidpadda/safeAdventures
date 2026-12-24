@@ -7,6 +7,11 @@ export const shellStrings = {
   closeMenu: 'Close the menu',
   menuTitle: 'Admin menu',
   viewSite: 'View site',
+  skipToContent: 'Skip to content',
+  signOut: 'Sign out',
+  signOutFailed: 'Sign-out failed. You are still signed in.',
+  notFoundTitle: 'Page not found',
+  notFoundBody: 'There is no admin screen at this address. Choose one from the menu.',
   savedNote: 'Saved changes show on the website within about 30 seconds.',
   groups: {
     operations: 'Operations',

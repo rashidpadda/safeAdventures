@@ -12,12 +12,18 @@ export function AdminFrame({ children }: { children: ReactNode }) {
   const staff = useStaff();
   return (
     <div dir="ltr" lang="en" className="flex min-h-screen bg-ivory text-ink">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-ink focus:px-4 focus:py-3 focus:font-bold focus:text-white"
+      >
+        {shellStrings.skipToContent}
+      </a>
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 overflow-y-auto bg-ink lg:block">
         <Sidebar staff={staff} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar staffName={staff.name} start={<MobileNav staff={staff} />} />
-        <main id="content" className="mx-auto w-full max-w-6xl px-4 py-8 lg:px-10">
+        <main id="content" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 lg:px-10">
           {children}
           <p className="mt-8 text-xs text-ink-muted">{shellStrings.savedNote}</p>
         </main>
