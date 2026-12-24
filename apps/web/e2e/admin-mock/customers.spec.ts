@@ -45,11 +45,29 @@ test('people are searched and filtered, and the search stays out of the address'
   await expect(page.getByText('No customers match.')).toBeVisible();
 });
 
+test('the list is sorted by next trip, or by spend', async ({ page }) => {
+  await openCustomers(page);
+  const sort = page.getByRole('combobox', { name: 'Sort' });
+  await expect(sort).toHaveValue('nextTrip');
+  await expect(rows(page).first()).toContainText('upcoming');
+  await sort.selectOption('-spend');
+  // Read until the new order has arrived.
+  await expect
+    .poll(async () => {
+      const amounts = (await rows(page).allTextContents()).map((text) =>
+        Number(/AED ([\d,.]+)/.exec(text)?.[1]?.replaceAll(',', '')),
+      );
+      return amounts.every((amount, at) => at === 0 || (amounts[at - 1] ?? 0) >= amount);
+    })
+    .toBe(true);
+});
+
 test('a customer is opened with their bookings, under an address without their email', async ({
   page,
 }) => {
   await openCustomers(page);
   await page.getByRole('tab', { name: 'Returning' }).click();
+  await expect(rows(page)).toHaveCount(1);
   await rows(page).first().getByRole('link').click();
   await expect(page).toHaveURL(/\/admin\/customers\/[a-f0-9]{64}$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Test Guest 01' })).toBeVisible();

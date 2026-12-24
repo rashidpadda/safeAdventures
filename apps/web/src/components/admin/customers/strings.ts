@@ -4,6 +4,8 @@ export const customerStrings = {
   title: 'Customers',
   description: 'Everyone who booked, once each.',
   search: 'Search by name, email or phone',
+  sort: 'Sort',
+  sorts: { nextTrip: 'Next trip', '-spend': 'Highest spend' },
   segmentsLabel: 'Which customers',
   segments: { all: 'All', upcoming: 'Upcoming trip', returning: 'Returning' },
   table: 'Customers',

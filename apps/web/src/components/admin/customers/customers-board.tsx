@@ -1,6 +1,11 @@
 'use client';
 
-import { CUSTOMER_SEGMENTS, type CustomerSegment } from '@safeadventures/shared';
+import {
+  CUSTOMER_SEGMENTS,
+  CUSTOMER_SORTS,
+  type CustomerSegment,
+  type CustomerSort,
+} from '@safeadventures/shared';
 import { useEffect, useState } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { CsvExportButton } from '@/components/admin/ui/csv-export-button';
@@ -10,6 +15,7 @@ import { StaleNotice } from '@/components/admin/ui/stale-notice';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { Tabs } from '@/components/admin/ui/tabs';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
+import { Select } from '@/components/ui/field';
 import { CustomerList } from './customer-list';
 import { customersClient } from './customers-client';
 import { customerStrings as words } from './strings';
@@ -18,11 +24,44 @@ const PANEL_ID = 'customer-segment';
 /** So a name being typed is read once, not letter by letter. */
 const SEARCH_PAUSE_MS = 300;
 
+function SortPicker({
+  value,
+  onChange,
+}: {
+  value: CustomerSort;
+  onChange: (sort: CustomerSort) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-sm font-semibold">
+      {words.sort}
+      <Select
+        className="h-11 w-auto"
+        value={value}
+        onChange={(event) => {
+          const sort = CUSTOMER_SORTS.find((entry) => entry === event.target.value);
+          if (sort) onChange(sort);
+        }}
+      >
+        {CUSTOMER_SORTS.map((sort) => (
+          <option key={sort} value={sort}>
+            {words.sorts[sort]}
+          </option>
+        ))}
+      </Select>
+    </label>
+  );
+}
+
 /** The search is kept here and not in the address: a name or email must not reach a log. */
 export function CustomersBoard() {
   const mayExport = useStaff().permissions.includes('customers.export');
   const [text, setText] = useState('');
-  const [query, setQuery] = useState({ q: '', segment: 'all' as CustomerSegment, page: 1 });
+  const [query, setQuery] = useState({
+    q: '',
+    segment: 'all' as CustomerSegment,
+    sort: 'nextTrip' as CustomerSort,
+    page: 1,
+  });
   useEffect(() => {
     const timer = setTimeout(() => {
       const q = text.trim();
@@ -61,11 +100,19 @@ export function CustomersBoard() {
     <>
       {isStale ? <StaleNotice onRefresh={refresh} /> : null}
       <FilterBar searchLabel={words.search} searchValue={text} onSearchChange={setText}>
+        <SortPicker
+          value={query.sort}
+          onChange={(sort) => setQuery((current) => ({ ...current, sort, page: 1 }))}
+        />
         {mayExport ? (
           <CsvExportButton
             fileName="customers.csv"
             load={async () =>
-              (await customersClient()).exportCsv({ q: text.trim(), segment: query.segment })
+              (await customersClient()).exportCsv({
+                q: text.trim(),
+                segment: query.segment,
+                sort: query.sort,
+              })
             }
           />
         ) : null}
