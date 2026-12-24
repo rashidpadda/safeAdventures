@@ -10,6 +10,7 @@ import { FloatingWhatsApp } from '@/components/landing/effects';
 import { WishlistNotice } from '@/components/wishlist-notice';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { StorefrontOnly } from '@/components/storefront-only';
 import { TopBar } from '@/components/top-bar';
 import { SiteSettingsProvider } from '@/components/site-settings';
 import { getSiteSettings } from '@/lib/site';
@@ -70,13 +71,17 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider messages={messages}>
           <SiteSettingsProvider value={settings}>
-            <TopBar announcement={settings.announcement} locale={locale} />
-            <SiteHeader categories={navCategories} currency={currency} />
+            <StorefrontOnly>
+              <TopBar announcement={settings.announcement} locale={locale} />
+              <SiteHeader categories={navCategories} currency={currency} />
+            </StorefrontOnly>
             <main id="content">{children}</main>
-            <SiteFooter categories={navCategories} currency={currency} />
-            <CookieBanner />
-            <FloatingWhatsApp />
-            <WishlistNotice />
+            <StorefrontOnly>
+              <SiteFooter categories={navCategories} currency={currency} />
+              <CookieBanner />
+              <FloatingWhatsApp />
+              <WishlistNotice />
+            </StorefrontOnly>
           </SiteSettingsProvider>
         </NextIntlClientProvider>
       </body>
