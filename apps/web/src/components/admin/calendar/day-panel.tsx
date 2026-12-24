@@ -11,6 +11,7 @@ import { CheckboxField, Field, TextArea } from '@/components/ui/field';
 import { fullDay } from './date-words';
 import { DepartureRow } from './departure-row';
 import { ManifestDialog } from './manifest-dialog';
+import { StopSalesDialog } from './stop-sales-dialog';
 import { calendarStrings as words } from './strings';
 import { useDayDraft } from './use-day-draft';
 
@@ -33,7 +34,7 @@ export function DayPanel({
   return (
     <section aria-label={words.selected}>
       <Card title={fullDay(day.date)} description={day.isClosed ? day.reason : undefined}>
-        <fieldset disabled={draft.isBusy} className="min-w-0 space-y-4">
+        <div aria-busy={draft.isBusy} className="min-w-0 space-y-4">
           <ul className="space-y-3">
             {day.slots.map((slot) => (
               <DepartureRow
@@ -70,7 +71,15 @@ export function DayPanel({
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button variant="dark" disabled={!draft.isDirty} onClick={() => void draft.save()}>
+            {/* Not `disabled`: after a save that would drop keyboard focus to the page. */}
+            <Button
+              variant="dark"
+              aria-disabled={!draft.isDirty || draft.isBusy}
+              className="aria-disabled:opacity-50"
+              onClick={() => {
+                if (draft.isDirty && !draft.isBusy) void draft.save();
+              }}
+            >
               {draft.isBusy ? words.saving : words.save}
             </Button>
             {mayReadBookings ? (
@@ -79,8 +88,9 @@ export function DayPanel({
               </Button>
             ) : null}
           </div>
-        </fieldset>
+        </div>
       </Card>
+      <StopSalesDialog draft={draft} />
       {isListing ? <ManifestDialog date={day.date} onClose={() => setListing(false)} /> : null}
     </section>
   );

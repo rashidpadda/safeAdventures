@@ -1,6 +1,7 @@
 import type { AvailabilityDay } from '@safeadventures/shared';
 import { Field, TextInput } from '@/components/ui/field';
 import { SEAT_BOXES, departureKey } from './day-change';
+import { FillBar } from './fill-bar';
 import { calendarStrings as words } from './strings';
 import type { DayDraft } from './use-day-draft';
 
@@ -21,6 +22,7 @@ export function DepartureRow({
         {words.booked(slot.booked, slot.capacity, slot.unit)}
         {slot.held ? `, ${words.held(slot.held)}` : ''}
       </p>
+      <FillBar slot={slot} name={name} />
       <div className="grid grid-cols-2 gap-3">
         {SEAT_BOXES.map((box) => (
           <Field
