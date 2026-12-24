@@ -6,7 +6,8 @@ import { nextQueryState } from './query-state.ts';
 const shown = { status: 'ready', data: 'old' } as const;
 
 test('a failed re-read of what is on screen keeps it, so nothing typed is lost', () => {
-  assert.deepEqual(nextQueryState(shown, failed('unknown'), true), shown);
+  // Kept, and marked, so the screen can say it may be out of date.
+  assert.deepEqual(nextQueryState(shown, failed('unknown'), true), { ...shown, isStale: true });
   assert.deepEqual(nextQueryState(shown, failed('notFound'), true), {
     status: 'error',
     error: 'notFound',

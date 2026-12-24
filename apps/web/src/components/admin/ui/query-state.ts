@@ -2,7 +2,10 @@
 import type { ClientError, ClientResult } from '../../../lib/admin-api/client-result.ts';
 
 export type QueryState<Data> =
-  { status: 'loading' } | { status: 'ready'; data: Data } | { status: 'error'; error: ClientError };
+  | { status: 'loading' }
+  /** `isStale`: reading it again failed, so this may be out of date. */
+  | { status: 'ready'; data: Data; isStale?: boolean }
+  | { status: 'error'; error: ClientError };
 
 /**
  * `isReread`: the same record is being read again after a change. A passing failure then keeps what
@@ -15,6 +18,6 @@ export function nextQueryState<Data>(
 ): QueryState<Data> {
   if (result.ok) return { status: 'ready', data: result.data };
   const isPassing = result.error === 'unknown' || result.error === 'refused';
-  if (isReread && isPassing && current.status === 'ready') return current;
+  if (isReread && isPassing && current.status === 'ready') return { ...current, isStale: true };
   return { status: 'error', error: result.error };
 }

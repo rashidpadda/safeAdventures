@@ -38,5 +38,6 @@ export function useClientQuery<Data>(key: string, load: () => Promise<ClientResu
   }, []);
   // Reads again after a change, without blanking what is on screen.
   const refresh = useCallback(() => setAttempt((value) => value + 1), []);
-  return { state, reload, refresh };
+  const isStale = state.status === 'ready' && state.isStale === true;
+  return { state, isStale, reload, refresh };
 }
