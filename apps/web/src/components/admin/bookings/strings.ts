@@ -3,11 +3,6 @@ export const bookingsStrings = {
   eyebrow: 'Operations',
   title: 'Bookings',
   total: (count: number) => `${count.toLocaleString('en')} ${count === 1 ? 'booking' : 'bookings'}`,
-  exportCsv: 'Export CSV',
-  exporting: 'Preparing…',
-  exportFailed: 'The export could not be made. Try again.',
-  exportDone: (isSample: boolean) =>
-    isSample ? 'The file was made from sample data.' : 'The file was downloaded.',
   tabsLabel: 'Bookings by state',
   panelLabel: 'Bookings list',
   tabs: {
