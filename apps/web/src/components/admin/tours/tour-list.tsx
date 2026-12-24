@@ -1,6 +1,7 @@
 import { formatMoney, type Product } from '@safeadventures/shared';
 import { StatusPill } from '@/components/admin/ui/status-pill';
 import { ExperiencePhoto } from '@/components/experience-photo';
+import { Link } from '@/i18n/routing';
 import { toursStrings as words } from './strings';
 
 export function TourList({ tours }: { tours: readonly Product[] }) {
@@ -13,7 +14,12 @@ export function TourList({ tours }: { tours: readonly Product[] }) {
             <ExperiencePhoto kind={tour.imageKey} title="" sizes="80px" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block break-words text-sm font-bold">{tour.title.en}</span>
+            <Link
+              href={`/admin/products/${tour.id}`}
+              className="flex min-h-11 items-center break-words text-sm font-bold hover:underline"
+            >
+              {tour.title.en}
+            </Link>
             <span className="text-[13px] text-ink-muted">
               {words.fromPrice(
                 formatMoney(tour.fromPriceMinor, 'AED', 'en'),
