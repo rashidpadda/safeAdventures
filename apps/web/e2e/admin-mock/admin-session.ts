@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 /** Only the sign-in is answered: the screens under test get their data from the mock client. */
-export async function signInAsStaff(page: Page, mockState?: string) {
+export async function signInAsStaff(page: Page, mockState?: string, staffRole?: string) {
   await page
     .context()
     .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3101' }]);
@@ -14,6 +14,7 @@ export async function signInAsStaff(page: Page, mockState?: string) {
         name: 'Test Staff 01',
         email: 'staff01@example.test',
         role: 'admin',
+        ...(staffRole ? { staffRole } : {}),
       },
     });
   });
