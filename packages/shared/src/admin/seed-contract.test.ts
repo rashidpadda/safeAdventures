@@ -25,9 +25,10 @@ function variantRow(variant: SeedVariant) {
         amountMinor: rule.amountMinor,
         priority: rule.priority,
         isActive: true,
-        ...(rule.validFrom ? { dateFrom: rule.validFrom } : {}),
-        ...(rule.validTo ? { dateTo: rule.validTo } : {}),
-        ...(rule.daysOfWeek ? { weekdays: rule.daysOfWeek } : {}),
+        // Stored names go through as they are.
+        ...(rule.validFrom ? { validFrom: rule.validFrom } : {}),
+        ...(rule.validTo ? { validTo: rule.validTo } : {}),
+        ...(rule.daysOfWeek ? { daysOfWeek: rule.daysOfWeek } : {}),
       })),
   };
 }

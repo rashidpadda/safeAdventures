@@ -14,7 +14,7 @@ const percentSchema = z
   .max(100)
   .refine((value) => value !== 0, 'A change of 0% does nothing');
 /** 0 is Sunday. */
-const weekdaysSchema = z.array(z.number().int().min(0).max(6)).max(7);
+const daysOfWeekSchema = z.array(z.number().int().min(0).max(6)).max(7);
 /** Applies when booked at least this many days ahead. */
 const leadDaysSchema = z.number().int().min(1).max(365);
 
@@ -24,18 +24,18 @@ const fields = z
     /** Exactly one of `amountMinor` (new price) and `percent` (change to the base price). */
     amountMinor: amountMinorSchema.optional(),
     percent: percentSchema.optional(),
-    dateFrom: isoDateSchema.optional(),
-    dateTo: isoDateSchema.optional(),
-    weekdays: weekdaysSchema.optional(),
+    validFrom: isoDateSchema.optional(),
+    validTo: isoDateSchema.optional(),
+    daysOfWeek: daysOfWeekSchema.optional(),
     leadDays: leadDaysSchema.optional(),
     priority: z.number().int().min(1).max(100),
     isActive: z.boolean(),
   })
   .strict();
 
-const isForwardRange = (rule: { dateFrom?: string | null; dateTo?: string | null }) =>
-  !rule.dateFrom || !rule.dateTo || rule.dateFrom <= rule.dateTo;
-const rangeProblem = { message: '"dateFrom" is after "dateTo"', path: ['dateTo'] };
+const isForwardRange = (rule: { validFrom?: string | null; validTo?: string | null }) =>
+  !rule.validFrom || !rule.validTo || rule.validFrom <= rule.validTo;
+const rangeProblem = { message: '"validFrom" is after "validTo"', path: ['validTo'] };
 
 type PriceChange = { amountMinor?: number | null; percent?: number | null };
 const isSet = (value: number | null | undefined) => value !== undefined && value !== null;
@@ -60,9 +60,9 @@ export const updatePriceRuleRequestSchema = fields
   .extend({
     amountMinor: clearable(amountMinorSchema),
     percent: clearable(percentSchema),
-    dateFrom: clearable(isoDateSchema),
-    dateTo: clearable(isoDateSchema),
-    weekdays: clearable(weekdaysSchema),
+    validFrom: clearable(isoDateSchema),
+    validTo: clearable(isoDateSchema),
+    daysOfWeek: clearable(daysOfWeekSchema),
     leadDays: clearable(leadDaysSchema),
   })
   .refine((rule) => Object.keys(rule).length > 0, 'Nothing to change')
