@@ -1,6 +1,7 @@
 node_modules
 dist
 .next
+.next-mock
 .turbo
 .env
 .env.local
