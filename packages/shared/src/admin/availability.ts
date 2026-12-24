@@ -90,18 +90,28 @@ export const updateDayRequestSchema = z
   );
 export type UpdateDayRequest = z.infer<typeof updateDayRequestSchema>;
 
-/** `POST …/close`. Without a product every tour is closed. Bookings are listed, not cancelled. */
-export const closeDaysRequestSchema = z
+const rangeSchema = z
   .object({
+    /** Without a product, every tour. */
     productId: objectIdSchema.optional(),
     from: isoDateSchema,
     to: isoDateSchema,
-    reason: reasonSchema,
-    /** Answers with what closing would affect, and closes nothing. */
-    isPreview: z.boolean().optional(),
   })
-  .strict()
-  .refine((range) => range.from <= range.to, { message: '"from" is after "to"', path: ['to'] });
+  .strict();
+const isForward = (range: { from: string; to: string }) => range.from <= range.to;
+const rangeProblem = { message: '"from" is after "to"', path: ['to'] };
+
+/**
+ * `GET …/close-preview`: what closing these days would affect, in the shape of the close answer
+ * (`closedDays` is how many days would close). It changes nothing.
+ */
+export const closePreviewQuerySchema = rangeSchema.refine(isForward, rangeProblem);
+export type ClosePreviewQuery = z.infer<typeof closePreviewQuerySchema>;
+
+/** `POST …/close`. Bookings are listed, not cancelled. */
+export const closeDaysRequestSchema = rangeSchema
+  .extend({ reason: reasonSchema })
+  .refine(isForward, rangeProblem);
 export type CloseDaysRequest = z.infer<typeof closeDaysRequestSchema>;
 
 export const closeDaysResponseSchema = z

@@ -6,6 +6,7 @@ import {
   availabilityQuerySchema,
   closeDaysRequestSchema,
   closeDaysResponseSchema,
+  closePreviewQuerySchema,
   manifestSchema,
   updateDayRequestSchema,
 } from './availability';
@@ -106,7 +107,13 @@ test('a day update changes seats or a partner hold, slot by slot, or the note', 
   assert.equal(update({ note: 'x'.repeat(501) }).success, false);
 });
 
-test('closing can be asked for as a preview', () => {
-  const request = { from: '2027-01-10', to: '2027-01-10', reason: 'Storm', isPreview: true };
-  assert.ok(closeDaysRequestSchema.safeParse(request).success);
+test('a closing is previewed by a read; the write takes no preview flag', () => {
+  const range = { from: '2027-01-10', to: '2027-01-12' };
+  assert.ok(closePreviewQuerySchema.safeParse(range).success);
+  assert.equal(
+    closePreviewQuerySchema.safeParse({ from: range.to, to: range.from }).success,
+    false,
+  );
+  const flagged = { ...range, reason: 'Storm', isPreview: true };
+  assert.equal(closeDaysRequestSchema.safeParse(flagged).success, false);
 });
