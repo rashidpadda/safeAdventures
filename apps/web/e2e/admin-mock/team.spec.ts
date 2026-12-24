@@ -26,6 +26,8 @@ test('the team is listed with roles, and what each role can do', async ({ page }
   await expect(row(page, 'Test Staff 01')).toContainText('You');
   await expect(row(page, 'Test Staff 01').getByRole('button')).toHaveCount(0);
   await expect(row(page, 'Test Staff 05')).toContainText('Off');
+  await expect(row(page, 'Test Staff 04')).toContainText('Invite sent');
+  await expect(row(page, 'Test Staff 04')).not.toContainText('Active');
   await expect(page.getByRole('table', { name: 'What each role can do' })).toBeVisible();
   await assertNoOverflow(page, 'team');
   const results = await new AxeBuilder({ page }).analyze();
@@ -51,6 +53,7 @@ test('someone is invited, and mistakes are explained', async ({ page }) => {
   await send.click();
   await expect(dialog).toHaveCount(0);
   await expect(row(page, 'Test Staff 09')).toContainText('Reservations');
+  await expect(row(page, 'Test Staff 09')).toContainText('Invite sent');
 });
 
 test('a role is changed, and switching someone off asks first', async ({ page }) => {

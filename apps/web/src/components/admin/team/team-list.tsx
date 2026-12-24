@@ -27,12 +27,12 @@ function Person({ member, selfId }: { member: TeamMember; selfId: string }) {
   );
 }
 
-const Status = ({ member }: { member: TeamMember }) => (
-  <StatusPill
-    tone={member.isActive ? 'success' : 'neutral'}
-    label={member.isActive ? words.active : words.off}
-  />
-);
+/** Switched off wins over a pending invitation. */
+function Status({ member }: { member: TeamMember }) {
+  if (!member.isActive) return <StatusPill tone="neutral" label={words.off} />;
+  if (member.isInvitePending) return <StatusPill tone="info" label={words.inviteSent} />;
+  return <StatusPill tone="success" label={words.active} />;
+}
 
 /** Nobody changes their own account, so their row has no buttons. */
 function Buttons({ member, actions }: { member: TeamMember; actions: MemberActions }) {

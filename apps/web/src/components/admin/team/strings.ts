@@ -10,6 +10,7 @@ export const teamStrings = {
   you: 'You',
   active: 'Active',
   off: 'Off',
+  inviteSent: 'Invite sent',
   invitedOn: (date: string) => `Invited ${date}`,
   changeRole: 'Change role',
   changeRoleOf: (name: string) => `Change role of ${name}`,
