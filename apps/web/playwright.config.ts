@@ -9,6 +9,9 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefi
 /** Admin specs that need sample data live here and run against the mock build only. */
 const ADMIN_MOCK_SPECS = '**/admin-mock/**';
 
+/** Against an external site there is a mock server only if its address is given. */
+const hasMockServer = !process.env.E2E_BASE_URL || Boolean(process.env.E2E_MOCK_BASE_URL);
+
 const widths = [
   ['mobile-320', 320, 640],
   ['mobile-360', 360, 740],
@@ -49,7 +52,7 @@ export default defineConfig({
       testIgnore: ADMIN_MOCK_SPECS,
       use: { browserName: 'chromium' as const, viewport: { width, height } },
     })),
-    ...adminWidths.map(([name, width, height]) => ({
+    ...(hasMockServer ? adminWidths : []).map(([name, width, height]) => ({
       name: `admin-mock-${name}`,
       testMatch: ADMIN_MOCK_SPECS,
       use: {
