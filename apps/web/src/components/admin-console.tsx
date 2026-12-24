@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  formatMoney,
-  HOME_SECTIONS,
-  REVIEW_PLATFORMS,
-  SOCIAL_NETWORKS,
-  type HomeSection,
-  type ReviewPlatform,
-  type SiteSettings,
-  type SocialNetwork,
-} from '@safeadventures/shared';
+import { formatMoney } from '@safeadventures/shared';
 import { Copy, ImageUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
@@ -20,6 +11,7 @@ import type {
   LocalizedText as L,
 } from './admin/catalog-types';
 import { CategoriesPanel } from './admin/categories/categories-panel';
+import { SiteSettingsForm } from './admin/settings/site-settings-form';
 import { AdminView } from './account-panels';
 import { ExperiencePhoto, PHOTOS } from './experience-photo';
 import { Button } from './ui/button';
@@ -39,29 +31,6 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-const SECTION_LABELS: Record<HomeSection, string> = {
-  intro: 'Intro and why ride with us',
-  adventures: 'Choose your thrill (all adventures)',
-  packages: 'Safari packages',
-  timeline: 'Hour-by-hour timeline',
-  showcase: 'Video reel',
-  gallery: 'Photo gallery',
-  safety: 'Safety and trust',
-  testimonials: 'Review platform links',
-  faq: 'Questions',
-  cta: 'Booking banner and quick form',
-};
-const REVIEW_LABELS: Record<ReviewPlatform, string> = {
-  google: 'Google reviews page',
-  tripadvisor: 'Tripadvisor page',
-  getyourguide: 'GetYourGuide page',
-};
-const SOCIAL_LABELS: Record<SocialNetwork, string> = {
-  instagram: 'Instagram',
-  facebook: 'Facebook',
-  tiktok: 'TikTok',
-  youtube: 'YouTube',
-};
 const PAX_LABELS: Record<string, string> = {
   adult: 'Adult',
   child: 'Child',
@@ -125,7 +94,7 @@ export function AdminConsole() {
         {tab === 'home' ? <HomeContentTab /> : null}
         {tab === 'text' ? <WebsiteTextTab /> : null}
         {tab === 'journal' ? <JournalTab /> : null}
-        {tab === 'site' ? <SiteTab /> : null}
+        {tab === 'site' ? <SiteSettingsForm /> : null}
       </div>
     </div>
   );
@@ -750,199 +719,6 @@ function ProductEditor({
         </Button>
         <Button variant="cta" onClick={() => void save()} disabled={busy}>
           {busy ? 'Saving…' : 'Save changes'}
-        </Button>
-      </div>
-    </section>
-  );
-}
-
-// ---------------- Site ----------------
-
-function SiteTab() {
-  const [settings, setSettings] = useState<SiteSettings | null>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  useEffect(() => {
-    void api<SiteSettings>('/admin/site').then(setSettings);
-  }, []);
-  if (!settings) return null;
-  const contact = settings.contact;
-  const setContact = (patch: Partial<SiteSettings['contact']>) =>
-    setSettings({ ...settings, contact: { ...contact, ...patch } });
-
-  async function save() {
-    try {
-      setSettings(await api<SiteSettings>('/admin/site', 'PUT', settings));
-      setMessage({ ok: true, text: 'Site settings saved.' });
-    } catch (error) {
-      setMessage({ ok: false, text: (error as Error).message });
-    }
-  }
-
-  const card = 'space-y-4 rounded-3xl border border-sand-300 bg-surface p-5';
-  return (
-    <section aria-labelledby="site-heading" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="site-heading" className="font-display text-4xl">
-          Site and sections
-        </h1>
-        <Button variant="cta" onClick={() => void save()}>
-          Save site settings
-        </Button>
-      </div>
-      <Status message={message} />
-
-      <div className={card}>
-        <h2 className="font-display text-2xl">Contact details</h2>
-        <div className="grid gap-3 md:grid-cols-3">
-          <label className="text-sm font-semibold">
-            Phone, as shown
-            <input
-              className={field}
-              value={contact.phone}
-              onChange={(e) => setContact({ phone: e.target.value })}
-            />
-          </label>
-          <label className="text-sm font-semibold">
-            WhatsApp number with country code
-            <input
-              className={field}
-              value={contact.whatsapp}
-              placeholder="971501234567"
-              onChange={(e) => setContact({ whatsapp: e.target.value })}
-            />
-          </label>
-          <label className="text-sm font-semibold">
-            Email
-            <input
-              type="email"
-              className={field}
-              value={contact.email}
-              onChange={(e) => setContact({ email: e.target.value })}
-            />
-          </label>
-        </div>
-        <LocalizedInput
-          label="Address"
-          value={contact.address}
-          onChange={(v) => setContact({ address: v })}
-        />
-      </div>
-
-      <div className={card}>
-        <h2 className="font-display text-2xl">Announcement bar</h2>
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <input
-            type="checkbox"
-            checked={settings.announcement.enabled}
-            onChange={(e) =>
-              setSettings({
-                ...settings,
-                announcement: { ...settings.announcement, enabled: e.target.checked },
-              })
-            }
-          />
-          Show the announcement bar
-        </label>
-        <LocalizedInput
-          label="Text"
-          placeholder="Leave empty to use the built-in wording"
-          value={settings.announcement.text}
-          onChange={(v) =>
-            setSettings({ ...settings, announcement: { ...settings.announcement, text: v } })
-          }
-        />
-      </div>
-
-      <div className={card}>
-        <h2 className="font-display text-2xl">Home page hero</h2>
-        <p className="text-sm text-ink-muted">Leave a field empty to use the built-in wording.</p>
-        {(
-          [
-            ['title', 'Title'],
-            ['body', 'Text under the title'],
-          ] as const
-        ).map(([key, label]) => (
-          <LocalizedInput
-            key={key}
-            label={label}
-            multiline={key === 'body'}
-            value={settings.hero[key]}
-            onChange={(v) => setSettings({ ...settings, hero: { ...settings.hero, [key]: v } })}
-          />
-        ))}
-      </div>
-
-      <div className={card}>
-        <h2 className="font-display text-2xl">Review and social links</h2>
-        <p className="text-sm text-ink-muted">
-          Full https:// links. Review links show on the home page reviews section; leave one empty
-          to show “Link coming soon”. Social links appear in the footer when set.
-        </p>
-        <div className="grid gap-3 md:grid-cols-3">
-          {REVIEW_PLATFORMS.map((key) => (
-            <label key={key} className="text-sm font-semibold">
-              {REVIEW_LABELS[key]}
-              <input
-                type="url"
-                className={field}
-                placeholder="https://"
-                value={settings.reviewLinks[key]}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    reviewLinks: { ...settings.reviewLinks, [key]: e.target.value },
-                  })
-                }
-              />
-            </label>
-          ))}
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          {SOCIAL_NETWORKS.map((key) => (
-            <label key={key} className="text-sm font-semibold">
-              {SOCIAL_LABELS[key]}
-              <input
-                type="url"
-                className={field}
-                placeholder="https://"
-                value={settings.social[key]}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    social: { ...settings.social, [key]: e.target.value },
-                  })
-                }
-              />
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div className={card}>
-        <h2 className="font-display text-2xl">Home page sections</h2>
-        <p className="text-sm text-ink-muted">Untick a section to hide it from the home page.</p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {HOME_SECTIONS.map((key) => (
-            <label key={key} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={settings.sections[key]}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    sections: { ...settings.sections, [key]: e.target.checked },
-                  })
-                }
-              />
-              {SECTION_LABELS[key]}
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex justify-end">
-        <Button variant="cta" onClick={() => void save()}>
-          Save site settings
         </Button>
       </div>
     </section>
