@@ -76,3 +76,18 @@ test('package and extra names take Arabic where their English is', async ({ page
   await save(page);
   await expect(name).toHaveValue('قياسي');
 });
+
+test('a problem on this tab is marked on its own box', async ({ page }) => {
+  await openArabic(page);
+  await page.getByRole('tab', { name: 'Details' }).click();
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('');
+  await page.getByRole('tab', { name: 'Arabic and SEO' }).click();
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  const name = page.getByRole('textbox', { name: 'Name in Arabic' });
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveAccessibleDescription('Enter the name in English.');
+  await expect(page.getByRole('textbox', { name: 'Summary in Arabic' })).not.toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
+});

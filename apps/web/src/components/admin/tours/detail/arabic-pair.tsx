@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { TextArea, TextInput } from '@/components/ui/field';
 import { tourDetailStrings as words } from './strings';
 
@@ -10,6 +11,7 @@ export function ArabicPair({
   english,
   arabic,
   maxLength,
+  error,
   onChange,
 }: {
   /** What the text is, for the box's accessible name. */
@@ -17,8 +19,10 @@ export function ArabicPair({
   english: string;
   arabic: string;
   maxLength: number;
+  error?: string;
   onChange: (arabic: string) => void;
 }) {
+  const errorId = useId();
   const Box = maxLength > LONG_FROM ? TextArea : TextInput;
   return (
     <div className="grid gap-2 sm:grid-cols-2 sm:gap-4">
@@ -28,14 +32,23 @@ export function ArabicPair({
           {english || words.arabic.noEnglish}
         </p>
       </div>
-      <Box
-        aria-label={words.arabic.inArabic(name)}
-        dir="rtl"
-        lang="ar"
-        maxLength={maxLength}
-        value={arabic}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <div className="min-w-0">
+        <Box
+          aria-label={words.arabic.inArabic(name)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          dir="rtl"
+          lang="ar"
+          maxLength={maxLength}
+          value={arabic}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        {error ? (
+          <p id={errorId} role="alert" className="mt-1 text-[13px] font-medium text-danger">
+            {error}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
