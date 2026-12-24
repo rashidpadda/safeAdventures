@@ -1,17 +1,17 @@
 /**
- * A payment that arrives for a booking we can no longer give: cancelled, or sold out after the hold
- * expired. The money goes back and the guest is told. A failure throws, so Stripe sends the event
- * again; the refund key stops a second refund.
+ * A payment that arrives for a booking we can no longer give: cancelled, replaced by a newer
+ * checkout, or sold out after the hold expired. The money goes back and the guest is told. A
+ * failure throws, so Stripe sends the event again.
  */
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { formatMoney } from '@safeadventures/shared';
 import { Model } from 'mongoose';
-import Stripe from 'stripe';
 import { MailService } from '../notifications/mail.service';
 import { Order, Payment } from '../schemas';
 import { APPLICABLE_PAYMENT_STATUSES } from './order-state.repository';
+import { refundUpTo } from './stripe-refunds';
 
 @Injectable()
 export class LatePaymentService {
@@ -28,11 +28,8 @@ export class LatePaymentService {
     const payment = await this.payments.findById(paymentId).lean();
     if (!payment) return;
     if (payment.provider === 'stripe' && providerRef.startsWith('pi_')) {
-      const stripe = new Stripe(this.config.get<string>('STRIPE_SECRET_KEY') ?? '');
-      await stripe.refunds.create(
-        { payment_intent: providerRef, amount: payment.amountMinor },
-        { idempotencyKey: `late-${paymentId}` },
-      );
+      const key = this.config.get<string>('STRIPE_SECRET_KEY') ?? '';
+      await refundUpTo(key, providerRef, payment.amountMinor);
     }
     // Recorded only now: until the refund succeeded the event has to be accepted again.
     const recorded = await this.payments.updateOne(
