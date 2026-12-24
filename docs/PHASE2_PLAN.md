@@ -93,6 +93,8 @@ Paths below are under `/v1/admin`. "new" means the endpoint does not exist.
 ### A0 Shell and kit
 
 Boards: the sidebar and top bar of every desktop board; the bottom bar of the Mobile boards.
+
+Bottom bar (ruled after U6–U9, still owed, done before Stage U ends): on phone widths, `Today`, `Bookings` and `More` (opens the drawer). The boards' `Pickups` and `Inbox` have no backend and are omitted. Items follow the same permission and module-source rules as the sidebar, so a normal build shows no dead entry. It never covers content or a save bar.
 API: `GET me` (new) → `{ id, name, email, staffRole, permissions[] }`; staff.
 Data: `User.staffRole` (`owner|admin|reservations|finance`, default `owner` for existing admins).
 
