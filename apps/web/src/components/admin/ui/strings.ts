@@ -20,6 +20,14 @@ export const kitStrings = {
       `Showing ${first} to ${last} of ${total.toLocaleString('en')}`,
   },
   dialog: { close: 'Close' },
+  actionErrors: {
+    signedOut: 'Your session ended.',
+    forbidden: 'Your role does not allow this.',
+    notFound: 'This record no longer exists. Reload the page.',
+    refused: 'This was refused. Nothing was changed.',
+    unknown:
+      'We could not confirm that this happened. Reload the page and check before trying again.',
+  },
   sample: {
     title: 'Sample data',
     body: 'These records are invented. Nothing you do here changes a real booking.',

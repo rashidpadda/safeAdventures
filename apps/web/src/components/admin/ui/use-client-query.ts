@@ -37,5 +37,7 @@ export function useClientQuery<Data>(key: string, load: () => Promise<ClientResu
     setState({ status: 'loading' });
     setAttempt((value) => value + 1);
   }, []);
-  return { state, reload };
+  // Reads again after a change, without blanking what is on screen.
+  const refresh = useCallback(() => setAttempt((value) => value + 1), []);
+  return { state, reload, refresh };
 }
