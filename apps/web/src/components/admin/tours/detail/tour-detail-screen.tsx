@@ -64,7 +64,7 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
       />
       <div id={PANEL_ID} role="tabpanel" aria-label={words.tabs[tab]} className="space-y-6">
         {tab === 'pricing' ? (
-          <PricingTab tour={tour} draft={draft} permissions={permissions} />
+          <PricingTab tour={tour} draft={draft} permissions={permissions} onChanged={onChanged} />
         ) : null}
         {tab === 'photos' ? <PhotosTab draft={draft} /> : null}
         {tab === 'inclusions' ? <InclusionsTab draft={draft} /> : null}
