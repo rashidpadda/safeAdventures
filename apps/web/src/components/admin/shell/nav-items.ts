@@ -3,7 +3,12 @@
  * adds its route.
  */
 import type { Permission } from '@safeadventures/shared';
-import { bookingsPath, moduleSource, type ModuleSource } from '../../../lib/admin-api/registry.ts';
+import {
+  bookingsPath,
+  moduleSource,
+  type AdminModule,
+  type ModuleSource,
+} from '../../../lib/admin-api/registry.ts';
 import { shellStrings } from './strings.ts';
 
 export type NavItemId = keyof typeof shellStrings.items;
@@ -52,26 +57,51 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-const DASHBOARD: NavItem = { id: 'dashboard', href: '/admin', permission: 'bookings.read' };
+type SourceOf = (module: AdminModule) => ModuleSource;
 
-const TEAM: NavItem = { id: 'team', href: '/admin/team', permission: 'team.manage' };
+/** Screens new in Phase 2: listed only once they have data. */
+const ADDED: readonly {
+  module: AdminModule;
+  groupId: NavGroupId;
+  isFirst?: boolean;
+  item: NavItem;
+}[] = [
+  {
+    module: 'dashboard',
+    groupId: 'operations',
+    isFirst: true,
+    item: { id: 'dashboard', href: '/admin', permission: 'bookings.read' },
+  },
+  {
+    module: 'calendar',
+    groupId: 'operations',
+    item: { id: 'calendar', href: '/admin/calendar', permission: 'catalog.write' },
+  },
+  {
+    module: 'promos',
+    groupId: 'catalogue',
+    item: { id: 'promos', href: '/admin/promos', permission: 'pricing.write' },
+  },
+  {
+    module: 'team',
+    groupId: 'system',
+    item: { id: 'team', href: '/admin/team', permission: 'team.manage' },
+  },
+];
 
-const CALENDAR: NavItem = { id: 'calendar', href: '/admin/calendar', permission: 'catalog.write' };
-
-/** Screens new in Phase 2 are listed only once they have data. */
 const hasData = (source: ModuleSource) => source === 'mock' || source === 'live';
 
 export function visibleNavGroups(
   permissions: readonly Permission[],
-  dashboardSource: ModuleSource = moduleSource('dashboard'),
-  teamSource: ModuleSource = moduleSource('team'),
-  calendarSource: ModuleSource = moduleSource('calendar'),
+  sourceOf: SourceOf = moduleSource,
 ): NavGroup[] {
   return NAV_GROUPS.map((group) => {
-    let all = group.items;
-    if (group.id === 'operations' && hasData(dashboardSource)) all = [DASHBOARD, ...all];
-    if (group.id === 'system' && hasData(teamSource)) all = [...all, TEAM];
-    if (group.id === 'operations' && hasData(calendarSource)) all = [...all, CALENDAR];
+    const added = ADDED.filter(
+      ({ module, groupId }) => groupId === group.id && hasData(sourceOf(module)),
+    );
+    const first = added.filter(({ isFirst }) => isFirst).map(({ item }) => item);
+    const last = added.filter(({ isFirst }) => !isFirst).map(({ item }) => item);
+    const all = [...first, ...group.items, ...last];
     return { ...group, items: all.filter((item) => permissions.includes(item.permission)) };
   }).filter((group) => group.items.length > 0);
 }
@@ -79,9 +109,9 @@ export function visibleNavGroups(
 /** The screens of the phone's bottom bar, taken from the sidebar so the same rules apply. */
 export function bottomBarItems(
   permissions: readonly Permission[],
-  dashboardSource: ModuleSource = moduleSource('dashboard'),
+  sourceOf: SourceOf = moduleSource,
 ): NavItem[] {
-  return visibleNavGroups(permissions, dashboardSource)
+  return visibleNavGroups(permissions, sourceOf)
     .flatMap((group) => group.items)
     .filter((item) => item.id === 'dashboard' || item.id === 'bookings');
 }

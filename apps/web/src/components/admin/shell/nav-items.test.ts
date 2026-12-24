@@ -32,18 +32,27 @@ test('a screen stays selected on its sub-pages only', () => {
   assert.equal(isCurrentPath('/admin/products-old', '/admin/products'), false);
 });
 
-test('the dashboard is listed only once it has data; otherwise the menu is as before', () => {
-  const owner = ['bookings.read'] as const;
-  for (const source of ['mock', 'live'] as const) {
-    assert.deepEqual(
-      visibleNavGroups(owner, source)[0]?.items.map((item) => item.href),
-      ['/admin', '/admin/bookings-classic'],
-    );
-  }
-  assert.deepEqual(
-    visibleNavGroups(owner, 'unavailable')[0]?.items.map((item) => item.id),
-    ['bookings'],
+/** Every module without data, except the ones named. */
+const only =
+  (...modules: string[]) =>
+  (module: string) =>
+    modules.includes(module) ? ('mock' as const) : ('unavailable' as const);
+const paths = (permissions: Parameters<typeof visibleNavGroups>[0], ...modules: string[]) =>
+  visibleNavGroups(permissions, only(...modules)).flatMap((group) =>
+    group.items.map((item) => item.href),
   );
+
+test('a new screen is listed only once it has data; otherwise the menu is as before', () => {
+  assert.deepEqual(paths(['bookings.read'], 'dashboard'), ['/admin', '/admin/bookings-classic']);
+  assert.deepEqual(paths(['bookings.read']), ['/admin/bookings-classic']);
+  for (const [module, permission, href] of [
+    ['calendar', 'catalog.write', '/admin/calendar'],
+    ['promos', 'pricing.write', '/admin/promos'],
+    ['team', 'team.manage', '/admin/team'],
+  ] as const) {
+    assert.ok(paths([permission], module).includes(href), href);
+    assert.ok(!paths([permission]).includes(href), href);
+  }
 });
 
 test('/admin is current only on itself, not on every admin screen', () => {
@@ -54,26 +63,7 @@ test('/admin is current only on itself, not on every admin screen', () => {
 test('the phone bar follows the sidebar: no entry without a permission or a screen', () => {
   const ids = (...args: Parameters<typeof bottomBarItems>) =>
     bottomBarItems(...args).map((item) => item.id);
-  assert.deepEqual(ids(['bookings.read'], 'mock'), ['dashboard', 'bookings']);
-  assert.deepEqual(ids(['bookings.read'], 'unavailable'), ['bookings']);
-  assert.deepEqual(ids(['content.write'], 'mock'), []);
-});
-
-test('the team is listed for those who manage it, once it has data', () => {
-  const system = (source: 'mock' | 'unavailable') =>
-    visibleNavGroups(['team.manage'], 'unavailable', source).flatMap((group) => group.items);
-  assert.deepEqual(
-    system('mock').map((item) => item.href),
-    ['/admin/team'],
-  );
-  assert.deepEqual(system('unavailable'), []);
-});
-
-test('the calendar is listed for catalogue staff, once it has data', () => {
-  const operations = (source: 'mock' | 'unavailable') =>
-    visibleNavGroups(['catalog.write'], 'unavailable', 'unavailable', source)
-      .flatMap((group) => group.items)
-      .map((item) => item.href);
-  assert.ok(operations('mock').includes('/admin/calendar'));
-  assert.ok(!operations('unavailable').includes('/admin/calendar'));
+  assert.deepEqual(ids(['bookings.read'], only('dashboard')), ['dashboard', 'bookings']);
+  assert.deepEqual(ids(['bookings.read'], only()), ['bookings']);
+  assert.deepEqual(ids(['content.write'], only('dashboard')), []);
 });
