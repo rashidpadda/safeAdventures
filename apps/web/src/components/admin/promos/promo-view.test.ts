@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { discountText, statusOf, validityText } from './promo-view.ts';
+import { discountText, inFilter, statusOf, validityText } from './promo-view.ts';
 
 const promo = { isActive: true, usedCount: 1, usageLimit: 10 };
 const today = '2027-01-15';
@@ -22,4 +22,11 @@ test('discounts and validity read as words', () => {
     validityText({ validFrom: '2027-02-17', validTo: '2027-03-18' }),
     '17 Feb 2027 to 18 Mar 2027',
   );
+});
+
+test('the ended list holds codes past their dates or out of uses', () => {
+  assert.ok(inFilter({ ...promo, validTo: '2027-01-01' }, 'ended', today));
+  assert.ok(inFilter({ ...promo, usedCount: 10 }, 'ended', today));
+  assert.ok(!inFilter(promo, 'ended', today));
+  assert.ok(inFilter(promo, 'live', today));
 });
