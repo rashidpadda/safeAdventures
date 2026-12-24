@@ -2,7 +2,7 @@ import { formatMoney, type Dashboard } from '@safeadventures/shared';
 import type { ReactNode } from 'react';
 import { Card } from '@/components/admin/ui/card';
 import { dashboardStrings as words } from './strings';
-import { weekChangeOf } from './summary';
+import { websiteBookingsOf, weekChangeOf } from './summary';
 
 const money = (amountMinor: number) => formatMoney(amountMinor, 'AED', 'en');
 
@@ -35,7 +35,7 @@ export function KpiCards({ data }: { data: Dashboard }) {
       <Kpi
         label={words.newBookings}
         value={String(data.newBookings)}
-        detail={words.fromWebsite(data.newBookings)}
+        detail={words.fromWebsite(websiteBookingsOf(data.bySource))}
       />
       <Kpi
         label={words.guests}

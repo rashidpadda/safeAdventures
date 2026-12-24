@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { greetingOf, lastSevenDays, percentText, weekChangeOf } from './summary.ts';
+import {
+  greetingOf,
+  lastSevenDays,
+  percentText,
+  websiteBookingsOf,
+  weekChangeOf,
+} from './summary.ts';
 
 test('the change on last week is computed, and absent when last week had nothing', () => {
   assert.equal(weekChangeOf(11200, 10000), 12);
@@ -23,4 +29,14 @@ test('a fill rate is a whole percentage, or a dash when unknown', () => {
   assert.equal(percentText(0.555), '56%');
   assert.equal(percentText(0), '0%');
   assert.equal(percentText(null), '—');
+});
+
+test('the website line counts only bookings that came from the website', () => {
+  const mixed = [
+    { source: 'partner', bookings: 3 },
+    { source: 'web', bookings: 2 },
+  ];
+  assert.equal(websiteBookingsOf(mixed), 2);
+  assert.equal(websiteBookingsOf([{ source: 'partner', bookings: 3 }]), 0);
+  assert.equal(websiteBookingsOf([]), 0);
 });
