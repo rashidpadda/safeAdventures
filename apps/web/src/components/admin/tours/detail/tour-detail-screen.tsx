@@ -1,6 +1,7 @@
 'use client';
 
 import type { Product } from '@safeadventures/shared';
+import { ChevronLeft } from 'lucide-react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { PageHeader } from '@/components/admin/ui/page-header';
 import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
@@ -70,8 +71,12 @@ export function TourDetailScreen({ productId }: { productId: string }) {
   return (
     <div className="space-y-6">
       {isMockDataEnabled ? <SampleDataBanner /> : null}
-      <Link href="/admin/products" className="inline-flex min-h-11 items-center text-sm font-bold">
-        ← {words.back}
+      <Link
+        href="/admin/products"
+        className="inline-flex min-h-11 items-center gap-1 text-sm font-bold"
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden />
+        {words.back}
       </Link>
       {permissions.includes('catalog.write') ? (
         <Loaded productId={productId} />
