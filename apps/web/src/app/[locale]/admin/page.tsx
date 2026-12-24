@@ -5,5 +5,5 @@ import { redirect } from '@/i18n/routing';
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  redirect({ href: '/admin/bookings-classic', locale });
+  redirect({ href: '/admin/bookings', locale });
 }

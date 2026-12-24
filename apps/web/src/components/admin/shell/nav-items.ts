@@ -23,7 +23,7 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: 'operations',
-    items: [{ id: 'bookings', href: '/admin/bookings-classic', permission: 'bookings.read' }],
+    items: [{ id: 'bookings', href: '/admin/bookings', permission: 'bookings.read' }],
   },
   {
     id: 'catalogue',
