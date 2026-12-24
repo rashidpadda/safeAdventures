@@ -1,8 +1,8 @@
 'use client';
 
+import { ActionError } from '@/components/admin/ui/action-error';
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/admin/ui/dialog';
-import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { useRefusedFocus } from '@/components/admin/ui/use-refused-focus';
 import { Button } from '@/components/ui/button';
@@ -84,7 +84,7 @@ export function AddPackageDialog({
       </form>
       {error ? (
         <p role="alert" className="text-sm font-medium text-danger">
-          {kitStrings.actionErrors[error]}
+          <ActionError error={error} />
         </p>
       ) : null}
     </Dialog>
