@@ -147,6 +147,8 @@ Parity with the old products screen, required before tours go live (P7): copy, d
 
 Known limit (accepted): the browser's Back button does not warn about unsaved tour changes, because the Next router gives no hook for it. Reload, closing the tab and links do warn.
 
+Cancellation policy (ruled after the Details review): `free_until_hours` requires `hours`; `partial` requires `hours` and `percent`; `non_refundable` carries neither. Without them the engine reads 0 hours, which means a full refund right up to the start. The contract enforces it now; P7 enforces the same on every write, and checks stored products for missing values.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
