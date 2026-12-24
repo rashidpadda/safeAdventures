@@ -1,0 +1,81 @@
+/** Invented catalogue rows shared by the catalogue contract tests. */
+const ID = '64b000000000000000000001';
+const text = { en: 'Sample', ar: 'عينة' };
+
+export const sampleRule = {
+  id: ID,
+  variantId: ID,
+  paxType: 'adult',
+  amountMinor: 14900,
+  dateFrom: '2027-01-01',
+  dateTo: '2027-01-31',
+  weekdays: [5, 6],
+  leadDays: 7,
+  priority: 5,
+  isActive: true,
+};
+
+export const sampleVariant = {
+  id: ID,
+  slug: 'standard',
+  name: text,
+  kind: 'shared',
+  minPax: 1,
+  maxPax: 6,
+  allowChild: true,
+  allowInfant: true,
+  slots: ['14:30'],
+  capacity: 40,
+  cutoffMinutes: 180,
+  isActive: true,
+  prices: [{ paxType: 'adult', amountMinor: 12900 }],
+};
+
+export const sampleAddon = {
+  id: ID,
+  slug: 'test-extra',
+  name: text,
+  priceMinor: 6000,
+  perPax: true,
+  maxQty: 4,
+  isActive: true,
+};
+
+export const sampleCreate = {
+  slug: 'test-safari',
+  type: 'safari',
+  categorySlug: 'desert-safaris',
+  citySlug: 'dubai',
+  title: text,
+  summary: text,
+  description: text,
+  meetingPoint: { lat: 25.1865, lng: 55.2638, text },
+  durationMinutes: 360,
+  confirmationType: 'instant',
+  cancellation: { kind: 'free_until_hours', hours: 24, summary: text },
+  seoTitle: text,
+  seoDescription: text,
+  imageKey: 'dune-bashing',
+};
+
+export const sampleProduct = {
+  ...sampleCreate,
+  id: ID,
+  status: 'hidden',
+  order: 1,
+  featured: false,
+  highlights: [text],
+  inclusions: [text],
+  exclusions: [text],
+  importantInfo: [text],
+  itinerary: [{ title: text, body: text }],
+  whatToBring: [text],
+  faqs: [{ question: text, answer: text }],
+  pickupZones: [text],
+  badges: ['bestseller'],
+  currency: 'AED',
+  fromPriceMinor: 12900,
+  vehicle: null,
+  variants: [{ ...sampleVariant, priceRules: [sampleRule] }],
+  addons: [sampleAddon],
+};
