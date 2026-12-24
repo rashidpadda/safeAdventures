@@ -124,14 +124,14 @@ test('a day is opened again and its reason cleared', async () => {
   assert.equal(opened.data.reason, undefined);
 });
 
-test('a preview lists the bookings and closes nothing', async () => {
+test('a preview lists what closing would affect and closes nothing', async () => {
   const api = client();
-  const range = { productId: tour.id, from: DATE, to: DATE, reason: 'Storm' };
-  const preview = await api.closeDays({ ...range, isPreview: true });
+  const range = { productId: tour.id, from: DATE, to: DATE };
+  const preview = await api.previewClose(range);
   assert.ok(preview.ok);
   assert.ok(preview.data.bookings.length > 0);
   assert.equal((await dayOf(api)).isClosed, false);
-  const closed = await api.closeDays(range);
+  const closed = await api.closeDays({ ...range, reason: 'Storm' });
   assert.ok(closed.ok);
   assert.deepEqual(closed.data, preview.data);
 });

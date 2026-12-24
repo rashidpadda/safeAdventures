@@ -5,6 +5,7 @@ import type {
   AvailabilityRefusal,
   closeDaysRequestSchema,
   CloseDaysResponse,
+  ClosePreviewQuery,
   Manifest,
   updateDayRequestSchema,
 } from '@safeadventures/shared';
@@ -21,6 +22,8 @@ export interface CalendarClient {
     date: string,
     request: UpdateDayInput,
   ): Promise<ClientResult<AvailabilityDay, AvailabilityRefusal>>;
+  /** What closing would affect. Changes nothing. */
+  previewClose(query: ClosePreviewQuery): Promise<ClientResult<CloseDaysResponse>>;
   /** Closes the days to new bookings; existing ones are listed, not cancelled. */
   closeDays(request: CloseDaysInput): Promise<ClientResult<CloseDaysResponse>>;
   manifest(date: string): Promise<ClientResult<Manifest>>;
