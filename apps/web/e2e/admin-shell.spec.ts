@@ -204,3 +204,10 @@ test('without the mock flag /admin/bookings is still the old, working view', asy
   await expect(page.getByText('Sample data')).toHaveCount(0);
   await expect(page.getByRole('tab')).toHaveCount(0);
 });
+
+test('without the mock flag a booking address says it is not available yet', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await gotoLocale(page, `/admin/bookings/${'0'.repeat(23)}1`);
+  await expect(page.getByText('Not available yet')).toBeVisible();
+  await expect(page.getByText('SA-TEST')).toHaveCount(0);
+});

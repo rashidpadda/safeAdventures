@@ -5,7 +5,7 @@ import { assertNoOverflow, gotoLocale } from '../helpers';
 import { signInAsStaff } from './admin-session';
 
 const table = (page: Page) => page.getByRole('table', { name: 'Bookings' });
-const references = (page: Page) => table(page).locator('tbody th span:first-child');
+const references = (page: Page) => table(page).locator('tbody th a');
 
 async function open(page: Page, query = '') {
   await signInAsStaff(page);
