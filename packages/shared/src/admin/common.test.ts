@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   amountMinorSchema,
   apiErrorSchema,
+  clearable,
   paxSchema,
   slotSchema,
   isoDateSchema,
@@ -96,4 +97,12 @@ test('guest numbers are whole and not negative', () => {
   assert.ok(paxSchema.safeParse({ adult: 2, child: 0, infant: 0 }).success);
   assert.equal(paxSchema.safeParse({ adult: -1, child: 0, infant: 0 }).success, false);
   assert.equal(paxSchema.safeParse({ adult: 1.5, child: 0, infant: 0 }).success, false);
+});
+
+test('in a change, an omitted field stays, null clears it and a value sets it', () => {
+  const change = z.object({ until: clearable(z.string().min(1)) }).strict();
+  assert.deepEqual(change.parse({}), {});
+  assert.deepEqual(change.parse({ until: null }), { until: null });
+  assert.deepEqual(change.parse({ until: 'x' }), { until: 'x' });
+  assert.equal(change.safeParse({ until: '' }).success, false);
 });

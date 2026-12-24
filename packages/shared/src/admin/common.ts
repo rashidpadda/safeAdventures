@@ -30,6 +30,15 @@ export const paxSchema = z
 export const PAGE_SIZE_DEFAULT = 25;
 export const PAGE_SIZE_MAX = 100;
 
+/**
+ * The rule of every change request (PATCH, and the day update): a field that is left out stays as
+ * it is, `null` clears it, a value sets it. Use this for every stored field that may be empty;
+ * fields the database requires stay plain optional, so `null` is refused for them.
+ */
+export function clearable<Field extends z.ZodTypeAny>(field: Field) {
+  return field.nullable().optional();
+}
+
 /** Query of every list endpoint. Modules extend it with their filters and narrow `sort`. */
 export const listQuerySchema = z
   .object({
