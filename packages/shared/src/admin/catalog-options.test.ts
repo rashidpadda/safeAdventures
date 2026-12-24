@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
+import type { PricePaxType } from '../pricing';
 import { test } from 'node:test';
 import { ages } from '../catalog-kit';
 import {
   addonSchema,
   createAddonRequestSchema,
   createVariantRequestSchema,
+  mergePrices,
   STANDARD_AGE_RULES,
   updateAddonRequestSchema,
   updateVariantRequestSchema,
@@ -41,19 +43,7 @@ test('the age rules shown for a new package are the ones the seed uses', () => {
   assert.deepEqual(STANDARD_AGE_RULES, ages);
 });
 
-test('a package keeps an adult or a per-vehicle price', () => {
-  const accepts = (...types: string[]) =>
-    updateVariantRequestSchema.safeParse({
-      prices: types.map((paxType) => ({ paxType, amountMinor: 100 })),
-    }).success;
-  assert.equal(accepts('adult'), true);
-  assert.equal(accepts('vehicle'), true);
-  assert.equal(accepts('adult', 'child'), true);
-  assert.equal(accepts('child'), false);
-  assert.equal(accepts('child', 'infant'), false);
-});
-
-const price = (paxType: string, amountMinor: number) => ({ paxType, amountMinor });
+const price = (paxType: PricePaxType, amountMinor: number) => ({ paxType, amountMinor });
 const acceptsNew = (change: object) =>
   createVariantRequestSchema.safeParse({ ...newVariant, ...change }).success;
 
@@ -83,10 +73,22 @@ test('a departure time is given once', () => {
   assert.equal(updateVariantRequestSchema.safeParse({ slots: ['08:00', '08:00'] }).success, false);
 });
 
-test('a change that names everything about guests is judged like a new package', () => {
-  const change = { kind: 'shared', allowChild: true, allowInfant: false };
-  const update = (prices: object[]) =>
-    updateVariantRequestSchema.safeParse({ ...change, prices }).success;
-  assert.equal(update([price('adult', 100)]), false);
-  assert.equal(update([price('adult', 100), price('child', 50)]), true);
+test('a price change lists only the guest types that change', () => {
+  const accepts = (...prices: object[]) => updateVariantRequestSchema.safeParse({ prices }).success;
+  assert.equal(accepts(price('child', 50)), true);
+  assert.equal(accepts(price('adult', 0)), false);
+});
+
+test('changed prices merge by guest type, and a switched-off type is dropped', () => {
+  const stored = [price('adult', 100), price('child', 50), price('infant', 0)];
+  const on = { allowChild: true, allowInfant: true };
+  assert.deepEqual(mergePrices(stored, [price('child', 60)], on), [
+    price('adult', 100),
+    price('child', 60),
+    price('infant', 0),
+  ]);
+  assert.deepEqual(mergePrices(stored, undefined, { allowChild: false, allowInfant: true }), [
+    price('adult', 100),
+    price('infant', 0),
+  ]);
 });

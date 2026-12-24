@@ -22,6 +22,19 @@ export const ADULTS_ONLY_MINIMUM_AGE = 16;
 
 export const VARIANT_KINDS = ['shared', 'private', 'vip'] as const;
 
+/** One price per guest type; only a child or an infant may be free. */
+const priceListSchema = z
+  .array(z.object({ paxType: z.enum(PRICE_PAX_TYPES), amountMinor: amountMinorSchema }).strict())
+  .min(1)
+  .refine(
+    (prices) =>
+      prices.every(
+        ({ paxType, amountMinor }) =>
+          amountMinor > 0 || (paxType !== 'adult' && paxType !== 'vehicle'),
+      ),
+    'The adult or vehicle price is above 0',
+  );
+
 const variantFields = z
   .object({
     name: localizedText(120, { required: true }),
@@ -40,23 +53,7 @@ const variantFields = z
     /** Booking closes this long before departure. */
     cutoffMinutes: z.number().int().min(0).max(10080),
     /** Base prices (priority 0). The website's "from" price is an adult or per-vehicle one. */
-    prices: z
-      .array(
-        z.object({ paxType: z.enum(PRICE_PAX_TYPES), amountMinor: amountMinorSchema }).strict(),
-      )
-      .min(1)
-      .refine(
-        (prices) => prices.some(({ paxType }) => paxType === 'adult' || paxType === 'vehicle'),
-        'Give an adult or per-vehicle price',
-      )
-      .refine(
-        (prices) =>
-          prices.every(
-            ({ paxType, amountMinor }) =>
-              amountMinor > 0 || (paxType !== 'adult' && paxType !== 'vehicle'),
-          ),
-        'The adult or vehicle price is above 0',
-      ),
+    prices: priceListSchema,
   })
   .strict();
 
@@ -86,16 +83,34 @@ export function hasEveryPrice({ kind, allowChild, allowInfant, prices }: Guests)
 }
 const priceProblem = { message: 'A guest type has no price', path: ['prices'] };
 
+type Price = z.infer<typeof priceListSchema>[number];
+
+/** The stored prices after a change: listed types replaced, switched-off guest types dropped. */
+export function mergePrices(
+  stored: readonly Price[],
+  changes: readonly Price[] | undefined,
+  { allowChild, allowInfant }: { allowChild: boolean; allowInfant: boolean },
+): Price[] {
+  const byType = new Map(stored.map((price) => [price.paxType, price]));
+  for (const price of changes ?? []) byType.set(price.paxType, price);
+  if (!allowChild) byType.delete('child');
+  if (!allowInfant) byType.delete('infant');
+  return [...byType.values()];
+}
+
 export const createVariantRequestSchema = variantFields
   .refine(isOrdered, orderProblem)
   .refine(hasEveryPrice, priceProblem);
 export type CreateVariantRequest = z.infer<typeof createVariantRequestSchema>;
+/**
+ * `prices` here is a merge by guest type (see `mergePrices`): only the listed types change. Whether
+ * every guest has a price is judged on the merged package, while it is on sale.
+ */
 export const updateVariantRequestSchema = variantFields
   .partial()
   .extend({ isActive: z.boolean().optional() })
   .refine(isChange, 'Nothing to change')
-  .refine(isOrdered, orderProblem)
-  .refine(hasEveryPrice, priceProblem);
+  .refine(isOrdered, orderProblem);
 export type UpdateVariantRequest = z.infer<typeof updateVariantRequestSchema>;
 
 /** Create and update answer with the package. */
