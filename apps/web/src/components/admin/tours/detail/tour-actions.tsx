@@ -1,8 +1,8 @@
 'use client';
 
+import { ActionError } from '@/components/admin/ui/action-error';
 import type { Product } from '@safeadventures/shared';
 import { useState } from 'react';
-import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/routing';
@@ -60,7 +60,7 @@ export function TourActions({
       {isUnsaved ? <p className="w-full text-sm text-ink-muted">{words.saveFirst}</p> : null}
       {error ? (
         <p role="alert" className="w-full text-sm font-medium text-danger">
-          {kitStrings.actionErrors[error]}
+          <ActionError error={error} />
         </p>
       ) : null}
     </div>

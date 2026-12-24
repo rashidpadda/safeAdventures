@@ -1,8 +1,8 @@
 'use client';
 
+import { ActionError } from '@/components/admin/ui/action-error';
 import { Mail } from 'lucide-react';
 import { useState } from 'react';
-import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
 import { isMockDataEnabled } from '@/lib/admin-api/registry';
@@ -42,7 +42,7 @@ export function ResendVoucherButton({
       </Button>
       <p role="status" className="text-xs text-ink-muted">
         {isSent === null ? null : words.voucherOutcome(isSent, isMockDataEnabled)}
-        {error ? kitStrings.actionErrors[error] : null}
+        <ActionError error={error} />
       </p>
     </div>
   );
