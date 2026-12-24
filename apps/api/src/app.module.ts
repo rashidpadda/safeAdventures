@@ -13,6 +13,7 @@ import { CatalogController } from './catalog/catalog.controller';
 import { CatalogService } from './catalog/catalog.service';
 import { BookingController } from './commerce/booking.controller';
 import { BookingService } from './commerce/booking.service';
+import { OrderStateRepository } from './commerce/order-state.repository';
 import { validateEnv } from './config/env';
 import { ContentController } from './content/content.controller';
 import { BlogService } from './content/blog.service';
@@ -74,6 +75,7 @@ import { SeedService } from './seed/seed.service';
     CatalogService,
     BlogService,
     MailService,
+    OrderStateRepository,
     BookingService,
     AuthService,
     SeedService,

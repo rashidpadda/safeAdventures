@@ -321,6 +321,9 @@ export class Order {
   currency: string;
   @Prop({ required: true })
   status: string;
+  /** Set while a cancel is refunding, so a second call cannot refund again. */
+  @Prop()
+  cancellingAt?: Date;
   @Prop({ type: [String], default: [] })
   paymentIds: string[];
   @Prop()
