@@ -2,6 +2,7 @@
 
 import { ExternalLink, LogOut } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { confirmLeave } from '@/components/admin/ui/leave-guard';
 import { Link, useRouter } from '@/i18n/routing';
 import { signOut } from '@/lib/admin-api/sign-out';
 import { shellStrings } from './strings';
@@ -21,6 +22,7 @@ export function TopBar({ staffName, start }: { staffName: string; start?: ReactN
     .join('');
 
   async function handleSignOut() {
+    if (!confirmLeave()) return;
     setFailed(false);
     if (await signOut()) router.push('/');
     else setFailed(true);
