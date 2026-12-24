@@ -13,6 +13,10 @@ import { imageKeySchema, localizedText, slugSchema, textListSchema } from './cat
 import { amountMinorSchema, baseCurrencySchema, objectIdSchema } from './common';
 import { priceRuleSchema } from './price-rules';
 
+/** Why creating or changing a tour can be refused. */
+export const PRODUCT_REFUSALS = ['slug_taken'] as const;
+export type ProductRefusal = (typeof PRODUCT_REFUSALS)[number];
+
 export const PRODUCT_STATUSES = ['published', 'hidden'] as const;
 /** Every badge found in stored products. */
 export const PRODUCT_BADGES = ['bestseller', 'top_rated', 'free_cancellation', 'instant'] as const;
