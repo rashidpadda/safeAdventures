@@ -34,7 +34,7 @@ test('only an https link is accepted', async ({ page }) => {
   await link.fill('http://example.test/photo.jpg');
   await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(
-    page.getByText('Use a library photo or a link starting with https://.'),
+    page.getByText('Use a library photo or a link starting with https://'),
   ).toBeVisible();
 });
 
@@ -78,4 +78,18 @@ test('upload is checked here, and says it is not available on sample data', asyn
   // Nothing pretends to have been uploaded.
   await expect(preview(page)).toHaveAttribute('src', /dune-bashing/);
   await expect(saveBar(page)).toHaveCount(0);
+});
+
+test('the link box takes links only, and says when one is too long', async ({ page }) => {
+  await openPhotos(page);
+  const link = page.getByRole('textbox', { name: 'Or a link to a photo' });
+  await link.pressSequentially('camel');
+  await expect(link).toHaveValue('camel');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(
+    page.getByText('Use a library photo or a link starting with https://'),
+  ).toBeVisible();
+  await link.fill(`https://example.test/${'a'.repeat(500)}`);
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('at most 500 characters')).toBeVisible();
 });
