@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  availabilityDaySchema,
+  availabilityMonthSchema,
+  availabilityQuerySchema,
+  closeDaysRequestSchema,
+  closeDaysResponseSchema,
+  manifestSchema,
+  updateDayRequestSchema,
+} from './availability';
+import { assertContract } from './contract-checks.test';
+
+const ID = '64b000000000000000000001';
+const day = {
+  date: '2027-01-10',
+  isClosed: true,
+  reason: 'Weather',
+  slots: [{ variantId: ID, slot: '14:30', capacity: 40, booked: 6, held: 0 }],
+};
+
+test('a month of availability is strict', () => {
+  assertContract(availabilityMonthSchema, [day], ['reason']);
+  assertContract(availabilityDaySchema, day, ['reason']);
+  assert.deepEqual(availabilityQuerySchema.parse({ productId: ID, month: '2027-01' }), {
+    productId: ID,
+    month: '2027-01',
+  });
+  assert.equal(
+    availabilityQuerySchema.safeParse({ productId: ID, month: '2027-13' }).success,
+    false,
+  );
+});
+
+test('a day update changes something', () => {
+  assertContract(
+    updateDayRequestSchema,
+    {
+      productId: ID,
+      isClosed: false,
+      reason: 'Reopened',
+      slots: [{ variantId: ID, slot: '14:30', capacity: 30 }],
+    },
+    ['isClosed', 'reason', 'slots'],
+  );
+  assert.equal(updateDayRequestSchema.safeParse({ productId: ID }).success, false);
+});
+
+test('closing days needs a reason and a forward range, and lists the bookings', () => {
+  assertContract(
+    closeDaysRequestSchema,
+    { productId: ID, from: '2027-01-10', to: '2027-01-12', reason: 'Storm' },
+    ['productId'],
+  );
+  assert.equal(
+    closeDaysRequestSchema.safeParse({ from: '2027-01-12', to: '2027-01-10', reason: 'x' }).success,
+    false,
+  );
+  assertContract(closeDaysResponseSchema, {
+    closedDays: 3,
+    bookings: [{ orderId: ID, reference: 'SA-TEST0001', date: '2027-01-10', guests: 2 }],
+  });
+});
+
+test('the manifest is strict', () => {
+  assertContract(manifestSchema, [
+    {
+      orderId: ID,
+      reference: 'SA-TEST0001',
+      guestName: 'Test Guest 01',
+      phone: '+000000000000',
+      title: 'Test Safari',
+      variant: 'Standard',
+      slot: '14:30',
+      pax: { adult: 2, child: 0, infant: 0 },
+      pickup: 'Test Hotel',
+    },
+  ]);
+});
