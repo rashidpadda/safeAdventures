@@ -1,5 +1,6 @@
 import type { Product } from '@safeadventures/shared';
 import { Card } from '@/components/admin/ui/card';
+import { formOf } from '../draft/package-form';
 import { packageStrings as words } from '../draft/package-strings';
 import type { PackageDrafts } from '../draft/use-package-drafts';
 import { PackageFields } from './package-fields';
@@ -24,6 +25,7 @@ export function PackageCard({
         idPrefix={`package-${variant.id}`}
         variant={variant}
         form={drafts.formFor(variant)}
+        saved={formOf(variant)}
         errors={drafts.errors[variant.id] ?? {}}
         mayPrice={mayPrice}
         switches={['allowChild', 'allowInfant', 'isActive']}
