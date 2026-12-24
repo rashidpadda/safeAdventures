@@ -89,3 +89,26 @@ test('the export holds every matching row with its VAT, safely quoted', async ()
   assert.equal(lines.length - 1, (await list(api, { type: 'payment' })).total);
   assert.match(result.data, /"'=Test Formula Guest"/);
 });
+
+test('two clicks at once refund once', async () => {
+  const api = client();
+  const row = await paidRow(api);
+  const request = { amountMinor: 1000, reason: 'x', idempotencyKey: KEY };
+  await Promise.all([api.refund(row.orderId, request), api.refund(row.orderId, request)]);
+  const refunds = (await list(api, { type: 'refund', pageSize: 100 })).items;
+  assert.equal(refunds.filter((entry) => entry.orderId === row.orderId).length, 1);
+});
+
+test('each payment says what is left to refund; money not yet taken has nothing', async () => {
+  const api = client();
+  const row = await paidRow(api);
+  assert.equal(row.refundableMinor, row.amountMinor);
+  await api.refund(row.orderId, { amountMinor: 1000, reason: 'x', idempotencyKey: KEY });
+  const items = (await list(api, { pageSize: 100 })).items;
+  const after = items.find((entry) => entry.id === row.id);
+  assert.equal(after?.refundableMinor, row.amountMinor - 1000);
+  const due = items.find((entry) => entry.status === 'due');
+  assert.ok(due);
+  assert.equal(due.refundableMinor, 0);
+  assert.ok(items.filter((entry) => entry.type === 'refund').every((r) => r.refundableMinor === 0));
+});
