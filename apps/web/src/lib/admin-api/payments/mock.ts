@@ -16,7 +16,14 @@ import { createPaymentRows, dayOfRow } from './fixtures.ts';
 import { refundableOf, totalsOf, withRefund, withRefundable } from './mock-sums.ts';
 
 const HEADER = ['Date', 'Booking', 'Guest', 'Method', 'Type', 'Amount AED', 'VAT AED', 'Status'];
-const dirhams = (minor: number) => (minor / 100).toFixed(2);
+/** Money going back counts against the sum; money never taken has no VAT to report. */
+function amountCells({ type, status, amountMinor }: PaymentRow) {
+  const sign = type === 'refund' ? -1 : 1;
+  const isTaken =
+    type === 'refund' || !['due', 'failed', 'cancelled', 'requires_action'].includes(status);
+  const vat = isTaken ? { amountMinor: sign * extractVatMinor(amountMinor) } : '';
+  return [{ amountMinor: sign * amountMinor }, vat];
+}
 
 export function createMockPaymentsClient({
   isProviderDown = () => false,
@@ -26,9 +33,10 @@ export function createMockPaymentsClient({
   const server = createMockServer<PaymentRow>([], options);
   const answered = new Map<string, RefundResponse>();
 
-  const matching = ({ type, status, from, to }: PaymentExportQuery) =>
+  const matching = ({ type, status, from, to, q }: PaymentExportQuery) =>
     rows.filter(
       (row) =>
+        (!q || row.reference.toLowerCase().includes(q.trim().toLowerCase())) &&
         (!type || row.type === type) &&
         (!status || row.status === status) &&
         (!from || dayOfRow(row) >= from) &&
@@ -58,8 +66,7 @@ export function createMockPaymentsClient({
           row.guestName,
           row.provider,
           row.type,
-          dirhams(row.amountMinor),
-          dirhams(extractVatMinor(row.amountMinor)),
+          ...amountCells(row),
           row.status,
         ]);
         return succeeded(csvOf(HEADER, lines));

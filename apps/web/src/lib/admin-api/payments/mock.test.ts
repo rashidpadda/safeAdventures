@@ -112,3 +112,28 @@ test('each payment says what is left to refund; money not yet taken has nothing'
   assert.equal(due.refundableMinor, 0);
   assert.ok(items.filter((entry) => entry.type === 'refund').every((r) => r.refundableMinor === 0));
 });
+
+test('the export sums to the truth: refunds negative, no VAT on money not taken', async () => {
+  const api = client();
+  const result = await api.exportCsv({});
+  assert.ok(result.ok);
+  const rows = result.data
+    .trim()
+    .split('\r\n')
+    .slice(1)
+    .map((line) => line.slice(1, -1).split('","'));
+  const refunds = rows.filter((row) => row[4] === 'refund');
+  assert.ok(refunds.length > 0);
+  // A negative amount must stay a number, not text behind an apostrophe.
+  assert.ok(refunds.every((row) => /^-\d+\.\d{2}$/.test(row[5] ?? '') && row[6]?.startsWith('-')));
+  const untaken = rows.filter((row) => ['due', 'failed', 'cancelled'].includes(row[7] ?? ''));
+  assert.ok(untaken.length > 0 && untaken.every((row) => row[6] === ''));
+});
+
+test('a booking can be looked up by its reference', async () => {
+  const api = client();
+  const row = await paidRow(api);
+  const found = await list(api, { q: row.reference, pageSize: 100 });
+  assert.ok(found.items.length > 0);
+  assert.ok(found.items.every((entry) => entry.reference === row.reference));
+});
