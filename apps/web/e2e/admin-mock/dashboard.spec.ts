@@ -57,6 +57,19 @@ test('something needing attention opens its booking', async ({ page }) => {
   await expect(page.getByText('SA-TEST0004').first()).toBeVisible();
 });
 
+test('a phone shows the figures two to a row and reaches the departures at once', async ({
+  page,
+}) => {
+  await open(page);
+  test.skip(!isPhone(page), 'Phone layout');
+  const first = await page.getByText('Revenue today').boundingBox();
+  const second = await page.getByText('New bookings today').boundingBox();
+  expect(second?.y).toBe(first?.y);
+  // The first departure is on screen without scrolling.
+  const departures = section(page, 'Today’s departures');
+  await expect(departures.getByText('Test Evening Safari')).toBeInViewport({ ratio: 1 });
+});
+
 test('wider screens report the tours of the week and the sources', async ({ page }) => {
   await open(page);
   test.info().annotations.push({ type: 'layout', description: isPhone(page) ? 'phone' : 'wide' });
