@@ -3,6 +3,7 @@
 import { formatMoney, type OrderDetail, type Permission } from '@safeadventures/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { isMockDataEnabled } from '@/lib/admin-api/registry';
 import { cancelOptionsFor } from './cancel-choices';
 import { CancelDialog } from './cancel-dialog';
 import { detailStrings as words } from './strings';
@@ -32,7 +33,7 @@ export function CancelAction({
     <div className="mt-4 space-y-2">
       {refunded !== null ? (
         <p ref={outcome} role="status" tabIndex={-1} className="text-sm font-bold">
-          {words.cancelDone(formatMoney(refunded, 'AED', 'en'))}
+          {words.cancelDone(formatMoney(refunded, 'AED', 'en'), isMockDataEnabled)}
         </p>
       ) : null}
       {options ? (

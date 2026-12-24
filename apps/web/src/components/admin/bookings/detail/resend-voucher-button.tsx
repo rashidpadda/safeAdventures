@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
+import { isMockDataEnabled } from '@/lib/admin-api/registry';
 import { bookingsClient } from '../bookings-client';
 import { detailStrings as words } from './strings';
 
@@ -26,7 +27,7 @@ export function ResendVoucherButton({ orderId }: { orderId: string }) {
         {words.resend}
       </Button>
       <p role="status" className="text-xs text-ink-muted">
-        {isSent === null ? null : isSent ? words.sent : words.notSent}
+        {isSent === null ? null : words.voucherOutcome(isSent, isMockDataEnabled)}
         {error ? kitStrings.actionErrors[error] : null}
       </p>
     </div>

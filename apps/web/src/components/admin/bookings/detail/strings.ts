@@ -61,12 +61,16 @@ export const detailStrings = {
   reason: 'Reason',
   keep: 'Keep booking',
   confirmCancel: 'Yes, cancel booking',
-  cancelDone: (amount: string) =>
-    `Cancelled in the sample data. Refund recorded: ${amount}. No money moved.`,
+  cancelDone: (amount: string, isSample: boolean) =>
+    isSample
+      ? `Cancelled in the sample data. Refund recorded: ${amount}. No money moved.`
+      : `Cancelled. Refunded: ${amount}.`,
   refundTooHigh: 'That is more than can still be refunded. Nothing was changed.',
   resend: 'Resend voucher',
-  notSent: 'Nothing was sent: this is sample data.',
-  sent: 'Voucher sent.',
+  voucherOutcome: (isSent: boolean, isSample: boolean) => {
+    if (isSent) return 'Voucher sent.';
+    return isSample ? 'Nothing was sent: this is sample data.' : 'The voucher was not sent.';
+  },
   editPickup: 'Edit pickup',
   pickupTitle: 'Pickup and requests',
   pickupBody: 'What the driver is told for this booking.',
