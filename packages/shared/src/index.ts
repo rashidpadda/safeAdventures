@@ -7,3 +7,4 @@ export * from './cancellation';
 export * from './catalog';
 export * from './blog';
 export * from './site';
+export * from './admin/permissions';
