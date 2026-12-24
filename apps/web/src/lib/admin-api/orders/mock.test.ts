@@ -16,7 +16,7 @@ const now = () => new Date('2027-01-10T08:00:00Z');
 const client = (scenario: MockScenario = 'normal') =>
   createMockOrdersClient({ now, delayMs: 0, scenario: () => scenario });
 
-function data<Data>(result: ClientResult<Data>): Data {
+function data<Data>(result: ClientResult<Data, string>): Data {
   assert.ok(result.ok, result.ok ? '' : result.error);
   return result.data;
 }
@@ -63,7 +63,7 @@ test('money that was never taken, or more than was paid, cannot be refunded', as
     [card, card.totals.totalMinor + 1],
   ] as const) {
     const result = await orders.cancel(order.id, { reason: 'x', refundMinor });
-    assert.deepEqual(result, { ok: false, error: 'refused' });
+    assert.deepEqual(result, { ok: false, error: 'refused', reason: 'refund_too_high' });
     assert.equal(data(await orders.get(order.id)).status, 'confirmed');
   }
   const answer = data(await orders.cancel(cash.id, { reason: 'x', refundMinor: 0 }));
@@ -115,6 +115,7 @@ test('the export has every matching order and is safe in a spreadsheet', async (
 test('the states a screen must show can be forced', async () => {
   assert.deepEqual(await client('error').list({}), { ok: false, error: 'unknown' });
   assert.deepEqual(await client('forbidden').get('x'), { ok: false, error: 'forbidden' });
+  assert.deepEqual(await client('signedOut').list({}), { ok: false, error: 'signedOut' });
   assert.equal(data(await client('empty').list({})).total, 0);
   const never = client('loading').list({});
   const winner = await Promise.race([never, new Promise((done) => setTimeout(done, 20, 'still'))]);

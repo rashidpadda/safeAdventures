@@ -45,7 +45,8 @@ function changes({ answer, onRow }: Server, now: () => Date): Omit<OrdersClient,
         if (!request.success) return failed('refused');
         return onRow(orderId, (row) => {
           const result = cancelled(row, request.data, now());
-          return result && { row: result.order, data: result.answer };
+          if (!result) return { refused: 'refund_too_high' as const };
+          return { row: result.order, data: result.answer };
         });
       }),
     updatePickup: (orderId, input) =>

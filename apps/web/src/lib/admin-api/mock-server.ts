@@ -1,5 +1,5 @@
 /** What every mock data client is built from: a slow, fallible "server" over rows in memory. */
-import { failed, succeeded, type ClientResult } from './client-result.ts';
+import { failed, refused, succeeded, type ClientResult } from './client-result.ts';
 import { readMockScenario, type MockScenario } from './mock-scenario.ts';
 
 export interface MockOptions {
@@ -15,25 +15,28 @@ export function createMockServer<Row extends { id: string }>(
   const visible = (): readonly Row[] => (scenario() === 'empty' ? [] : rows);
 
   /** Waits like a network would, and honours a forced state. */
-  async function answer<Data>(work: () => ClientResult<Data>): Promise<ClientResult<Data>> {
+  async function answer<Data, Reason extends string = never>(
+    work: () => ClientResult<Data, Reason>,
+  ): Promise<ClientResult<Data, Reason>> {
     const state = scenario();
     if (state === 'loading') return new Promise(() => undefined);
     await new Promise((done) => setTimeout(done, delayMs));
     if (state === 'error') return failed('unknown');
     if (state === 'forbidden') return failed('forbidden');
+    if (state === 'signedOut') return failed('signedOut');
     return work();
   }
 
-  /** Runs `work` on one row and keeps the row it returns. Null from `work` refuses the change. */
-  function onRow<Data>(
+  /** Runs `work` on one row and keeps the row it returns, unless it says why it refuses. */
+  function onRow<Data, Reason extends string = never>(
     id: string,
-    work: (row: Row) => { row: Row; data: Data } | null,
-  ): ClientResult<Data> {
+    work: (row: Row) => { row: Row; data: Data } | { refused: Reason },
+  ): ClientResult<Data, Reason> {
     const index = visible().findIndex((row) => row.id === id);
     const row = rows[index];
     if (!row) return failed('notFound');
     const result = work(row);
-    if (!result) return failed('refused');
+    if ('refused' in result) return refused(result.refused);
     rows[index] = result.row;
     return succeeded(result.data);
   }
