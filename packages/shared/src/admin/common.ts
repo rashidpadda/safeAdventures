@@ -1,6 +1,7 @@
 /** Shapes every admin endpoint shares. Response objects are strict: extra fields are an error. */
 import { z } from 'zod';
 import { PERMISSIONS, STAFF_ROLES } from './permissions';
+import { BASE_CURRENCY } from '../constants';
 
 export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Not a record id');
 
@@ -17,21 +18,31 @@ export const isoDateSchema = z
 export const timestampSchema = z.string().datetime({ offset: true });
 
 export const amountMinorSchema = z.number().int().nonnegative().safe();
+/** Admin money is always the base currency: totals and charges are stored in AED. */
+export const baseCurrencySchema = z.literal(BASE_CURRENCY);
+export const countSchema = z.number().int().nonnegative();
+/** A departure time, 24-hour HH:mm, Gulf time. */
+export const slotSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use the format HH:mm');
+export const paxSchema = z
+  .object({ adult: countSchema, child: countSchema, infant: countSchema })
+  .strict();
 
 export const PAGE_SIZE_DEFAULT = 25;
 export const PAGE_SIZE_MAX = 100;
 
 /** Query of every list endpoint. Modules extend it with their filters and narrow `sort`. */
-export const listQuerySchema = z.object({
-  q: z.string().trim().max(100).optional(),
-  page: z.coerce.number().int().positive().default(1),
-  pageSize: z.coerce.number().int().positive().max(PAGE_SIZE_MAX).default(PAGE_SIZE_DEFAULT),
-  /** A field name; a leading "-" reverses the order. */
-  sort: z
-    .string()
-    .regex(/^-?[a-zA-Z]+$/)
-    .optional(),
-});
+export const listQuerySchema = z
+  .object({
+    q: z.string().trim().max(100).optional(),
+    page: z.coerce.number().int().positive().default(1),
+    pageSize: z.coerce.number().int().positive().max(PAGE_SIZE_MAX).default(PAGE_SIZE_DEFAULT),
+    /** A field name; a leading "-" reverses the order. */
+    sort: z
+      .string()
+      .regex(/^-?[a-zA-Z]+$/)
+      .optional(),
+  })
+  .strict();
 export type ListQuery = z.infer<typeof listQuerySchema>;
 
 export function pageSchema<Item extends z.ZodTypeAny>(itemSchema: Item) {

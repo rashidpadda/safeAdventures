@@ -4,6 +4,8 @@ import { z } from 'zod';
 import {
   amountMinorSchema,
   apiErrorSchema,
+  paxSchema,
+  slotSchema,
   isoDateSchema,
   listQuerySchema,
   meSchema,
@@ -22,7 +24,13 @@ test('a list query gets safe defaults and reads numbers from the address bar', (
 });
 
 test('a list query refuses oversized pages, page zero and long searches', () => {
-  for (const input of [{ pageSize: 101 }, { page: 0 }, { page: 1.5 }, { q: 'x'.repeat(101) }]) {
+  for (const input of [
+    { pageSize: 101 },
+    { page: 0 },
+    { page: 1.5 },
+    { q: 'x'.repeat(101) },
+    { pagesize: 5 },
+  ]) {
     assert.equal(listQuerySchema.safeParse(input).success, false, JSON.stringify(input));
   }
 });
@@ -75,4 +83,17 @@ test('the signed-in staff member has a known role and known permissions', () => 
   assert.equal(meSchema.safeParse({ ...me, staffRole: 'driver' }).success, false);
   assert.equal(meSchema.safeParse({ ...me, permissions: ['all'] }).success, false);
   assert.equal(meSchema.safeParse({ ...me, passwordHash: 'x' }).success, false);
+});
+
+test('a departure slot is a 24-hour time', () => {
+  for (const slot of ['00:00', '08:30', '23:59']) assert.equal(slotSchema.parse(slot), slot);
+  for (const slot of ['24:00', '8:30', '12:60', '2 pm']) {
+    assert.equal(slotSchema.safeParse(slot).success, false, slot);
+  }
+});
+
+test('guest numbers are whole and not negative', () => {
+  assert.ok(paxSchema.safeParse({ adult: 2, child: 0, infant: 0 }).success);
+  assert.equal(paxSchema.safeParse({ adult: -1, child: 0, infant: 0 }).success, false);
+  assert.equal(paxSchema.safeParse({ adult: 1.5, child: 0, infant: 0 }).success, false);
 });
