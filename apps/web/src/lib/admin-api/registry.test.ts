@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ADMIN_MODULES, assertMockDataAllowed, moduleSource } from './registry.ts';
+import { ADMIN_MODULES, assertMockDataAllowed, bookingsPath, moduleSource } from './registry.ts';
 
 const production = { NODE_ENV: 'production', NEXT_PUBLIC_ADMIN_DATA: 'mock' };
 
@@ -45,4 +45,11 @@ test('without the flag a module shows its old screen, or says it is not availabl
 test('with the flag every module that is not live uses mock data', () => {
   for (const adminModule of ADMIN_MODULES)
     assert.equal(moduleSource(adminModule, true), 'mock', adminModule);
+});
+
+test('a normal build keeps the old bookings address; only a new screen takes the new one', () => {
+  assert.equal(bookingsPath('legacy'), '/admin/bookings-classic');
+  assert.equal(bookingsPath('mock'), '/admin/bookings');
+  assert.equal(bookingsPath('live'), '/admin/bookings');
+  assert.equal(bookingsPath(), '/admin/bookings-classic');
 });

@@ -40,3 +40,11 @@ export function assertMockDataAllowed(env: Record<string, string | undefined>): 
     'NEXT_PUBLIC_ADMIN_DATA=mock is not allowed in a production build. Unset it to build.',
   );
 }
+
+/**
+ * Where the sidebar and `/admin` send people for bookings. A build without new bookings screens
+ * keeps the address it always had (PHASE2_PLAN, "Release safety").
+ */
+export function bookingsPath(source: ModuleSource = moduleSource('bookings')): string {
+  return source === 'legacy' ? '/admin/bookings-classic' : '/admin/bookings';
+}
