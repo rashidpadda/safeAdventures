@@ -8,7 +8,8 @@ test('the mock build serves the admin from its own server, marked as sample data
 }) => {
   await signInAsStaff(page);
   await gotoLocale(page, '/admin');
-  await expect(page).toHaveURL(/\/en\/admin\/bookings$/);
+  // The mock build has a dashboard, so /admin stays where it is.
+  await expect(page).toHaveURL(/\/en\/admin$/);
   expect(new URL(page.url()).origin).toBe(new URL(baseURL ?? '').origin);
   await expect(page.getByText('Sample data.')).toBeVisible();
 });

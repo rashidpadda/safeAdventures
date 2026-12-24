@@ -31,7 +31,7 @@ test('a booking opens from the list and shows what was booked and paid', async (
   await expect(page.getByText('Sample data.')).toBeVisible();
   await expect(page.getByText('2 trips · 3 guests')).toBeVisible();
   const trips = section(page, 'Trips');
-  await expect(trips).toContainText('2 Adult × AED 129.00');
+  await expect(trips).toContainText('2 adults × AED 129.00');
   await expect(trips).toContainText('Free cancellation until');
   await expect(section(page, 'Guests')).toContainText('Lead guest');
   await expect(section(page, 'Guests')).toContainText('Child seat, please');
