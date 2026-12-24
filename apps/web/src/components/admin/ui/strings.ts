@@ -24,6 +24,7 @@ export const kitStrings = {
     action: 'Refresh',
   },
   dialog: { close: 'Close' },
+  openSignIn: 'Open the sign-in page',
   actionErrors: {
     signedOut: 'Your session ended. Sign in in a new tab, then try again.',
     forbidden: 'Your role does not allow this.',
