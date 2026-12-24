@@ -2,7 +2,7 @@
 
 import type { PriceRuleRecord, Product } from '@safeadventures/shared';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/admin/ui/card';
 import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
@@ -13,14 +13,16 @@ import { DeleteRuleDialog } from './delete-rule-dialog';
 import type { RuleRow } from './rule-cells';
 import { RuleDialog } from './rule-dialog';
 import { RuleList } from './rule-list';
+import { changeText, whenText } from './rule-text';
 import { ruleStrings as words } from './strings';
 
 const rowsOf = (tour: Product): RuleRow[] =>
   tour.variants.flatMap((variant) =>
-    variant.priceRules.map((rule) => ({
-      rule,
-      name: `${packageStrings.pax[rule.paxType]} · ${variant.name.en}`,
-    })),
+    variant.priceRules.map((rule) => {
+      const name = `${packageStrings.pax[rule.paxType]} · ${variant.name.en}`;
+      const label = `${name}, ${whenText(rule)}, ${changeText(rule)}`;
+      return { rule, name, label, types: variant.prices.map((price) => price.paxType) };
+    }),
   );
 
 type Open = { kind: 'add' } | { kind: 'edit' | 'delete'; row: RuleRow } | null;
@@ -39,6 +41,15 @@ export function RulesCard({
   const { isBusy, error, run } = useClientAction();
   const rows = rowsOf(tour);
   const close = () => setOpen(null);
+  // The deleted row takes its button with it, so focus moves to "Add rule".
+  const addArea = useRef<HTMLDivElement>(null);
+  const [deletions, setDeletions] = useState(0);
+  useEffect(() => {
+    if (deletions === 0) return;
+    // After the dialog's own focus return, which also waits a tick.
+    const timer = setTimeout(() => addArea.current?.querySelector('button')?.focus());
+    return () => clearTimeout(timer);
+  }, [deletions]);
   const saved = () => {
     close();
     onChanged();
@@ -52,7 +63,8 @@ export function RulesCard({
   }
 
   const actions = {
-    isBlocked: isBusy || !mayPrice,
+    isBusy,
+    mayPrice,
     onToggle: (rule: PriceRuleRecord, isActive: boolean) => void toggle(rule, isActive),
     onEdit: (row: RuleRow) => setOpen({ kind: 'edit', row }),
     onDelete: (row: RuleRow) => setOpen({ kind: 'delete', row }),
@@ -71,15 +83,17 @@ export function RulesCard({
             {kitStrings.actionErrors[error]}
           </p>
         ) : null}
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!mayPrice}
-          onClick={() => setOpen({ kind: 'add' })}
-        >
-          <Plus className="h-4 w-4" aria-hidden />
-          {words.add}
-        </Button>
+        <div ref={addArea}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!mayPrice}
+            onClick={() => setOpen({ kind: 'add' })}
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            {words.add}
+          </Button>
+        </div>
       </div>
       {open?.kind === 'add' || open?.kind === 'edit' ? (
         <RuleDialog
@@ -90,7 +104,14 @@ export function RulesCard({
         />
       ) : null}
       {open?.kind === 'delete' ? (
-        <DeleteRuleDialog {...open.row} onClose={close} onDeleted={saved} />
+        <DeleteRuleDialog
+          {...open.row}
+          onClose={close}
+          onDeleted={() => {
+            saved();
+            setDeletions((count) => count + 1);
+          }}
+        />
       ) : null}
     </Card>
   );

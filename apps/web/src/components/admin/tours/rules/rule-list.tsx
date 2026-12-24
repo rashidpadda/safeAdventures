@@ -21,7 +21,7 @@ function columnsOf(actions: RuleActions): DataTableColumn<RuleRow>[] {
     },
     { id: 'when', header: columns.when, cell: ({ rule }) => whenText(rule) },
     { id: 'change', header: columns.change, cell: ({ rule }) => changeText(rule) },
-    { id: 'status', header: columns.status, cell: ({ rule }) => <RuleStatus rule={rule} /> },
+    { id: 'status', header: columns.status, cell: (row) => <RuleStatus {...row} /> },
     { id: 'on', header: columns.on, cell: (row) => <RuleSwitch {...row} actions={actions} /> },
     {
       id: 'actions',
@@ -49,7 +49,7 @@ export function RuleList({ rows, actions }: { rows: RuleRow[]; actions: RuleActi
           <li key={row.rule.id} className="rounded-2xl border border-line p-3.5 text-sm text-ink">
             <div className="flex items-start justify-between gap-3">
               <p className="font-bold">{row.name}</p>
-              <RuleStatus rule={row.rule} />
+              <RuleStatus {...row} />
             </div>
             <p className="mt-1 font-medium">
               {whenText(row.rule)}: {changeText(row.rule)}
