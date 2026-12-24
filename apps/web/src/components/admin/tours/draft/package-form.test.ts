@@ -26,12 +26,8 @@ test('only what changed is sent, with prices in fils', () => {
   assert.deepEqual(packageChangeOf(shared, changed), {
     request: {
       capacity: 35,
-      // The price list is one field: every box on screen goes with it.
-      prices: [
-        { paxType: 'adult', amountMinor: 13050 },
-        { paxType: 'child', amountMinor: 9675 },
-        { paxType: 'infant', amountMinor: 0 },
-      ],
+      // Prices merge by guest type, so only the changed one goes.
+      prices: [{ paxType: 'adult', amountMinor: 13050 }],
     },
     errors: {},
   });
@@ -149,4 +145,21 @@ test('the new package dialog sends no hidden box', () => {
   assert.deepEqual(car.request?.prices, [{ paxType: 'vehicle', amountMinor: 50000 }]);
   const adultsOnly = newPackageOf({ ...form, allowChild: false, allowInfant: false });
   assert.deepEqual(adultsOnly.request?.prices, [{ paxType: 'adult', amountMinor: 1000 }]);
+});
+
+test('a package can be taken off sale with prices missing, and needs them to return', () => {
+  const unpriced = { ...shared, prices: shared.prices.slice(0, 1) };
+  assert.deepEqual(packageChangeOf(unpriced, { ...formOf(unpriced), isActive: false }), {
+    request: { isActive: false },
+    errors: {},
+  });
+  const off = { ...unpriced, isActive: false };
+  assert.ok(packageChangeOf(off, { ...formOf(off), isActive: true })?.errors.prices);
+});
+
+test('a price cannot be removed by emptying its box', () => {
+  const off = { ...shared, isActive: false };
+  const form = formOf(off);
+  const emptied = { ...form, prices: { ...form.prices, child: '' } };
+  assert.ok(packageChangeOf(off, emptied)?.errors.prices);
 });
