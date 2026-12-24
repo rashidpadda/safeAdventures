@@ -123,3 +123,39 @@ test('choosing no tour is explained on the list of tours', async ({ page }) => {
     'Choose at least one tour.',
   );
 });
+
+test.describe('at 1280, where the side panel starts', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('every row action stays reachable beside the panel', async ({ page }) => {
+    await openPromos(page);
+    await page.getByRole('button', { name: 'Edit TESTFIRST' }).click();
+    await expect(page.getByRole('region', { name: 'Edit TESTFIRST' })).toHaveCount(1);
+    for (const code of ['TESTFIRST', 'TESTPAST']) {
+      const edit = page.getByRole('button', { name: `Edit ${code}` });
+      await edit.scrollIntoViewIfNeeded();
+      await expect(edit).toBeInViewport({ ratio: 0.99 });
+    }
+    // Nothing is left to scroll sideways, in the page or in a box of it.
+    const clipped = await page
+      .getByRole('tabpanel')
+      .evaluate((panel) =>
+        [...panel.querySelectorAll('*')].some(
+          (element) =>
+            element.getClientRects().length > 0 &&
+            getComputedStyle(element).overflowX === 'auto' &&
+            element.scrollWidth > element.clientWidth,
+        ),
+      );
+    expect(clipped).toBe(false);
+  });
+
+  test('closing the panel returns to the button that opened it last', async ({ page }) => {
+    await openPromos(page);
+    await page.getByRole('button', { name: 'Edit TESTFIRST' }).click();
+    await page.getByRole('button', { name: 'Edit TESTWINTER' }).click();
+    const panel = page.getByRole('region', { name: 'Edit TESTWINTER' });
+    await panel.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('button', { name: 'Edit TESTWINTER' })).toBeFocused();
+  });
+});

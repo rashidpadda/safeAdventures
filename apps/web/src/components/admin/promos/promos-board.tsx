@@ -24,6 +24,21 @@ import { usePromoData } from './use-promo-data';
 const PANEL_ID = 'promo-codes';
 const EMPTY = { all: words.none, live: words.noneLive, ended: words.noneEnded };
 
+/**
+ * Focuses what opened the editor. The list may have changed layout meanwhile, so a row's button is
+ * found again by its name, among those on screen.
+ */
+function focusAgain(opener: Element | null, list: HTMLElement | null) {
+  if (!(opener instanceof HTMLElement)) return;
+  const name = opener.getAttribute('aria-label');
+  const again = name
+    ? [...(list?.querySelectorAll<HTMLElement>('button') ?? [])].find(
+        (button) => button.getAttribute('aria-label') === name && button.offsetParent !== null,
+      )
+    : undefined;
+  (again ?? opener).focus();
+}
+
 /** `undefined` is closed; `null` a new code. */
 type Editing = Promo | null | undefined;
 
@@ -36,6 +51,7 @@ export function PromosBoard() {
   const [editing, setEditing] = useState<Editing>(undefined);
   const { isBusy, error, run } = useClientAction();
   const listArea = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
   const { state } = list;
 
   if (state.status !== 'ready') {
@@ -51,7 +67,16 @@ export function PromosBoard() {
   const shown = isHiding ? inTab.filter((promo) => !hasEnded(promo, today)) : inTab;
   const figures = stats.state.status === 'ready' ? stats.state.data : null;
   // Opening another code would drop what is typed beside the list, so it asks first.
-  const edit = (next: Editing) => confirmLeave() && setEditing(next);
+  function edit(next: Editing) {
+    if (!confirmLeave()) return;
+    opener.current = document.activeElement;
+    setEditing(next);
+  }
+  function closeEditor() {
+    setEditing(undefined);
+    // After the panel is gone; the button may since have been drawn again.
+    setTimeout(() => focusAgain(opener.current, listArea.current));
+  }
 
   async function toggle(promo: Promo) {
     const result = await run(async () =>
@@ -107,6 +132,7 @@ export function PromosBoard() {
           ) : (
             <PromoList
               promos={shown}
+              isBesideEditor={editing !== undefined}
               stats={figures}
               actions={{ isBusy, onEdit: edit, onToggle: (promo) => void toggle(promo) }}
             />
@@ -128,9 +154,9 @@ export function PromosBoard() {
             promo={editing ?? undefined}
             tours={toursData}
             onRetryTours={tours.state.status === 'error' ? tours.reload : undefined}
-            onClose={() => setEditing(undefined)}
+            onClose={closeEditor}
             onSaved={() => {
-              setEditing(undefined);
+              closeEditor();
               list.refresh();
             }}
           />
