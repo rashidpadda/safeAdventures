@@ -1,0 +1,80 @@
+'use client';
+
+import type { OrderDetail } from '@safeadventures/shared';
+import { useState, type FormEvent } from 'react';
+import { Dialog } from '@/components/admin/ui/dialog';
+import { kitStrings } from '@/components/admin/ui/strings';
+import { useClientAction } from '@/components/admin/ui/use-client-action';
+import { Button } from '@/components/ui/button';
+import { Field, TextArea, TextInput } from '@/components/ui/field';
+import { bookingsClient } from '../bookings-client';
+import { detailStrings as words } from './strings';
+
+/** Mounted while open, so it starts from what is stored now. */
+export function PickupDialog({
+  order,
+  onClose,
+  onSaved,
+}: {
+  order: OrderDetail;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [pickup, setPickup] = useState(order.pickup);
+  const [requests, setRequests] = useState(order.requests);
+  const { isBusy, error, run } = useClientAction();
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const result = await run(async () =>
+      (await bookingsClient()).updatePickup(order.id, { pickup, requests }),
+    );
+    if (result?.ok) onSaved();
+  }
+
+  return (
+    <Dialog
+      isOpen
+      onOpenChange={(isOpen) => !isOpen && onClose()}
+      title={words.pickupTitle}
+      description={words.pickupBody}
+      footer={
+        <Button type="submit" form="booking-pickup" disabled={isBusy}>
+          {words.save}
+        </Button>
+      }
+    >
+      <form
+        id="booking-pickup"
+        className="space-y-4"
+        onSubmit={(event) => void handleSubmit(event)}
+      >
+        <Field id="pickup" label={words.pickupField}>
+          {(field) => (
+            <TextInput
+              {...field}
+              maxLength={200}
+              value={pickup}
+              onChange={(event) => setPickup(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field id="requests" label={words.requestsField}>
+          {(field) => (
+            <TextArea
+              {...field}
+              maxLength={500}
+              value={requests}
+              onChange={(event) => setRequests(event.target.value)}
+            />
+          )}
+        </Field>
+        {error ? (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {kitStrings.actionErrors[error]}
+          </p>
+        ) : null}
+      </form>
+    </Dialog>
+  );
+}
