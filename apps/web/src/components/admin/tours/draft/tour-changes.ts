@@ -8,7 +8,16 @@ export type FieldErrors = Partial<Record<DraftField, string>>;
 
 const FIELDS = Object.keys(draftStrings.fields) as DraftField[];
 
-const isSame = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
+/** The same values, whatever order an object's keys were written in. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, inner: unknown) =>
+    inner && typeof inner === 'object' && !Array.isArray(inner)
+      ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => a.localeCompare(b)))
+      : inner,
+  );
+}
+
+const isSame = (left: unknown, right: unknown) => canonical(left) === canonical(right);
 
 /** Only the edited values that differ from the saved tour, in the order of the screen. */
 export function changesOf(tour: Product, edits: TourEdits): TourEdits {

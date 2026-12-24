@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTourFixtures } from '../../../../lib/admin-api/tours/fixtures.ts';
 import { changesOf, fieldErrorsOf } from './tour-changes.ts';
+import { withKind, withNumber } from './cancellation-edits.ts';
 
 const [tour] = createTourFixtures();
 assert.ok(tour);
@@ -17,4 +18,25 @@ test('a value the contract refuses is named by its field', () => {
   assert.deepEqual(Object.keys(errors).sort(), ['durationMinutes', 'title']);
   assert.deepEqual(fieldErrorsOf({ durationMinutes: 90 }), {});
   assert.deepEqual(fieldErrorsOf({}), {});
+});
+
+test('the same policy with its keys in another order is not a change', () => {
+  const { kind, hours, summary } = tour.cancellation;
+  assert.deepEqual(changesOf(tour, { cancellation: { summary, hours, kind } }), {});
+});
+
+test('a change of policy keeps only what that kind uses', () => {
+  const policy = { ...tour.cancellation, percent: 50 };
+  assert.deepEqual(withKind(policy, 'non_refundable'), {
+    kind: 'non_refundable',
+    summary: policy.summary,
+  });
+  assert.deepEqual(withKind(policy, 'free_until_hours'), {
+    kind: 'free_until_hours',
+    hours: 24,
+    summary: policy.summary,
+  });
+  assert.equal(withKind(policy, 'partial').percent, 50);
+  assert.equal('percent' in withNumber(policy, 'percent', ''), false);
+  assert.equal(withNumber(policy, 'hours', '48').hours, 48);
 });
