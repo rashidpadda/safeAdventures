@@ -30,4 +30,33 @@ export const calendarStrings = {
     below_taken: 'That is fewer than the seats already taken (booked, in carts and for partners).',
   },
   noTours: 'No tours yet.',
+  closeDates: 'Close dates',
+  closeBody: 'No new bookings on these days. Existing bookings are not cancelled.',
+  from: 'From',
+  to: 'To',
+  reason: 'Reason',
+  scope: 'Which tours',
+  thisTour: (name: string) => `Only ${name}`,
+  allTours: 'All tours',
+  closeErrors: {
+    from: 'Choose the first day.',
+    to: 'Choose a last day on or after the first.',
+    reason: 'Say why, in up to 200 characters.',
+  },
+  check: 'Check bookings',
+  affected: (guests: number) =>
+    guests === 0
+      ? 'No one is booked on these days.'
+      : `${guests} booked guests are on these days. Closing cancels nothing: contact them yourself.`,
+  bookingLine: (reference: string, date: string, guests: number) =>
+    `${reference}, ${date}, ${guests} ${guests === 1 ? 'guest' : 'guests'}`,
+  bookings: 'Bookings on these days',
+  back: 'Back',
+  confirmClose: 'Close these dates',
+  cancel: 'Cancel',
+  guestList: 'Guest list',
+  guestListOf: (date: string) => `Guest list, ${date}`,
+  guestListBody: 'Everyone booked on this day, across all tours.',
+  noGuests: 'No one is booked on this day.',
+  pax: (guests: number) => `${guests} ${guests === 1 ? 'guest' : 'guests'}`,
 } as const;
