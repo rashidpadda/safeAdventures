@@ -13,14 +13,30 @@ function recorded(order: OrderDetail, action: string, now: Date): OrderDetail['h
   return [{ createdAt: now.toISOString(), actorName: MOCK_STAFF, action }, ...order.history];
 }
 
-const paidMinor = (order: OrderDetail) =>
-  order.payments
-    .filter((payment) => payment.status === 'paid' || payment.status === 'partially_refunded')
-    .reduce((sum, payment) => sum + payment.amountMinor, 0);
+type Payment = OrderDetail['payments'][number];
 
-function paymentStateAfter(order: OrderDetail, refundMinor: number) {
-  if (refundMinor === 0) return paidMinor(order) > 0 ? order.paymentState : 'cancelled';
-  return order.refundedMinor + refundMinor < paidMinor(order) ? 'partially_refunded' : 'refunded';
+/** Payments whose money was taken. */
+const isCaptured = (payment: Payment) =>
+  payment.status === 'paid' || payment.status === 'partially_refunded';
+/** Payments that could still take money. */
+const isOpen = (payment: Payment) =>
+  payment.status === 'requires_action' || payment.status === 'due';
+
+const paidMinor = (order: OrderDetail) =>
+  order.payments.filter(isCaptured).reduce((sum, payment) => sum + payment.amountMinor, 0);
+
+/**
+ * Open payments are cancelled, captured ones show the refund, and failed or cancelled attempts
+ * are left as the history they are.
+ */
+function paymentsAfter(order: OrderDetail, refundMinor: number): Payment[] {
+  const refunded =
+    order.refundedMinor + refundMinor < paidMinor(order) ? 'partially_refunded' : 'refunded';
+  return order.payments.map((payment) => {
+    if (isOpen(payment)) return { ...payment, status: 'cancelled' };
+    if (refundMinor > 0 && isCaptured(payment)) return { ...payment, status: refunded };
+    return payment;
+  });
 }
 
 /** Null when more would be refunded than was paid. A closed order is returned unchanged. */
@@ -35,18 +51,17 @@ export function cancelled(
   const { refundMinor, reason } = request;
   if (refundMinor > paidMinor(order) - order.refundedMinor) return null;
   const status = refundMinor > 0 ? 'refunded' : 'cancelled';
-  const paymentState = paymentStateAfter(order, refundMinor);
+  const payments = paymentsAfter(order, refundMinor);
   return {
     answer: { status, refundMinor },
     order: {
       ...order,
       status,
-      paymentState,
+      // The list shows the latest attempt.
+      paymentState: payments.at(-1)?.status ?? null,
       cancelReason: reason,
       refundedMinor: order.refundedMinor + refundMinor,
-      payments: order.payments.map((payment) =>
-        paymentState ? { ...payment, status: paymentState } : payment,
-      ),
+      payments,
       vouchers: [],
       history: recorded(order, 'order.cancel', now),
     },
