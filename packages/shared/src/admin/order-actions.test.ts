@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assertContract } from './contract-checks.test';
 import {
+  CANCEL_REFUSALS,
   cancelOrderRequestSchema,
   cancelOrderResponseSchema,
   orderNoteRequestSchema,
@@ -37,4 +38,8 @@ test('pickup, note and voucher messages are strict', () => {
     false,
   );
   assert.equal(orderNoteRequestSchema.safeParse({ text: 'x'.repeat(501) }).success, false);
+});
+
+test('the reasons a cancellation can be refused for are named', () => {
+  assert.deepEqual(CANCEL_REFUSALS, ['refund_too_high']);
 });

@@ -18,6 +18,10 @@ export const cancelOrderRequestSchema = z
   .strict();
 export type CancelOrderRequest = z.infer<typeof cancelOrderRequestSchema>;
 
+/** Why the API may refuse a cancellation; screens word each one. */
+export const CANCEL_REFUSALS = ['refund_too_high'] as const;
+export type CancelRefusal = (typeof CANCEL_REFUSALS)[number];
+
 export const cancelOrderResponseSchema = z
   .object({ status: z.enum(ORDER_STATUSES), refundMinor: amountMinorSchema })
   .strict();
