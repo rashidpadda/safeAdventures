@@ -1,36 +1,41 @@
 'use client';
 
-import { gulfDate, type Promo } from '@safeadventures/shared';
-import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { gulfDate, type Product, type Promo } from '@safeadventures/shared';
+import { useRef, useState } from 'react';
 import { ActionError } from '@/components/admin/ui/action-error';
+import { confirmLeave } from '@/components/admin/ui/leave-guard';
 import { StaleNotice } from '@/components/admin/ui/stale-notice';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { Tabs } from '@/components/admin/ui/tabs';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
-import { useClientQuery } from '@/components/admin/ui/use-client-query';
+import { useMediaQuery } from '@/components/admin/ui/use-media-query';
 import { Button } from '@/components/ui/button';
-import { toursClient } from '../tours/tours-client';
-import { PromoDialog } from './promo-dialog';
+import { cn } from '@/lib/cn';
+import { DESKTOP } from './editor-frame';
+import { NewCodeButton } from './new-code-button';
+import { PromoEditor } from './promo-editor';
 import { PromoFigures } from './promo-figures';
 import { PromoList } from './promo-list';
-import { statusOf } from './promo-view';
+import { hasEnded, inFilter, PROMO_FILTERS, type PromoFilter } from './promo-view';
 import { promosClient } from './promos-client';
 import { promoStrings as words } from './strings';
+import { usePromoData } from './use-promo-data';
 
-const FILTERS = ['all', 'live'] as const;
 const PANEL_ID = 'promo-codes';
+const EMPTY = { all: words.none, live: words.noneLive, ended: words.noneEnded };
 
 /** `undefined` is closed; `null` a new code. */
 type Editing = Promo | null | undefined;
 
 export function PromosBoard() {
-  const list = useClientQuery('promos', async () => (await promosClient()).list());
-  const stats = useClientQuery('promo-stats', async () => (await promosClient()).stats(30));
-  const tours = useClientQuery('promo-tours', async () => (await toursClient()).list());
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
+  const { list, stats, tours } = usePromoData();
+  const isPhone = useMediaQuery('(max-width: 767px)');
+  const isDesktop = useMediaQuery(DESKTOP);
+  const [filter, setFilter] = useState<PromoFilter>('all');
+  const [isShowingEnded, setShowingEnded] = useState(false);
   const [editing, setEditing] = useState<Editing>(undefined);
   const { isBusy, error, run } = useClientAction();
+  const listArea = useRef<HTMLDivElement>(null);
   const { state } = list;
 
   if (state.status !== 'ready') {
@@ -41,63 +46,97 @@ export function PromosBoard() {
     return <StatePanel kind="error" onRetry={list.reload} />;
   }
   const today = gulfDate(new Date());
-  const live = state.data.filter((promo) => statusOf(promo, today) === 'live');
-  const shown = filter === 'live' ? live : state.data;
+  const inTab = state.data.filter((promo) => inFilter(promo, filter, today));
+  const isHiding = isPhone && filter === 'all' && !isShowingEnded;
+  const shown = isHiding ? inTab.filter((promo) => !hasEnded(promo, today)) : inTab;
   const figures = stats.state.status === 'ready' ? stats.state.data : null;
+  // Opening another code would drop what is typed beside the list, so it asks first.
+  const edit = (next: Editing) => confirmLeave() && setEditing(next);
 
   async function toggle(promo: Promo) {
     const result = await run(async () =>
       (await promosClient()).update(promo.id, { isActive: !promo.isActive }),
     );
-    if (result?.ok) list.refresh();
+    if (!result?.ok) return;
+    // In a filtered list the row may leave, and the keyboard would be left nowhere.
+    if (filter === 'live') listArea.current?.focus();
+    list.refresh();
   }
 
+  const toursData: Product[] = tours.state.status === 'ready' ? tours.state.data : [];
   return (
     <>
       {list.isStale ? <StaleNotice onRefresh={list.refresh} /> : null}
-      <Button size="sm" onClick={() => setEditing(null)}>
-        <Plus className="h-4 w-4" aria-hidden />
-        {words.newCode}
-      </Button>
+      {isPhone ? null : <NewCodeButton onClick={() => edit(null)} />}
       {figures ? <PromoFigures totals={figures.totals} /> : null}
+      {stats.state.status === 'error' ? (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {words.statsFailed}{' '}
+          <button type="button" className="min-h-11 font-bold underline" onClick={stats.reload}>
+            {words.retry}
+          </button>
+        </p>
+      ) : null}
       <Tabs
         label={words.filterLabel}
         value={filter}
         onChange={setFilter}
         panelId={PANEL_ID}
-        items={FILTERS.map((id) => ({
+        items={PROMO_FILTERS.map((id) => ({
           id,
           label: words.filters[id],
-          count: id === 'live' ? live.length : state.data.length,
+          count: state.data.filter((promo) => inFilter(promo, id, today)).length,
         }))}
       />
-      <div id={PANEL_ID} role="tabpanel" aria-label={words.filters[filter]} className="space-y-3">
-        {shown.length === 0 ? (
-          <StatePanel kind="empty" title={filter === 'live' ? words.noneLive : words.none} />
-        ) : (
-          <PromoList
-            promos={shown}
-            stats={figures}
-            actions={{ isBusy, onEdit: setEditing, onToggle: (promo) => void toggle(promo) }}
+      <div
+        className={cn(
+          'grid gap-4',
+          editing !== undefined && isDesktop && 'grid-cols-[minmax(0,1fr)_22rem]',
+        )}
+      >
+        <div
+          ref={listArea}
+          id={PANEL_ID}
+          role="tabpanel"
+          tabIndex={-1}
+          aria-label={words.filters[filter]}
+          className="min-w-0 space-y-3"
+        >
+          {shown.length === 0 ? (
+            <StatePanel kind="empty" title={EMPTY[filter]} />
+          ) : (
+            <PromoList
+              promos={shown}
+              stats={figures}
+              actions={{ isBusy, onEdit: edit, onToggle: (promo) => void toggle(promo) }}
+            />
+          )}
+          {isHiding && shown.length < inTab.length ? (
+            <Button variant="outline" size="sm" onClick={() => setShowingEnded(true)}>
+              {words.showEnded}
+            </Button>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm font-medium text-danger">
+              <ActionError error={error} />
+            </p>
+          ) : null}
+        </div>
+        {editing === undefined ? null : (
+          <PromoEditor
+            key={editing?.id ?? 'new'}
+            promo={editing ?? undefined}
+            tours={toursData}
+            onRetryTours={tours.state.status === 'error' ? tours.reload : undefined}
+            onClose={() => setEditing(undefined)}
+            onSaved={() => {
+              setEditing(undefined);
+              list.refresh();
+            }}
           />
         )}
-        {error ? (
-          <p role="alert" className="text-sm font-medium text-danger">
-            <ActionError error={error} />
-          </p>
-        ) : null}
       </div>
-      {editing === undefined ? null : (
-        <PromoDialog
-          promo={editing ?? undefined}
-          tours={tours.state.status === 'ready' ? tours.state.data : []}
-          onClose={() => setEditing(undefined)}
-          onSaved={() => {
-            setEditing(undefined);
-            list.refresh();
-          }}
-        />
-      )}
+      {isPhone ? <NewCodeButton isFixed onClick={() => edit(null)} /> : null}
     </>
   );
 }
