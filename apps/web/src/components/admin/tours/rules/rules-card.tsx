@@ -1,10 +1,10 @@
 'use client';
 
+import { ActionError } from '@/components/admin/ui/action-error';
 import type { PriceRuleRecord, Product } from '@safeadventures/shared';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/admin/ui/card';
-import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
 import { packageStrings } from '../draft/package-strings';
@@ -80,7 +80,7 @@ export function RulesCard({
         )}
         {error ? (
           <p role="alert" className="text-sm font-medium text-danger">
-            {kitStrings.actionErrors[error]}
+            <ActionError error={error} />
           </p>
         ) : null}
         <div ref={addArea}>
