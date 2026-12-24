@@ -62,6 +62,9 @@ API flow is one direction: **controller** (HTTP, guard, validation) → **servic
 - Logical utilities (`ps-`, `me-`, `start-`), so RTL can come later.
 - Admin strings live in a typed `strings.ts` per module, never inline in JSX.
 - Every screen has loading, empty, error and no-permission states.
+- While a change is being sent, its dialog or form cannot be dismissed or sent again, and a failure is always shown.
+- Text inputs keep what the user types; trim when the value is sent, not on each keystroke.
+- A page number past the end of a list shows a page that exists, never an empty table.
 - A control with no working backend is not rendered (the "Sample data" preview is the only exception).
 
 ## 7. Security
