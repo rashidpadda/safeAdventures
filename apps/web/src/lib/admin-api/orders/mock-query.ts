@@ -2,6 +2,7 @@
 import {
   gulfDate,
   orderTabsOf,
+  partyOf,
   type OrderDetail,
   type OrderList,
   type OrderListItem,
@@ -10,18 +11,12 @@ import {
 } from '@safeadventures/shared';
 
 export function toListItem(order: OrderDetail): OrderListItem {
-  const pax = { adult: 0, child: 0, infant: 0 };
-  for (const item of order.items) {
-    pax.adult += item.pax.adult;
-    pax.child += item.pax.child;
-    pax.infant += item.pax.infant;
-  }
   return {
     id: order.id,
     reference: order.reference,
     bookedAt: order.bookedAt,
     guestName: order.contact.name,
-    pax,
+    pax: partyOf(order.items),
     items: order.items.map(({ title, variant, date, slot }) => ({ title, variant, date, slot })),
     pickup: order.pickup,
     source: order.source,

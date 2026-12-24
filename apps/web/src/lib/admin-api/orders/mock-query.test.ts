@@ -69,3 +69,9 @@ test('sorting works both ways and by trip date and total', () => {
   );
   assert.deepEqual(trips, [...trips].sort());
 });
+
+test('a booking with two trips lists its guests once', () => {
+  const row = list({ q: 'SA-TEST0001' }).items[0];
+  assert.equal(row?.items.length, 2);
+  assert.deepEqual(row?.pax, { adult: 2, child: 1, infant: 0 });
+});
