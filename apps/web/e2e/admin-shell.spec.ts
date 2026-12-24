@@ -123,3 +123,75 @@ test('only the admin drops the storefront header and footer', async ({ page }) =
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('main').getByRole('navigation')).toHaveCount(0);
 });
+
+test('the first Tab offers a skip link that moves to the screen', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await gotoLocale(page, '/admin/products');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+for (const path of ['/admin/nothing-here', '/admin/products/a/b']) {
+  test(`${path} says "Page not found" inside the admin`, async ({ page }) => {
+    await mockApi(page, { status: 200, role: 'admin' });
+    await gotoLocale(page, path);
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('main')).toHaveCount(1);
+    if ((page.viewportSize()?.width ?? 0) >= 1024) {
+      await expect(page.getByRole('navigation', { name: 'Admin' })).toBeVisible();
+    } else {
+      await expect(page.getByRole('button', { name: 'Open the menu' })).toBeVisible();
+    }
+    await assertNoOverflow(page, path);
+  });
+}
+
+test('an unknown admin address gives visitors the usual access states', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'customer' });
+  await gotoLocale(page, '/admin/nothing-here');
+  await expect(page.getByText('No access')).toBeVisible();
+});
+
+test('staff can sign out from the admin', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  const signOuts: string[] = [];
+  await page.route('**/v1/auth/logout', (route) => {
+    signOuts.push(route.request().method());
+    return route.fulfill({ json: {} });
+  });
+  await gotoLocale(page, '/admin/products');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  expect(signOuts).toEqual(['POST']);
+});
+
+test('a failed sign-out stays on the screen and says so', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await page.route('**/v1/auth/logout', (route) => route.abort('failed'));
+  await gotoLocale(page, '/admin/products');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'still signed in' })).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/admin\/products$/);
+});
+
+test('home content fields stay inside their cards', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await gotoLocale(page, '/admin/content/home');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const spilling = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('main input, main select'))
+      .filter((field) => {
+        const box = field.parentElement?.getBoundingClientRect();
+        const rect = field.getBoundingClientRect();
+        return box !== undefined && rect.width > 0 && rect.right > box.right + 1;
+      })
+      .map((field) => field.getAttribute('aria-label') ?? field.tagName),
+  );
+  expect(spilling).toEqual([]);
+  await expect(page.getByText('Website text tab')).toHaveCount(0);
+});
