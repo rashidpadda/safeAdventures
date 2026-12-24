@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
   // the /_next/image optimizer does not run behind the Vercel services router.
   images: { unoptimized: true },
   env: {
+    // Always defined, so the bundler can remove the sample data when it is empty.
+    NEXT_PUBLIC_ADMIN_DATA: process.env.NEXT_PUBLIC_ADMIN_DATA ?? '',
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
     NEXT_PUBLIC_WHATSAPP_NUMBER: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '971508343662',
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '',
