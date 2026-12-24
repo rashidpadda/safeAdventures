@@ -22,6 +22,7 @@ const ICONS: Record<NavItemId, LucideIcon> = {
   dashboard: LayoutGrid,
   bookings: Ticket,
   products: Tag,
+  tours: Tag,
   categories: Layers,
   homeContent: Home,
   websiteText: Type,

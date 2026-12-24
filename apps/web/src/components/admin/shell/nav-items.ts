@@ -28,7 +28,14 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     id: 'catalogue',
-    items: [{ id: 'products', href: '/admin/products', permission: 'catalog.write' }],
+    items: [
+      {
+        // The old screen and the new one have different names.
+        id: moduleSource('tours') === 'legacy' ? 'products' : 'tours',
+        href: '/admin/products',
+        permission: 'catalog.write',
+      },
+    ],
   },
   {
     id: 'content',
