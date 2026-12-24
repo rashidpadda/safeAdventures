@@ -13,7 +13,6 @@ export const draftStrings = {
   discardTheirs: 'Discard my change to it',
   slugTaken: 'Another tour already uses that web address.',
   photoNotLoaded: 'This photo could not be loaded.',
-  leave: 'You have unsaved changes. Leave and lose them?',
   fields: {
     title: 'Name',
     summary: 'Summary',
