@@ -3,6 +3,7 @@
  * adds its route.
  */
 import type { Permission } from '@safeadventures/shared';
+import { bookingsPath } from '../../../lib/admin-api/registry.ts';
 import { shellStrings } from './strings.ts';
 
 export type NavItemId = keyof typeof shellStrings.items;
@@ -23,7 +24,7 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: 'operations',
-    items: [{ id: 'bookings', href: '/admin/bookings', permission: 'bookings.read' }],
+    items: [{ id: 'bookings', href: bookingsPath(), permission: 'bookings.read' }],
   },
   {
     id: 'catalogue',
