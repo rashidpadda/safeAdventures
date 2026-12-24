@@ -125,7 +125,7 @@ Acceptance: C; search by reference, name, phone; tab counts equal filtered total
 
 ### A3 Tours and pricing
 Board: `AdminTours`.
-API: existing catalog endpoints; `POST catalog/products` (new, creates **hidden**); `PATCH catalog/products/:id` extended with `itinerary, whatToBring, faqs, pickupZones, cancellation, seo`; `…/variants` and `…/addons` create, update, deactivate (new); `…/price-rules` CRUD (new): `{ paxType, amountMinor|percent, dateFrom?, dateTo?, weekdays?, leadDays?, priority, active }`; `catalog.write`, prices need `pricing.write`.
+API: existing catalog endpoints; `POST catalog/products` (new, creates **hidden**; takes every field the model requires, including `meetingPoint`, `confirmationType` and `cancellation`); `PATCH catalog/products/:id` extended with `itinerary, whatToBring, faqs, pickupZones, meetingPoint, cancellation, seo`; `…/variants` and `…/addons` create, update, deactivate (new); `…/price-rules` CRUD (new): `{ paxType, amountMinor|percent, dateFrom?, dateTo?, weekdays?, leadDays?, priority, active }`; `catalog.write`, prices need `pricing.write`.
 Data: price-rule conditions the shared pricing engine lacks (lead time, percent) are added **in `packages/shared` first, test-first**, because checkout uses the same engine.
 Omitted: review counts until real, "Was AED" strike prices (needs legal basis, OQ10).
 
@@ -141,7 +141,7 @@ Acceptance: C; a closed date cannot be booked on the storefront; lowering capaci
 
 ### A5 Customers and partners
 Boards: `AdminCustomers`, `AdminPartners`.
-API (new): `GET customers?q&segment&page` → grouped by email from orders and accounts `{ email, name, phone, bookings, spendMinor, lastTrip, nextTrip, source, marketingOptIn:null }`; `GET customers/:email`; `GET customers/export.csv`; `GET partners/applications`; `POST partners/applications/:id/{approve|reject|ask}`. `bookings.read`; partner actions `partners.manage`; export audited.
+API (new): `GET customers?q&segment&page` → grouped by email from orders and accounts `{ email, name, phone, bookings, spendMinor, lastTrip, nextTrip, source, marketingOptIn:null }`; `GET customers/:id` (opaque keyed hash of the email, so no address appears in a URL); `GET customers/export.csv`; `GET partners/applications`; `POST partners/applications/:id/{approve|reject|ask}`. `bookings.read`; partner actions `partners.manage`; export audited.
 Data: `PartnerApplication.status|decidedBy|decidedAt|note`; new `Partner { company, email, type, commissionPct?, active }`.
 Omitted: country, review rate, tags, segments messaging, partner revenue, invoices, logins (no partner bookings exist yet: OQ11).
 
