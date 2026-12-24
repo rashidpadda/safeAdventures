@@ -89,6 +89,9 @@ test('closing dates says who is booked, asks, and cancels nothing', async ({ pag
   await expect(dialog).toContainText(/\d+ booked guests are on these days/);
   await expect(dialog.getByRole('listitem').first()).toContainText('SA-TEST');
   await dialog.getByRole('button', { name: 'Close these dates' }).click();
+  await expect(dialog).toContainText('1 day is closed.');
+  await expect(dialog.getByRole('listitem').first()).toContainText('SA-TEST');
+  await dialog.getByRole('button', { name: 'Done' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(fifteenth(page)).toHaveAccessibleName(/: Closed$/);
   await expect(panel(page)).toContainText('Sandstorm');
