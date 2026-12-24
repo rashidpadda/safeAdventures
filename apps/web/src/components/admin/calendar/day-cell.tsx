@@ -1,8 +1,8 @@
 import type { AvailabilityDay } from '@safeadventures/shared';
 import { cn } from '@/lib/cn';
-import { dayFigures, type FillLevel } from './calendar-view';
+import type { FillLevel } from './calendar-view';
 import { monthName } from './date-words';
-import { calendarStrings as words } from './strings';
+import { summaryOf } from './day-summary';
 
 export const LEVEL_STYLES: Record<FillLevel, string> = {
   low: 'bg-surface border-line',
@@ -21,8 +21,7 @@ export function DayCell({
   isSelected: boolean;
   onSelect: (date: string) => void;
 }) {
-  const { left, level } = dayFigures(day);
-  const summary = day.isClosed ? words.closed : words.left(left);
+  const { text: summary, short, level } = summaryOf(day);
   return (
     <button
       type="button"
@@ -38,7 +37,7 @@ export function DayCell({
       {/* The full name is read out; phones only have room to show the number of seats. */}
       <span className="sr-only">{` ${monthName(day.date)}: ${summary}`}</span>
       <span aria-hidden className="text-[11px] font-semibold leading-tight sm:text-xs">
-        <span className="sm:hidden">{day.isClosed ? '×' : left}</span>
+        <span className="sm:hidden">{short}</span>
         <span className="hidden sm:inline">{summary}</span>
       </span>
     </button>
