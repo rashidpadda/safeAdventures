@@ -1,6 +1,6 @@
 'use client';
 
-import { updateProductRequestSchema, type Product, type Variant } from '@safeadventures/shared';
+import type { Product, Variant } from '@safeadventures/shared';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { useState } from 'react';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
@@ -9,6 +9,7 @@ import {
   changedFields,
   changesOf,
   fieldErrorsOf,
+  fromsAfter,
   rebasedEdits,
   withField,
   type DraftField,
@@ -19,7 +20,9 @@ import {
 import { canShowPhoto } from './photo-check';
 import { packageStrings } from './package-strings';
 import { draftStrings } from './strings';
+import { planSave } from './save-plan';
 import { usePackageDrafts } from './use-package-drafts';
+import { succeeded } from '@/lib/admin-api/client-result';
 import { withoutBlankRows } from './list-edits';
 
 /** The tour with these packages as the server now holds them; their price rules stay. */
@@ -48,6 +51,8 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
   const edits = rebasedEdits(typed.edits, typed.froms, base);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSlugTaken, setSlugTaken] = useState(false);
+  // Lists the last save left out because someone else had changed them.
+  const [conflicts, setConflicts] = useState<readonly DraftField[]>([]);
   const [isCheckingPhoto, setCheckingPhoto] = useState(false);
   const { isBusy, error, run, reset } = useClientAction();
   const changes = changesOf(base, edits);
@@ -56,23 +61,34 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
   function edit<Field extends DraftField>(field: Field, value: Product[Field]) {
     setTyped((current) => ({
       edits: withField(base, rebasedEdits(current.edits, current.froms, base), field, value),
-      froms: { ...rebasedFroms(current.froms), [field]: base[field] },
+      froms: fromsAfter(current.edits, current.froms, field, base),
     }));
     setErrors((current) => ({ ...current, [field]: undefined }));
     setSlugTaken(false);
-  }
-
-  /** Every kept edit now stands on the latest read. */
-  function rebasedFroms(froms: TourFroms): TourFroms {
-    return Object.fromEntries(Object.keys(froms).map((key) => [key, base[key as DraftField]]));
   }
 
   function discard() {
     setTyped({ edits: {}, froms: {} });
     setErrors({});
     setSlugTaken(false);
+    setConflicts([]);
     packages.discard();
     reset();
+  }
+
+  function dropEdits(fields: readonly string[]) {
+    setTyped((current) => ({
+      ...current,
+      edits: Object.fromEntries(
+        Object.entries(current.edits).filter(([field]) => !fields.includes(field)),
+      ),
+    }));
+  }
+
+  /** Gives up the edits to the lists that were left out; the screen then shows the saved ones. */
+  function discardConflicts() {
+    dropEdits(conflicts);
+    setConflicts([]);
   }
 
   async function save() {
@@ -89,6 +105,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
       if (!isShowable) return setErrors({ imageKey: draftStrings.photoNotLoaded });
     }
     let latest: Product | null = null;
+    setConflicts([]);
     const result = await run(async () => {
       const client = await toursClient();
       // Read again before sending a text: someone may have changed its other language.
@@ -97,21 +114,14 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
       const read = hasFields || hasNames ? await client.get(tour.id) : null;
       if (read && !read.ok) return read;
       if (hasFields && read) {
-        const onLatest = rebasedEdits(typed.edits, typed.froms, read.data);
-        // What the server will keep: trimmed, so the saved values are no longer seen as changes.
-        const request = updateProductRequestSchema.parse(
-          withoutBlankRows(changesOf(read.data, onLatest)),
-        );
-        const answer = await client.update(tour.id, request);
+        const plan = planSave(typed.edits, typed.froms, read.data);
+        setConflicts(plan.conflicts);
+        setErrors(plan.errors);
+        if (Object.keys(plan.errors).length > 0) return succeeded(null);
+        const answer = plan.request ? await client.update(tour.id, plan.request) : read;
         if (!answer.ok) return answer;
         latest = answer.data;
-        const sent = new Set(Object.keys(changes));
-        setTyped((current) => ({
-          ...current,
-          edits: Object.fromEntries(
-            Object.entries(current.edits).filter(([field]) => !sent.has(field)),
-          ),
-        }));
+        dropEdits(plan.sent);
       }
       const rest = await packages.saveAll(client, read?.data.variants);
       if (rest.saved.length > 0) latest = withPackages(latest ?? base, rest.saved);
@@ -146,6 +156,10 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     isBusy: isBusy || isCheckingPhoto,
     error,
     isSlugTaken,
+    conflictNames: conflicts
+      .filter((field) => field in changes)
+      .map((field) => draftStrings.fields[field]),
+    discardConflicts,
     edit,
     discard,
     save,

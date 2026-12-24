@@ -45,6 +45,22 @@ export function SaveBar({ draft }: { draft: TourDraft }) {
       <Button size="sm" disabled={draft.isBusy} onClick={() => void draft.save()}>
         {draft.isBusy ? words.saving : words.save}
       </Button>
+      {draft.conflictNames.length > 0 ? (
+        <div role="alert" className="flex w-full flex-wrap items-center gap-3">
+          <p className="min-w-0 flex-1 text-sm font-medium text-amber">
+            {words.changedByOther(draft.conflictNames)}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="bg-transparent text-white shadow-[0_0_0_1.5px_rgba(255,255,255,0.7)] hover:bg-white/10"
+            disabled={draft.isBusy}
+            onClick={draft.discardConflicts}
+          >
+            {words.discardTheirs}
+          </Button>
+        </div>
+      ) : null}
       {problem ? (
         <p role="alert" className="w-full text-sm font-medium text-amber">
           {problem}
