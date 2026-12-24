@@ -155,6 +155,8 @@ Tour photo (ruled after the Photos review): a photo is a name from the library (
 
 Package prices (ruled after U13a): a package keeps an adult or a per-vehicle price, otherwise the guest would see "From AED 0". The shared contract enforces it, and P7 does too.
 
+Guest types and layout (ruled on the U13a findings): a package has a price for every guest type it allows (adult or vehicle; child and infant when allowed, 0 meaning free and typed as such). The contract and P7 enforce it. Saves send changed fields only; two people changing the same field is last write wins. The `AdminTours` packages table is the layout at desktop width (fields it lacks open per row); cards below that.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.

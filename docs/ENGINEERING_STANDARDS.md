@@ -6,14 +6,14 @@ Scope: all new and changed code. Old code is brought up to standard only when a 
 
 ## 1. Layers
 
-| Layer | Lives in | May use | Must not |
-|---|---|---|---|
-| Contract: zod schemas, types, permission map, pure rules | `packages/shared/src/admin/` | zod, other shared code | import from `apps/*`, do I/O |
-| Admin route | `apps/web/src/app/[locale]/admin/<module>/page.tsx` | feature components | hold logic; a route composes and stays short |
-| Feature components and hooks | `apps/web/src/components/admin/<module>/` | kit, client interface, contract | call `fetch`, compute money or permissions |
-| Admin kit | `apps/web/src/components/admin/ui/` | design tokens | know about any module |
-| Data client | `apps/web/src/lib/admin-api/` | contract, `authFetch` | hold UI state |
-| API module | `apps/api/src/admin/<domain>/` | contract, models | |
+| Layer                                                    | Lives in                                            | May use                         | Must not                                     |
+| -------------------------------------------------------- | --------------------------------------------------- | ------------------------------- | -------------------------------------------- |
+| Contract: zod schemas, types, permission map, pure rules | `packages/shared/src/admin/`                        | zod, other shared code          | import from `apps/*`, do I/O                 |
+| Admin route                                              | `apps/web/src/app/[locale]/admin/<module>/page.tsx` | feature components              | hold logic; a route composes and stays short |
+| Feature components and hooks                             | `apps/web/src/components/admin/<module>/`           | kit, client interface, contract | call `fetch`, compute money or permissions   |
+| Admin kit                                                | `apps/web/src/components/admin/ui/`                 | design tokens                   | know about any module                        |
+| Data client                                              | `apps/web/src/lib/admin-api/`                       | contract, `authFetch`           | hold UI state                                |
+| API module                                               | `apps/api/src/admin/<domain>/`                      | contract, models                |                                              |
 
 API flow is one direction: **controller** (HTTP, guard, validation) → **service** (business rules) → **model**, with a `*.repository.ts` only when a query is shared or longer than about 15 lines. No business logic in controllers or React components.
 
@@ -26,6 +26,7 @@ API flow is one direction: **controller** (HTTP, guard, validation) → **servic
 - The `http` client parses responses with the schema. The API spec asserts `schema.parse(body)` succeeds with **strict** objects, so an extra or missing field fails a test.
 
 **Mock data safety** (mandatory):
+
 - Each module is `legacy`, `mock` or `live` in one file, `lib/admin-api/registry.ts`.
 - Mock data is used only when `NEXT_PUBLIC_ADMIN_DATA=mock`. A production build with that value **fails**, unless `ADMIN_ALLOW_MOCK_BUILD=1` is also set (e2e only). It fails even with that variable when `VERCEL_ENV=production`. The e2e mock build uses its own output folder (`.next-mock`) and port. No deploy file or pipeline may set the variable.
 - A mock screen shows a "Sample data" banner. A mock action never claims that something real happened.
@@ -65,6 +66,8 @@ API flow is one direction: **controller** (HTTP, guard, validation) → **servic
 - While a change is being sent, its dialog or form cannot be dismissed or sent again, and a failure is always shown.
 - Text inputs keep what the user types; trim when the value is sent, not on each keystroke.
 - A page number past the end of a list shows a page that exists, never an empty table.
+- A save sends only the fields the person changed, compared with what they started from, so it cannot put back a value someone else has since changed.
+- A hidden or disabled input is never sent.
 - A control with no working backend is not rendered (the "Sample data" preview is the only exception).
 
 ## 7. Security
