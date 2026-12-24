@@ -3,21 +3,29 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import type { Me } from '@safeadventures/shared';
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
 import { Sidebar } from './sidebar';
 import { shellStrings } from './strings';
 
 const ICON_BUTTON =
   'grid h-11 w-11 shrink-0 place-items-center rounded-xl focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-amber';
 
-/** Below the `lg` width the sidebar lives in a drawer opened from the top bar. */
-export function MobileNav({ staff }: { staff: Me }) {
+/** The top bar's way into the drawer. */
+export const menuButton = (
+  <button type="button" aria-label={shellStrings.openMenu} className={`${ICON_BUTTON} lg:hidden`}>
+    <Menu className="h-5 w-5" aria-hidden />
+  </button>
+);
+
+/**
+ * Below the `lg` width the sidebar lives in a drawer. `trigger` is the button that opens it, and
+ * gets the focus back when it closes.
+ */
+export function MobileNav({ staff, trigger }: { staff: Me; trigger: ReactElement }) {
   const [isOpen, setOpen] = useState(false);
   return (
     <Dialog.Root open={isOpen} onOpenChange={setOpen}>
-      <Dialog.Trigger aria-label={shellStrings.openMenu} className={`${ICON_BUTTON} lg:hidden`}>
-        <Menu className="h-5 w-5" aria-hidden />
-      </Dialog.Trigger>
+      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/50" />
         <Dialog.Content
