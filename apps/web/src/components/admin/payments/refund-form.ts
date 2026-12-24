@@ -22,20 +22,26 @@ export function refundOf({ amount, reason }: RefundBoxes, refundableMinor: numbe
   return { refund: isFine ? { amountMinor, reason: reason.trim() } : null, errors };
 }
 
-export type RefundKeys = Map<string, Refund & { key: string }>;
+/** A refund as it was asked, with what was left to refund then. */
+export type KeyedRefund = Refund & { refundableMinor: number };
+export type RefundKeys = Map<string, KeyedRefund & { key: string }>;
 
 /**
- * The key of this refund of this booking. An identical retry reuses it, so it cannot pay twice;
- * a changed amount or reason is a different refund and gets a new one.
+ * The key of this refund of this booking. An identical retry reuses it, so it cannot pay twice.
+ * A changed amount or reason, or less left to refund than before, is a different refund.
  */
 export function keyFor(
   keys: RefundKeys,
   orderId: string,
-  refund: Refund,
+  refund: KeyedRefund,
   make: () => string = () => crypto.randomUUID(),
 ): string {
   const last = keys.get(orderId);
-  if (last && last.amountMinor === refund.amountMinor && last.reason === refund.reason) {
+  const isSame =
+    last?.amountMinor === refund.amountMinor &&
+    last.reason === refund.reason &&
+    last.refundableMinor === refund.refundableMinor;
+  if (last && isSame) {
     return last.key;
   }
   const key = make();

@@ -17,10 +17,12 @@ test('the same refund keeps its key; any change makes a new one', () => {
   let made = 0;
   const make = () => `key-${(made += 1)}`;
   const keys = new Map();
-  const refund = { amountMinor: 100, reason: 'Late' };
+  const refund = { amountMinor: 100, reason: 'Late', refundableMinor: 500 };
   assert.equal(keyFor(keys, 'order-1', refund, make), 'key-1');
   assert.equal(keyFor(keys, 'order-1', refund, make), 'key-1');
   assert.equal(keyFor(keys, 'order-1', { ...refund, amountMinor: 101 }, make), 'key-2');
   assert.equal(keyFor(keys, 'order-1', { ...refund, reason: 'Other' }, make), 'key-3');
   assert.equal(keyFor(keys, 'order-2', refund, make), 'key-4');
+  // Less is left than when the key was made: a refund was recorded, so this is another one.
+  assert.equal(keyFor(keys, 'order-2', { ...refund, refundableMinor: 400 }, make), 'key-5');
 });
