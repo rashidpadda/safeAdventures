@@ -41,7 +41,7 @@ const SPECIAL: Seed[] = [
 ];
 const SEEDS: Seed[] = [
   ...SPECIAL,
-  ...Array.from({ length: 24 }, (_, index) => ({ trips: [(index % 9) - 4 || 9] })),
+  ...Array.from({ length: 24 }, (_, index) => ({ trips: [(index % 9) - 4] })),
 ];
 
 const hex = (value: number) => value.toString(16).padStart(24, '0');

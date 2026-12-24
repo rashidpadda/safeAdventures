@@ -44,3 +44,7 @@ test('references are unique and the money adds up', () => {
     assert.ok(order.refundedMinor <= order.totals.totalMinor, order.reference);
   }
 });
+
+test('some trips are today, so the dashboard has departures', () => {
+  has((o) => o.status === 'confirmed' && o.items.some((i) => i.date === '2027-01-10'), 'today');
+});
