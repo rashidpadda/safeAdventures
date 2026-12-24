@@ -19,6 +19,7 @@ API flow is one direction: **controller** (HTTP, guard, validation) → **servic
 
 ## 2. Contract first
 
+- **Field names:** use the stored (database) name. Use a different name only when the stored one breaks section 4 (booleans `is/has/can`, full words, dates that say what they are), is misleading, or the field is derived or flattened. The mapping lives in the API service, never in the screen.
 - Each endpoint has a request schema and a response schema in `packages/shared/src/admin/<domain>.ts`. Types are `z.infer` of those schemas. Nothing is typed twice.
 - The API validates input with the same schema (`ZodValidationPipe`) and documents it in Swagger.
 - The web talks to one typed client interface per module. Two implementations: `mock` and `http`. Screens never know which.
