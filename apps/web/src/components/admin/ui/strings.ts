@@ -25,7 +25,7 @@ export const kitStrings = {
   },
   dialog: { close: 'Close' },
   actionErrors: {
-    signedOut: 'Your session ended.',
+    signedOut: 'Your session ended. Sign in in a new tab, then try again.',
     forbidden: 'Your role does not allow this.',
     notFound: 'This record no longer exists. Reload the page.',
     refused: 'This was refused. Nothing was changed.',

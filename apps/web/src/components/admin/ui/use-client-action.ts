@@ -2,17 +2,15 @@
 
 import { useCallback, useRef, useState } from 'react';
 import type { ClientError, ClientResult } from '@/lib/admin-api/client-result';
-import { useSignInRedirect } from './use-sign-in-redirect';
 
 /**
- * One change through a data client: it cannot be sent twice while in flight, and a session that
- * ended goes to the login page.
+ * One change through a data client: it cannot be sent twice while in flight. A session that ended
+ * is reported like any other error, not redirected: leaving would lose what was typed.
  */
 export function useClientAction() {
   const [isBusy, setBusy] = useState(false);
   const [error, setError] = useState<ClientError | null>(null);
   const inFlight = useRef(false);
-  useSignInRedirect(error === 'signedOut');
 
   /** Resolves to null when a change is already on its way. */
   const run = useCallback(
