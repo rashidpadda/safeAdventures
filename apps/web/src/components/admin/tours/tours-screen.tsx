@@ -8,6 +8,7 @@ import { StatePanel } from '@/components/admin/ui/state-panel';
 import { Tabs } from '@/components/admin/ui/tabs';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { isMockDataEnabled } from '@/lib/admin-api/registry';
+import { ServiceFilter } from './service-filter';
 import { toursStrings as words } from './strings';
 import { liveSummaryOf, TOUR_GROUPS, toursIn, type TourGroup } from './summary';
 import { TourList } from './tour-list';
@@ -36,6 +37,7 @@ export function ToursScreen() {
 
 function Catalogue() {
   const [group, setGroup] = useState<TourGroup>('safaris');
+  const [service, setService] = useState('');
   const { state, reload } = useClientQuery('tours', async () => (await toursClient()).list());
 
   function content() {
@@ -46,8 +48,10 @@ function Catalogue() {
       return <StatePanel kind="error" onRetry={reload} />;
     }
     if (state.data.length === 0) return <StatePanel kind="empty" title={words.noTours} />;
+    const shown = service ? state.data.filter((tour) => tour.categorySlug === service) : state.data;
     return (
       <>
+        <ServiceFilter value={service} onChange={setService} />
         <Tabs
           label={words.groupsLabel}
           value={group}
@@ -56,11 +60,11 @@ function Catalogue() {
           items={TOUR_GROUPS.map((id) => ({
             id,
             label: words.groups[id],
-            count: toursIn(state.data, id).length,
+            count: toursIn(shown, id).length,
           }))}
         />
         <div id={PANEL_ID} role="tabpanel" aria-label={words.groups[group]}>
-          <TourList tours={toursIn(state.data, group)} />
+          <TourList tours={toursIn(shown, group)} />
         </div>
       </>
     );

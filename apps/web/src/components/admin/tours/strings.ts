@@ -3,6 +3,8 @@ export const toursStrings = {
   eyebrow: 'Catalogue',
   title: 'Tours and pricing',
   groupsLabel: 'Tour groups',
+  service: 'Service',
+  allServices: 'All services',
   groups: { safaris: 'Safaris', experiences: 'Experiences' },
   liveSummary: (safaris: number, experiences: number) =>
     `${safaris} ${safaris === 1 ? 'safari' : 'safaris'} and ${experiences} ${
