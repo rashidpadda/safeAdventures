@@ -18,7 +18,7 @@ export function DepartureRow({
     <li className="space-y-2 rounded-xl border border-line p-3">
       <p className="font-bold [overflow-wrap:anywhere]">{name}</p>
       <p className="text-sm text-ink-muted">
-        {words.booked(slot.booked, slot.capacity)}
+        {words.booked(slot.booked, slot.capacity, slot.unit)}
         {slot.held ? `, ${words.held(slot.held)}` : ''}
       </p>
       <div className="grid grid-cols-2 gap-3">

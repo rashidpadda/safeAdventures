@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn';
-import { dayFigures, weekDates } from './calendar-view';
+import { weekDates } from './calendar-view';
+import { summaryOf } from './day-summary';
 import { LEVEL_STYLES } from './day-cell';
 import { dayAndMonth, weekday } from './date-words';
 import type { DaysProps } from './month-grid';
@@ -12,8 +13,7 @@ export function WeekList({ days, selected, onSelect }: DaysProps) {
       {weekDates(selected).map((date) => {
         const day = days.get(date);
         if (!day) return null;
-        const { left, level } = dayFigures(day);
-        const summary = day.isClosed ? words.closed : words.left(left);
+        const { text: summary, level } = summaryOf(day);
         return (
           <li key={date}>
             <button
@@ -32,7 +32,10 @@ export function WeekList({ days, selected, onSelect }: DaysProps) {
               <span className="text-sm font-semibold">{summary}</span>
               <span className="w-full text-xs">
                 {day.slots
-                  .map((slot) => `${slot.slot}: ${words.booked(slot.booked, slot.capacity)}`)
+                  .map(
+                    (slot) =>
+                      `${slot.slot}: ${words.booked(slot.booked, slot.capacity, slot.unit)}`,
+                  )
                   .join(' · ')}
               </span>
             </button>
