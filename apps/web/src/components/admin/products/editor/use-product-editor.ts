@@ -31,16 +31,16 @@ export function useProductEditor(product: AdminProduct, onClose: (message?: stri
   const fail = (error: unknown) => setMessage({ ok: false, text: (error as Error).message });
 
   function setVariant(index: number, patch: Partial<AdminVariant>) {
-    set(
-      'variants',
-      draft.variants.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-    );
+    setDraft((current) => ({
+      ...current,
+      variants: current.variants.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    }));
   }
   function setAddon(index: number, patch: Partial<AdminAddon>) {
-    set(
-      'addons',
-      draft.addons.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-    );
+    setDraft((current) => ({
+      ...current,
+      addons: current.addons.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    }));
   }
 
   async function upload(file: File) {
