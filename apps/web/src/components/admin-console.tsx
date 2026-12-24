@@ -12,6 +12,13 @@ import {
 } from '@safeadventures/shared';
 import { Copy, ImageUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type {
+  AdminAddon,
+  AdminCategory,
+  AdminProduct,
+  AdminVariant,
+  LocalizedText as L,
+} from './admin/catalog-types';
 import { AdminView } from './account-panels';
 import { ExperiencePhoto, PHOTOS } from './experience-photo';
 import { Button } from './ui/button';
@@ -19,61 +26,6 @@ import { api, field, LocalizedInput, resizeToDataUrl, Status } from './admin-kit
 import { HomeContentTab } from './admin-home-content';
 import { JournalTab } from './admin-journal';
 import { WebsiteTextTab } from './admin-text';
-
-type L = { en: string; ar: string };
-
-interface AdminVariant {
-  id: string;
-  slug: string;
-  name: L;
-  kind: string;
-  minPax: number;
-  maxPax: number;
-  capacity: number;
-  slots: string[];
-  prices: Record<string, number>;
-}
-interface AdminAddon {
-  id?: string;
-  slug?: string;
-  name: L;
-  priceMinor: number;
-  perPax: boolean;
-  maxQty: number;
-  remove?: boolean;
-}
-interface AdminProduct {
-  id: string;
-  slug: string;
-  type: string;
-  categorySlug: string;
-  status: string;
-  order: number;
-  featured: boolean;
-  title: L;
-  summary: L;
-  description: L;
-  highlights: L[];
-  inclusions: L[];
-  exclusions: L[];
-  importantInfo: L[];
-  badges: string[];
-  imageKey: string;
-  durationMinutes: number;
-  fromPriceMinor: number;
-  vehicle: { model: L; className: L; seats: number; luggage: number } | null;
-  variants: AdminVariant[];
-  addons: AdminAddon[];
-}
-interface AdminCategory {
-  _id: string;
-  slug: string;
-  group: string;
-  name: L;
-  description: L;
-  order: number;
-  enabled?: boolean;
-}
 
 const TABS = [
   ['bookings', 'Bookings'],
