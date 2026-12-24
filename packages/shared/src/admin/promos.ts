@@ -9,6 +9,10 @@ export const promoDiscountSchema = z.discriminatedUnion('type', [
 
 const codeSchema = z.string().regex(/^[A-Z0-9-]{2,40}$/, 'Use 2 to 40 capitals, digits or dashes');
 
+/** Why the API refuses a new code or a change; the screen explains each. */
+export const PROMO_REFUSALS = ['code_taken', 'limit_below_used'] as const;
+export type PromoRefusal = (typeof PROMO_REFUSALS)[number];
+
 const rules = z
   .object({
     discount: promoDiscountSchema,
@@ -60,9 +64,27 @@ export const promoListSchema = z.array(promoSchema);
 export const promoStatsQuerySchema = z
   .object({ days: z.coerce.number().int().min(1).max(365) })
   .strict();
-export const promoStatsSchema = z.array(
-  z
-    .object({ code: codeSchema, redemptions: countSchema, discountMinor: amountMinorSchema })
-    .strict(),
-);
+/** Each booking is counted once. Revenue is what was paid, after the discount. */
+export const promoStatsSchema = z
+  .object({
+    codes: z.array(
+      z
+        .object({
+          code: codeSchema,
+          redemptions: countSchema,
+          discountMinor: amountMinorSchema,
+          revenueMinor: amountMinorSchema,
+        })
+        .strict(),
+    ),
+    totals: z
+      .object({
+        bookings: countSchema,
+        bookingsWithCode: countSchema,
+        discountMinor: amountMinorSchema,
+        revenueMinor: amountMinorSchema,
+      })
+      .strict(),
+  })
+  .strict();
 export type PromoStats = z.infer<typeof promoStatsSchema>;

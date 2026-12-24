@@ -53,7 +53,10 @@ test('codes are capitals and dates run forwards; an update changes something', (
 
 test('stats cover a number of days', () => {
   assert.deepEqual(promoStatsQuerySchema.parse({ days: '30' }), { days: 30 });
-  assertContract(promoStatsSchema, [{ code: 'TEST50', redemptions: 2, discountMinor: 10000 }]);
+  assertContract(promoStatsSchema, {
+    codes: [{ code: 'TEST50', redemptions: 2, discountMinor: 10000, revenueMinor: 50000 }],
+    totals: { bookings: 10, bookingsWithCode: 2, discountMinor: 10000, revenueMinor: 50000 },
+  });
 });
 
 test('a code may have no per-guest limit', () => {
