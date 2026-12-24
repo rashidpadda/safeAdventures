@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTourFixtures } from '../../../../lib/admin-api/tours/fixtures.ts';
-import { changesOf, fieldErrorsOf, rebasedEdits, withField } from './tour-changes.ts';
+import { changesOf, fieldErrorsOf, fromsAfter, rebasedEdits, withField } from './tour-changes.ts';
 import { withKind, withNumber } from './cancellation-edits.ts';
 
 const [tour] = createTourFixtures();
@@ -74,4 +74,15 @@ test('Arabic left without its English is named as that', () => {
 test('an emptied required text is asked for by its own message', () => {
   const errors = fieldErrorsOf({ title: { en: '', ar: 'عربي' } });
   assert.equal(errors.title, 'Enter the name in English.');
+});
+
+test('an edited list keeps the version it was first edited from', () => {
+  const later = { ...tour, highlights: [{ en: 'Theirs', ar: '' }], durationMinutes: 45 };
+  const froms = { highlights: tour.highlights, durationMinutes: tour.durationMinutes };
+  const edits = { highlights: [], durationMinutes: 90 };
+  assert.deepEqual(fromsAfter(edits, froms, 'highlights', later), {
+    highlights: tour.highlights,
+    durationMinutes: 45,
+  });
+  assert.deepEqual(fromsAfter({}, froms, 'highlights', later), { highlights: later.highlights });
 });

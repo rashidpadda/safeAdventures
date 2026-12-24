@@ -20,7 +20,19 @@ function canonical(value: unknown): string {
   );
 }
 
-const isSame = (left: unknown, right: unknown) => canonical(left) === canonical(right);
+export const isSame = (left: unknown, right: unknown) => canonical(left) === canonical(right);
+
+/** The lists of a tour. Each is saved whole, and only over the version it was edited from. */
+export const LIST_FIELDS = [
+  'highlights',
+  'inclusions',
+  'exclusions',
+  'importantInfo',
+  'whatToBring',
+  'pickupZones',
+  'itinerary',
+  'faqs',
+] as const;
 
 /** Only the edited values that differ from the saved tour, in the order of the screen. */
 export function changesOf(tour: Product, edits: TourEdits): TourEdits {
@@ -51,6 +63,25 @@ export function rebasedEdits(edits: TourEdits, froms: TourFroms, tour: Product):
       const from = field in froms ? froms[field] : tour[field];
       return [field, rebased<unknown>(edits[field], from, tour[field])];
     }),
+  );
+}
+
+/**
+ * The versions the edits stand on, after `field` is typed in. A single value moves on to the latest
+ * read; an edited list stays on the one it started from, so another person's change to it is seen.
+ */
+export function fromsAfter(
+  edits: TourEdits,
+  froms: TourFroms,
+  field: DraftField,
+  tour: Product,
+): TourFroms {
+  const isList = (key: DraftField) => LIST_FIELDS.some((list) => list === key);
+  return Object.fromEntries(
+    [...new Set([...changedFields(edits), field])].map((key) => [
+      key,
+      isList(key) && key in edits ? froms[key] : tour[key],
+    ]),
   );
 }
 
