@@ -16,6 +16,7 @@ export const dashboardStrings = {
   refunds: 'Refunds today',
   refundCount: (count: number) => `${count} ${count === 1 ? 'refund' : 'refunds'}`,
   departures: 'Today’s departures',
+  departuresTable: 'Departures by time',
   noDepartures: 'No departures today',
   columns: { time: 'Time', tour: 'Tour', guests: 'Guests', seats: 'Seats' },
   attention: 'Needs attention',

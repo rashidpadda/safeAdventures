@@ -35,7 +35,9 @@ const keyOf = (row: Departure) => `${row.time}-${row.productId}-${row.variant}`;
 function Departures({ rows }: { rows: readonly Departure[] }) {
   const isPhone = useMediaQuery('(max-width: 639px)');
   if (!isPhone) {
-    return <DataTable label={words.departures} columns={COLUMNS} rows={rows} getRowKey={keyOf} />;
+    return (
+      <DataTable label={words.departuresTable} columns={COLUMNS} rows={rows} getRowKey={keyOf} />
+    );
   }
   return (
     <ul className="divide-y divide-line">
