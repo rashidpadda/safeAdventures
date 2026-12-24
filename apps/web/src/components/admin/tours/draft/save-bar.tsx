@@ -8,11 +8,12 @@ import type { TourDraft } from './use-tour-draft';
 /** Shown while something is unsaved. On phones it sits above the bottom bar. */
 export function SaveBar({ draft }: { draft: TourDraft }) {
   if (draft.changed.length === 0) return null;
-  const problem = Object.values(draft.errors).some(Boolean)
-    ? words.invalid
-    : draft.error
-      ? kitStrings.actionErrors[draft.error]
-      : null;
+  function problemText() {
+    if (Object.values(draft.errors).some(Boolean)) return words.invalid;
+    if (draft.isSlugTaken) return words.slugTaken;
+    return draft.error ? kitStrings.actionErrors[draft.error] : null;
+  }
+  const problem = problemText();
   return (
     <section
       aria-label={words.region}

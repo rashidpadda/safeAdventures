@@ -20,17 +20,20 @@ import {
 export function useTourDraft(tour: Product, onSaved: () => void) {
   const [edits, setEdits] = useState<TourEdits>({});
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [isSlugTaken, setSlugTaken] = useState(false);
   const { isBusy, error, run, reset } = useClientAction();
   const changes = changesOf(tour, edits);
 
   function edit<Field extends DraftField>(field: Field, value: Product[Field]) {
     setEdits((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+    setSlugTaken(false);
   }
 
   function discard() {
     setEdits({});
     setErrors({});
+    setSlugTaken(false);
     reset();
   }
 
@@ -41,7 +44,10 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     // What the server will keep: trimmed, so the saved values are no longer seen as changes.
     const request = updateProductRequestSchema.parse(changes);
     const result = await run(async () => (await toursClient()).update(tour.id, request));
-    if (!result?.ok) return;
+    if (!result?.ok) {
+      setSlugTaken(result?.error === 'refused' && result.reason === 'slug_taken');
+      return;
+    }
     setEdits(request);
     onSaved();
   }
@@ -52,6 +58,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     errors,
     isBusy,
     error,
+    isSlugTaken,
     edit,
     discard,
     save,
