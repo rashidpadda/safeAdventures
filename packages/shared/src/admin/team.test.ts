@@ -9,6 +9,7 @@ const member = {
   email: 'staff01@example.test',
   staffRole: 'finance',
   isActive: true,
+  isInvitePending: false,
   invitedAt: '2027-01-02T09:30:00.000Z',
 };
 

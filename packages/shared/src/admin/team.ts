@@ -14,6 +14,8 @@ export const teamMemberSchema = z
     email: z.string().email(),
     staffRole: z.enum(STAFF_ROLES),
     isActive: z.boolean(),
+    /** Invited, and the password not yet set. */
+    isInvitePending: z.boolean(),
     /** Absent for accounts that existed before invitations. */
     invitedAt: timestampSchema.optional(),
   })
