@@ -157,7 +157,7 @@ Package prices (ruled after U13a): a package keeps an adult or a per-vehicle pri
 
 Guest types and layout (ruled on the U13a findings): a package priced per vehicle needs only the vehicle price, whoever it carries. A package priced per person has a price for every guest type it allows (adult; child and infant when allowed, where a typed 0 means free; the adult or vehicle price is above 0, unless the owner says free tours exist). The contract and P7 enforce it. Saves send changed fields only; two people changing the same field is last write wins. The `AdminTours` packages table is the layout at desktop width (fields it lacks open per row); cards below that.
 
-Price changes (ruled after the U13a fix): `prices` in a package PATCH is a merge by guest type. Only the listed types change, so the screen sends only the changed ones and cannot put back a price changed by someone else since it was read. A price for a type that is then switched off is dropped. `hasEveryPrice` is applied to the merged result, in the mock and in P7.
+Price changes (ruled after the U13a fix): `prices` in a package PATCH is a merge by guest type. Only the listed types change, so the screen sends only the changed ones and cannot put back a price changed by someone else since it was read. A price for a type that is then switched off is dropped. `hasEveryPrice` is applied to the merged result, in the mock and in P7, when that result is on sale: taking a package off sale is always allowed, even with prices missing, and putting it back on sale needs them.
 
 ### A4 Calendar and availability
 
