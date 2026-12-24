@@ -24,6 +24,13 @@ export const kitStrings = {
     action: 'Refresh',
   },
   dialog: { close: 'Close' },
+  csv: {
+    export: 'Export CSV',
+    exporting: 'Preparing…',
+    failed: 'The export could not be made. Try again.',
+    done: (isSample: boolean) =>
+      isSample ? 'The file was made from sample data.' : 'The file was downloaded.',
+  },
   leave: 'You have unsaved changes. Leave and lose them?',
   openSignIn: 'Open the sign-in page',
   actionErrors: {
