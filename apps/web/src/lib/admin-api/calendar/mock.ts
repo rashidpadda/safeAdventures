@@ -51,14 +51,14 @@ export function createMockCalendarClient(options: MockOptions = {}): CalendarCli
       server.answer(() => {
         const request = closeDaysRequestSchema.safeParse(input);
         if (!request.success) return failed('refused');
-        const { productId, from, to, reason } = request.data;
+        const { productId, from, to, reason, isPreview } = request.data;
         const chosen = productId ? tours.filter((tour) => tour.id === productId) : tours;
         const dates = datesBetween(from, to);
         if (chosen.length === 0) return failed('notFound');
         if (dates.length > LONGEST_CLOSING) return failed('refused');
         const bookings = dates.flatMap((date) =>
           chosen.flatMap((tour) => {
-            Object.assign(store.changeOf(tour, date), { isClosed: true, reason });
+            if (!isPreview) Object.assign(store.changeOf(tour, date), { isClosed: true, reason });
             return departuresOf(tour, date).flatMap((departure) =>
               departure.bookings.map(({ orderId, reference, pax }) => ({
                 orderId,
