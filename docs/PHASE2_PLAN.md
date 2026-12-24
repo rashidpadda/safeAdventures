@@ -172,7 +172,7 @@ Rules: capacity never below booked + held; inventory changes in a transaction; c
 
 Acceptance: C; a closed date cannot be booked on the storefront; lowering capacity below bookings is refused with a message; month and week views agree. Depends: A0, A3 (variants).
 
-Ruled before U18: the contract gains `partnerHold` per slot and a day `note` (both already listed under Data but missing from it). Seats left are capacity minus booked, held and partner hold, and capacity cannot go below their sum. `slots` in a day's PUT is a merge by package and time, so only changed slots are sent. Closing days asks to confirm, says how many booked guests are on them, and cancels nothing. P13/P14 make checkout respect the partner hold.
+Ruled before U18: the contract gains `partnerHold` per slot and a day `note` (both already listed under Data but missing from it). Seats left are capacity minus booked, held and partner hold, and capacity cannot go below their sum. `slots` in a day's PUT is a merge by package and time, so only changed slots are sent. Closing days asks to confirm, says how many booked guests are on them, and cancels nothing. P13/P14 make checkout respect the partner hold. The count before confirming comes from a read-only `GET availability/close-preview?productId&from&to`, not a flag on the closing POST, so a lost or ignored flag can never close days. After closing, the screen shows the list the POST returned, which may include newer bookings.
 
 ### A5 Customers and partners
 
