@@ -37,7 +37,8 @@ export function DataTable<Row>({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="overflow-x-auto rounded-2xl border border-line focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-ink"
+      // `relative` keeps the screen-reader-only header of a far column inside the box.
+      className="relative overflow-x-auto rounded-2xl border border-line focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-ink"
     >
       <table className="w-full border-collapse text-start text-sm text-ink">
         <caption className="sr-only">{label}</caption>
