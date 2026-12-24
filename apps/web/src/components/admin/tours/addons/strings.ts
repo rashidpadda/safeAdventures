@@ -1,6 +1,6 @@
 /** Words of the extras card on the Pricing tab. */
 export const addonStrings = {
-  title: 'Extras',
+  title: 'Add-ons at checkout',
   intro: 'Guests can add these to any package of this tour. VAT included.',
   none: 'No extras yet.',
   add: 'Add extra',
