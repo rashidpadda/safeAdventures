@@ -81,14 +81,26 @@ test('a price change lists only the guest types that change', () => {
 
 test('changed prices merge by guest type, and a switched-off type is dropped', () => {
   const stored = [price('adult', 100), price('child', 50), price('infant', 0)];
-  const on = { allowChild: true, allowInfant: true };
+  const on = { kind: 'shared' as const, allowChild: true, allowInfant: true };
   assert.deepEqual(mergePrices(stored, [price('child', 60)], on), [
     price('adult', 100),
     price('child', 60),
     price('infant', 0),
   ]);
-  assert.deepEqual(mergePrices(stored, undefined, { allowChild: false, allowInfant: true }), [
+  assert.deepEqual(mergePrices(stored, undefined, { ...on, allowChild: false }), [
     price('adult', 100),
     price('infant', 0),
   ]);
+});
+
+test('a package keeps only the prices its kind uses', () => {
+  const guests = { allowChild: true, allowInfant: true };
+  const all = [price('adult', 100), price('child', 50), price('infant', 0), price('vehicle', 500)];
+  assert.deepEqual(mergePrices(all, undefined, { ...guests, kind: 'shared' }), all.slice(0, 3));
+  for (const kind of ['private', 'vip'] as const) {
+    assert.deepEqual(mergePrices(all, undefined, { ...guests, kind }), [price('vehicle', 500)]);
+  }
+  // Without a vehicle price a private package is priced per person.
+  const perPerson = all.slice(0, 3);
+  assert.deepEqual(mergePrices(perPerson, undefined, { ...guests, kind: 'private' }), perPerson);
 });

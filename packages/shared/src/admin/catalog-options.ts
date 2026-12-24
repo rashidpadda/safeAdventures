@@ -85,16 +85,27 @@ const priceProblem = { message: 'A guest type has no price', path: ['prices'] };
 
 type Price = z.infer<typeof priceListSchema>[number];
 
-/** The stored prices after a change: listed types replaced, switched-off guest types dropped. */
+/**
+ * The stored prices after a change (or of a new package): listed types replaced, then only those
+ * the package uses kept. A leftover price would feed the website's "from" price.
+ */
 export function mergePrices(
   stored: readonly Price[],
   changes: readonly Price[] | undefined,
-  { allowChild, allowInfant }: { allowChild: boolean; allowInfant: boolean },
+  {
+    kind,
+    allowChild,
+    allowInfant,
+  }: { kind: (typeof VARIANT_KINDS)[number]; allowChild: boolean; allowInfant: boolean },
 ): Price[] {
   const byType = new Map(stored.map((price) => [price.paxType, price]));
   for (const price of changes ?? []) byType.set(price.paxType, price);
   if (!allowChild) byType.delete('child');
   if (!allowInfant) byType.delete('infant');
+  if (kind === 'shared') byType.delete('vehicle');
+  else if (byType.has('vehicle')) {
+    for (const paxType of ['adult', 'child', 'infant'] as const) byType.delete(paxType);
+  }
   return [...byType.values()];
 }
 
