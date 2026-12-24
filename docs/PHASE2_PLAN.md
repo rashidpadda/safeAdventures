@@ -269,6 +269,8 @@ Each row is split into tasks of at most 3 files in the order spec → service �
 | P19–P20 | Customers; partners                                                                                                                                                                                                                                                                                                                                                      |
 | P21     | Remove `bookings-classic`, `AdminView`, mock flag paths no longer needed, legacy tokens in admin                                                                                                                                                                                                                                                                         |
 
+**P18, partial refunds (ruled at U1 review):** a partial refund that keeps the booking leaves `order.status` as it is (`paid` or `confirmed`); only the payment becomes `partially_refunded`. The order statuses `refunded` and `partially_refunded` mean cancelled and move an order out of Upcoming. `refundPayment` today looks only for a payment in status `paid`, so after a partial refund a later cancel would return nothing without an error: P18 must include `partially_refunded` payments and cap at amount minus already refunded, test first.
+
 Reviews (A7) follows only after OQ9, in the same C → U → P order.
 
 **Consequence of UI first:** P1 comes after all screens, so the double-cancel race stays in the current code until then. If the storefront goes live earlier, it should be fixed separately before launch (coordinator and owner decide).
