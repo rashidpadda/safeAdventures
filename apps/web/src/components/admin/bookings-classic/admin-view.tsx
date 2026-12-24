@@ -5,6 +5,7 @@ import { formatMoney } from '@safeadventures/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { authFetch } from '@/lib/session';
+import { BookingRow, type ClassicOrder } from './booking-row';
 
 export function AdminView() {
   const t = useTranslations('admin');
@@ -14,9 +15,7 @@ export function AdminView() {
     revenueTodayMinor: number;
     topProducts: { title: string; count: number }[];
   } | null>(null);
-  const [orders, setOrders] = useState<
-    { id: string; reference: string; email: string; status: string; totalMinor: number }[]
-  >([]);
+  const [orders, setOrders] = useState<ClassicOrder[]>([]);
   const [denied, setDenied] = useState(false);
 
   useEffect(() => {
@@ -51,27 +50,7 @@ export function AdminView() {
       <h2 className="mt-8 font-display text-3xl">{t('orders')}</h2>
       <ul className="mt-3 divide-y divide-sand-300 rounded-3xl bg-surface">
         {orders.map((order) => (
-          <li
-            key={order.id}
-            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
-          >
-            <span>
-              {order.reference} · {order.email} · {order.status}
-            </span>
-            <button
-              className="text-gold"
-              onClick={async () => {
-                await authFetch(`/v1/admin/orders/${order.id}/cancel`, { method: 'POST' });
-                setOrders((current) =>
-                  current.map((item) =>
-                    item.id === order.id ? { ...item, status: 'refunded' } : item,
-                  ),
-                );
-              }}
-            >
-              {t('cancel')}
-            </button>
-          </li>
+          <BookingRow key={order.id} order={order} />
         ))}
       </ul>
     </div>
