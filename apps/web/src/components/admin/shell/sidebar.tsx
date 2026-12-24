@@ -3,6 +3,7 @@
 import type { Me } from '@safeadventures/shared';
 import {
   Home,
+  LayoutGrid,
   Layers,
   Newspaper,
   Settings,
@@ -18,6 +19,7 @@ import { isCurrentPath, visibleNavGroups, type NavItemId } from './nav-items';
 import { shellStrings } from './strings';
 
 const ICONS: Record<NavItemId, LucideIcon> = {
+  dashboard: LayoutGrid,
   bookings: Ticket,
   products: Tag,
   categories: Layers,

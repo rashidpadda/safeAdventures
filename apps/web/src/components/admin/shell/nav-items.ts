@@ -3,7 +3,7 @@
  * adds its route.
  */
 import type { Permission } from '@safeadventures/shared';
-import { bookingsPath } from '../../../lib/admin-api/registry.ts';
+import { bookingsPath, moduleSource, type ModuleSource } from '../../../lib/admin-api/registry.ts';
 import { shellStrings } from './strings.ts';
 
 export type NavItemId = keyof typeof shellStrings.items;
@@ -45,13 +45,23 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
 ];
 
-export function visibleNavGroups(permissions: readonly Permission[]): NavGroup[] {
-  return NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => permissions.includes(item.permission)),
-  })).filter((group) => group.items.length > 0);
+const DASHBOARD: NavItem = { id: 'dashboard', href: '/admin', permission: 'bookings.read' };
+
+export function visibleNavGroups(
+  permissions: readonly Permission[],
+  dashboardSource: ModuleSource = moduleSource('dashboard'),
+): NavGroup[] {
+  // There was no dashboard before Phase 2: it is listed only once it has data.
+  const hasDashboard = dashboardSource === 'mock' || dashboardSource === 'live';
+  return NAV_GROUPS.map((group) => {
+    const all =
+      group.id === 'operations' && hasDashboard ? [DASHBOARD, ...group.items] : group.items;
+    return { ...group, items: all.filter((item) => permissions.includes(item.permission)) };
+  }).filter((group) => group.items.length > 0);
 }
 
 export function isCurrentPath(pathname: string, href: string): boolean {
+  // Every admin address starts with "/admin", so the dashboard matches only itself.
+  if (href === '/admin') return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

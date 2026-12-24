@@ -20,6 +20,7 @@ export const shellStrings = {
     system: 'System',
   },
   items: {
+    dashboard: 'Dashboard',
     bookings: 'Bookings',
     products: 'Products and prices',
     categories: 'Services',
