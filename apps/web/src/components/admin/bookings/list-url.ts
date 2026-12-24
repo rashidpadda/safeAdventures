@@ -32,3 +32,8 @@ export function urlFromFilters(filters: ListFilters): string {
 export function withFilter(filters: ListFilters, change: Partial<ListFilters>): ListFilters {
   return { ...filters, page: 1, ...change };
 }
+
+/** Everything but the paging: an export is of all the matches. */
+export function exportQueryOf({ q, tab, tripFrom, tripTo, productId, source, sort }: ListFilters) {
+  return { q, tab, tripFrom, tripTo, productId, source, sort };
+}

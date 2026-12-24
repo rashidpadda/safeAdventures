@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filtersFromUrl, urlFromFilters, withFilter } from './list-url.ts';
+import { orderExportQuerySchema } from '@safeadventures/shared';
+import { exportQueryOf, filtersFromUrl, urlFromFilters, withFilter } from './list-url.ts';
 
 const from = (query: string) => filtersFromUrl(new URLSearchParams(query));
 
@@ -33,4 +34,13 @@ test('changing a filter returns to the first page; changing the page keeps the f
   assert.deepEqual(withFilter(third, { page: 2 }), { ...third, page: 2 });
   assert.equal(urlFromFilters(withFilter(third, { tab: 'all' })), '');
   assert.equal(urlFromFilters(withFilter(from('q=x'), { q: '' })), '');
+});
+
+test('the export takes the filters and leaves the paging out', () => {
+  const query = exportQueryOf(from('q=x&tab=pending&page=3'));
+  assert.deepEqual(orderExportQuerySchema.parse(query), {
+    q: 'x',
+    tab: 'pending',
+    sort: '-bookedAt',
+  });
 });
