@@ -67,6 +67,9 @@ test.describe('on a phone', () => {
     ];
     const tops = await Promise.all(buttons.map(async (b) => (await b.boundingBox())?.y));
     expect(new Set(tops.map((top) => Math.round(top ?? -1))).size).toBe(1);
+    // The narrow column must not squash the icons.
+    const icon = page.getByRole('link', { name: 'WhatsApp guest' }).locator('svg');
+    expect((await icon.boundingBox())?.width).toBe(16);
     const card = page.getByRole('region', { name: 'Guest', exact: true });
     for (const label of ['Phone', 'Email', 'Pickup hotel']) await expect(card).toContainText(label);
     await expect(card).toContainText('Test Hotel 01');

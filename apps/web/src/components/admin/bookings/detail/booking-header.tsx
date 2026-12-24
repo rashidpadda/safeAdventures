@@ -28,7 +28,7 @@ function ContactActions({ order, isCompact }: { order: OrderDetail; isCompact: b
         target="_blank"
         rel="noreferrer"
       >
-        <MessageCircle className="h-4 w-4" aria-hidden />
+        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
         {isCompact ? words.whatsapp : words.whatsappGuest}
       </a>
       {isCompact ? (
@@ -36,7 +36,7 @@ function ContactActions({ order, isCompact }: { order: OrderDetail; isCompact: b
           className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), size)}
           href={links.call}
         >
-          <Phone className="h-4 w-4" aria-hidden />
+          <Phone className="h-4 w-4 shrink-0" aria-hidden />
           {words.call}
         </a>
       ) : null}
