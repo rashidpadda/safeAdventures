@@ -22,7 +22,7 @@ export function InviteDialog({ onClose, onSaved }: { onClose: () => void; onSave
   });
   const [wrong, setWrong] = useState<readonly string[]>([]);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const { isBusy, error, run } = useClientAction();
+  const { isBusy, error, run, reset } = useClientAction();
   const { container, refuse } = useRefusedFocus<HTMLFormElement>();
 
   async function submit(event: FormEvent) {
@@ -42,6 +42,7 @@ export function InviteDialog({ onClose, onSaved }: { onClose: () => void; onSave
     setForm((current) => ({ ...current, ...patch }));
     setWrong((current) => current.filter((box) => !(box in patch)));
     setRefusal(null);
+    reset();
   }
 
   // Esc, the cross and a click outside ask first; the Cancel button says what it does.
@@ -95,7 +96,7 @@ export function InviteDialog({ onClose, onSaved }: { onClose: () => void; onSave
         ))}
         <RoleField value={form.staffRole} onChange={(staffRole) => change({ staffRole })} />
       </form>
-      {error && (refusal || error !== 'refused') ? (
+      {error ? (
         <p role="alert" className="text-sm font-medium text-danger">
           <ActionError error={error} message={refusal ?? undefined} />
         </p>
