@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react';
+
+/** Top of every admin screen: group name, the page's only `h1`, a summary line and its actions. */
+export function PageHeader({
+  eyebrow,
+  title,
+  description,
+  actions,
+}: {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        {eyebrow ? (
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-terracotta-deep">
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="mt-2.5 text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[34px]">
+          {title}
+        </h1>
+        {description ? <p className="mt-1 text-[13.5px] text-ink-muted">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
+    </header>
+  );
+}
