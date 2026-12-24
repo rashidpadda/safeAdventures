@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMediaQuery } from '@/components/admin/ui/use-media-query';
 import { Button } from '@/components/ui/button';
 import { previewFromPrice } from '../draft/package-form';
+import { AddonsCard } from '../addons/addons-card';
 import { packageStrings as words } from '../draft/package-strings';
 import { RulesCard } from '../rules/rules-card';
 import type { TourDraft } from '../draft/use-tour-draft';
@@ -61,8 +62,9 @@ export function PricingTab({
           />
         ) : null}
       </fieldset>
-      {/* Outside the draft: rules are saved on their own, from the tour as last read. */}
+      {/* Outside the draft: rules and extras are saved on their own, from the tour as last read. */}
       <RulesCard tour={tour} mayPrice={mayPrice} onChanged={onChanged} />
+      <AddonsCard tour={tour} mayPrice={mayPrice} onChanged={onChanged} />
     </div>
   );
 }
