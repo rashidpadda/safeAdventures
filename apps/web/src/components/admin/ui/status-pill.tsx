@@ -3,11 +3,11 @@ import { cn } from '@/lib/cn';
 export type StatusTone = 'success' | 'warning' | 'danger' | 'neutral' | 'info';
 
 const TONE_CLASSES: Record<StatusTone, string> = {
-  success: 'bg-tone-success-soft text-tone-success',
-  warning: 'bg-tone-warning-soft text-tone-warning',
-  danger: 'bg-tone-danger-soft text-tone-danger',
-  neutral: 'bg-tone-neutral-soft text-tone-neutral',
-  info: 'bg-tone-info-soft text-tone-info',
+  success: 'bg-status-success-bg text-status-success-text',
+  warning: 'bg-status-warning-bg text-status-warning-text',
+  danger: 'bg-status-danger-bg text-status-danger-text',
+  neutral: 'bg-status-neutral-bg text-status-neutral-text',
+  info: 'bg-status-info-bg text-status-info-text',
 };
 
 /** A status in words with a coloured dot. The label carries the meaning; colour only helps. */
