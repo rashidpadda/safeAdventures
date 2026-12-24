@@ -108,8 +108,6 @@ export function packageChangeOf(variant: Variant, form: PackageForm) {
     const field = issue.path[0] as PackageField;
     errors[field] = packageStrings.errors[field];
   }
-  const isPriced = prices?.some(({ paxType }) => paxType === 'adult' || paxType === 'vehicle');
-  if (hasPrices && !isPriced) errors.prices = packageStrings.errors.prices;
   return { request: (result.success ? result.data : request) as UpdateVariantRequest, errors };
 }
 

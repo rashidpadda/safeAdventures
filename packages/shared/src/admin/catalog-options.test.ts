@@ -40,3 +40,15 @@ test('deactivating is an update; an empty update is refused', () => {
 test('the age rules shown for a new package are the ones the seed uses', () => {
   assert.deepEqual(STANDARD_AGE_RULES, ages);
 });
+
+test('a package keeps an adult or a per-vehicle price', () => {
+  const accepts = (...types: string[]) =>
+    updateVariantRequestSchema.safeParse({
+      prices: types.map((paxType) => ({ paxType, amountMinor: 100 })),
+    }).success;
+  assert.equal(accepts('adult'), true);
+  assert.equal(accepts('vehicle'), true);
+  assert.equal(accepts('adult', 'child'), true);
+  assert.equal(accepts('child'), false);
+  assert.equal(accepts('child', 'infant'), false);
+});

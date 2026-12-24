@@ -35,12 +35,16 @@ const variantFields = z
     capacity: z.number().int().min(1).max(1000),
     /** Booking closes this long before departure. */
     cutoffMinutes: z.number().int().min(0).max(10080),
-    /** Base prices (priority 0). */
+    /** Base prices (priority 0). The website's "from" price is an adult or per-vehicle one. */
     prices: z
       .array(
         z.object({ paxType: z.enum(PRICE_PAX_TYPES), amountMinor: amountMinorSchema }).strict(),
       )
-      .min(1),
+      .min(1)
+      .refine(
+        (prices) => prices.some(({ paxType }) => paxType === 'adult' || paxType === 'vehicle'),
+        'Give an adult or per-vehicle price',
+      ),
   })
   .strict();
 
