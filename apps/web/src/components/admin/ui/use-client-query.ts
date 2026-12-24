@@ -14,6 +14,8 @@ export type { QueryState };
 export function useClientQuery<Data>(key: string, load: () => Promise<ClientResult<Data>>) {
   const [state, setState] = useState<QueryState<Data>>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  // The attempt the answer on screen belongs to; behind `attempt` while a read is under way.
+  const [answered, setAnswered] = useState(0);
   const latest = useRef(load);
   latest.current = load;
   const shownKey = useRef<string | null>(null);
@@ -25,6 +27,7 @@ export function useClientQuery<Data>(key: string, load: () => Promise<ClientResu
       const isReread = shownKey.current === key;
       if (result.ok) shownKey.current = key;
       setState((current) => nextQueryState(current, result, isReread));
+      setAnswered(attempt);
     });
     return () => {
       isCurrent = false;
@@ -39,5 +42,5 @@ export function useClientQuery<Data>(key: string, load: () => Promise<ClientResu
   // Reads again after a change, without blanking what is on screen.
   const refresh = useCallback(() => setAttempt((value) => value + 1), []);
   const isStale = state.status === 'ready' && state.isStale === true;
-  return { state, isStale, reload, refresh };
+  return { state, isStale, isReading: answered !== attempt, reload, refresh };
 }
