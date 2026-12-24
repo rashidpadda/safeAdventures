@@ -171,10 +171,10 @@ The default in force is the plan line that mentions the question (from `docs/IMP
 
 **Do not go live without all three fixed.** The Phase 1 and live code still has them. By the owner's decision the fixes are made on `claude/admin-panel-phase2` only; they are not applied to `claude/funny-faraday-fe8oxq` or `main`, so going live needs them brought over (or Phase 2 released).
 
-| # | Defect | How it was found | Fix task (admin branch) |
-| --- | --- | --- | --- |
-| 1 | Admin "Cancel and refund" ignores the API's answer and shows the booking as refunded even when the cancel is refused or fails, so staff can believe money was returned when it was not. | Reported by the Developer from the code | F18 (not yet done when this was written) |
-| 2 | Admin "Cancel and refund" has no confirm step: one click cancels and refunds the full amount. | Reported by the Developer from the code | F19 (not yet done) |
-| 3 | Two simultaneous cancels of one booking (customer or admin) can both attempt a refund and both release the seats. | From reading `commerce/booking.service.ts`; **not reproduced** | P1, first task of the API stage (not yet done) |
+| #   | Defect                                                                                                                                                                                  | How it was found                                               | Fix task (admin branch)                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- |
+| 1   | Admin "Cancel and refund" ignores the API's answer and shows the booking as refunded even when the cancel is refused or fails, so staff can believe money was returned when it was not. | Reported by the Developer from the code                        | F18: `49cd4a1`                                      |
+| 2   | Admin "Cancel and refund" has no confirm step: one click cancels and refunds the full amount.                                                                                           | Reported by the Developer from the code                        | F19: `211d2f2`, with its dialog focus fix `bd984b0` |
+| 3   | Two simultaneous cancels of one booking (customer or admin) can both attempt a refund and both release the seats.                                                                       | From reading `commerce/booking.service.ts`; **not reproduced** | P1, first task of the API stage (not yet done)      |
 
 Update this table with the commit of each fix, and keep it until the fixes are in the code that goes live.
