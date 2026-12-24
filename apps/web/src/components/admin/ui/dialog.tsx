@@ -9,6 +9,7 @@ export function Dialog({
   onOpenChange,
   title,
   description,
+  isLocked = false,
   footer,
   children,
 }: {
@@ -16,13 +17,20 @@ export function Dialog({
   onOpenChange: (isOpen: boolean) => void;
   title: string;
   description: string;
+  /** While a request is in flight: Escape, the close button and outside clicks do nothing. */
+  isLocked?: boolean;
   footer?: ReactNode;
   children?: ReactNode;
 }) {
   // Radix only returns focus to its own `Dialog.Trigger`; here the opener is remembered instead.
   const opener = useRef<HTMLElement | null>(null);
   return (
-    <RadixDialog.Root open={isOpen} onOpenChange={onOpenChange}>
+    <RadixDialog.Root
+      open={isOpen}
+      onOpenChange={(next) => {
+        if (next || !isLocked) onOpenChange(next);
+      }}
+    >
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="fixed inset-0 z-50 bg-ink/50" />
         <RadixDialog.Content
@@ -42,7 +50,8 @@ export function Dialog({
             <RadixDialog.Title className="text-xl font-extrabold">{title}</RadixDialog.Title>
             <RadixDialog.Close
               aria-label={kitStrings.dialog.close}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-stone"
+              disabled={isLocked}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-stone disabled:opacity-50"
             >
               <X className="h-5 w-5" aria-hidden />
             </RadixDialog.Close>
