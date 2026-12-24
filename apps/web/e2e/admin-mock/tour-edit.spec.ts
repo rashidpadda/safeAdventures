@@ -86,3 +86,41 @@ test.describe('at phone width', () => {
     );
   });
 });
+
+test('booking terms are saved: service, confirmation and cancellation', async ({ page }) => {
+  await openEvening(page);
+  await page.getByRole('combobox', { name: 'Service' }).selectOption({ label: 'City tours' });
+  await page.getByRole('combobox', { name: 'Confirmation' }).selectOption('on_request');
+  await page.getByRole('combobox', { name: 'Cancellation' }).selectOption('partial');
+  await page.getByRole('spinbutton', { name: 'Hours before the start' }).fill('48');
+  await page.getByRole('spinbutton', { name: 'Refund percent' }).fill('50');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(saveBar(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Tours and pricing' }).first().click();
+  await page.getByRole('link', { name: 'Test Evening Safari' }).click();
+  await expect(page.getByRole('spinbutton', { name: 'Refund percent' })).toHaveValue('50');
+  await expect(page.getByRole('combobox', { name: 'Service' })).toHaveValue('city-tours');
+});
+
+test('a web address in use is refused with the reason', async ({ page }) => {
+  await openEvening(page);
+  await page.getByRole('textbox', { name: 'Web address' }).fill('test-morning-safari');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(saveBar(page).getByRole('alert')).toContainText(
+    'Another tour already uses that web address.',
+  );
+});
+
+test('the meeting point is checked, and badges can be changed', async ({ page }) => {
+  await openEvening(page);
+  await page.getByRole('spinbutton', { name: 'Latitude' }).fill('200');
+  await page.getByRole('checkbox', { name: 'Top rated' }).check();
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Give the meeting point')).toBeVisible();
+  await page.getByRole('spinbutton', { name: 'Latitude' }).fill('25.1');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(saveBar(page)).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'Best seller' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Top rated' })).toBeChecked();
+  await assertNoOverflow(page, 'tour details');
+});
