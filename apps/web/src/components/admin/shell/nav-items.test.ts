@@ -50,6 +50,7 @@ test('a new screen is listed only once it has data; otherwise the menu is as bef
     ['promos', 'pricing.write', '/admin/promos'],
     ['payments', 'reports.read', '/admin/payments'],
     ['customers', 'bookings.read', '/admin/customers'],
+    ['partners', 'bookings.read', '/admin/partners'],
     ['team', 'team.manage', '/admin/team'],
   ] as const) {
     assert.ok(paths([permission], module).includes(href), href);

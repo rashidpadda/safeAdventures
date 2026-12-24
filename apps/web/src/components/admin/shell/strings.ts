@@ -39,6 +39,7 @@ export const shellStrings = {
     promos: 'Promo codes',
     payments: 'Payments and refunds',
     customers: 'Customers',
+    partners: 'Partners',
   },
   roles: {
     owner: 'Owner',

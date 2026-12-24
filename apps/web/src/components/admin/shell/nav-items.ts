@@ -92,6 +92,11 @@ const ADDED: readonly {
     item: { id: 'customers', href: '/admin/customers', permission: 'bookings.read' },
   },
   {
+    module: 'partners',
+    groupId: 'people',
+    item: { id: 'partners', href: '/admin/partners', permission: 'bookings.read' },
+  },
+  {
     module: 'payments',
     groupId: 'finance',
     item: { id: 'payments', href: '/admin/payments', permission: 'reports.read' },
