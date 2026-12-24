@@ -1,11 +1,12 @@
 'use client';
 
 import type { OrderDetail, Permission } from '@safeadventures/shared';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
+import { useMediaQuery } from '@/components/admin/ui/use-media-query';
 import { Button } from '@/components/ui/button';
 import { isMockDataEnabled } from '@/lib/admin-api/registry';
 import { bookingsClient } from '../bookings-client';
@@ -54,7 +55,43 @@ function HeaderActions({
   );
 }
 
-/** Two columns from the `xl` width; one column, in this order, below it. */
+type Cards = Record<
+  'guest' | 'trips' | 'guests' | 'payment' | 'cancellation' | 'activity',
+  ReactNode
+>;
+
+/** Two columns from the `xl` width. Below it, one column in the mobile board's order. */
+function Layout({ cards }: { cards: Cards }) {
+  const isWide = useMediaQuery('(min-width: 1280px)');
+  const { guest, trips, guests, payment, cancellation, activity } = cards;
+  if (!isWide) {
+    return (
+      <div className="space-y-4">
+        {guest}
+        {trips}
+        {guests}
+        {payment}
+        {cancellation}
+        {activity}
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-start gap-4">
+      <div className="min-w-0 flex-1 space-y-4">
+        {trips}
+        {guests}
+        {activity}
+      </div>
+      <div className="w-[340px] shrink-0 space-y-4">
+        {guest}
+        {payment}
+        {cancellation}
+      </div>
+    </div>
+  );
+}
+
 function Booking({
   order,
   permissions,
@@ -70,22 +107,24 @@ function Booking({
       <BookingHeader order={order}>
         <HeaderActions order={order} canWrite={canWrite} onChanged={onChanged} />
       </BookingHeader>
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
-        <div className="min-w-0 flex-1 space-y-4">
-          <TripsCard order={order} />
-          <GuestsCard order={order} />
-          <ActivityCard order={order}>
-            {canWrite ? <NoteForm orderId={order.id} onAdded={onChanged} /> : null}
-          </ActivityCard>
-        </div>
-        <div className="space-y-4 xl:w-[340px] xl:shrink-0">
-          <GuestCard order={order} />
-          <PaymentCard order={order} />
-          <CancellationCard order={order}>
-            <CancelAction order={order} permissions={permissions} onCancelled={onChanged} />
-          </CancellationCard>
-        </div>
-      </div>
+      <Layout
+        cards={{
+          guest: <GuestCard order={order} />,
+          trips: <TripsCard order={order} />,
+          guests: <GuestsCard order={order} />,
+          payment: <PaymentCard order={order} />,
+          cancellation: (
+            <CancellationCard order={order}>
+              <CancelAction order={order} permissions={permissions} onCancelled={onChanged} />
+            </CancellationCard>
+          ),
+          activity: (
+            <ActivityCard order={order}>
+              {canWrite ? <NoteForm orderId={order.id} onAdded={onChanged} /> : null}
+            </ActivityCard>
+          ),
+        }}
+      />
     </>
   );
 }
