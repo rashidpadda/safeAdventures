@@ -12,7 +12,7 @@ export const tourDetailStrings = {
   confirmDelete: 'Delete',
   glance: 'At a glance',
   tabsLabel: 'Parts of the tour',
-  tabs: { details: 'Details', inclusions: 'Inclusions', photos: 'Photos' },
+  tabs: { details: 'Details', pricing: 'Pricing', inclusions: 'Inclusions', photos: 'Photos' },
   photoAlt: (name: string) => `Photo of ${name}`,
   library: 'Photo library',
   notFromLibrary: 'Uploaded photo or link',
