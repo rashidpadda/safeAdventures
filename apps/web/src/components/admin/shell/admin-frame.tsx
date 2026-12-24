@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { usePathname } from '@/i18n/routing';
+import { moduleSource } from '@/lib/admin-api/registry';
 import { BottomBar } from './bottom-bar';
 import { menuButton, MobileNav } from './mobile-nav';
 import { Sidebar } from './sidebar';
@@ -9,7 +10,12 @@ import { useStaff } from './staff-context';
 import { shellStrings } from './strings';
 import { TopBar } from './top-bar';
 
-const WEBSITE_SCREENS = ['/admin/products', '/admin/content', '/admin/settings'];
+/** Screens whose saves reach the website. The tours on sample data save nowhere. */
+const WEBSITE_SCREENS = [
+  ...(moduleSource('tours') === 'mock' ? [] : ['/admin/products']),
+  '/admin/content',
+  '/admin/settings',
+];
 
 /** The admin's page layout. English and left-to-right in both locales (PHASE2_PLAN, OQ2). */
 export function AdminFrame({ children }: { children: ReactNode }) {
