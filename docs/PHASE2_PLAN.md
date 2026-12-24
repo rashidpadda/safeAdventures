@@ -131,7 +131,7 @@ Acceptance: C; search by reference, name, phone; tab counts equal filtered total
 ### A3 Tours and pricing
 
 Board: `AdminTours`.
-API: existing catalog endpoints; `POST catalog/products` (new, creates **hidden**; takes every field the model requires, including `meetingPoint`, `confirmationType` and `cancellation`); `PATCH catalog/products/:id` extended with `itinerary, whatToBring, faqs, pickupZones, meetingPoint, cancellation, seo`; `…/variants` and `…/addons` create, update, deactivate (new); `…/price-rules` CRUD (new): `{ paxType, amountMinor|percent, dateFrom?, dateTo?, weekdays?, leadDays?, priority, active }`; `catalog.write`, prices need `pricing.write`.
+API: existing catalog endpoints; `POST catalog/products` (new, creates **hidden**; takes every field the model requires, including `meetingPoint`, `confirmationType` and `cancellation`); `PATCH catalog/products/:id` extended with `itinerary, whatToBring, faqs, pickupZones, meetingPoint, cancellation, seo`; `…/variants` and `…/addons` create, update, deactivate (new); `…/price-rules` CRUD (new): `{ paxType, amountMinor|percent, validFrom?, validTo?, daysOfWeek?, leadDays?, priority, active }`; `catalog.write`, prices need `pricing.write`.
 Data: price-rule conditions the shared pricing engine lacks (lead time, percent) are added **in `packages/shared` first, test-first**, because checkout uses the same engine.
 Omitted: review counts until real, "Was AED" strike prices (needs legal basis, OQ10).
 
