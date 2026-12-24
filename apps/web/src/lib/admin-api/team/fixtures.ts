@@ -13,6 +13,7 @@ const member = (
   email: `staff0${number}@example.test`,
   staffRole,
   isActive: true,
+  isInvitePending: false,
   ...extra,
 });
 
@@ -20,6 +21,6 @@ export const createTeamFixtures = (): TeamMember[] => [
   member(1, 'owner'),
   member(2, 'admin'),
   member(3, 'reservations'),
-  member(4, 'finance', { invitedAt: '2026-12-01T08:00:00.000Z' }),
+  member(4, 'finance', { invitedAt: '2026-12-01T08:00:00.000Z', isInvitePending: true }),
   member(5, 'reservations', { isActive: false }),
 ];

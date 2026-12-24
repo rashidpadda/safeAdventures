@@ -32,7 +32,13 @@ export function createMockTeamClient({
           return refused('email_taken');
         }
         const id = (lastId += 1).toString(16).padStart(24, '0');
-        const added = { ...request.data, id, isActive: true, invitedAt: now().toISOString() };
+        const added: TeamMember = {
+          ...request.data,
+          id,
+          isActive: true,
+          isInvitePending: true,
+          invitedAt: now().toISOString(),
+        };
         team.push(added);
         return succeeded(structuredClone(added));
       }),

@@ -25,6 +25,7 @@ test('an invitation adds an active member with the day they were invited', async
   assert.ok(result.ok);
   assert.equal(result.data.email, invite.email);
   assert.ok(result.data.invitedAt);
+  assert.equal(result.data.isInvitePending, true);
   assert.ok((await members(api)).some((member) => member.id === result.data.id));
 });
 
