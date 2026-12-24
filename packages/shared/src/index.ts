@@ -5,6 +5,7 @@ export * from './pricing';
 export * from './availability';
 export * from './cancellation';
 export * from './catalog';
+export * from './photo-library';
 export * from './blog';
 export * from './site';
 export * from './admin/permissions';
