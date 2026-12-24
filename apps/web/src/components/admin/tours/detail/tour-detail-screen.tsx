@@ -18,6 +18,7 @@ import { useLeaveWarning } from '../draft/use-leave-warning';
 import { useTourDraft } from '../draft/use-tour-draft';
 import { toursStrings } from '../strings';
 import { toursClient } from '../tours-client';
+import { ArabicTab } from './arabic-tab';
 import { DetailsTab } from './details-tab';
 import { InclusionsTab } from './inclusions-tab';
 import { tourDetailStrings as words } from './strings';
@@ -28,7 +29,7 @@ import { PricingTab } from './pricing-tab';
 import { TermsSection } from './terms-section';
 import { TourGlance } from './tour-glance';
 
-const TAB_IDS = ['details', 'pricing', 'inclusions', 'photos'] as const;
+const TAB_IDS = ['details', 'pricing', 'inclusions', 'photos', 'arabic'] as const;
 const PANEL_ID = 'tour-part';
 
 function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
@@ -68,6 +69,7 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
           <PricingTab tour={tour} draft={draft} permissions={permissions} onChanged={onChanged} />
         ) : null}
         {tab === 'photos' ? <PhotosTab draft={draft} /> : null}
+        {tab === 'arabic' ? <ArabicTab draft={draft} /> : null}
         {tab === 'inclusions' ? <InclusionsTab draft={draft} /> : null}
         {tab === 'details' ? (
           <>
