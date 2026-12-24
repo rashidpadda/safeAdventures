@@ -159,6 +159,8 @@ Guest types and layout (ruled on the U13a findings): a package priced per vehicl
 
 Price changes (ruled after the U13a fix): `prices` in a package PATCH is a merge by guest type. Only the listed types change, so the screen sends only the changed ones and cannot put back a price changed by someone else since it was read. A price for a type that is then switched off is dropped. `hasEveryPrice` is applied to the merged result, in the mock and in P7, when that result is on sale: taking a package off sale is always allowed, even with prices missing, and putting it back on sale needs them.
 
+The merged package keeps only the prices its kind uses (`mergePrices`, mock and P7, on create too): a shared package drops the vehicle price; a private or VIP package that has a vehicle price drops the per-person prices. A leftover one would feed the website's "from" price.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
