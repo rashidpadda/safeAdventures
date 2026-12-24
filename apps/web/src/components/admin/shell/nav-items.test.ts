@@ -68,3 +68,12 @@ test('the team is listed for those who manage it, once it has data', () => {
   );
   assert.deepEqual(system('unavailable'), []);
 });
+
+test('the calendar is listed for catalogue staff, once it has data', () => {
+  const operations = (source: 'mock' | 'unavailable') =>
+    visibleNavGroups(['catalog.write'], 'unavailable', 'unavailable', source)
+      .flatMap((group) => group.items)
+      .map((item) => item.href);
+  assert.ok(operations('mock').includes('/admin/calendar'));
+  assert.ok(!operations('unavailable').includes('/admin/calendar'));
+});

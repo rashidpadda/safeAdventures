@@ -1,0 +1,75 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { assertNoOverflow, gotoLocale } from '../helpers';
+import { signInAsStaff } from './admin-session';
+
+/** Seats and closed days, on sample data. */
+const panel = (page: Page) => page.getByRole('region', { name: 'Selected day' });
+// The 15th is in the month shown, whenever the test runs.
+const fifteenth = (page: Page) => page.getByRole('button', { name: /^15 [A-Z][a-z]+: / });
+const capacity = (page: Page) =>
+  panel(page)
+    .getByRole('textbox', { name: /^Capacity/ })
+    .first();
+const save = (page: Page) => panel(page).getByRole('button', { name: 'Save day' });
+
+async function openCalendar(page: Page) {
+  await signInAsStaff(page);
+  await gotoLocale(page, '/admin/calendar');
+  await fifteenth(page).click();
+  await expect(capacity(page)).toBeVisible();
+}
+
+test('month and week agree on the seats left', async ({ page }) => {
+  await openCalendar(page);
+  const label = (await fifteenth(page).locator('.sr-only').textContent()) ?? '';
+  const left = /: (.+)$/.exec(label)?.[1] ?? '';
+  expect(left).toMatch(/seats? left/);
+  await page.getByRole('tab', { name: 'Week' }).click();
+  await expect(page.getByRole('button', { name: / 15 [A-Z][a-z]+ / })).toContainText(left);
+  await assertNoOverflow(page, 'calendar week');
+  await page.getByRole('tab', { name: 'Month' }).click();
+  await assertNoOverflow(page, 'calendar month');
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(
+    results.violations
+      .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+      .map((violation) => `${violation.id}: ${violation.nodes[0]?.target}`),
+  ).toEqual([]);
+});
+
+test('capacity is changed, but never below the seats taken', async ({ page }) => {
+  await openCalendar(page);
+  await capacity(page).fill('0');
+  await save(page).click();
+  await expect(panel(page).getByRole('alert')).toContainText('seats already taken');
+  await capacity(page).fill('2.5');
+  await save(page).click();
+  await expect(capacity(page)).toHaveAttribute('aria-invalid', 'true');
+  await capacity(page).fill('900');
+  await save(page).click();
+  await expect(panel(page)).toContainText('of 900');
+  await expect(capacity(page)).toHaveValue('900');
+});
+
+test('stopping sales closes the day on the grid', async ({ page }) => {
+  await openCalendar(page);
+  await panel(page).getByRole('checkbox', { name: 'Stop online sales this day' }).check();
+  await panel(page).getByRole('textbox', { name: 'Note for drivers' }).fill('Leave early.');
+  await save(page).click();
+  await expect(fifteenth(page)).toHaveAccessibleName(/: Closed$/);
+});
+
+test('typed changes are not lost by choosing another day', async ({ page }) => {
+  await openCalendar(page);
+  await capacity(page).fill('77');
+  page.once('dialog', (question) => void question.dismiss());
+  await page.getByRole('button', { name: /^16 [A-Z][a-z]+: / }).click();
+  await expect(capacity(page)).toHaveValue('77');
+});
+
+test('the calendar needs the catalogue permission', async ({ page }) => {
+  await signInAsStaff(page, undefined, 'finance');
+  await gotoLocale(page, '/admin/calendar');
+  await expect(page.getByText('No access')).toBeVisible();
+});
