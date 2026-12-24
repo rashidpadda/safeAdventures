@@ -11,6 +11,11 @@ export type CloseBox = 'from' | 'to' | 'reason';
 
 const BOXES = ['from', 'to', 'reason'] as const;
 
+function errorOf(box: CloseBox, wrong: readonly string[]) {
+  if (box === 'to' && wrong.includes('tooLong')) return words.tooLong;
+  return wrong.includes(box) ? words.closeErrors[box] : undefined;
+}
+
 export function CloseFields({
   form,
   wrong,
@@ -25,12 +30,7 @@ export function CloseFields({
   return (
     <div className="space-y-4">
       {BOXES.map((key) => (
-        <Field
-          key={key}
-          id={`close-${key}`}
-          label={words[key]}
-          error={wrong.includes(key) ? words.closeErrors[key] : undefined}
-        >
+        <Field key={key} id={`close-${key}`} label={words[key]} error={errorOf(key, wrong)}>
           {(field) => (
             <TextInput
               {...field}

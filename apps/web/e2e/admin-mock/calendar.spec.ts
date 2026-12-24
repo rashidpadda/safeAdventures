@@ -133,3 +133,21 @@ test('a phone shows a strip of days and the departures of one', async ({ page })
   await expect(panel(page).getByRole('meter').first()).toBeVisible();
   await assertNoOverflow(page, 'calendar phone');
 });
+
+test('the closing step restates dates and tours; wrong boxes take the focus', async ({ page }) => {
+  await openCalendar(page);
+  await page.getByRole('button', { name: 'Close dates' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Close dates' });
+  const reason = dialog.getByRole('textbox', { name: 'Reason' });
+  const from = await dialog.getByLabel('From', { exact: true }).inputValue();
+  await dialog.getByLabel('To', { exact: true }).fill('2029-12-31');
+  await reason.fill('Sandstorm');
+  await reason.press('Enter');
+  await expect(dialog).toContainText('at most 366 days');
+  await expect(dialog.getByLabel('To', { exact: true })).toBeFocused();
+  await dialog.getByLabel('To', { exact: true }).fill(from);
+  await dialog.getByRole('combobox', { name: 'Which tours' }).selectOption('all');
+  await reason.press('Enter');
+  await expect(dialog).toContainText(/15 [A-Z][a-z]+ \d{4} · All tours/);
+  await expect(dialog).not.toContainText('1 booked guests');
+});
