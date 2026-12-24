@@ -199,7 +199,8 @@ Behaviour during stages U: the old working admin stays in use. A module shows it
 | F1 | `apps/web/eslint.config.mjs` | For `components/admin/**`, `app/[locale]/admin/**`, `lib/admin-api/**`: max-lines 200, no `any`, no non-null assertion |
 | F2 | `shared/src/admin/permissions.ts`, `permissions.test.ts`, `shared/src/index.ts` | Permission map, test first |
 | F3 | `shared/src/admin/common.ts`, `common.test.ts`, `shared/src/index.ts` | Paging, money, ids, errors, `me` schema |
-| F4 | `web/lib/admin-api/registry.ts`, `registry.test.ts`, `web/next.config.ts` | legacy/mock/live rule; production build refuses mock |
+| F4 | `web/lib/admin-api/registry.ts`, `registry.test.ts`, `web/next.config.ts` | legacy/mock/live rule; production build refuses mock except with the e2e-only opt-in (standards §2); test all three cases |
+| F4b | `web/playwright.config.ts` + one spec | Second web server: mock build in `.next-mock`, its own port and Playwright project for admin mock specs; storefront and old-admin specs stay on the normal build |
 | F5 | `components/admin/ui/card.tsx`, `ui/status-pill.tsx`, `ui/page-header.tsx` | Kit |
 | F6 | `ui/data-table.tsx`, `ui/pager.tsx`, `ui/state-panel.tsx` | Loading, empty, error, no-permission |
 | F7 | `ui/filter-bar.tsx`, `ui/tabs.tsx`, `ui/dialog.tsx` | Kit |
