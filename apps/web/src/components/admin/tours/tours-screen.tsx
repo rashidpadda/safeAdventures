@@ -1,0 +1,79 @@
+'use client';
+
+import { useState } from 'react';
+import { useStaff } from '@/components/admin/shell/staff-context';
+import { PageHeader } from '@/components/admin/ui/page-header';
+import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
+import { StatePanel } from '@/components/admin/ui/state-panel';
+import { Tabs } from '@/components/admin/ui/tabs';
+import { useClientQuery } from '@/components/admin/ui/use-client-query';
+import { isMockDataEnabled } from '@/lib/admin-api/registry';
+import { toursStrings as words } from './strings';
+import { liveSummaryOf, TOUR_GROUPS, toursIn, type TourGroup } from './summary';
+import { TourList } from './tour-list';
+import { toursClient } from './tours-client';
+
+const PANEL_ID = 'tour-group';
+
+/** Tours need `catalog.write` to be read at all, so nothing is asked for without it. */
+export function ToursScreen() {
+  const { permissions } = useStaff();
+  const mayRead = permissions.includes('catalog.write');
+  return (
+    <div className="space-y-6">
+      {isMockDataEnabled ? <SampleDataBanner /> : null}
+      {mayRead ? (
+        <Catalogue />
+      ) : (
+        <>
+          <PageHeader eyebrow={words.eyebrow} title={words.title} />
+          <StatePanel kind="noPermission" />
+        </>
+      )}
+    </div>
+  );
+}
+
+function Catalogue() {
+  const [group, setGroup] = useState<TourGroup>('safaris');
+  const { state, reload } = useClientQuery('tours', async () => (await toursClient()).list());
+
+  function content() {
+    if (state.status === 'loading') return <StatePanel kind="loading" />;
+    if (state.status === 'error') {
+      if (state.error === 'signedOut') return <StatePanel kind="loading" />;
+      if (state.error === 'forbidden') return <StatePanel kind="noPermission" />;
+      return <StatePanel kind="error" onRetry={reload} />;
+    }
+    if (state.data.length === 0) return <StatePanel kind="empty" title={words.noTours} />;
+    return (
+      <>
+        <Tabs
+          label={words.groupsLabel}
+          value={group}
+          onChange={setGroup}
+          panelId={PANEL_ID}
+          items={TOUR_GROUPS.map((id) => ({
+            id,
+            label: words.groups[id],
+            count: toursIn(state.data, id).length,
+          }))}
+        />
+        <div id={PANEL_ID} role="tabpanel" aria-label={words.groups[group]}>
+          <TourList tours={toursIn(state.data, group)} />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={words.eyebrow}
+        title={words.title}
+        description={state.status === 'ready' ? liveSummaryOf(state.data) : undefined}
+      />
+      {content()}
+    </>
+  );
+}
