@@ -10,7 +10,7 @@ import {
   type PackageEdit,
   type PackageErrors,
 } from './package-form';
-import { savePackages } from './save-packages';
+import { savePackages, settledIds } from './save-packages';
 
 type Package = Product['variants'][number];
 
@@ -55,8 +55,9 @@ export function usePackageDrafts(tour: Product, mayPrice: boolean) {
    * fail stay unsaved.
    */
   async function saveAll(client: ToursClient, latest: readonly Package[] = tour.variants) {
-    const { saved, failedIds, result } = await savePackages(client, tour.id, changesOn(latest));
-    const done = new Set(saved.map((variant) => variant.id));
+    const pending = changesOn(latest);
+    const { saved, failedIds, result } = await savePackages(client, tour.id, pending);
+    const done = new Set(settledIds(latest, pending, failedIds));
     setEdits((current) =>
       Object.fromEntries(Object.entries(current).filter(([id]) => !done.has(id))),
     );

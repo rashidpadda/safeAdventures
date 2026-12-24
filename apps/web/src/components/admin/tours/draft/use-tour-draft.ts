@@ -124,7 +124,9 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
         dropEdits(plan.sent);
       }
       const rest = await packages.saveAll(client, read?.data.variants);
-      if (rest.saved.length > 0) latest = withPackages(latest ?? base, rest.saved);
+      if (rest.saved.length > 0) latest = withPackages(latest ?? read?.data ?? base, rest.saved);
+      // Nothing left to send: show the read, which already holds what was typed.
+      else if (rest.result.ok) latest ??= read?.data ?? null;
       return rest.result;
     });
     if (result && !result.ok) {
