@@ -22,3 +22,4 @@ export * from './admin/promos';
 export * from './admin/team';
 export * from './admin/settings';
 export * from './admin/audit';
+export * from './admin/customers';
