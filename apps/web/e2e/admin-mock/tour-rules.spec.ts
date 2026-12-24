@@ -58,8 +58,10 @@ test('a rule is added, edited, switched off and deleted', async ({ page }) => {
 
   // The box follows the saved rule, so it clears once the save is done.
   const onBox = page.getByRole('checkbox', { name: /^Adult · Standard.* is on$/ });
-  await onBox.click();
+  await onBox.focus();
+  await page.keyboard.press('Space');
   await expect(onBox).not.toBeChecked();
+  await expect(onBox).toBeFocused();
   await expect(rows(page)).toContainText('Off');
 
   await page.getByRole('button', { name: /^Delete Adult/ }).click();
@@ -69,6 +71,7 @@ test('a rule is added, edited, switched off and deleted', async ({ page }) => {
   await page.getByRole('button', { name: /^Delete Adult/ }).click();
   await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('No rules yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add rule' })).toBeFocused();
 });
 
 test('bad boxes are explained, and the page draft is untouched', async ({ page }) => {
