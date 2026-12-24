@@ -82,6 +82,7 @@ test('wider screens report the tours of the week and the sources', async ({ page
   }
   await expect(tours.getByRole('table')).toContainText('Test Evening Safari');
   await expect(tours.getByRole('table')).toContainText('%');
+  await expect(tours.getByRole('row', { name: /^All tours/ })).toContainText('AED');
   await expect(section(page, 'Where bookings came from')).toContainText('Website');
 });
 
