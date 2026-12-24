@@ -72,7 +72,7 @@ test('bad values are explained, and nothing at all is sent', async ({ page }) =>
   await card(page, 'Standard').getByRole('textbox', { name: 'Adult' }).fill('12.345');
   await (await more(page, 'Private')).getByRole('spinbutton', { name: 'Most guests' }).fill('0');
   await page.getByRole('tab', { name: 'Details' }).click();
-  await page.getByRole('textbox', { name: 'Name' }).fill('Test Sunset Safari');
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Test Sunset Safari');
   await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(saveBar(page)).toContainText('Fix Package: Standard, Package: Private');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Evening Safari');
@@ -97,7 +97,7 @@ test('a package is added from its own dialog, and the page draft stays', async (
   const dialog = page.getByRole('dialog', { name: 'Add a package' });
   await dialog.getByRole('button', { name: 'Add package' }).click();
   await expect(dialog.getByText('Enter the package name in English.')).toBeVisible();
-  await dialog.getByRole('textbox', { name: 'Package name' }).fill('Test Sunset');
+  await dialog.getByRole('textbox', { name: 'Package name', exact: true }).fill('Test Sunset');
   await dialog.getByRole('textbox', { name: 'Departure times' }).fill('17:00');
   await dialog.getByRole('spinbutton', { name: 'Capacity per departure' }).fill('20');
   await dialog.getByRole('textbox', { name: 'Adult' }).fill('99.50');
@@ -116,14 +116,16 @@ test('a package that cannot be added says so and keeps what was typed', async ({
   await openPricing(page);
   await page.getByRole('button', { name: 'Add package' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add a package' });
-  await dialog.getByRole('textbox', { name: 'Package name' }).fill('Test Sunset');
+  await dialog.getByRole('textbox', { name: 'Package name', exact: true }).fill('Test Sunset');
   await dialog.getByRole('textbox', { name: 'Departure times' }).fill('17:00');
   await dialog.getByRole('spinbutton', { name: 'Capacity per departure' }).fill('20');
   await dialog.getByRole('textbox', { name: 'Adult' }).fill('99');
   await page.evaluate(() => localStorage.setItem('sa_mock_state', 'error'));
   await dialog.getByRole('button', { name: 'Add package' }).click();
   await expect(dialog.getByRole('alert').last()).toBeVisible();
-  await expect(dialog.getByRole('textbox', { name: 'Package name' })).toHaveValue('Test Sunset');
+  await expect(dialog.getByRole('textbox', { name: 'Package name', exact: true })).toHaveValue(
+    'Test Sunset',
+  );
 });
 
 test('each allowed guest type needs a price, and a hidden box is never saved', async ({ page }) => {
@@ -195,7 +197,7 @@ test('the new package dialog is kind to mistakes', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Add a package' });
   await dialog.getByRole('button', { name: 'Add package' }).click();
   // The first wrong box takes the focus, and its message goes once it is being corrected.
-  const name = dialog.getByRole('textbox', { name: 'Package name' });
+  const name = dialog.getByRole('textbox', { name: 'Package name', exact: true });
   await expect(name).toBeFocused();
   await name.fill('Test Sunset');
   await expect(dialog.getByText('Enter the package name in English.')).toHaveCount(0);

@@ -3,7 +3,7 @@ import { assertNoOverflow, gotoLocale } from '../helpers';
 import { signInAsStaff } from './admin-session';
 
 /** Editing a tour: the unsaved draft and its save bar, on sample data. */
-const name = (page: Page) => page.getByRole('textbox', { name: 'Name' });
+const name = (page: Page) => page.getByRole('textbox', { name: 'Name', exact: true });
 const saveBar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
 
 async function openEvening(page: Page) {
