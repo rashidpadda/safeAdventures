@@ -196,6 +196,8 @@ Acceptance: C; the sum of refunds never exceeds the payment; a failed Stripe cal
 
 Ruled before U23: a refund here leaves the booking active (cancelling stays on the booking screen), and the dialog says so. It states what is left to refund, requires a reason and confirms. The idempotency key is kept while the same amount and reason are retried and replaced when either changes; after no answer (`unknown`) the screen reloads the payment before allowing another try. P18 also checks the refunds Stripe already holds, as P1 does, and must not rely on the key alone. Unpaid pay-on-arrival rows cannot be refunded. CSV cells are formula-neutralised.
 
+Ruled on the U24 review: after `unknown`, compare the reloaded refundable amount with the one the dialog showed. If it fell, say a refund was recorded, show the new amount and drop the key; another refund then needs a new, deliberate confirm. If it did not, retry with the same key. No refund can be sent while the reload has failed. CSV: a refund is a negative amount with negative VAT; due, failed and cancelled rows carry no VAT figure. That VAT treatment is a default for the owner's accountant to confirm (OQ18).
+
 ### A7 Reviews
 
 Boards: `AdminReviews`, `AdminReviewsMobile`.
@@ -351,6 +353,7 @@ Reviews (A7) follows only after OQ9, in the same C → U → P order.
 | OQ15 | External channels (GetYourGuide, Viator) and a WhatsApp inbox: needed? Which provider?                               | Not built. Source shows Website only.                                                                                        |
 | OQ16 | "Reports", "Add-ons" and "Pickups and fleet" have no boards. Do you want designs?                                    | Add-ons are edited inside each tour; the others are not in the menu.                                                         |
 | OQ17 | May an extra (add-on) be free, at AED 0?                                                                             | Yes, as the current admin API already allows.                                                                                |
+| OQ18 | VAT in the payments export: refunds negative, nothing for money not collected (including pay-on-arrival still due)?  | Yes; to be confirmed by the accountant.                                                                                      |
 
 ---
 
