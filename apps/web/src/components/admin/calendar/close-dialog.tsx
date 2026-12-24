@@ -1,7 +1,7 @@
 'use client';
 
 import type { Product } from '@safeadventures/shared';
-import { useEffect, type FormEvent } from 'react';
+import { useEffect, useRef, type FormEvent } from 'react';
 import { ActionError } from '@/components/admin/ui/action-error';
 import { Dialog } from '@/components/admin/ui/dialog';
 import { useRefusedFocus } from '@/components/admin/ui/use-refused-focus';
@@ -22,6 +22,12 @@ function CloseButtons({
   onDone: () => void;
 }) {
   const { affected, closed, isBusy } = closing;
+  const back = useRef<HTMLSpanElement>(null);
+  const isAsking = affected !== null && !closed;
+  // The question takes the keyboard to "Back", so a second Enter cannot close the days.
+  useEffect(() => {
+    if (isAsking) back.current?.querySelector('button')?.focus();
+  }, [isAsking]);
   if (closed) {
     return (
       <Button variant="dark" onClick={onDone}>
@@ -31,10 +37,19 @@ function CloseButtons({
   }
   return (
     <>
-      <Button variant="outline" disabled={isBusy} onClick={affected ? closing.back : onClose}>
-        {affected ? words.back : words.cancel}
-      </Button>
-      <Button type="submit" form="close-days" variant="dark" disabled={isBusy}>
+      <span ref={back}>
+        <Button variant="outline" disabled={isBusy} onClick={affected ? closing.back : onClose}>
+          {affected ? words.back : words.cancel}
+        </Button>
+      </span>
+      {/* Keyed apart: the button that closes is never the one that was just pressed. */}
+      <Button
+        key={affected ? 'close' : 'check'}
+        type="submit"
+        form="close-days"
+        variant="dark"
+        disabled={isBusy}
+      >
         {affected ? words.confirmClose : words.check}
       </Button>
     </>

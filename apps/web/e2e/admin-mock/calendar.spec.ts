@@ -164,3 +164,16 @@ test('the day says how much of it is booked, seats and cars apart', async ({ pag
   await openCalendar(page);
   await expect(panel(page)).toContainText(/\d+ of \d+ seats booked · \d+ of \d+ cars booked/);
 });
+
+test('pressing Enter twice never closes dates past the list of bookings', async ({ page }) => {
+  await openCalendar(page);
+  await page.getByRole('button', { name: 'Close dates' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Close dates' });
+  await dialog.getByRole('textbox', { name: 'Reason' }).fill('Sandstorm');
+  await dialog.getByRole('button', { name: 'Check bookings' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Back' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog.getByRole('button', { name: 'Check bookings' })).toBeVisible();
+  await expect(dialog).not.toContainText('is closed');
+});
