@@ -14,15 +14,15 @@ Companion: `docs/PHASE2_NOTES.md`, `docs/IMPLEMENTATION_PLAN.md` section 8.
 
 One page, `/[locale]/admin`, renders `components/admin-console.tsx` (1077 lines) with seven tabs held in React state (no URLs).
 
-| Tab today | Component | Board in Phase 2 | Verdict |
-|---|---|---|---|
-| Bookings (summary, list, cancel) | `AdminView` in `account-panels.tsx` | Dashboard, Bookings, Booking | Rebuild |
-| Products | `ProductsTab`, `ProductEditor` | Tours | Keep the save logic, rebuild the screens |
-| Services (categories) | `ServicesTab` | none | Keep, move to its own route |
-| Home content | `admin-home-content.tsx` | none | Keep, move |
-| Website text | `admin-text.tsx` | none | Keep, move |
-| Journal | `admin-journal.tsx` | none | Keep, move |
-| Site | `SiteTab` | Settings | Restyle and extend |
+| Tab today                        | Component                           | Board in Phase 2             | Verdict                                  |
+| -------------------------------- | ----------------------------------- | ---------------------------- | ---------------------------------------- |
+| Bookings (summary, list, cancel) | `AdminView` in `account-panels.tsx` | Dashboard, Bookings, Booking | Rebuild                                  |
+| Products                         | `ProductsTab`, `ProductEditor`      | Tours                        | Keep the save logic, rebuild the screens |
+| Services (categories)            | `ServicesTab`                       | none                         | Keep, move to its own route              |
+| Home content                     | `admin-home-content.tsx`            | none                         | Keep, move                               |
+| Website text                     | `admin-text.tsx`                    | none                         | Keep, move                               |
+| Journal                          | `admin-journal.tsx`                 | none                         | Keep, move                               |
+| Site                             | `SiteTab`                           | Settings                     | Restyle and extend                       |
 
 **Services, Home content, Website text and Journal have no board but are working features.** They stay, under a "Content" group in the sidebar. Dropping any of them would be a regression.
 
@@ -30,16 +30,16 @@ Admin calls use plain `fetch`, so they fail once the 15-minute access cookie exp
 
 ### 1.2 API (`/v1/admin/*`, guard: `JwtAuthGuard` + `RolesGuard`, role `admin`)
 
-| Exists | Notes from reading the code |
-|---|---|
-| `GET summary` | Today only. Counts by booking date, not trip date. |
-| `GET orders` | Newest 100. No search, filter, paging or detail. |
-| `POST orders/:id/cancel` | Admin cancel always refunds the full total. No amount, no reason. |
-| `POST orders/:id/notes` | Audited. |
-| `GET products`, `GET audit` | Audit: last 50, no filter. |
+| Exists                                                        | Notes from reading the code                                                              |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `GET summary`                                                 | Today only. Counts by booking date, not trip date.                                       |
+| `GET orders`                                                  | Newest 100. No search, filter, paging or detail.                                         |
+| `POST orders/:id/cancel`                                      | Admin cancel always refunds the full total. No amount, no reason.                        |
+| `POST orders/:id/notes`                                       | Audited.                                                                                 |
+| `GET products`, `GET audit`                                   | Audit: last 50, no filter.                                                               |
 | `GET/PATCH/DELETE catalog/products[/:id]`, `POST …/duplicate` | Hand validation, soft delete. **No create.** Only base (priority 0) prices are editable. |
-| `GET/PATCH catalog/categories[/:id]` | |
-| `GET/PUT site`, `GET/POST/PATCH/DELETE posts`, `POST assets` | Photos stored in MongoDB, 3 MB limit. |
+| `GET/PATCH catalog/categories[/:id]`                          |                                                                                          |
+| `GET/PUT site`, `GET/POST/PATCH/DELETE posts`, `POST assets`  | Photos stored in MongoDB, 3 MB limit.                                                    |
 
 Public data that admin screens will read: `PartnerApplication` (status `pending`, no admin endpoint), `ContactMessage` (no admin endpoint), `Promo` (seed only), `Inventory` and `Hold` (no admin endpoint), `Payment`, `Voucher`, `NewsletterSubscriber`.
 
@@ -91,6 +91,7 @@ Task lists are in section 4. Task ids written in this section (A2-T4 and so on) 
 Paths below are under `/v1/admin`. "new" means the endpoint does not exist.
 
 ### A0 Shell and kit
+
 Boards: the sidebar and top bar of every desktop board; the bottom bar of the Mobile boards.
 API: `GET me` (new) → `{ id, name, email, staffRole, permissions[] }`; staff.
 Data: `User.staffRole` (`owner|admin|reservations|finance`, default `owner` for existing admins).
@@ -98,8 +99,10 @@ Data: `User.staffRole` (`owner|admin|reservations|finance`, default `owner` for 
 Acceptance: C; every old tab works at its new URL (the Tester saves one change in each); deep links survive reload.
 
 ### A1 Dashboard and Today
+
 Boards: `AdminDashboard`, `AdminTodayMobile`.
 API (new):
+
 - `GET dashboard?date=YYYY-MM-DD` → `{ revenueMinor, revenueSameDayLastWeekMinor, newBookings, bySource[], guestsToday, departures:[{ time, productId, title, variant, guests, booked, capacity }], refundsMinor, refundsCount, attention:[{ type:'payment_failed'|'no_pickup'|'partner_application', orderId?, reference?, text }] }`; `bookings.read`; money fields only with `reports.read`.
 - `GET reports/tours?from&to` → `[{ productId, title, bookings, guests, revenueMinor, fillRate }]`; `reports.read`.
 
@@ -108,8 +111,10 @@ Omitted: live check-in status, late pickups, cars and drivers, WhatsApp chats, r
 Acceptance: C; figures equal a hand count on seeded data including one pay-on-arrival and one refund; a day with no departures renders. Depends: A0.
 
 ### A2 Bookings and booking detail
+
 Boards: `AdminBookings`, `AdminBooking`, `AdminBookingMobile`.
 API:
+
 - `GET orders?q&tab=all|upcoming|pending|needs_pickup|completed|cancelled&tripFrom&tripTo&productId&source&sort&page` (**changes** the response to the paged shape; adds `counts`) → items `{ id, reference, bookedAt, guest, pax, items:[{title,variant,date,slot}], pickup, source, totalMinor, paymentState, status }`; `bookings.read`.
 - `GET orders/:id` (new) → order, items with lines and cancellation deadline, travellers, contact, payments, vouchers, notes, audit entries, customer summary.
 - `GET orders/export.csv` (new), same filters; `bookings.read`; audited.
@@ -124,6 +129,7 @@ Omitted until decided: Change date (OQ5), Add trip, Edit guests, New booking (OQ
 Acceptance: C; search by reference, name, phone; tab counts equal filtered totals; two parallel cancels give one refund; refund cannot exceed what was paid; CSV opens with non-Latin names intact. Depends: A0.
 
 ### A3 Tours and pricing
+
 Board: `AdminTours`.
 API: existing catalog endpoints; `POST catalog/products` (new, creates **hidden**; takes every field the model requires, including `meetingPoint`, `confirmationType` and `cancellation`); `PATCH catalog/products/:id` extended with `itinerary, whatToBring, faqs, pickupZones, meetingPoint, cancellation, seo`; `…/variants` and `…/addons` create, update, deactivate (new); `…/price-rules` CRUD (new): `{ paxType, amountMinor|percent, dateFrom?, dateTo?, weekdays?, leadDays?, priority, active }`; `catalog.write`, prices need `pricing.write`.
 Data: price-rule conditions the shared pricing engine lacks (lead time, percent) are added **in `packages/shared` first, test-first**, because checkout uses the same engine.
@@ -132,6 +138,7 @@ Omitted: review counts until real, "Was AED" strike prices (needs legal basis, O
 Acceptance: C; a saved price shows on the storefront quote; an order already placed keeps its price; the TC totals in `docs/TEST_CASES.md` are unchanged with no new rules; a new product is invisible until published. Depends: A0.
 
 ### A4 Calendar and availability
+
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
 API (new): `GET availability?productId&month` → days `{ date, closed, reason?, slots:[{ variantId, slot, capacity, booked, held }] }`; `PUT availability/:date` `{ productId, closed?, reason?, slots?:[{variantId,slot,capacity}] }`; `POST availability/close` `{ productId?, from, to, reason }`; `GET availability/:date/manifest`. `catalog.write`; manifest `bookings.read`.
 Data: `Inventory.note`, `Inventory.partnerHold`; `closed` uses the existing `blocked`.
@@ -140,6 +147,7 @@ Rules: capacity never below booked + held; inventory changes in a transaction; c
 Acceptance: C; a closed date cannot be booked on the storefront; lowering capacity below bookings is refused with a message; month and week views agree. Depends: A0, A3 (variants).
 
 ### A5 Customers and partners
+
 Boards: `AdminCustomers`, `AdminPartners`.
 API (new): `GET customers?q&segment&page` → grouped by email from orders and accounts `{ email, name, phone, bookings, spendMinor, lastTrip, nextTrip, source, marketingOptIn:null }`; `GET customers/:id` (opaque keyed hash of the email, so no address appears in a URL); `GET customers/export.csv`; `GET partners/applications`; `POST partners/applications/:id/{approve|reject|ask}`. `bookings.read`; partner actions `partners.manage`; export audited.
 Data: `PartnerApplication.status|decidedBy|decidedAt|note`; new `Partner { company, email, type, commissionPct?, active }`.
@@ -148,6 +156,7 @@ Omitted: country, review rate, tags, segments messaging, partner revenue, invoic
 Acceptance: C; one person with several orders appears once; approve is idempotent. Depends: A0, A2.
 
 ### A6 Payments and refunds
+
 Boards: `AdminPayments`, `AdminRefundsMobile`.
 API (new): `GET payments?type&status&from&to&page` → `{ when, reference, guest, provider, type, amountMinor, status }` plus totals; `GET payments/export.csv` (VAT columns); `GET refund-requests`; `POST refund-requests/:id/{approve|decline}`; `POST orders/:id/refunds` `{ amountMinor, reason }` partial refund. `reports.read`; money actions `refunds.issue`.
 Data: new `Refund { orderId, amountMinor, reason, actorId, providerRefundId, status }`; `RefundRequest` only if OQ4 says guests request refunds.
@@ -156,6 +165,7 @@ Omitted: payout, disputes, card brand and last 4, pay links (need Stripe data: O
 Acceptance: C; the sum of refunds never exceeds the payment; a failed Stripe call leaves status unchanged and shows the error; totals match the list. Live Stripe refunds are **not verifiable** until test keys exist. Depends: A0, A2.
 
 ### A7 Reviews
+
 Boards: `AdminReviews`, `AdminReviewsMobile`.
 **Blocked by OQ9.** The boards aggregate Google, Tripadvisor and GetYourGuide; no connection or data exists.
 Default if approved: on-site reviews from guests with a completed booking, moderated in admin, with a public reply. No external sources.
@@ -165,6 +175,7 @@ Data: `Review { orderId, productId, rating 1–5, text, locale, status, reply }`
 Showing reviews on the storefront and a "write a review" page are **extra scope**, planned only after OQ9.
 
 ### A8 Promo codes
+
 Boards: `AdminPromos`, `AdminPromosMobile`.
 API (new): `GET/POST promos`, `PATCH promos/:id` (pause, edit), `GET promos/stats?days`; `pricing.write`.
 Data: `Promo.active`, `productSlugs[]`, `perGuestLimit`, `firstBookingOnly`, `minPax`; redemption checks move into `packages/shared`, test-first.
@@ -173,6 +184,7 @@ Note: today a usage limit is counted at payment and checked when the code is app
 Acceptance: C; existing codes behave as before; a paused code is refused; limits hold under parallel checkouts. Depends: A0.
 
 ### A9 Team and settings
+
 Boards: `AdminTeam`, `AdminSettings`.
 API (new): `GET team`, `POST team/invite` `{ email, name, staffRole }` (reuses the set-password link), `PATCH team/:id` `{ staffRole, active }`; `team.manage`. `PUT site` extended with legal name, licence, DTCM, TRN, address, support hours, booking pause; `settings.write`. `GET audit?entity&actor&page`.
 Data: `User.active`, `invitedAt`; site settings fields (shared schema).
@@ -194,24 +206,24 @@ Behaviour during stages U: the old working admin stays in use. A module shows it
 
 ### Stage F: foundation and shell (hand over first)
 
-| Task | Files | Content |
-|---|---|---|
-| F1 | `apps/web/eslint.config.mjs` | For `components/admin/**`, `app/[locale]/admin/**`, `lib/admin-api/**`: max-lines 200, no `any`, no non-null assertion |
-| F2 | `shared/src/admin/permissions.ts`, `permissions.test.ts`, `shared/src/index.ts` | Permission map, test first |
-| F3 | `shared/src/admin/common.ts`, `common.test.ts`, `shared/src/index.ts` | Paging, money, ids, errors, `me` schema |
-| F4 | `web/lib/admin-api/registry.ts`, `registry.test.ts`, `web/next.config.ts` | legacy/mock/live rule; production build refuses mock except with the e2e-only opt-in (standards §2); test all three cases |
-| F4b | `web/playwright.config.ts` + one spec | Second web server: mock build in `.next-mock`, its own port and Playwright project for admin mock specs; storefront and old-admin specs stay on the normal build |
-| F5 | `components/admin/ui/card.tsx`, `ui/status-pill.tsx`, `ui/page-header.tsx` | Kit |
-| F6 | `ui/data-table.tsx`, `ui/pager.tsx`, `ui/state-panel.tsx` | Loading, empty, error, no-permission |
-| F7 | `ui/filter-bar.tsx`, `ui/tabs.tsx`, `ui/dialog.tsx` | Kit |
-| F8 | `components/admin/shell/sidebar.tsx`, `shell/top-bar.tsx`, `shell/nav-items.ts` | |
-| F9 | `app/[locale]/admin/layout.tsx`, `shell/mobile-nav.tsx`, `shell/access-gate.tsx` | Storefront header hidden; signed-out and non-staff states |
-| F10 | `components/admin/categories/categories-panel.tsx`, `admin/content/categories/page.tsx`, `admin-console.tsx` | Move Services out of the console |
-| F11 | `components/admin/settings/site-settings-form.tsx`, `admin/settings/page.tsx`, `admin-console.tsx` | Move Site |
-| F12 | `admin/content/home/page.tsx`, `admin/content/website-text/page.tsx`, `admin/content/journal/page.tsx` | Route the three existing components unchanged |
-| F13 | `components/admin/products/product-list.tsx`, `admin/products/page.tsx`, `admin-console.tsx` | Move the product list |
-| F14 | `products/product-editor.tsx`, `products/use-product-editor.ts`, `admin-console.tsx` | Move the editor; split further if over the size limit |
-| F15 | `admin/bookings-classic/page.tsx`, `admin/page.tsx`, `admin-console.tsx` | Old bookings view gets its route; console removed |
+| Task | Files                                                                                                        | Content                                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1   | `apps/web/eslint.config.mjs`                                                                                 | For `components/admin/**`, `app/[locale]/admin/**`, `lib/admin-api/**`: max-lines 200, no `any`, no non-null assertion                                           |
+| F2   | `shared/src/admin/permissions.ts`, `permissions.test.ts`, `shared/src/index.ts`                              | Permission map, test first                                                                                                                                       |
+| F3   | `shared/src/admin/common.ts`, `common.test.ts`, `shared/src/index.ts`                                        | Paging, money, ids, errors, `me` schema                                                                                                                          |
+| F4   | `web/lib/admin-api/registry.ts`, `registry.test.ts`, `web/next.config.ts`                                    | legacy/mock/live rule; production build refuses mock except with the e2e-only opt-in (standards §2); test all three cases                                        |
+| F4b  | `web/playwright.config.ts` + one spec                                                                        | Second web server: mock build in `.next-mock`, its own port and Playwright project for admin mock specs; storefront and old-admin specs stay on the normal build |
+| F5   | `components/admin/ui/card.tsx`, `ui/status-pill.tsx`, `ui/page-header.tsx`                                   | Kit                                                                                                                                                              |
+| F6   | `ui/data-table.tsx`, `ui/pager.tsx`, `ui/state-panel.tsx`                                                    | Loading, empty, error, no-permission                                                                                                                             |
+| F7   | `ui/filter-bar.tsx`, `ui/tabs.tsx`, `ui/dialog.tsx`                                                          | Kit                                                                                                                                                              |
+| F8   | `components/admin/shell/sidebar.tsx`, `shell/top-bar.tsx`, `shell/nav-items.ts`                              |                                                                                                                                                                  |
+| F9   | `app/[locale]/admin/layout.tsx`, `shell/mobile-nav.tsx`, `shell/access-gate.tsx`                             | Storefront header hidden; signed-out and non-staff states                                                                                                        |
+| F10  | `components/admin/categories/categories-panel.tsx`, `admin/content/categories/page.tsx`, `admin-console.tsx` | Move Services out of the console                                                                                                                                 |
+| F11  | `components/admin/settings/site-settings-form.tsx`, `admin/settings/page.tsx`, `admin-console.tsx`           | Move Site                                                                                                                                                        |
+| F12  | `admin/content/home/page.tsx`, `admin/content/website-text/page.tsx`, `admin/content/journal/page.tsx`       | Route the three existing components unchanged                                                                                                                    |
+| F13  | `components/admin/products/product-list.tsx`, `admin/products/page.tsx`, `admin-console.tsx`                 | Move the product list                                                                                                                                            |
+| F14  | `products/product-editor.tsx`, `products/use-product-editor.ts`, `admin-console.tsx`                         | Move the editor; split further if over the size limit                                                                                                            |
+| F15  | `admin/bookings-classic/page.tsx`, `admin/page.tsx`, `admin-console.tsx`                                     | Old bookings view gets its route; console removed                                                                                                                |
 
 F acceptance: every old tab works at its new URL (the Tester saves one change in each); deep links survive reload; kit passes axe.
 
@@ -224,17 +236,17 @@ C1 dashboard and reports, C2 orders, C3 catalog and pricing, C4 availability, C5
 
 Every module has one client task first: `lib/admin-api/<domain>/{client.ts, mock.ts, fixtures.ts}`. Then the screens, each with its e2e spec in a following task where 3 files would be exceeded.
 
-| Task | Module | Screens |
-|---|---|---|
-| U1–U5 | Bookings (A2) | client; list and filters; detail; actions and cancel dialog; mobile detail |
-| U6–U9 | Dashboard (A1) | client; KPIs and departures; attention, tours, sources; mobile Today |
-| U10–U14 | Tours (A3) | client; list; details, inclusions, photos; pricing, rules, add-ons; Arabic, SEO, save bar |
-| U15–U17 | Team and settings (A9) | client; team; settings |
-| U18–U20 | Calendar (A4) | client; month and day panel; close, manifest, mobile |
-| U21–U22 | Promos (A8) | client; list, editor, mobile |
-| U23–U24 | Payments (A6) | client; table, refund dialog, mobile |
-| U25–U27 | Customers and partners (A5) | client; customers; partners |
-| U28 | all | e2e sweep: states, 1024 overflow, axe |
+| Task    | Module                      | Screens                                                                                   |
+| ------- | --------------------------- | ----------------------------------------------------------------------------------------- |
+| U1–U5   | Bookings (A2)               | client; list and filters; detail; actions and cancel dialog; mobile detail                |
+| U6–U9   | Dashboard (A1)              | client; KPIs and departures; attention, tours, sources; mobile Today                      |
+| U10–U14 | Tours (A3)                  | client; list; details, inclusions, photos; pricing, rules, add-ons; Arabic, SEO, save bar |
+| U15–U17 | Team and settings (A9)      | client; team; settings                                                                    |
+| U18–U20 | Calendar (A4)               | client; month and day panel; close, manifest, mobile                                      |
+| U21–U22 | Promos (A8)                 | client; list, editor, mobile                                                              |
+| U23–U24 | Payments (A6)               | client; table, refund dialog, mobile                                                      |
+| U25–U27 | Customers and partners (A5) | client; customers; partners                                                               |
+| U28     | all                         | e2e sweep: states, 1024 overflow, axe                                                     |
 
 U acceptance: common acceptance C (section 3) against the mock, except API, audit and permission enforcement, which are checked in stage P.
 
@@ -242,20 +254,20 @@ U acceptance: common acceptance C (section 3) against the mock, except API, audi
 
 Each row is split into tasks of at most 3 files in the order spec → service → controller/module. The last task of each group flips the module to `live` in the registry and adds its `http` client; no screen file changes.
 
-| Task | Content |
-|---|---|
-| **P1** | **Double-refund fix** (single-flight cancel, idempotency key). First API task. Customer cancel behaviour otherwise unchanged; full storefront `@api` suite |
+| Task    | Content                                                                                                                                                                                                                                                                                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **P1**  | **Double-refund fix** (single-flight cancel, idempotency key). First API task. Customer cancel behaviour otherwise unchanged; full storefront `@api` suite                                                                                                                                                                                                               |
 | **P1b** | **Late payment on a closed order** (test first with a simulated webhook): `finalize` must not revive a cancelled or failed order without seats. If seats are still free, book them and confirm; otherwise record the payment, refund it and tell the customer. Also covers cancelling a `pending_payment` order Stripe has already charged. Full storefront `@api` suite |
-| P2 | Staff guard, `@Can`, `GET me`, route-walking spec, `Origin` check, `ZodValidationPipe` |
-| P3–P5 | Orders: list (includes `paymentMode`, also in contract C2, so the cancel dialog can state exactly what is refunded); detail; export, resend, pickup, cancel with amount |
-| P6 | Dashboard and reports (collected money only) |
-| P7–P10 | Catalog: create and fields; variants and add-ons; shared pricing rules; price rules |
-| P11–P12 | Team and audit; settings, placeholders, booking pause |
-| P13–P14 | Availability read; write, close, manifest |
-| P15–P16 | Promo rules in checkout; promo CRUD |
-| P17–P18 | Payments list and export; refund ledger and partial refunds |
-| P19–P20 | Customers; partners |
-| P21 | Remove `bookings-classic`, `AdminView`, mock flag paths no longer needed, legacy tokens in admin |
+| P2      | Staff guard, `@Can`, `GET me`, route-walking spec, `Origin` check, `ZodValidationPipe`                                                                                                                                                                                                                                                                                   |
+| P3–P5   | Orders: list (includes `paymentMode`, also in contract C2, so the cancel dialog can state exactly what is refunded); detail; export, resend, pickup, cancel with amount                                                                                                                                                                                                  |
+| P6      | Dashboard and reports (collected money only)                                                                                                                                                                                                                                                                                                                             |
+| P7–P10  | Catalog: create and fields; variants and add-ons; shared pricing rules; price rules. P7 must keep the `instant` badge: the API's `BADGES` list drops it on save today, so editing a seeded product in the old editor silently removes it                                                                                                                                 |
+| P11–P12 | Team and audit; settings, placeholders, booking pause                                                                                                                                                                                                                                                                                                                    |
+| P13–P14 | Availability read; write, close, manifest                                                                                                                                                                                                                                                                                                                                |
+| P15–P16 | Promo rules in checkout; promo CRUD                                                                                                                                                                                                                                                                                                                                      |
+| P17–P18 | Payments list and export; refund ledger and partial refunds                                                                                                                                                                                                                                                                                                              |
+| P19–P20 | Customers; partners                                                                                                                                                                                                                                                                                                                                                      |
+| P21     | Remove `bookings-classic`, `AdminView`, mock flag paths no longer needed, legacy tokens in admin                                                                                                                                                                                                                                                                         |
 
 Reviews (A7) follows only after OQ9, in the same C → U → P order.
 
@@ -263,24 +275,24 @@ Reviews (A7) follows only after OQ9, in the same C → U → P order.
 
 ## 5. Owner questions
 
-| # | Question | Default if unanswered |
-|---|---|---|
-| OQ1 | Which staff roles, and who may refund, change prices, manage the team? | Owner, Admin, Reservations, Finance, with the matrix on the `AdminTeam` board. No Driver role. Existing admins become Owner. |
-| OQ2 | Must the admin be available in Arabic? | English only. |
-| OQ3 | Two-step sign-in for staff who can refund? | Not built. Recommended before real payments. |
-| OQ4 | How do guests ask for a refund, and who approves late or partial refunds? | No request queue. Staff cancel and choose the amount; Finance, Admin or Owner only; reason required. |
-| OQ5 | May staff move a booking to another date, and what happens to a price difference? | Not built. Cancel and rebook. |
-| OQ6 | Do staff need to create bookings (WhatsApp, phone), and how are they paid? | Not built. |
-| OQ7 | Tax invoices: confirm legal name, TRN and required content. | No invoice download. |
-| OQ8 | Are pay links, payouts and disputes needed inside the admin? | Not built; link to Stripe. |
-| OQ9 | Reviews: on-site only, or import Google/Tripadvisor/GetYourGuide? Who moderates, and may negative reviews be hidden? | Nothing built until answered. |
-| OQ10 | Promo and price rules: stacking with season rules, first-booking checks by email and phone, "was" prices? | One code per order, applied after price rules; first booking matched by email; no "was" prices. |
-| OQ11 | Partners: approval criteria, commission or net rates, invoicing terms, do they get logins? | Approve or reject and record only. No commission, invoices or logins. |
-| OQ12 | Capacity: per tour, per package or shared across departures? Who can oversell? | Per package and slot as today. No overselling. |
-| OQ13 | Customer data: retention period, who may export, is marketing consent collected? | Export for Owner and Admin, audited. No automatic deletion. No marketing. |
-| OQ14 | Drivers, vehicles, pickup board, driver app: in scope? | Not in Phase 2. |
-| OQ15 | External channels (GetYourGuide, Viator) and a WhatsApp inbox: needed? Which provider? | Not built. Source shows Website only. |
-| OQ16 | "Reports", "Add-ons" and "Pickups and fleet" have no boards. Do you want designs? | Add-ons are edited inside each tour; the others are not in the menu. |
+| #    | Question                                                                                                             | Default if unanswered                                                                                                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| OQ1  | Which staff roles, and who may refund, change prices, manage the team?                                               | Owner, Admin, Reservations, Finance, with the matrix on the `AdminTeam` board. No Driver role. Existing admins become Owner. |
+| OQ2  | Must the admin be available in Arabic?                                                                               | English only.                                                                                                                |
+| OQ3  | Two-step sign-in for staff who can refund?                                                                           | Not built. Recommended before real payments.                                                                                 |
+| OQ4  | How do guests ask for a refund, and who approves late or partial refunds?                                            | No request queue. Staff cancel and choose the amount; Finance, Admin or Owner only; reason required.                         |
+| OQ5  | May staff move a booking to another date, and what happens to a price difference?                                    | Not built. Cancel and rebook.                                                                                                |
+| OQ6  | Do staff need to create bookings (WhatsApp, phone), and how are they paid?                                           | Not built.                                                                                                                   |
+| OQ7  | Tax invoices: confirm legal name, TRN and required content.                                                          | No invoice download.                                                                                                         |
+| OQ8  | Are pay links, payouts and disputes needed inside the admin?                                                         | Not built; link to Stripe.                                                                                                   |
+| OQ9  | Reviews: on-site only, or import Google/Tripadvisor/GetYourGuide? Who moderates, and may negative reviews be hidden? | Nothing built until answered.                                                                                                |
+| OQ10 | Promo and price rules: stacking with season rules, first-booking checks by email and phone, "was" prices?            | One code per order, applied after price rules; first booking matched by email; no "was" prices.                              |
+| OQ11 | Partners: approval criteria, commission or net rates, invoicing terms, do they get logins?                           | Approve or reject and record only. No commission, invoices or logins.                                                        |
+| OQ12 | Capacity: per tour, per package or shared across departures? Who can oversell?                                       | Per package and slot as today. No overselling.                                                                               |
+| OQ13 | Customer data: retention period, who may export, is marketing consent collected?                                     | Export for Owner and Admin, audited. No automatic deletion. No marketing.                                                    |
+| OQ14 | Drivers, vehicles, pickup board, driver app: in scope?                                                               | Not in Phase 2.                                                                                                              |
+| OQ15 | External channels (GetYourGuide, Viator) and a WhatsApp inbox: needed? Which provider?                               | Not built. Source shows Website only.                                                                                        |
+| OQ16 | "Reports", "Add-ons" and "Pickups and fleet" have no boards. Do you want designs?                                    | Add-ons are edited inside each tour; the others are not in the menu.                                                         |
 
 ---
 
