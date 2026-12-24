@@ -68,6 +68,10 @@ export const paymentListSchema = pageSchema(paymentRowSchema).extend({
 });
 export type PaymentList = z.infer<typeof paymentListSchema>;
 
+/** Why the API refuses a refund. Either way nothing was refunded. */
+export const REFUND_REFUSALS = ['over_refundable', 'provider_failed'] as const;
+export type RefundRefusal = (typeof REFUND_REFUSALS)[number];
+
 /** `POST /v1/admin/orders/:id/refunds` */
 export const refundRequestSchema = z
   .object({
