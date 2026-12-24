@@ -1,8 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
-import { SiteSettingsForm } from '@/components/admin/settings/site-settings-form';
+import { SettingsRoute } from '@/components/admin/settings/business/settings-route';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <SiteSettingsForm />;
+  return <SettingsRoute />;
 }
