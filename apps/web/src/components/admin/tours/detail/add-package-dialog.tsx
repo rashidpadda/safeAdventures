@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/admin/ui/dialog';
 import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
+import { useRefusedFocus } from '@/components/admin/ui/use-refused-focus';
 import { Button } from '@/components/ui/button';
 import {
   emptyPackageForm,
@@ -28,14 +29,7 @@ export function AddPackageDialog({
   const [form, setForm] = useState(emptyPackageForm);
   const [errors, setErrors] = useState<PackageErrors>({});
   const { isBusy, error, run } = useClientAction();
-  const fields = useRef<HTMLFormElement>(null);
-  const [refusals, setRefusals] = useState(0);
-
-  // After a refused submit, the first wrong box is brought into view and focused.
-  useEffect(() => {
-    if (refusals === 0) return;
-    fields.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-  }, [refusals]);
+  const { container: fields, refuse } = useRefusedFocus<HTMLFormElement>();
 
   function change(patch: Partial<PackageForm>) {
     setForm((current) => ({ ...current, ...patch }));
@@ -54,7 +48,7 @@ export function AddPackageDialog({
     event.preventDefault();
     const { request, errors: found } = newPackageOf(form);
     setErrors(found);
-    if (!request) return setRefusals((count) => count + 1);
+    if (!request) return refuse();
     const result = await run(async () => (await toursClient()).createVariant(tourId, request));
     if (result?.ok) onAdded();
   }
