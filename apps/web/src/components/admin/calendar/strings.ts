@@ -53,6 +53,8 @@ export const calendarStrings = {
   bookings: 'Bookings on these days',
   back: 'Back',
   confirmClose: 'Close these dates',
+  closedDone: (days: number) => `${days} ${days === 1 ? 'day is' : 'days are'} closed.`,
+  done: 'Done',
   cancel: 'Cancel',
   guestList: 'Guest list',
   guestListOf: (date: string) => `Guest list, ${date}`,
