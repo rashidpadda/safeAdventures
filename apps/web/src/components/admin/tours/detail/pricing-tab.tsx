@@ -5,6 +5,7 @@ import { useMediaQuery } from '@/components/admin/ui/use-media-query';
 import { Button } from '@/components/ui/button';
 import { previewFromPrice } from '../draft/package-form';
 import { packageStrings as words } from '../draft/package-strings';
+import { RulesCard } from '../rules/rules-card';
 import type { TourDraft } from '../draft/use-tour-draft';
 import { AddPackageDialog } from './add-package-dialog';
 import { PackageCard } from './package-card';
@@ -32,32 +33,36 @@ export function PricingTab({
     variants.map((variant) => ({ variant, form: draft.packages.formFor(variant) })),
   );
   return (
-    <fieldset disabled={draft.isBusy} className="min-w-0 space-y-4">
-      <p className="text-sm font-bold" role="status">
-        {words.from(from === null ? '—' : formatMoney(from, 'AED', 'en'))}
-      </p>
-      {isDesktop ? (
-        <PackagesTable variants={variants} drafts={draft.packages} mayPrice={mayPrice} />
-      ) : (
-        variants.map((variant) => (
-          <PackageCard key={variant.id} {...{ variant, mayPrice }} drafts={draft.packages} />
-        ))
-      )}
-      {/* A new package needs a price. */}
-      <Button variant="outline" size="sm" disabled={!mayPrice} onClick={() => setAdding(true)}>
-        <Plus className="h-4 w-4" aria-hidden />
-        {words.add}
-      </Button>
-      {isAdding ? (
-        <AddPackageDialog
-          tourId={tour.id}
-          onClose={() => setAdding(false)}
-          onAdded={() => {
-            setAdding(false);
-            onChanged();
-          }}
-        />
-      ) : null}
-    </fieldset>
+    <div className="min-w-0 space-y-4">
+      <fieldset disabled={draft.isBusy} className="min-w-0 space-y-4">
+        <p className="text-sm font-bold" role="status">
+          {words.from(from === null ? '—' : formatMoney(from, 'AED', 'en'))}
+        </p>
+        {isDesktop ? (
+          <PackagesTable variants={variants} drafts={draft.packages} mayPrice={mayPrice} />
+        ) : (
+          variants.map((variant) => (
+            <PackageCard key={variant.id} {...{ variant, mayPrice }} drafts={draft.packages} />
+          ))
+        )}
+        {/* A new package needs a price. */}
+        <Button variant="outline" size="sm" disabled={!mayPrice} onClick={() => setAdding(true)}>
+          <Plus className="h-4 w-4" aria-hidden />
+          {words.add}
+        </Button>
+        {isAdding ? (
+          <AddPackageDialog
+            tourId={tour.id}
+            onClose={() => setAdding(false)}
+            onAdded={() => {
+              setAdding(false);
+              onChanged();
+            }}
+          />
+        ) : null}
+      </fieldset>
+      {/* Outside the draft: rules are saved on their own, from the tour as last read. */}
+      <RulesCard tour={tour} mayPrice={mayPrice} onChanged={onChanged} />
+    </div>
   );
 }
