@@ -42,6 +42,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       },
     ],
   },
+  // Filled by `ADDED`.
+  { id: 'people', items: [] },
   {
     id: 'content',
     items: [
@@ -83,6 +85,11 @@ const ADDED: readonly {
     module: 'promos',
     groupId: 'catalogue',
     item: { id: 'promos', href: '/admin/promos', permission: 'pricing.write' },
+  },
+  {
+    module: 'customers',
+    groupId: 'people',
+    item: { id: 'customers', href: '/admin/customers', permission: 'bookings.read' },
   },
   {
     module: 'payments',

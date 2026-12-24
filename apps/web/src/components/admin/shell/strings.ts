@@ -20,6 +20,7 @@ export const shellStrings = {
     operations: 'Operations',
     catalogue: 'Catalogue',
     content: 'Content',
+    people: 'People',
     finance: 'Finance',
     system: 'System',
   },
@@ -37,6 +38,7 @@ export const shellStrings = {
     calendar: 'Calendar',
     promos: 'Promo codes',
     payments: 'Payments and refunds',
+    customers: 'Customers',
   },
   roles: {
     owner: 'Owner',
