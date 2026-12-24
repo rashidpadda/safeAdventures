@@ -54,6 +54,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
 
   return {
     values: { ...tour, ...edits },
+    saved: tour,
     changed: changedFields(changes),
     errors,
     isBusy,

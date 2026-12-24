@@ -18,7 +18,7 @@ export function TermsSection({
   draft: TourDraft;
   services: readonly ServiceOption[];
 }) {
-  const { values, errors, edit, isBusy } = draft;
+  const { values, saved, errors, edit, isBusy } = draft;
   const names = draftStrings.fields;
   const policy = values.cancellation;
   return (
@@ -74,7 +74,7 @@ export function TermsSection({
               value={policy.kind}
               onChange={(event) => {
                 const kind = KINDS.find((entry) => entry === event.target.value);
-                if (kind) edit('cancellation', withKind(policy, kind));
+                if (kind) edit('cancellation', withKind(policy, kind, saved.cancellation));
               }}
             >
               {KINDS.map((kind) => (
