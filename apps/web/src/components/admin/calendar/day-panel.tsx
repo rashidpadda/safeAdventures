@@ -8,7 +8,8 @@ import { Card } from '@/components/admin/ui/card';
 import { useLeaveWarning } from '@/components/admin/ui/use-leave-warning';
 import { Button } from '@/components/ui/button';
 import { CheckboxField, Field, TextArea } from '@/components/ui/field';
-import { fullDay } from './date-words';
+import { bookedFigures } from './calendar-view';
+import { dayMonthYear, fullDay } from './date-words';
 import { DepartureRow } from './departure-row';
 import { ManifestDialog } from './manifest-dialog';
 import { StopSalesDialog } from './stop-sales-dialog';
@@ -35,6 +36,11 @@ export function DayPanel({
     <section aria-label={words.selected}>
       <Card title={fullDay(day.date)} description={day.isClosed ? day.reason : undefined}>
         <div aria-busy={draft.isBusy} className="min-w-0 space-y-4">
+          <p className="text-sm font-semibold">
+            {bookedFigures(day)
+              .map(({ booked, capacity, unit }) => words.headline(booked, capacity, unit))
+              .join(' · ')}
+          </p>
           <ul className="space-y-3">
             {day.slots.map((slot) => (
               <DepartureRow
@@ -90,7 +96,7 @@ export function DayPanel({
           </div>
         </div>
       </Card>
-      <StopSalesDialog draft={draft} />
+      <StopSalesDialog draft={draft} subject={`${dayMonthYear(day.date)}, ${tour.title.en}`} />
       {isListing ? <ManifestDialog date={day.date} onClose={() => setListing(false)} /> : null}
     </section>
   );

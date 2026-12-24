@@ -16,6 +16,10 @@ export const calendarStrings = {
   legend: 'Colours',
   levels: { low: 'Under 70% full', mid: '70 to 89%', high: '90% and up', closed: 'Closed' },
   selected: 'Selected day',
+  headline: (booked: number, capacity: number, unit: 'seats' | 'vehicles') =>
+    `${booked} of ${capacity} ${unit === 'seats' ? 'seats' : 'cars'} booked`,
+  monthView: 'Month view',
+  dayView: 'Day view',
   booked: (booked: number, capacity: number, unit: 'seats' | 'vehicles') =>
     `${booked} booked of ${capacity} ${unit === 'seats' ? 'seats' : 'cars'}`,
   held: (held: number) => `${held} held in carts`,

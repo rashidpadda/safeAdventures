@@ -7,7 +7,14 @@ import { calendarStrings as words } from './strings';
 import type { DayDraft } from './use-day-draft';
 
 /** The same question as closing a range, for the one day of the panel. */
-export function StopSalesDialog({ draft }: { draft: DayDraft }) {
+export function StopSalesDialog({
+  draft,
+  subject,
+}: {
+  draft: DayDraft;
+  /** The day and tour being asked about. */
+  subject: string;
+}) {
   if (!draft.affected) return null;
   return (
     <Dialog
@@ -26,6 +33,7 @@ export function StopSalesDialog({ draft }: { draft: DayDraft }) {
         </>
       }
     >
+      <p className="text-sm font-bold [overflow-wrap:anywhere]">{subject}</p>
       <AffectedBookings bookings={draft.affected} />
     </Dialog>
   );
