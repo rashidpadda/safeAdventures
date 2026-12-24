@@ -52,3 +52,11 @@ test('choosing a date past the other one moves the other with it', () => {
   const start = from('tripFrom=2027-01-20');
   assert.deepEqual(withFilter(start, { tripTo: '2027-01-05' }).tripFrom, '2027-01-05');
 });
+
+test('the chosen tour is kept in the address, and a made-up one is ignored', () => {
+  const productId = '000000000000000000002329';
+  const read = filtersFromUrl(new URLSearchParams(`productId=${productId}`));
+  assert.equal(read.productId, productId);
+  assert.equal(urlFromFilters(read), `productId=${productId}`);
+  assert.equal(filtersFromUrl(new URLSearchParams('productId=nonsense')).productId, undefined);
+});

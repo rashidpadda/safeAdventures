@@ -1,7 +1,7 @@
 /** The bookings filters live in the address, so reload and back keep them. */
 import { orderListQuerySchema, type OrderListQuery } from '@safeadventures/shared';
 
-const KEYS = ['q', 'tab', 'tripFrom', 'tripTo', 'sort', 'page'] as const;
+const KEYS = ['q', 'tab', 'tripFrom', 'tripTo', 'productId', 'sort', 'page'] as const;
 const DEFAULTS = orderListQuerySchema.parse({});
 
 export type ListFilters = OrderListQuery;
