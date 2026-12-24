@@ -75,3 +75,19 @@ test('only an owner sees the settings', async ({ page }) => {
   await gotoLocale(page, '/admin/settings');
   await expect(page.getByText('No access')).toBeVisible();
 });
+
+test('sample settings are not said to reach the website', async ({ page }) => {
+  await openSettings(page);
+  await expect(page.getByText(/Saved changes show on the website/)).toHaveCount(0);
+});
+
+test('a refused box is named in the bar and takes the focus', async ({ page }) => {
+  await openSettings(page);
+  await box(page, 'WhatsApp number').fill('+971 50');
+  await box(page, 'Email').fill('not an address');
+  await box(page, 'Legal name').fill('Test Adventures Two');
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(bar(page).getByRole('alert')).toContainText('WhatsApp number, Email');
+  await expect(box(page, 'WhatsApp number')).toBeFocused();
+  await expect(box(page, 'WhatsApp number')).toBeInViewport();
+});

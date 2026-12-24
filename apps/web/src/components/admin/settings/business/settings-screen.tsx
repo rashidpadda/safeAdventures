@@ -1,6 +1,7 @@
 'use client';
 
 import type { SiteDocument } from '@safeadventures/shared';
+import { useEffect, useRef } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { PageHeader } from '@/components/admin/ui/page-header';
 import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
@@ -18,12 +19,25 @@ import { useSettingsDraft } from './use-settings-draft';
 
 const NEEDED = ['legalName', 'licenceNo', 'dtcmNo', 'taxRegistrationNo', 'addressEn'] as const;
 
+/** Moves to the first wrong box once a refused save is over and the boxes work again. */
+function useFocusOnRefusal(refusals: number, isBusy: boolean) {
+  const boxes = useRef<HTMLDivElement>(null);
+  const handled = useRef(0);
+  useEffect(() => {
+    if (isBusy || refusals === handled.current) return;
+    handled.current = refusals;
+    boxes.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [refusals, isBusy]);
+  return boxes;
+}
+
 function Editor({ site }: { site: SiteDocument }) {
   const history = useClientQuery('settings-history', async () =>
     (await settingsClient()).history(),
   );
   const draft = useSettingsDraft(site, history.refresh);
   useLeaveWarning(draft.changed.length > 0);
+  const boxes = useFocusOnRefusal(draft.refusals, draft.isBusy);
   const missing = NEEDED.filter((field) => !draft.saved[field]);
   return (
     <>
@@ -35,7 +49,9 @@ function Editor({ site }: { site: SiteDocument }) {
           {words.missing(missing.map((field) => words.labels[field]))}
         </p>
       ) : null}
-      <SettingsCards draft={draft} />
+      <div ref={boxes}>
+        <SettingsCards draft={draft} />
+      </div>
       {history.state.status === 'ready' ? <HistoryCard changes={history.state.data} /> : null}
       <SettingsBar draft={draft} />
     </>

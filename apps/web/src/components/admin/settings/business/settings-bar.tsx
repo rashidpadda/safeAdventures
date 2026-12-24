@@ -72,6 +72,11 @@ export function SettingsBar({ draft }: { draft: SettingsDraft }) {
           </Button>
         </div>
       ) : null}
+      {draft.invalid.length > 0 ? (
+        <p role="alert" className="w-full text-sm font-medium text-amber">
+          {words.invalid(draft.invalid.map((field) => words.labels[field]))}
+        </p>
+      ) : null}
       {draft.error ? (
         <p role="alert" className="w-full text-sm font-medium text-amber">
           <ActionError error={draft.error} />
