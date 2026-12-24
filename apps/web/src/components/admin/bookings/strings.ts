@@ -6,7 +6,8 @@ export const bookingsStrings = {
   exportCsv: 'Export CSV',
   exporting: 'Preparing…',
   exportFailed: 'The export could not be made. Try again.',
-  exportDone: 'The file was made from sample data.',
+  exportDone: (isSample: boolean) =>
+    isSample ? 'The file was made from sample data.' : 'The file was downloaded.',
   tabsLabel: 'Bookings by state',
   panelLabel: 'Bookings list',
   tabs: {

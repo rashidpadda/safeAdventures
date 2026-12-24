@@ -4,6 +4,7 @@ import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { useSignInRedirect } from '@/components/admin/ui/use-sign-in-redirect';
 import { Button } from '@/components/ui/button';
+import { isMockDataEnabled } from '@/lib/admin-api/registry';
 import { bookingsClient } from './bookings-client';
 import { exportQueryOf, type ListFilters } from './list-url';
 import { bookingsStrings as words } from './strings';
@@ -41,7 +42,7 @@ export function ExportButton({ filters }: { filters: ListFilters }) {
         {outcome === 'busy' ? words.exporting : words.exportCsv}
       </Button>
       <p role="status" className="text-xs text-ink-muted">
-        {outcome === 'done' ? words.exportDone : null}
+        {outcome === 'done' ? words.exportDone(isMockDataEnabled) : null}
         {outcome === 'failed' ? words.exportFailed : null}
       </p>
     </div>
