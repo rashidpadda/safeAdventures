@@ -33,7 +33,6 @@ export function StatePanel({
       role={kind === 'error' ? 'alert' : 'status'}
       className={cn(
         'flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface px-6 py-12 text-center',
-        kind === 'loading' && 'motion-safe:animate-pulse',
         className,
       )}
     >
