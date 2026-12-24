@@ -16,3 +16,4 @@ export * from './admin/order-list';
 export * from './admin/order-detail';
 export * from './admin/order-actions';
 export * from './admin/availability';
+export * from './admin/partners';
