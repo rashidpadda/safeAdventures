@@ -9,3 +9,4 @@ export * from './blog';
 export * from './site';
 export * from './admin/permissions';
 export * from './admin/common';
+export * from './admin/orders';
