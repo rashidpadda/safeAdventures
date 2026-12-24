@@ -75,3 +75,16 @@ test('a photo is a library name, an upload or an https link, and no other word',
     assert.equal(accepts(key), false, key);
   }
 });
+
+test('Arabic is never saved without its English', () => {
+  const orphan = { en: ' ', ar: 'عربي' };
+  for (const change of [
+    { highlights: [orphan] },
+    { itinerary: [{ title: orphan, body: { en: 'b', ar: '' } }] },
+    { faqs: [{ q: { en: 'q', ar: '' }, a: orphan }] },
+    { seoTitle: orphan },
+  ]) {
+    assert.equal(updateProductRequestSchema.safeParse(change).success, false);
+  }
+  assert.ok(updateProductRequestSchema.safeParse({ highlights: [{ en: 'x', ar: '' }] }).success);
+});

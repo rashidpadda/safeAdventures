@@ -33,6 +33,7 @@ export const draftStrings = {
     faqs: 'Questions and answers',
     imageKey: 'Photo',
   },
+  englishNeeded: (field: string) => `${field}: write the English beside each Arabic text.`,
   errors: {
     title: 'Enter the name in English.',
     summary: 'The summary is too long.',

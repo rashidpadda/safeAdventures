@@ -2,10 +2,16 @@
 import { z } from 'zod';
 import { PHOTO_LIBRARY } from '../photo-library';
 
-/** English and Arabic text. `required` asks for the English. */
+/** The issue screens look for, to say which language is missing. */
+export const ENGLISH_NEEDED = 'Arabic needs its English';
+
+/** English and Arabic text. `required` asks for the English; Arabic alone is never accepted. */
 export function localizedText(max: number, { required = false } = {}) {
   const en = z.string().trim().max(max);
-  return z.object({ en: required ? en.min(1) : en, ar: z.string().trim().max(max) }).strict();
+  return z
+    .object({ en: required ? en.min(1) : en, ar: z.string().trim().max(max) })
+    .strict()
+    .refine((text) => !text.ar || text.en, { message: ENGLISH_NEEDED, path: ['en'] });
 }
 
 export const textListSchema = z.array(localizedText(600)).max(40);

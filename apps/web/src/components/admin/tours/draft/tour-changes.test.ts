@@ -65,3 +65,8 @@ test('an edit made on an older read keeps the newer text of the other language',
     durationMinutes: 90,
   });
 });
+
+test('Arabic left without its English is named as that', () => {
+  const errors = fieldErrorsOf({ highlights: [{ en: '', ar: 'عربي' }] });
+  assert.equal(errors.highlights, 'Highlights: write the English beside each Arabic text.');
+});

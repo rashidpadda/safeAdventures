@@ -1,5 +1,5 @@
 /** What the draft of a tour differs in, and what the contract would refuse. Pure. */
-import { updateProductRequestSchema, type Product } from '@safeadventures/shared';
+import { ENGLISH_NEEDED, updateProductRequestSchema, type Product } from '@safeadventures/shared';
 import { rebased } from './rebased.ts';
 import { draftStrings } from './strings.ts';
 
@@ -64,9 +64,14 @@ export function fieldErrorsOf(changes: TourEdits): FieldErrors {
   const result = updateProductRequestSchema.safeParse(changes);
   if (result.success) return {};
   return Object.fromEntries(
-    result.error.issues.flatMap(({ path }) => {
+    result.error.issues.flatMap(({ path, message }) => {
       const field = FIELDS.find((candidate) => candidate === path[0]);
-      return field ? [[field, draftStrings.errors[field]]] : [];
+      if (!field) return [];
+      const isOrphan = message === ENGLISH_NEEDED;
+      const words = isOrphan
+        ? draftStrings.englishNeeded(draftStrings.fields[field])
+        : draftStrings.errors[field];
+      return [[field, words]];
     }),
   );
 }
