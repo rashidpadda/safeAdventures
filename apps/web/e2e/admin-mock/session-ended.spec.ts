@@ -17,7 +17,6 @@ test('a save after the session ended keeps the draft and says what to do', async
   );
   // The link opens beside the draft: no leave question, nothing lost.
   const link = bar.getByRole('link', { name: 'Open the sign-in page' });
-  await expect(link).toHaveAttribute('href', '/en/admin/login');
   await expect(link).toHaveAttribute('rel', /noopener/);
   const questions: string[] = [];
   page.on('dialog', (dialog) => {
@@ -26,7 +25,11 @@ test('a save after the session ended keeps the draft and says what to do', async
   });
   const opened = page.context().waitForEvent('page');
   await link.click();
-  await (await opened).close();
+  // Followed, not just read: the address must be a real page that returns to the admin.
+  const signIn = await opened;
+  await expect(signIn).toHaveURL(/\/en\/login\?next=%2Fadmin$/);
+  await expect(signIn.getByLabel('Password', { exact: true })).toBeVisible();
+  await signIn.close();
   expect(questions).toEqual([]);
   await expect(page).toHaveURL(/\/admin\/products\//);
   await expect(name).toHaveValue('Test Night Safari');

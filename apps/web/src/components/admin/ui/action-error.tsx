@@ -13,7 +13,12 @@ export function ActionError({ error, message }: { error: ClientError | null; mes
       {error === 'signedOut' ? (
         <>
           {' '}
-          <Link href="/admin/login" target="_blank" rel="noopener" className="font-bold underline">
+          <Link
+            href="/login?next=%2Fadmin"
+            target="_blank"
+            rel="noopener"
+            className="font-bold underline"
+          >
             {kitStrings.openSignIn}
           </Link>
         </>
