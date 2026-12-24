@@ -8,6 +8,7 @@ import {
 import { failed, refused, succeeded } from '../client-result.ts';
 import type { MockOptions } from '../mock-server.ts';
 import type { TourRecordsClient } from './client.ts';
+import { SAMPLE_SERVICES } from './fixtures.ts';
 import { createTourStore, freeName, titled, type TourStore } from './mock-store.ts';
 
 const slugTaken = () => refused('slug_taken' as const);
@@ -71,6 +72,7 @@ export function tourRecords(store: TourStore): TourRecordsClient {
   };
   return {
     list: () => server.answer(() => succeeded(copyOf([...server.visible()]))),
+    listServices: () => server.answer(() => succeeded(copyOf(SAMPLE_SERVICES))),
     get: (productId) =>
       server.answer(() => {
         const tour = find(productId);

@@ -8,6 +8,7 @@ import type {
   PriceRuleRecord,
   Product,
   ProductRefusal,
+  ServiceOption,
   updateAddonRequestSchema,
   updatePriceRuleRequestSchema,
   updateProductRequestSchema,
@@ -30,6 +31,7 @@ type Saved<Data> = Promise<ClientResult<Data>>;
 
 export interface TourRecordsClient {
   list(): Saved<Product[]>;
+  listServices(): Saved<ServiceOption[]>;
   get(productId: string): Saved<Product>;
   create(request: CreateProductInput): Promise<ClientResult<Product, ProductRefusal>>;
   update(

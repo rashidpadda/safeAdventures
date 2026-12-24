@@ -2,7 +2,12 @@
  * Invented tours for the mock tours client. The first two have the ids and names the sample
  * bookings use, so filtering bookings by tour finds them.
  */
-import { variantBasePrice, type Product, type Variant } from '@safeadventures/shared';
+import {
+  variantBasePrice,
+  type Product,
+  type ServiceOption,
+  type Variant,
+} from '@safeadventures/shared';
 
 const hex = (value: number) => value.toString(16).padStart(24, '0');
 const text = (en: string, ar = '') => ({ en, ar });
@@ -15,14 +20,27 @@ interface Seed {
   adultMinor: number;
   packages?: string[];
   isArabicMissing?: boolean;
+  service?: string;
 }
+
+export const SAMPLE_SERVICES: ServiceOption[] = [
+  { slug: 'desert-safaris', name: text('Desert safaris') },
+  { slug: 'city-tours', name: text('City tours') },
+];
 
 const SEEDS: Seed[] = [
   { id: 9000, title: 'Test Evening Safari', adultMinor: 12900, packages: ['Standard', 'Private'] },
   { id: 9001, title: 'Test Balloon Flight', type: 'tour', adultMinor: 99500 },
   { id: 9002, title: 'Test Morning Safari', adultMinor: 54900 },
   { id: 9003, title: 'Test Overnight Safari', adultMinor: 39900, isArabicMissing: true },
-  { id: 9004, title: 'Test Hidden City Tour', type: 'tour', status: 'hidden', adultMinor: 100 },
+  {
+    id: 9004,
+    title: 'Test Hidden City Tour',
+    type: 'tour',
+    status: 'hidden',
+    adultMinor: 100,
+    service: 'city-tours',
+  },
 ];
 
 function variantOf(seed: Seed, name: string, position: number): Product['variants'][number] {
@@ -68,7 +86,7 @@ function productOf(seed: Seed, position: number): Product {
     type: seed.type ?? 'safari',
     status: seed.status ?? 'published',
     order: position + 1,
-    categorySlug: 'desert-safaris',
+    categorySlug: seed.service ?? 'desert-safaris',
     citySlug: 'dubai',
     title: both(seed.title),
     summary: both('Sample summary.'),
