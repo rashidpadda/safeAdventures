@@ -211,6 +211,8 @@ Acceptance: C; existing codes behave as before; a paused code is refused; limits
 
 ### A9 Team and settings
 
+Ruled before U15: the team cannot deactivate themselves or remove the last owner; turning the booking pause on asks to confirm; a settings save is a fresh read plus only the typed fields, never overwriting one that changed meanwhile (P12 adds the `updatedAt` check); the old settings form stays reachable by a link from the new screen until the owner says where its other fields belong.
+
 Boards: `AdminTeam`, `AdminSettings`.
 API (new): `GET team`, `POST team/invite` `{ email, name, staffRole }` (reuses the set-password link), `PATCH team/:id` `{ staffRole, active }`; `team.manage`. `PUT site` extended with legal name, licence, DTCM, TRN, address, support hours, booking pause; `settings.write`. `GET audit?entity&actor&page`.
 Data: `User.active`, `invitedAt`; site settings fields (shared schema).
