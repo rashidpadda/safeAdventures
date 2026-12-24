@@ -192,6 +192,8 @@ Omitted: payout, disputes, card brand and last 4, pay links (need Stripe data: O
 
 Acceptance: C; the sum of refunds never exceeds the payment; a failed Stripe call leaves status unchanged and shows the error; totals match the list. Live Stripe refunds are **not verifiable** until test keys exist. Depends: A0, A2.
 
+Ruled before U23: a refund here leaves the booking active (cancelling stays on the booking screen), and the dialog says so. It states what is left to refund, requires a reason and confirms. The idempotency key is kept while the same amount and reason are retried and replaced when either changes; after no answer (`unknown`) the screen reloads the payment before allowing another try. P18 also checks the refunds Stripe already holds, as P1 does, and must not rely on the key alone. Unpaid pay-on-arrival rows cannot be refunded. CSV cells are formula-neutralised.
+
 ### A7 Reviews
 
 Boards: `AdminReviews`, `AdminReviewsMobile`.
