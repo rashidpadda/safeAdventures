@@ -35,7 +35,7 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
 }
 
 const screens = [
-  { path: '/admin/bookings-classic', nav: 'Bookings', heading: /.+/ },
+  { path: '/admin/bookings', nav: 'Bookings', heading: /.+/ },
   { path: '/admin/products', nav: 'Products and prices', heading: 'Products and prices' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
@@ -78,7 +78,7 @@ for (const screen of screens) {
 test('/admin opens the bookings screen', async ({ page }) => {
   await mockApi(page, { status: 200, role: 'admin' });
   await gotoLocale(page, '/admin');
-  await expect(page).toHaveURL(/\/en\/admin\/bookings-classic$/);
+  await expect(page).toHaveURL(/\/en\/admin\/bookings$/);
 });
 
 test('a signed-out visitor is sent to log in, with the way back', async ({ page }) => {
@@ -194,4 +194,13 @@ test('home content fields stay inside their cards', async ({ page }) => {
   );
   expect(spilling).toEqual([]);
   await expect(page.getByText('Website text tab')).toHaveCount(0);
+});
+
+test('without the mock flag /admin/bookings is still the old, working view', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await gotoLocale(page, '/admin/bookings');
+  await expect(page.getByText('Bookings today')).toBeVisible();
+  await expect(page.getByText('Revenue today')).toBeVisible();
+  await expect(page.getByText('Sample data')).toHaveCount(0);
+  await expect(page.getByRole('tab')).toHaveCount(0);
 });
