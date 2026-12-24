@@ -6,10 +6,11 @@ import { paymentStrings as words } from './strings';
 interface Props {
   rows: PaymentRow[];
   mayRefund: boolean;
+  isBlocked: boolean;
   onRefund: (row: PaymentRow) => void;
 }
 
-function columnsOf({ mayRefund, onRefund }: Props): DataTableColumn<PaymentRow>[] {
+function columnsOf({ mayRefund, isBlocked, onRefund }: Props): DataTableColumn<PaymentRow>[] {
   const { columns } = words;
   return [
     { id: 'when', header: columns.when, cell: whenText },
@@ -21,20 +22,25 @@ function columnsOf({ mayRefund, onRefund }: Props): DataTableColumn<PaymentRow>[
     },
     { id: 'method', header: columns.method, cell: (row) => words.providers[row.provider] },
     { id: 'type', header: columns.type, cell: (row) => words.types[row.type] },
-    { id: 'amount', header: columns.amount, align: 'end', cell: amountText },
+    {
+      id: 'amount',
+      header: columns.amount,
+      align: 'end',
+      cell: (row) => <span className="whitespace-nowrap">{amountText(row)}</span>,
+    },
     { id: 'status', header: columns.status, cell: (row) => <PaymentStatus row={row} /> },
     {
       id: 'actions',
       header: columns.actions,
       isHeaderHidden: true,
-      cell: (row) => <RefundAction row={row} mayRefund={mayRefund} onRefund={onRefund} />,
+      cell: (row) => <RefundAction {...{ row, mayRefund, isBlocked, onRefund }} />,
     },
   ];
 }
 
 /** A table on a wide screen; cards below that. */
 export function PaymentList(props: Props) {
-  const { rows, mayRefund, onRefund } = props;
+  const { rows, mayRefund, isBlocked, onRefund } = props;
   return (
     <>
       <div className="hidden xl:block">
@@ -58,7 +64,7 @@ export function PaymentList(props: Props) {
                 {words.types[row.type]} · {words.providers[row.provider]} · {whenText(row)}
               </span>
             </p>
-            <RefundAction row={row} mayRefund={mayRefund} onRefund={onRefund} />
+            <RefundAction {...{ row, mayRefund, isBlocked, onRefund }} />
           </li>
         ))}
       </ul>

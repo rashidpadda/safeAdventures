@@ -1,7 +1,7 @@
 'use client';
 
 import type { PaymentList as PaymentPage, PaymentRow } from '@safeadventures/shared';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { Card } from '@/components/admin/ui/card';
 import { CsvExportButton } from '@/components/admin/ui/csv-export-button';
@@ -39,11 +39,20 @@ export function PaymentsBoard() {
   const lastQuery = useRef(queryOf(NO_FILTERS));
   lastQuery.current = queryOf(filters) ?? lastQuery.current;
   const query = { ...lastQuery.current, page };
-  const { state, isStale, reload, refresh } = useClientQuery(JSON.stringify(query), async () =>
-    (await paymentsClient()).list(query),
+  const { state, isStale, isReading, reload, refresh } = useClientQuery(
+    JSON.stringify(query),
+    async () => (await paymentsClient()).list(query),
   );
   const [refunding, setRefunding] = useState<PaymentRow | null>(null);
   const [notice, setNotice] = useState('');
+  const noticeLine = useRef<HTMLParagraphElement>(null);
+  // Counted so the keyboard moves to the outcome: a fully refunded row loses its button.
+  const [refunds, setRefunds] = useState(0);
+  useEffect(() => {
+    if (refunds === 0) return;
+    const timer = setTimeout(() => noticeLine.current?.focus());
+    return () => clearTimeout(timer);
+  }, [refunds]);
   // Kept while the screen is open, so trying the same refund again reuses its key.
   const keys = useRef<RefundKeys>(new Map());
 
@@ -62,7 +71,12 @@ export function PaymentsBoard() {
         {items.length === 0 ? (
           <StatePanel kind="empty" title={words.none} />
         ) : (
-          <PaymentList rows={items} mayRefund={mayRefund} onRefund={setRefunding} />
+          <PaymentList
+            rows={items}
+            mayRefund={mayRefund}
+            isBlocked={isStale || isReading}
+            onRefund={setRefunding}
+          />
         )}
         <Pager page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </>
@@ -83,7 +97,7 @@ export function PaymentsBoard() {
         fileName="payments.csv"
         load={async () => (await paymentsClient()).exportCsv(lastQuery.current ?? {})}
       />
-      <p role="status" className="text-sm font-semibold">
+      <p ref={noticeLine} tabIndex={-1} role="status" className="text-sm font-semibold">
         {notice}
       </p>
       {content()}
@@ -91,14 +105,15 @@ export function PaymentsBoard() {
         <RefundDialog
           row={refunding}
           keys={keys.current}
-          onClose={() => setRefunding(null)}
-          onDone={(amountMinor) => {
-            setNotice(words.done(money(amountMinor), refunding.reference));
+          // However it is left, the list is read again before anything else is refunded.
+          onClose={() => {
             setRefunding(null);
             refresh();
           }}
-          onReload={() => {
+          onDone={(amountMinor) => {
+            setNotice(words.done(money(amountMinor), refunding.reference));
             setRefunding(null);
+            setRefunds((count) => count + 1);
             refresh();
           }}
         />

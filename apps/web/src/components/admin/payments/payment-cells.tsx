@@ -40,10 +40,13 @@ export function BookingLink({ row }: { row: PaymentRow }) {
 export function RefundAction({
   row,
   mayRefund,
+  isBlocked,
   onRefund,
 }: {
   row: PaymentRow;
   mayRefund: boolean;
+  /** Set while the list may be out of date: what is left to refund is not known. */
+  isBlocked: boolean;
   onRefund: (row: PaymentRow) => void;
 }) {
   if (!mayRefund || row.refundableMinor === 0) return null;
@@ -52,6 +55,7 @@ export function RefundAction({
       variant="outline"
       size="sm"
       aria-label={words.refundOf(row.reference)}
+      disabled={isBlocked}
       onClick={() => onRefund(row)}
     >
       {words.refund}
