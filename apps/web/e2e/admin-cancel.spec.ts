@@ -160,7 +160,10 @@ for (const status of ['pending_payment', 'failed']) {
     await expect(row.getByRole('button', { name: 'Cancel and refund' })).toHaveCount(0);
     await row.getByRole('button', { name: 'Cancel', exact: true }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText('nothing is refunded');
+    // Not "nothing has been paid": an open payment page can still be completed (task P1b).
+    await expect(dialog).toContainText(
+      'No payment has been received yet, so nothing is refunded now.',
+    );
     await expect(dialog).not.toContainText(/refunded in full|AED/);
     await dialog.getByRole('button', { name: 'Yes, cancel booking' }).click();
     await expect(row).toContainText('cancelled');

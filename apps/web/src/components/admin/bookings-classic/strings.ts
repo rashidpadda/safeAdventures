@@ -5,7 +5,7 @@ export const bookingsClassicStrings = {
     `Any payment taken for this booking is refunded in full (${amount}). A pay-on-arrival booking has taken no money, so nothing is refunded. This cannot be undone.`,
   cancelOnly: 'Cancel',
   confirmBodyUnpaid:
-    'Nothing has been paid for this booking, so nothing is refunded. This cannot be undone.',
+    'No payment has been received yet, so nothing is refunded now. This cannot be undone.',
   noNewRefund: 'No new refund was made.',
   keep: 'Keep booking',
   confirm: 'Yes, cancel booking',
