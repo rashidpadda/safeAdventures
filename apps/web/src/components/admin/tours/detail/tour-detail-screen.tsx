@@ -21,11 +21,12 @@ import { DetailsTab } from './details-tab';
 import { InclusionsTab } from './inclusions-tab';
 import { tourDetailStrings as words } from './strings';
 import { TourActions } from './tour-actions';
+import { PhotosTab } from './photos-tab';
 import { PlaceSection } from './place-section';
 import { TermsSection } from './terms-section';
 import { TourGlance } from './tour-glance';
 
-const TAB_IDS = ['details', 'inclusions'] as const;
+const TAB_IDS = ['details', 'inclusions', 'photos'] as const;
 const PANEL_ID = 'tour-part';
 
 function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
@@ -60,6 +61,8 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
         items={TAB_IDS.map((id) => ({ id, label: words.tabs[id] }))}
       />
       <div id={PANEL_ID} role="tabpanel" aria-label={words.tabs[tab]} className="space-y-6">
+        {tab === 'photos' ? <PhotosTab draft={draft} /> : null}
+        {tab === 'inclusions' ? <InclusionsTab draft={draft} /> : null}
         {tab === 'details' ? (
           <>
             <DetailsTab draft={draft} />
@@ -69,9 +72,7 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
             />
             <PlaceSection draft={draft} />
           </>
-        ) : (
-          <InclusionsTab draft={draft} />
-        )}
+        ) : null}
       </div>
       <SaveBar draft={draft} />
     </>
