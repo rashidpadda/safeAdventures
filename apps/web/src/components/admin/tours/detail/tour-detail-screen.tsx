@@ -9,8 +9,12 @@ import { StatusPill } from '@/components/admin/ui/status-pill';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { Link } from '@/i18n/routing';
 import { isMockDataEnabled } from '@/lib/admin-api/registry';
+import { SaveBar } from '../draft/save-bar';
+import { useLeaveWarning } from '../draft/use-leave-warning';
+import { useTourDraft } from '../draft/use-tour-draft';
 import { toursStrings } from '../strings';
 import { toursClient } from '../tours-client';
+import { DetailsTab } from './details-tab';
 import { tourDetailStrings as words } from './strings';
 import { TourActions } from './tour-actions';
 import { TourGlance } from './tour-glance';
@@ -21,6 +25,9 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
     services.state.status === 'ready'
       ? services.state.data.find((entry) => entry.slug === tour.categorySlug)
       : undefined;
+  const draft = useTourDraft(tour, onChanged);
+  const isUnsaved = draft.changed.length > 0;
+  useLeaveWarning(isUnsaved);
   return (
     <>
       <PageHeader
@@ -32,9 +39,11 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
             label={toursStrings.status[tour.status]}
           />
         }
-        actions={<TourActions tour={tour} onChanged={onChanged} />}
+        actions={<TourActions tour={tour} isUnsaved={isUnsaved} onChanged={onChanged} />}
       />
       <TourGlance tour={tour} serviceName={service?.name.en ?? tour.categorySlug} />
+      <DetailsTab draft={draft} />
+      <SaveBar draft={draft} />
     </>
   );
 }
@@ -43,7 +52,9 @@ function Loaded({ productId }: { productId: string }) {
   const { state, reload, refresh } = useClientQuery(productId, async () =>
     (await toursClient()).get(productId),
   );
-  if (state.status === 'ready') return <Tour tour={state.data} onChanged={refresh} />;
+  if (state.status === 'ready') {
+    return <Tour key={state.data.id} tour={state.data} onChanged={refresh} />;
+  }
   if (state.status === 'loading' || state.error === 'signedOut') {
     return <StatePanel kind="loading" />;
   }
