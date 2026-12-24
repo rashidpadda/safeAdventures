@@ -23,6 +23,8 @@ export const bookingsStrings = {
   tripTo: 'Trip to',
   tour: 'Tour',
   allTours: 'All tours',
+  unknownTour: 'Unknown tour',
+  showAllTours: 'Show all tours',
   sort: 'Sort',
   sorts: {
     '-bookedAt': 'Newest booked',
