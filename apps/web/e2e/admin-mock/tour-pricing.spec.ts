@@ -138,7 +138,10 @@ test('each allowed guest type needs a price, and a hidden box is never saved', a
   await save(page);
   await reopen(page);
   await (await more(page, 'Standard')).getByRole('checkbox', { name: 'Children can book' }).check();
-  await expect(child).toHaveValue('96.75');
+  // Switching a guest type off drops its price, so it is asked for again.
+  await expect(child).toHaveValue('');
+  await saveBar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Price every guest type').first()).toBeVisible();
 });
 
 test('an adult price of nothing and a time listed twice are refused', async ({ page }) => {
