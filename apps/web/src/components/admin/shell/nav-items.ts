@@ -51,6 +51,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { id: 'journal', href: '/admin/content/journal', permission: 'content.write' },
     ],
   },
+  // Filled by `ADDED`; an empty group is not shown.
+  { id: 'finance', items: [] },
   {
     id: 'system',
     items: [{ id: 'settings', href: '/admin/settings', permission: 'settings.write' }],
@@ -81,6 +83,11 @@ const ADDED: readonly {
     module: 'promos',
     groupId: 'catalogue',
     item: { id: 'promos', href: '/admin/promos', permission: 'pricing.write' },
+  },
+  {
+    module: 'payments',
+    groupId: 'finance',
+    item: { id: 'payments', href: '/admin/payments', permission: 'reports.read' },
   },
   {
     module: 'team',

@@ -48,6 +48,7 @@ test('a new screen is listed only once it has data; otherwise the menu is as bef
   for (const [module, permission, href] of [
     ['calendar', 'catalog.write', '/admin/calendar'],
     ['promos', 'pricing.write', '/admin/promos'],
+    ['payments', 'reports.read', '/admin/payments'],
     ['team', 'team.manage', '/admin/team'],
   ] as const) {
     assert.ok(paths([permission], module).includes(href), href);
