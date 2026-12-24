@@ -1,5 +1,6 @@
 /** The bookings screens talk to this and never know whether the data is sample or real. */
 import type {
+  CancelRefusal,
   cancelOrderRequestSchema,
   CancelOrderResponse,
   OrderDetail,
@@ -27,7 +28,10 @@ export interface OrdersClient {
   get(orderId: string): Promise<ClientResult<OrderDetail>>;
   /** The CSV file's text. */
   exportCsv(query: OrderExportInput): Promise<ClientResult<string>>;
-  cancel(orderId: string, request: CancelOrderInput): Promise<ClientResult<CancelOrderResponse>>;
+  cancel(
+    orderId: string,
+    request: CancelOrderInput,
+  ): Promise<ClientResult<CancelOrderResponse, CancelRefusal>>;
   updatePickup(orderId: string, request: PickupInput): Promise<ClientResult<PickupResponse>>;
   resendVoucher(orderId: string): Promise<ClientResult<ResendVoucherResponse>>;
   addNote(orderId: string, request: OrderNoteInput): Promise<ClientResult<OrderNoteResponse>>;

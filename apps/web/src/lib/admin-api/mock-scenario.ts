@@ -2,7 +2,14 @@
  * Lets e2e (and a developer) put every mock client into a state that is hard to reach:
  * `localStorage.setItem('sa_mock_state', 'error')`.
  */
-export const MOCK_SCENARIOS = ['normal', 'loading', 'empty', 'error', 'forbidden'] as const;
+export const MOCK_SCENARIOS = [
+  'normal',
+  'loading',
+  'empty',
+  'error',
+  'forbidden',
+  'signedOut',
+] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 
 export const MOCK_STATE_KEY = 'sa_mock_state';
