@@ -7,6 +7,8 @@ export interface PromoFieldsProps {
   form: PromoForm;
   errors: PromoErrors;
   tours: Product[];
+  /** Set when the tours could not be read; asks again. */
+  onRetryTours?: () => void;
   isStored: boolean;
   onChange: (patch: Partial<PromoForm>) => void;
 }
@@ -33,9 +35,12 @@ function Box({ box, props }: { box: TextBox; props: PromoFieldsProps }) {
   );
 }
 
-function ToursField({ form, errors, tours, onChange }: PromoFieldsProps) {
+function ToursField({ form, errors, tours, onRetryTours, onChange }: PromoFieldsProps) {
   return (
-    <fieldset className="min-w-0 sm:col-span-2">
+    <fieldset
+      className="min-w-0 sm:col-span-2 xl:col-span-1"
+      aria-describedby={errors.tours ? 'promo-tours-error' : undefined}
+    >
       <legend className="sr-only">{words.fields.tours}</legend>
       <CheckboxField
         id="promo-all-tours"
@@ -63,7 +68,19 @@ function ToursField({ form, errors, tours, onChange }: PromoFieldsProps) {
           ))}
         </div>
       )}
-      {errors.tours ? <p className="text-[13px] font-medium text-danger">{errors.tours}</p> : null}
+      {!form.isEveryTour && onRetryTours ? (
+        <p role="alert" className="text-[13px] font-medium text-danger">
+          {words.toursFailed}{' '}
+          <button type="button" className="min-h-11 font-bold underline" onClick={onRetryTours}>
+            {words.retry}
+          </button>
+        </p>
+      ) : null}
+      {errors.tours ? (
+        <p id="promo-tours-error" role="alert" className="text-[13px] font-medium text-danger">
+          {errors.tours}
+        </p>
+      ) : null}
     </fieldset>
   );
 }
@@ -71,7 +88,7 @@ function ToursField({ form, errors, tours, onChange }: PromoFieldsProps) {
 export function PromoFields(props: PromoFieldsProps) {
   const { form, errors, isStored, onChange } = props;
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
       <Field id="promo-code" label={words.fields.code} hint={words.hints.code} error={errors.code}>
         {(field) => (
           <TextInput

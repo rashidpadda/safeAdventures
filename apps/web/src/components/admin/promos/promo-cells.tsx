@@ -26,15 +26,8 @@ export function PromoStatus({ promo }: { promo: Promo }) {
 export function PromoButtons({ promo, actions }: { promo: Promo; actions: PromoActions }) {
   const { isActive, code } = promo;
   return (
-    <span className="flex gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label={words.editCode(code)}
-        onClick={() => actions.onEdit(promo)}
-      >
-        {words.edit}
-      </Button>
+    <span className="flex flex-col items-start gap-2">
+      <EditButton promo={promo} actions={actions} />
       {/* `aria-disabled`, so the keyboard stays on the button while the change is sent. */}
       <Button
         variant="outline"
@@ -48,5 +41,38 @@ export function PromoButtons({ promo, actions }: { promo: Promo; actions: PromoA
         {isActive ? words.pause : words.resume}
       </Button>
     </span>
+  );
+}
+
+/** The card's on/off switch; the table has a button for the same. */
+export function PromoSwitch({ promo, actions }: { promo: Promo; actions: PromoActions }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold">
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label={words.isOn(promo.code)}
+        className="h-6 w-6 cursor-pointer accent-terracotta aria-disabled:opacity-50"
+        aria-disabled={actions.isBusy}
+        checked={promo.isActive}
+        onChange={() => {
+          if (!actions.isBusy) actions.onToggle(promo);
+        }}
+      />
+      <span aria-hidden>{words.on}</span>
+    </label>
+  );
+}
+
+export function EditButton({ promo, actions }: { promo: Promo; actions: PromoActions }) {
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      aria-label={words.editCode(promo.code)}
+      onClick={() => actions.onEdit(promo)}
+    >
+      {words.edit}
+    </Button>
   );
 }

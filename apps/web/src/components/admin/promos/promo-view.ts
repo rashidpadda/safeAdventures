@@ -45,3 +45,23 @@ export function conditionsText(promo: Promo): string {
     .filter((part) => part !== null)
     .join(' · ');
 }
+
+export const PROMO_FILTERS = ['all', 'live', 'ended'] as const;
+export type PromoFilter = (typeof PROMO_FILTERS)[number];
+
+/** A code is over once its dates or its uses are. */
+const isOver = (status: PromoStatus) => status === 'ended' || status === 'usedUp';
+
+export function inFilter(
+  promo: Parameters<typeof statusOf>[0],
+  filter: PromoFilter,
+  today: string,
+) {
+  const status = statusOf(promo, today);
+  if (filter === 'all') return true;
+  return filter === 'live' ? status === 'live' : isOver(status);
+}
+
+/** True when the code has ended, for the phone, which leaves those out at first. */
+export const hasEnded = (promo: Parameters<typeof statusOf>[0], today: string) =>
+  isOver(statusOf(promo, today));

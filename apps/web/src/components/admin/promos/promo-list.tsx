@@ -1,6 +1,12 @@
 import { formatMoney, type Promo, type PromoStats } from '@safeadventures/shared';
 import { DataTable, type DataTableColumn } from '@/components/admin/ui/data-table';
-import { PromoButtons, PromoStatus, type PromoActions } from './promo-cells';
+import {
+  EditButton,
+  PromoButtons,
+  PromoStatus,
+  PromoSwitch,
+  type PromoActions,
+} from './promo-cells';
 import { conditionsText, discountText, validityText } from './promo-view';
 import { promoStrings as words } from './strings';
 
@@ -11,7 +17,8 @@ interface Props {
 }
 
 const revenueOf = (stats: PromoStats | null, code: string) => {
-  const found = stats?.codes.find((entry) => entry.code === code);
+  if (!stats) return words.notLoaded;
+  const found = stats.codes.find((entry) => entry.code === code);
   return found ? formatMoney(found.revenueMinor, 'AED', 'en') : '—';
 };
 
@@ -27,8 +34,20 @@ function Discount({ promo }: { promo: Promo }) {
 function columnsOf({ stats, actions }: Props): DataTableColumn<Promo>[] {
   const { columns } = words;
   return [
-    { id: 'code', header: columns.code, isRowHeader: true, cell: (promo) => promo.code },
-    { id: 'discount', header: columns.discount, cell: (promo) => <Discount promo={promo} /> },
+    {
+      // Code and discount share a column: the editor takes the room beside the table.
+      id: 'code',
+      header: columns.code,
+      isRowHeader: true,
+      cell: (promo) => (
+        <>
+          {promo.code}
+          <span className="block font-medium">
+            <Discount promo={promo} />
+          </span>
+        </>
+      ),
+    },
     {
       id: 'used',
       header: columns.used,
@@ -69,10 +88,16 @@ export function PromoList(props: Props) {
             <p className="mt-1 font-medium">
               <Discount promo={promo} />
             </p>
-            <p className="my-2 text-ink-muted">
+            <p className="mt-2 text-ink-muted">
               {words.usedOf(promo.usedCount, promo.usageLimit)} · {validityText(promo)}
             </p>
-            <PromoButtons promo={promo} actions={actions} />
+            <p className="text-ink-muted">
+              {words.revenueLine(revenueOf(props.stats, promo.code))}
+            </p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <PromoSwitch promo={promo} actions={actions} />
+              <EditButton promo={promo} actions={actions} />
+            </div>
           </li>
         ))}
       </ul>

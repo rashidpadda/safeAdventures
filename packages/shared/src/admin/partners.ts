@@ -28,6 +28,12 @@ export const partnerApplicationSchema = z
 export type PartnerApplication = z.infer<typeof partnerApplicationSchema>;
 export const partnerApplicationListSchema = z.array(partnerApplicationSchema);
 
+export const PARTNER_DECISIONS = ['approve', 'reject', 'ask'] as const;
+export type PartnerDecision = (typeof PARTNER_DECISIONS)[number];
+/** An approved or rejected application is final. */
+export const PARTNER_REFUSALS = ['already_decided'] as const;
+export type PartnerRefusal = (typeof PARTNER_REFUSALS)[number];
+
 export const partnerDecisionRequestSchema = z
   .object({ note: z.string().trim().max(500).optional() })
   .strict();

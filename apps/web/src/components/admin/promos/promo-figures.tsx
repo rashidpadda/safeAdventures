@@ -14,11 +14,12 @@ export function PromoFigures({ totals }: { totals: PromoStats['totals'] }) {
     [words.revenue, money(revenueMinor), words.afterDiscount],
   ];
   return (
-    <dl className="grid gap-3 sm:grid-cols-3">
+    // Two to a row on a phone, as on its board.
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {figures.map(([label, value, note]) => (
-        <Card key={label}>
+        <Card key={label} className="p-3 last:col-span-2 sm:p-6 sm:last:col-span-1">
           <dt className="text-sm font-semibold text-ink-muted">{label}</dt>
-          <dd className="text-2xl font-extrabold">{value}</dd>
+          <dd className="text-xl font-extrabold [overflow-wrap:anywhere] sm:text-2xl">{value}</dd>
           <dd className="text-xs text-ink-muted">{note}</dd>
         </Card>
       ))}

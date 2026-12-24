@@ -3,10 +3,9 @@
 import type { Product, Promo } from '@safeadventures/shared';
 import { useState, type FormEvent } from 'react';
 import { ActionError } from '@/components/admin/ui/action-error';
-import { Dialog } from '@/components/admin/ui/dialog';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { useRefusedFocus } from '@/components/admin/ui/use-refused-focus';
-import { Button } from '@/components/ui/button';
+import { EditorFrame } from './editor-frame';
 import { PromoFields } from './promo-fields';
 import {
   emptyPromoForm,
@@ -33,16 +32,18 @@ function requestOf(promo: Promo | undefined, form: PromoForm) {
   return { errors: change.errors, send };
 }
 
-/** Mounted while open. */
-export function PromoDialog({
+/** Mounted while open: a side panel on a desktop (board `AdminPromos`), a dialog below it. */
+export function PromoEditor({
   promo,
   tours,
+  onRetryTours,
   onClose,
   onSaved,
 }: {
   /** Absent for a new code. */
   promo?: Promo;
   tours: Product[];
+  onRetryTours?: () => void;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -66,34 +67,22 @@ export function PromoDialog({
     }
   }
 
-  function dismiss() {
-    const isTyped = JSON.stringify(form) !== JSON.stringify(start);
-    if (!isTyped || window.confirm(words.discard)) onClose();
-  }
+  const isTyped = JSON.stringify(form) !== JSON.stringify(start);
 
   return (
-    <Dialog
-      isOpen
-      onOpenChange={(isOpen) => !isOpen && dismiss()}
+    <EditorFrame
       title={promo ? words.editTitle(promo.code) : words.newTitle}
-      description={words.body}
-      isLocked={isBusy}
-      footer={
-        <>
-          <Button variant="outline" disabled={isBusy} onClick={onClose}>
-            {words.cancel}
-          </Button>
-          <Button type="submit" form="promo-editor" variant="dark" disabled={isBusy}>
-            {words.save}
-          </Button>
-        </>
-      }
+      isBusy={isBusy}
+      isTyped={isTyped}
+      formId="promo-editor"
+      onClose={onClose}
     >
       <form ref={container} id="promo-editor" noValidate onSubmit={(event) => void submit(event)}>
         <PromoFields
           form={form}
           errors={errors}
           tours={tours}
+          onRetryTours={onRetryTours}
           isStored={Boolean(promo)}
           onChange={(patch) => {
             setForm((current) => ({ ...current, ...patch }));
@@ -108,6 +97,6 @@ export function PromoDialog({
           <ActionError error={error} message={refusal ?? undefined} />
         </p>
       ) : null}
-    </Dialog>
+    </EditorFrame>
   );
 }
