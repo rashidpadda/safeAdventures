@@ -48,6 +48,7 @@ async function openBookings(page: Page, cancel: (route: Route) => unknown) {
 /** Everything the person does to cancel a booking. */
 async function requestCancel(page: Page) {
   await page.getByRole('button', { name: 'Cancel and refund' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Yes, cancel booking' }).click();
 }
 
 const failures = [
@@ -103,8 +104,37 @@ test('the button is disabled while the request is in flight', async ({ page }) =
     await route.fulfill({ status: 201, json: { status: 'refunded', refundMinor: 12900 } });
   });
   await requestCancel(page);
-  await expect(row.getByRole('button')).toBeDisabled();
+  const button = row.getByRole('button', { name: 'Cancel and refund' });
+  await expect(button).toBeDisabled();
+  await expect(button).toBeFocused();
+  // A second press while waiting does not open the confirm step again.
+  await button.press('Enter');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   release();
   await expect(row).toContainText('refunded');
   expect(sent).toHaveLength(1);
 });
+
+test('the confirm step names the booking and what will be refunded', async ({ page }) => {
+  await openBookings(page, (route) => route.abort());
+  await page.getByRole('button', { name: 'Cancel and refund' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Cancel booking SA-10001?' });
+  await expect(dialog).toContainText('refunded in full (AED 129.00)');
+  await expect(dialog).toContainText('pay-on-arrival');
+});
+
+for (const dismissal of ['Keep booking', 'Close', 'Escape']) {
+  test(`dismissing with ${dismissal} sends nothing and returns focus`, async ({ page }) => {
+    const { row, sent } = await openBookings(page, (route) => route.abort());
+    const trigger = page.getByRole('button', { name: 'Cancel and refund' });
+    await trigger.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    if (dismissal === 'Escape') await page.keyboard.press('Escape');
+    else await dialog.getByRole('button', { name: dismissal }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(row).toContainText('confirmed');
+    expect(sent).toHaveLength(0);
+  });
+}

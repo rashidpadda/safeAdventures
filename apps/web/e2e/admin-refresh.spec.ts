@@ -145,6 +145,7 @@ test('cancel and refund reaches the API after the access cookie expired', async 
   await expect(cancel).toBeVisible();
   session.isExpired = true;
   await cancel.click();
+  await page.getByRole('button', { name: 'Yes, cancel booking' }).click();
   await expect.poll(() => session.writes).toEqual(['POST /v1/admin/orders/o1/cancel']);
   expect(session.refreshes).toBe(1);
 });
