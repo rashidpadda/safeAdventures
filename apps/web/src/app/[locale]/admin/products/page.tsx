@@ -1,8 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
-import { ProductList } from '@/components/admin/products/product-list';
+import { ToursRoute } from '@/components/admin/tours/tours-route';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ProductList />;
+  return <ToursRoute />;
 }
