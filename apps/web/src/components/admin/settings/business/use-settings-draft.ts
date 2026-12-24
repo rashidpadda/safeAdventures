@@ -18,6 +18,8 @@ export function useSettingsDraft(loaded: SiteDocument, onSaved: () => void) {
   const [errors, setErrors] = useState<SettingsErrors>({});
   const [conflicts, setConflicts] = useState<readonly SettingsField[]>([]);
   const [isAsking, setAsking] = useState(false);
+  // Counts saves stopped by a wrong box, so the screen can move to it.
+  const [refusals, setRefusals] = useState(0);
   const { isBusy, error, run, reset } = useClientAction();
   const base = formOf(saved);
 
@@ -56,6 +58,7 @@ export function useSettingsDraft(loaded: SiteDocument, onSaved: () => void) {
       if (!read.ok) return read;
       const plan = planSettingsSave(typed.edits, typed.froms, read.data);
       setErrors(plan.errors);
+      if (Object.keys(plan.errors).length > 0) setRefusals((count) => count + 1);
       setConflicts(plan.conflicts);
       const answer = plan.document ? await client.save(plan.document) : read;
       if (!answer.ok || Object.keys(plan.errors).length > 0) return answer;
@@ -72,6 +75,9 @@ export function useSettingsDraft(loaded: SiteDocument, onSaved: () => void) {
     saved: base,
     changed,
     errors,
+    /** The wrong boxes, in the order of the screen. */
+    invalid: (['whatsapp', 'email'] as const).filter((field) => errors[field]),
+    refusals,
     conflicts: conflicts.filter((field) => changed.includes(field)),
     error,
     isBusy,

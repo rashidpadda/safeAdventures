@@ -23,6 +23,8 @@ export const settingsStrings = {
     messageAr: 'Message to guests in Arabic',
   },
   hints: {
+    dtcmNo: 'Printed on every voucher.',
+    taxRegistrationNo: 'Needed on tax invoices.',
     whatsapp: 'Digits only, with the country code.',
     isPaused: 'For sandstorm days. WhatsApp bookings still work.',
   },
@@ -37,6 +39,7 @@ export const settingsStrings = {
   changed: (name: string) => `${name} changed the settings`,
   other: 'Other website settings',
   unsaved: 'Unsaved changes',
+  invalid: (names: readonly string[]) => `Check ${names.join(', ')}. Nothing was saved.`,
   summary: (names: readonly string[]) => `Unsaved: ${names.join(', ')}`,
   save: 'Save',
   saving: 'Saving…',

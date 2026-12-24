@@ -5,7 +5,11 @@ import type { SettingsDraft } from './use-settings-draft';
 
 type TextField = Exclude<SettingsField, 'isPaused'>;
 
-const HINTS: Partial<Record<TextField, string>> = { whatsapp: words.hints.whatsapp };
+const HINTS: Partial<Record<TextField, string>> = {
+  dtcmNo: words.hints.dtcmNo,
+  taxRegistrationNo: words.hints.taxRegistrationNo,
+  whatsapp: words.hints.whatsapp,
+};
 
 /** One text box of the settings, in the direction of its language. */
 export function SettingBox({ draft, field }: { draft: SettingsDraft; field: TextField }) {
