@@ -60,6 +60,18 @@ test('the other group holds the experiences, hidden ones included', async ({ pag
   await expect(rows.filter({ hasText: 'Test Balloon Flight' })).toContainText('1 package');
 });
 
+test('choosing a service narrows the groups and their counts', async ({ page }) => {
+  await open(page);
+  await page.getByRole('combobox', { name: 'Service' }).selectOption({ label: 'City tours' });
+  await expect(page.getByRole('tab', { name: 'Safaris 0' })).toBeVisible();
+  await expect(page.getByText('No tours in this group.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Experiences 1' }).click();
+  await expect(page.getByRole('tabpanel').getByRole('listitem')).toContainText(
+    'Test Hidden City Tour',
+  );
+  await assertNoOverflow(page, '/admin/products');
+});
+
 for (const [state, text] of [
   ['loading', 'Loading…'],
   ['empty', 'No tours yet'],
