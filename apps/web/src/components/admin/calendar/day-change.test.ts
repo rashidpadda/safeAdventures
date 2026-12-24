@@ -5,7 +5,7 @@ import { dayChangeOf, departureKey } from './day-change.ts';
 
 const first = { variantId: 'a'.repeat(24), slot: '14:30' };
 const second = { variantId: 'b'.repeat(24), slot: '15:00' };
-const figures = { capacity: 40, booked: 10, held: 0, partnerHold: 4 };
+const figures = { unit: 'seats' as const, capacity: 40, booked: 10, held: 0, partnerHold: 4 };
 const day: AvailabilityDay = {
   date: '2027-01-09',
   isClosed: false,

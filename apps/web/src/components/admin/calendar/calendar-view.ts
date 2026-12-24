@@ -46,13 +46,22 @@ export const shiftWeek = (date: string, step: number) => addDays(date, step * 7)
 
 export type FillLevel = 'low' | 'mid' | 'high' | 'closed';
 
-/** Under 70% full, 70 to 89%, 90% and up, or closed. */
+/**
+ * A day's figures. Seats and cars are never added together: the colour follows the seats, or the
+ * cars on a day with no shared departure. Under 70% full, 70 to 89%, 90% and up, or closed.
+ */
 export function dayFigures({ isClosed, slots }: AvailabilityDay) {
-  const sum = (of: (slot: (typeof slots)[number]) => number) =>
-    slots.reduce((total, slot) => total + of(slot), 0);
-  const capacity = sum((slot) => slot.capacity);
-  const taken = sum(seatsTaken);
-  const share = capacity === 0 ? 0 : taken / capacity;
+  const figuresOf = (unit: 'seats' | 'vehicles') => {
+    const own = slots.filter((slot) => slot.unit === unit);
+    if (own.length === 0) return null;
+    const sum = (of: (slot: (typeof own)[number]) => number) =>
+      own.reduce((total, slot) => total + of(slot), 0);
+    const capacity = sum((slot) => slot.capacity);
+    return { left: sum(seatsLeft), share: capacity === 0 ? 0 : sum(seatsTaken) / capacity };
+  };
+  const seats = figuresOf('seats');
+  const cars = figuresOf('vehicles');
+  const share = (seats ?? cars)?.share ?? 0;
   const level: FillLevel = isClosed
     ? 'closed'
     : share >= 0.9
@@ -60,5 +69,5 @@ export function dayFigures({ isClosed, slots }: AvailabilityDay) {
       : share >= 0.7
         ? 'mid'
         : 'low';
-  return { capacity, taken, left: sum(seatsLeft), level };
+  return { seatsLeft: seats?.left ?? null, carsLeft: cars?.left ?? null, level };
 }
