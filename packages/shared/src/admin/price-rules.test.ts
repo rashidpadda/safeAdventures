@@ -9,7 +9,7 @@ import {
 } from './price-rules';
 
 const { id, variantId, ...rule } = sampleRule;
-const OPTIONAL = ['dateFrom', 'dateTo', 'weekdays', 'leadDays', 'amountMinor'];
+const OPTIONAL = ['validFrom', 'validTo', 'daysOfWeek', 'leadDays', 'amountMinor'];
 
 test('price rules are strict', () => {
   assertContract(priceRuleListSchema, [sampleRule], OPTIONAL);
@@ -25,7 +25,7 @@ test('a rule sets an amount or a percentage, not both and not neither', () => {
 });
 
 test('the base price (priority 0) is not a rule, and ranges run forwards', () => {
-  for (const change of [{ priority: 0 }, { weekdays: [7] }, { dateFrom: '2027-02-01' }]) {
+  for (const change of [{ priority: 0 }, { daysOfWeek: [7] }, { validFrom: '2027-02-01' }]) {
     assert.equal(createPriceRuleRequestSchema.safeParse({ ...rule, ...change }).success, false);
   }
   assert.ok(updatePriceRuleRequestSchema.safeParse({ isActive: false }).success);
@@ -33,7 +33,7 @@ test('the base price (priority 0) is not a rule, and ranges run forwards', () =>
 });
 
 test('a change can remove conditions', () => {
-  const cleared = { dateFrom: null, dateTo: null, weekdays: null, leadDays: null };
+  const cleared = { validFrom: null, validTo: null, daysOfWeek: null, leadDays: null };
   assert.deepEqual(updatePriceRuleRequestSchema.parse(cleared), cleared);
   assert.equal(updatePriceRuleRequestSchema.safeParse({ priority: null }).success, false);
 });

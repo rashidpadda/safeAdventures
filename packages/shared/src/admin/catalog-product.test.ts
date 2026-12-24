@@ -14,9 +14,9 @@ test('the product as the admin reads it is strict', () => {
     [sampleProduct],
     [
       'variants.priceRules.amountMinor',
-      'variants.priceRules.dateFrom',
-      'variants.priceRules.dateTo',
-      'variants.priceRules.weekdays',
+      'variants.priceRules.validFrom',
+      'variants.priceRules.validTo',
+      'variants.priceRules.daysOfWeek',
       'variants.priceRules.leadDays',
       'cancellation.hours',
       'cancellation.percent',
