@@ -2,11 +2,13 @@
 
 import type { Product } from '@safeadventures/shared';
 import { ChevronLeft } from 'lucide-react';
+import { useState } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
 import { PageHeader } from '@/components/admin/ui/page-header';
 import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { StatusPill } from '@/components/admin/ui/status-pill';
+import { Tabs } from '@/components/admin/ui/tabs';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { Link } from '@/i18n/routing';
 import { isMockDataEnabled } from '@/lib/admin-api/registry';
@@ -16,11 +18,15 @@ import { useTourDraft } from '../draft/use-tour-draft';
 import { toursStrings } from '../strings';
 import { toursClient } from '../tours-client';
 import { DetailsTab } from './details-tab';
+import { InclusionsTab } from './inclusions-tab';
 import { tourDetailStrings as words } from './strings';
 import { TourActions } from './tour-actions';
 import { PlaceSection } from './place-section';
 import { TermsSection } from './terms-section';
 import { TourGlance } from './tour-glance';
+
+const TAB_IDS = ['details', 'inclusions'] as const;
+const PANEL_ID = 'tour-part';
 
 function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
   const services = useClientQuery('services', async () => (await toursClient()).listServices());
@@ -29,6 +35,7 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
       ? services.state.data.find((entry) => entry.slug === tour.categorySlug)
       : undefined;
   const draft = useTourDraft(tour, onChanged);
+  const [tab, setTab] = useState<(typeof TAB_IDS)[number]>('details');
   const isUnsaved = draft.changed.length > 0;
   useLeaveWarning(isUnsaved);
   return (
@@ -45,12 +52,27 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
         actions={<TourActions tour={tour} isUnsaved={isUnsaved} onChanged={onChanged} />}
       />
       <TourGlance tour={tour} serviceName={service?.name.en ?? tour.categorySlug} />
-      <DetailsTab draft={draft} />
-      <TermsSection
-        draft={draft}
-        services={services.state.status === 'ready' ? services.state.data : []}
+      <Tabs
+        label={words.tabsLabel}
+        value={tab}
+        onChange={setTab}
+        panelId={PANEL_ID}
+        items={TAB_IDS.map((id) => ({ id, label: words.tabs[id] }))}
       />
-      <PlaceSection draft={draft} />
+      <div id={PANEL_ID} role="tabpanel" aria-label={words.tabs[tab]} className="space-y-6">
+        {tab === 'details' ? (
+          <>
+            <DetailsTab draft={draft} />
+            <TermsSection
+              draft={draft}
+              services={services.state.status === 'ready' ? services.state.data : []}
+            />
+            <PlaceSection draft={draft} />
+          </>
+        ) : (
+          <InclusionsTab draft={draft} />
+        )}
+      </div>
       <SaveBar draft={draft} />
     </>
   );
