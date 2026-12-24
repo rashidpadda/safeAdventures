@@ -34,6 +34,7 @@ export const shellStrings = {
     settings: 'Settings',
     team: 'Team and roles',
     calendar: 'Calendar',
+    promos: 'Promo codes',
   },
   roles: {
     owner: 'Owner',
