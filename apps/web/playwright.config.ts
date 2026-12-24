@@ -7,7 +7,7 @@ const mockBaseURL = process.env.E2E_MOCK_BASE_URL ?? 'http://localhost:3101';
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
 
 /** Admin specs that need sample data live here and run against the mock build only. */
-const ADMIN_MOCK_SPECS = '**/admin-mock/**';
+const ADMIN_MOCK_SPECS = '**/admin-mock/**/*.spec.ts';
 
 /** Against an external site there is a mock server only if its address is given. */
 const hasMockServer = !process.env.E2E_BASE_URL || Boolean(process.env.E2E_MOCK_BASE_URL);
