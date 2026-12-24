@@ -143,6 +143,8 @@ Omitted: review counts until real, "Was AED" strike prices (needs legal basis, O
 
 Acceptance: C; a saved price shows on the storefront quote; an order already placed keeps its price; the TC totals in `docs/TEST_CASES.md` are unchanged with no new rules; a new product is invisible until published. Depends: A0.
 
+Parity with the old products screen, required before tours go live (P7): copy, delete (with a confirm step) and show/hide on the tour detail, and the filter by service on the list, although the board shows none of them. Removing one is the owner's decision.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
