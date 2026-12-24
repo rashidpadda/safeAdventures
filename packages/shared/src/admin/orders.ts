@@ -61,3 +61,14 @@ export function refundableMinorOf(order: {
 }): number {
   return Math.max(0, paidMinorOf(order.payments) - order.refundedMinor);
 }
+
+type Pax = { adult: number; child: number; infant: number };
+
+/**
+ * Who is travelling on a booking. The same people go on each trip, so this is the largest number
+ * per age group, not the sum over the trips.
+ */
+export function partyOf(items: readonly { pax: Pax }[]): Pax {
+  const most = (group: keyof Pax) => Math.max(0, ...items.map((item) => item.pax[group]));
+  return { adult: most('adult'), child: most('child'), infant: most('infant') };
+}

@@ -8,6 +8,7 @@ import {
   PAYMENT_PROVIDERS,
   PAYMENT_STATUSES,
   paidMinorOf,
+  partyOf,
   refundableMinorOf,
   type CancelAction,
   type OrderStatus,
@@ -68,4 +69,15 @@ test('money that is only due or was cancelled was never taken', () => {
     refundableMinorOf({ payments: [{ status: 'refunded', amountMinor: 500 }], refundedMinor: 500 }),
     0,
   );
+});
+
+test('the party of a booking is not counted once per trip', () => {
+  const two = { adult: 2, child: 1, infant: 0 };
+  assert.deepEqual(partyOf([{ pax: two }, { pax: two }]), two);
+  assert.deepEqual(partyOf([{ pax: two }, { pax: { adult: 3, child: 0, infant: 1 } }]), {
+    adult: 3,
+    child: 1,
+    infant: 1,
+  });
+  assert.deepEqual(partyOf([]), { adult: 0, child: 0, infant: 0 });
 });
