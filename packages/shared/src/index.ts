@@ -24,3 +24,4 @@ export * from './admin/settings';
 export * from './admin/audit';
 export * from './admin/customers';
 export * from './admin/price-rules';
+export * from './admin/catalog-options';

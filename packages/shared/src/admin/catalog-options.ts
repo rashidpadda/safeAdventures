@@ -1,0 +1,91 @@
+/**
+ * Packages (variants) and extras (add-ons) of a tour:
+ * `POST/PATCH /v1/admin/catalog/products/:id/variants[/:variantId]` and `…/addons[/:addonId]`
+ * (`catalog.write`; a change of price also needs `pricing.write`). Deactivating is
+ * `PATCH { isActive: false }`: nothing is deleted, past orders still name it.
+ *
+ * Set by the server, never sent: `slug` (from the English name), `isActive` (true when created)
+ * and the age rules (`STANDARD_AGE_RULES`; a package without children starts adults at
+ * `ADULTS_ONLY_MINIMUM_AGE`).
+ */
+import { z } from 'zod';
+import { amountMinorSchema, objectIdSchema, slotSchema } from './common';
+import { localizedText } from './catalog-values';
+import { PRICE_PAX_TYPES } from './price-rules';
+
+export const STANDARD_AGE_RULES = {
+  adult: { min: 12, max: 99 },
+  child: { min: 3, max: 11 },
+  infant: { min: 0, max: 2 },
+} as const;
+export const ADULTS_ONLY_MINIMUM_AGE = 16;
+
+export const VARIANT_KINDS = ['shared', 'private', 'vip'] as const;
+
+const variantFields = z
+  .object({
+    name: localizedText(120, { required: true }),
+    kind: z.enum(VARIANT_KINDS),
+    minPax: z.number().int().min(1).max(200),
+    maxPax: z.number().int().min(1).max(200),
+    allowChild: z.boolean(),
+    allowInfant: z.boolean(),
+    slots: z.array(slotSchema).min(1).max(48),
+    /** Bookings per time slot: seats for shared packages, vehicles otherwise. */
+    capacity: z.number().int().min(1).max(1000),
+    /** Booking closes this long before departure. */
+    cutoffMinutes: z.number().int().min(0).max(10080),
+    /** Base prices (priority 0). */
+    prices: z
+      .array(
+        z.object({ paxType: z.enum(PRICE_PAX_TYPES), amountMinor: amountMinorSchema }).strict(),
+      )
+      .min(1),
+  })
+  .strict();
+
+const isOrdered = (limits: { minPax?: number; maxPax?: number }) =>
+  !limits.minPax || !limits.maxPax || limits.minPax <= limits.maxPax;
+const orderProblem = { message: 'The maximum is below the minimum', path: ['maxPax'] };
+const isChange = (change: object) => Object.keys(change).length > 0;
+
+export const createVariantRequestSchema = variantFields.refine(isOrdered, orderProblem);
+export type CreateVariantRequest = z.infer<typeof createVariantRequestSchema>;
+export const updateVariantRequestSchema = variantFields
+  .partial()
+  .extend({ isActive: z.boolean().optional() })
+  .refine(isChange, 'Nothing to change')
+  .refine(isOrdered, orderProblem);
+export type UpdateVariantRequest = z.infer<typeof updateVariantRequestSchema>;
+
+/** Create and update answer with the package. */
+export const variantSchema = variantFields.extend({
+  id: objectIdSchema,
+  slug: z.string(),
+  isActive: z.boolean(),
+});
+export type Variant = z.infer<typeof variantSchema>;
+
+const addonFields = z
+  .object({
+    name: localizedText(160, { required: true }),
+    priceMinor: amountMinorSchema,
+    /** Charged for each guest rather than once. */
+    perPax: z.boolean(),
+    maxQty: z.number().int().min(1).max(50),
+  })
+  .strict();
+export const createAddonRequestSchema = addonFields;
+export type CreateAddonRequest = z.infer<typeof createAddonRequestSchema>;
+export const updateAddonRequestSchema = addonFields
+  .partial()
+  .extend({ isActive: z.boolean().optional() })
+  .refine(isChange, 'Nothing to change');
+export type UpdateAddonRequest = z.infer<typeof updateAddonRequestSchema>;
+/** Create and update answer with the extra. */
+export const addonSchema = addonFields.extend({
+  id: objectIdSchema,
+  slug: z.string(),
+  isActive: z.boolean(),
+});
+export type Addon = z.infer<typeof addonSchema>;
