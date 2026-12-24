@@ -3,38 +3,47 @@
  * price (priority 0) when all its conditions hold; the highest priority wins.
  */
 import { z } from 'zod';
-import { amountMinorSchema, isoDateSchema, objectIdSchema } from './common';
+import { amountMinorSchema, clearable, isoDateSchema, objectIdSchema } from './common';
 
 export const PRICE_PAX_TYPES = ['adult', 'child', 'infant', 'vehicle'] as const;
+
+const percentSchema = z
+  .number()
+  .int()
+  .min(-90)
+  .max(100)
+  .refine((value) => value !== 0, 'A change of 0% does nothing');
+/** 0 is Sunday. */
+const weekdaysSchema = z.array(z.number().int().min(0).max(6)).max(7);
+/** Applies when booked at least this many days ahead. */
+const leadDaysSchema = z.number().int().min(1).max(365);
 
 const fields = z
   .object({
     paxType: z.enum(PRICE_PAX_TYPES),
     /** Exactly one of `amountMinor` (new price) and `percent` (change to the base price). */
     amountMinor: amountMinorSchema.optional(),
-    percent: z
-      .number()
-      .int()
-      .min(-90)
-      .max(100)
-      .refine((value) => value !== 0, 'A change of 0% does nothing')
-      .optional(),
+    percent: percentSchema.optional(),
     dateFrom: isoDateSchema.optional(),
     dateTo: isoDateSchema.optional(),
-    /** 0 is Sunday. */
-    weekdays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
-    /** Applies when booked at least this many days ahead. */
-    leadDays: z.number().int().min(1).max(365).optional(),
+    weekdays: weekdaysSchema.optional(),
+    leadDays: leadDaysSchema.optional(),
     priority: z.number().int().min(1).max(100),
     isActive: z.boolean(),
   })
   .strict();
 
-type Fields = Partial<z.infer<typeof fields>>;
-const isForwardRange = (rule: Fields) =>
+const isForwardRange = (rule: { dateFrom?: string | null; dateTo?: string | null }) =>
   !rule.dateFrom || !rule.dateTo || rule.dateFrom <= rule.dateTo;
 const rangeProblem = { message: '"dateFrom" is after "dateTo"', path: ['dateTo'] };
-const hasBoth = (rule: Fields) => rule.amountMinor !== undefined && rule.percent !== undefined;
+
+type PriceChange = { amountMinor?: number | null; percent?: number | null };
+const isSet = (value: number | null | undefined) => value !== undefined && value !== null;
+const hasBoth = (rule: PriceChange) => isSet(rule.amountMinor) && isSet(rule.percent);
+/** Removing one way of pricing is only allowed when the other one replaces it. */
+const keepsOne = (rule: PriceChange) =>
+  (rule.amountMinor !== null || isSet(rule.percent)) &&
+  (rule.percent !== null || isSet(rule.amountMinor));
 
 /** `POST`; answers with the rule. */
 export const createPriceRuleRequestSchema = fields
@@ -45,11 +54,20 @@ export const createPriceRuleRequestSchema = fields
   .refine(isForwardRange, rangeProblem);
 export type CreatePriceRuleRequest = z.infer<typeof createPriceRuleRequestSchema>;
 
-/** `PATCH …/:ruleId`. `DELETE …/:ruleId` answers `{ ok }`. */
+/** `PATCH …/:ruleId` (see `clearable`). `DELETE …/:ruleId` answers `{ ok }`. */
 export const updatePriceRuleRequestSchema = fields
   .partial()
+  .extend({
+    amountMinor: clearable(amountMinorSchema),
+    percent: clearable(percentSchema),
+    dateFrom: clearable(isoDateSchema),
+    dateTo: clearable(isoDateSchema),
+    weekdays: clearable(weekdaysSchema),
+    leadDays: clearable(leadDaysSchema),
+  })
   .refine((rule) => Object.keys(rule).length > 0, 'Nothing to change')
   .refine((rule) => !hasBoth(rule), 'Give a price or a percentage, not both')
+  .refine(keepsOne, 'A rule needs a price or a percentage')
   .refine(isForwardRange, rangeProblem);
 export type UpdatePriceRuleRequest = z.infer<typeof updatePriceRuleRequestSchema>;
 

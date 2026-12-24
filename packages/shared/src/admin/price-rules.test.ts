@@ -31,3 +31,26 @@ test('the base price (priority 0) is not a rule, and ranges run forwards', () =>
   assert.ok(updatePriceRuleRequestSchema.safeParse({ isActive: false }).success);
   assert.equal(updatePriceRuleRequestSchema.safeParse({}).success, false);
 });
+
+test('a change can remove conditions', () => {
+  const cleared = { dateFrom: null, dateTo: null, weekdays: null, leadDays: null };
+  assert.deepEqual(updatePriceRuleRequestSchema.parse(cleared), cleared);
+  assert.equal(updatePriceRuleRequestSchema.safeParse({ priority: null }).success, false);
+});
+
+test('switching between a price and a percentage clears the other one', () => {
+  for (const change of [
+    { amountMinor: null, percent: 10 },
+    { percent: null, amountMinor: 100 },
+  ]) {
+    assert.ok(updatePriceRuleRequestSchema.safeParse(change).success, JSON.stringify(change));
+  }
+  // A rule must keep one of the two.
+  for (const change of [
+    { amountMinor: null },
+    { percent: null },
+    { amountMinor: null, percent: null },
+  ]) {
+    assert.equal(updatePriceRuleRequestSchema.safeParse(change).success, false);
+  }
+});
