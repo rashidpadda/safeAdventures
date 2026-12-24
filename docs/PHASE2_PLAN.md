@@ -151,6 +151,8 @@ Cancellation policy (ruled after the Details review): `free_until_hours` require
 
 Session ended while saving (ruled after the save bar fixes, due with U14): a `signedOut` answer to a save does not redirect. The screen keeps the draft and says to sign in in a new tab and save again. Reads still redirect. The same applies to every later form.
 
+Tour photo (ruled after the Photos review): a photo is a name from the library (the list lives in `packages/shared`), an upload, or an `https` link; any other word is refused by the contract, and by the API in P7. The screen does not save a photo whose preview fails to load. The server never fetches a pasted link.
+
 ### A4 Calendar and availability
 
 Boards: `AdminCalendar`, `AdminCalendarMobile`.
