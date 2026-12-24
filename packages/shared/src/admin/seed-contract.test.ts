@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { seedProducts, seedPromos, type SeedProduct, type SeedVariant } from '../catalog';
+import { hasEveryPrice } from './catalog-options';
 import { productSchema } from './catalog-product';
 import { promoSchema } from './promos';
 
@@ -68,6 +69,15 @@ test('every seeded product, package, extra and price rule parses', () => {
     );
   });
   assert.deepEqual(problems, []);
+});
+
+test('every seeded package can charge every guest it allows', () => {
+  const unpriced = seedProducts.flatMap((product) =>
+    product.variants
+      .filter((variant) => !hasEveryPrice(variantRow(variant)))
+      .map((variant) => `${product.slug}/${variant.slug}`),
+  );
+  assert.deepEqual(unpriced, []);
 });
 
 test('every seeded promo code parses, with no per-guest limit', () => {
