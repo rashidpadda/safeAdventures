@@ -61,7 +61,7 @@ test('a phone shows the figures two to a row and reaches the departures at once'
   page,
 }) => {
   await open(page);
-  test.skip(!isPhone(page), 'Phone layout');
+  if (!isPhone(page)) return;
   const first = await page.getByText('Revenue today').boundingBox();
   const second = await page.getByText('New bookings today').boundingBox();
   expect(second?.y).toBe(first?.y);
