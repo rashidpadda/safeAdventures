@@ -18,27 +18,11 @@ test('the same box changed by two people is last write wins', () => {
   assert.deepEqual(rebased(pair('Mine'), pair('Old'), pair('Theirs')), pair('Mine'));
 });
 
-test('a list keeps each row’s untouched language from the latest read', () => {
-  const from = [pair('One'), pair('Two')];
-  const typed = [pair('One', 'واحد'), pair('Two')];
-  const latest = [pair('One'), pair('Second')];
-  assert.deepEqual(rebased(typed, from, latest), [pair('One', 'واحد'), pair('Second')]);
-});
-
-test('rows added, removed or moved make the typed list the whole answer', () => {
-  const from = [pair('One', '1'), pair('Two', '2')];
-  const latest = [pair('One', '1'), pair('Two', 'changed')];
-  for (const typed of [
-    [pair('One', '1')],
-    [...from, pair('Three')],
-    [pair('Two', '2'), pair('One', '1')],
-  ]) {
-    assert.deepEqual(rebased(typed, from, latest), typed);
-  }
-  // A move between rows that have no Arabic yet.
-  const bare = [pair('One'), pair('Two')];
-  const swapped = [pair('Two'), pair('One')];
-  assert.deepEqual(rebased(swapped, bare, [pair('One', 'x'), pair('Two')]), swapped);
+test('a list is one whole answer: rows are never matched up across reads', () => {
+  const from = [pair('Water'), pair('Lunch')];
+  const typed = [pair('Water', 'ماء'), pair('Lunch')];
+  assert.deepEqual(rebased(typed, from, [pair('Lunch'), pair('Water')]), typed);
+  assert.deepEqual(rebased(from, from, typed), typed);
 });
 
 test('nested texts and plain values are each their own box', () => {
