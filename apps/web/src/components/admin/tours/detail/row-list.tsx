@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextArea, TextInput } from '@/components/ui/field';
 import { movedBy, replacedAt, without } from '../draft/list-edits';
@@ -20,6 +20,17 @@ const ICON =
   'grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line-strong disabled:opacity-40';
 
 /** A list staff can add to, reorder and remove from. */
+/** Moves the focus once the list has been drawn again. */
+function useFocusAfterChange(group: RefObject<HTMLFieldSetElement | null>) {
+  const [selector, setSelector] = useState<string | null>(null);
+  useEffect(() => {
+    if (selector === null) return;
+    group.current?.querySelector<HTMLElement>(selector)?.focus();
+    setSelector(null);
+  }, [selector, group]);
+  return setSelector;
+}
+
 export function RowList<Row>({
   title,
   rows,
@@ -38,17 +49,16 @@ export function RowList<Row>({
   onChange: (rows: Row[]) => void;
 }) {
   const group = useRef<HTMLFieldSetElement>(null);
-  const [focus, setFocus] = useState<'newRow' | 'add' | null>(null);
-  // The new box takes the focus after adding; after removing, the add button does.
-  useEffect(() => {
-    if (focus === null) return;
-    const target =
-      focus === 'add'
-        ? group.current?.querySelector<HTMLElement>('[data-add]')
-        : group.current?.querySelector<HTMLElement>('li:last-child input, li:last-child textarea');
-    target?.focus();
-    setFocus(null);
-  }, [focus]);
+  const focusNext = useFocusAfterChange(group);
+
+  function move(index: number, step: -1 | 1) {
+    onChange(movedBy(rows, index, step));
+    // Follow the row: its arrow in the same direction, or the other one once it reaches an end.
+    const target = index + step;
+    const isAtEnd = target === 0 || target === rows.length - 1;
+    const arrow = (step === -1) !== isAtEnd ? 'up' : 'down';
+    focusNext(`li:nth-child(${target + 1}) [data-move="${arrow}"]`);
+  }
 
   return (
     <fieldset ref={group} className="min-w-0 space-y-3">
@@ -63,15 +73,20 @@ export function RowList<Row>({
                 {parts.map((part) => {
                   const Box = part.isLong ? TextArea : TextInput;
                   return (
-                    <Box
-                      key={part.name ?? ''}
-                      aria-label={part.name ? `${label} ${part.name}` : label}
-                      maxLength={part.maxLength}
-                      value={part.read(row)}
-                      onChange={(event) =>
-                        onChange(replacedAt(rows, index, part.write(row, event.target.value)))
-                      }
-                    />
+                    <label key={part.name ?? ''} className="block">
+                      {/* A row of two boxes needs telling apart on screen, not only by name. */}
+                      {part.name ? (
+                        <span className="mb-1 block text-[13px] font-semibold">{part.name}</span>
+                      ) : null}
+                      <Box
+                        aria-label={part.name ? `${label} ${part.name}` : label}
+                        maxLength={part.maxLength}
+                        value={part.read(row)}
+                        onChange={(event) =>
+                          onChange(replacedAt(rows, index, part.write(row, event.target.value)))
+                        }
+                      />
+                    </label>
                   );
                 })}
               </div>
@@ -79,8 +94,9 @@ export function RowList<Row>({
                 type="button"
                 className={ICON}
                 aria-label={words.moveUp(label)}
+                data-move="up"
                 disabled={index === 0}
-                onClick={() => onChange(movedBy(rows, index, -1))}
+                onClick={() => move(index, -1)}
               >
                 <ArrowUp className="h-4 w-4" aria-hidden />
               </button>
@@ -88,8 +104,9 @@ export function RowList<Row>({
                 type="button"
                 className={ICON}
                 aria-label={words.moveDown(label)}
+                data-move="down"
                 disabled={index === rows.length - 1}
-                onClick={() => onChange(movedBy(rows, index, 1))}
+                onClick={() => move(index, 1)}
               >
                 <ArrowDown className="h-4 w-4" aria-hidden />
               </button>
@@ -99,7 +116,7 @@ export function RowList<Row>({
                 aria-label={words.removeRow(label)}
                 onClick={() => {
                   onChange(without(rows, index));
-                  setFocus('add');
+                  focusNext('[data-add]');
                 }}
               >
                 <Trash2 className="h-4 w-4" aria-hidden />
@@ -121,7 +138,7 @@ export function RowList<Row>({
         disabled={rows.length >= maxRows}
         onClick={() => {
           onChange([...rows, emptyRow]);
-          setFocus('newRow');
+          focusNext('li:last-child input, li:last-child textarea');
         }}
       >
         <Plus className="h-4 w-4" aria-hidden />
