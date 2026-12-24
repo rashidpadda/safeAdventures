@@ -24,6 +24,7 @@ export const addonStrings = {
   body: 'It is saved at once, apart from the other changes on this page.',
   fields: {
     name: 'Name',
+    nameAr: 'Name in Arabic',
     price: 'Price (AED)',
     perPax: 'Charged',
     maxQty: 'Most per booking',

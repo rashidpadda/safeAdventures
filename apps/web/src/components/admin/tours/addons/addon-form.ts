@@ -11,6 +11,7 @@ import { addonStrings } from './strings.ts';
 
 export interface AddonForm {
   name: string;
+  nameAr: string;
   price: string;
   perPax: boolean;
   maxQty: string;
@@ -18,17 +19,24 @@ export interface AddonForm {
 
 export type AddonErrors = Partial<Record<keyof typeof addonStrings.errors, string>>;
 
-export const emptyAddonForm = (): AddonForm => ({ name: '', price: '', perPax: true, maxQty: '1' });
+export const emptyAddonForm = (): AddonForm => ({
+  name: '',
+  nameAr: '',
+  price: '',
+  perPax: true,
+  maxQty: '1',
+});
 
 export const addonFormOf = (addon: Addon): AddonForm => ({
   name: addon.name.en,
+  nameAr: addon.name.ar,
   price: minorToAed(addon.priceMinor),
   perPax: addon.perPax,
   maxQty: String(addon.maxQty),
 });
 
-const valuesOf = (form: AddonForm, name: Addon['name'] = { en: '', ar: '' }) => ({
-  name: { ...name, en: form.name.trim() },
+const valuesOf = (form: AddonForm) => ({
+  name: { en: form.name.trim(), ar: form.nameAr.trim() },
   priceMinor: aedToMinor(form.price) ?? Number.NaN,
   perPax: form.perPax,
   maxQty: form.maxQty.trim() === '' ? Number.NaN : Number(form.maxQty),
@@ -59,8 +67,8 @@ export function newAddonOf(form: AddonForm) {
 
 /** What changed from the stored extra; null when nothing did. */
 export function addonChangeOf(addon: Addon, form: AddonForm) {
-  const before = valuesOf(addonFormOf(addon), addon.name);
-  const after = valuesOf(form, addon.name);
+  const before = valuesOf(addonFormOf(addon));
+  const after = valuesOf(form);
   const changed = Object.fromEntries(
     Object.entries(after).filter(
       ([key, value]) =>

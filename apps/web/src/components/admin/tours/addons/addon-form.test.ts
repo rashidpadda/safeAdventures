@@ -46,3 +46,10 @@ test('only the changed boxes are sent, and the Arabic name is kept', () => {
     name: { en: 'Quad ride', ar: 'دراجة' },
   });
 });
+
+test('the Arabic name is sent with its English', () => {
+  const form = { ...addonFormOf(addon), nameAr: 'دراجة رباعية' };
+  assert.deepEqual(addonChangeOf(addon, form)?.request, {
+    name: { en: 'Quad bike', ar: 'دراجة رباعية' },
+  });
+});
