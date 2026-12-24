@@ -19,6 +19,10 @@ export const kitStrings = {
     range: (first: number, last: number, total: number) =>
       `Showing ${first} to ${last} of ${total.toLocaleString('en')}`,
   },
+  stale: {
+    body: 'This could not be refreshed, so it may be out of date.',
+    action: 'Refresh',
+  },
   dialog: { close: 'Close' },
   actionErrors: {
     signedOut: 'Your session ended.',
