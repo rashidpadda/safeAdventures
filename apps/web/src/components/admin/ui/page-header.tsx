@@ -5,11 +5,14 @@ export function PageHeader({
   eyebrow,
   title,
   description,
+  badges,
   actions,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
+  /** Status pills, beside the title. */
+  badges?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
@@ -20,9 +23,12 @@ export function PageHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-2.5 text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[34px]">
-          {title}
-        </h1>
+        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-ink sm:text-[34px]">
+            {title}
+          </h1>
+          {badges}
+        </div>
         {description ? <p className="mt-1 text-[13.5px] text-ink-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
