@@ -46,16 +46,16 @@ export function CancelDialog({
     else if (result?.error === 'refused') setTooHigh(result.reason === 'refund_too_high');
   }
 
-  const mayNotRefund = options.refundableMinor > 0 && options.choices.length === 1;
   return (
     <Dialog
       isOpen
       onOpenChange={(isOpen) => !isOpen && onClose()}
       title={words.cancelTitle(order.reference)}
-      description={words.cancelBody[options.action]}
+      description={words.cancelMoney[options.money]}
+      isLocked={isBusy}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" disabled={isBusy} onClick={onClose}>
             {words.keep}
           </Button>
           <Button
@@ -74,7 +74,9 @@ export function CancelDialog({
         className="space-y-4"
         onSubmit={(event) => void handleSubmit(event)}
       >
-        {mayNotRefund ? <p className="text-sm font-semibold">{words.noRefundPermission}</p> : null}
+        {options.money === 'keepOnly' ? (
+          <p className="text-sm font-semibold">{words.noRefundPermission}</p>
+        ) : null}
         {options.choices.length > 1 ? (
           <RefundFields
             options={options}

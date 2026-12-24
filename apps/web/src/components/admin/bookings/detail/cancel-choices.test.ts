@@ -15,21 +15,35 @@ const owner = permissionsFor('owner');
 test('a paid booking offers the whole refund, part of it, or none, with no default', () => {
   assert.deepEqual(cancelOptionsFor(order(1), owner), {
     action: 'cancelAndRefund',
+    money: 'refund',
     refundableMinor: order(1).totals.totalMinor,
     choices: ['full', 'part', 'none'],
   });
 });
 
-test('without the refund permission the money can only be kept', () => {
-  assert.deepEqual(cancelOptionsFor(order(1), permissionsFor('reservations'))?.choices, ['none']);
+test('without the refund permission no refund is offered or named', () => {
+  const options = cancelOptionsFor(order(1), permissionsFor('reservations'));
+  assert.deepEqual(
+    [options?.action, options?.money, options?.choices],
+    ['cancel', 'keepOnly', ['none']],
+  );
 });
 
-test('nothing paid means nothing to choose', () => {
+test('nothing paid, whatever the status, means a plain cancellation', () => {
+  // Order 2 is confirmed and pay on arrival: the status alone would suggest a refund.
   for (const number of [2, 3, 4]) {
     const options = cancelOptionsFor(order(number), owner);
-    assert.deepEqual(options?.choices, ['none'], String(number));
-    assert.equal(options?.refundableMinor, 0);
+    assert.deepEqual(
+      [options?.action, options?.money, options?.refundableMinor, options?.choices],
+      ['cancel', 'unpaid', 0, ['none']],
+      String(number),
+    );
   }
+});
+
+test('money already returned in full is not called unpaid', () => {
+  const returned = { ...order(1), refundedMinor: order(1).totals.totalMinor };
+  assert.equal(cancelOptionsFor(returned, owner)?.money, 'nothingLeft');
 });
 
 test('closed bookings, and people who may not change bookings, get no cancellation', () => {
