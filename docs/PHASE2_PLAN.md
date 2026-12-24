@@ -211,6 +211,8 @@ Note: today a usage limit is counted at payment and checked when the code is app
 
 Acceptance: C; existing codes behave as before; a paused code is refused; limits hold under parallel checkouts. Depends: A0.
 
+Ruled before U21: the stats answer also carries revenue after discount per code and the totals the board shows (bookings with a code, all bookings), and counts each order once. A duplicate code is refused (typed reason); a usage limit cannot be set below the times already used; editing a code never changes past orders. Board items with no data are omitted (`Internal` status, email-and-phone check, returning-guest warning). 100% codes exist on the board: P16 must handle a zero total (no card charge).
+
 ### A9 Team and settings
 
 P12, required: the old settings form PUTs the site document without `business`. The API keeps the stored `business` when it is absent (merge, never replace), test first; otherwise a save there wipes the licence numbers, TRN and booking pause. Keeping it when absent is not enough: the old form sends back the whole document it loaded, so once `GET` returns `business` it would restore a stale copy and could reopen paused booking. In the same P12 change the old form drops `business` before saving, with a test.
