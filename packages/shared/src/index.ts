@@ -12,6 +12,7 @@ export * from './admin/common';
 export * from './admin/orders';
 export * from './admin/dashboard';
 export * from './admin/reports';
+export * from './admin/services';
 export * from './admin/order-list';
 export * from './admin/order-detail';
 export * from './admin/order-actions';
