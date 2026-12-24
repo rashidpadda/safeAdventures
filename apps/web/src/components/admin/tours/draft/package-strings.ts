@@ -35,4 +35,8 @@ export const packageStrings = {
   from: (price: string) => `Website "from" price: ${price}`,
   noPricing: 'Your role cannot change prices.',
   notSaved: 'This package was not saved.',
+  add: 'Add package',
+  addTitle: 'Add a package',
+  addBody: 'It is saved at once and offered on the website while the tour is live.',
+  cancel: 'Cancel',
 } as const;

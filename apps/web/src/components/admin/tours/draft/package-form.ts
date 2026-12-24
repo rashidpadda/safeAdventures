@@ -1,5 +1,6 @@
 /** A package as the boxes on screen hold it, and what saving it would send. Pure. */
 import {
+  createVariantRequestSchema,
   PRICE_PAX_TYPES,
   updateVariantRequestSchema,
   variantBasePrice,
@@ -49,7 +50,7 @@ export function formOf(variant: Variant): PackageForm {
 }
 
 /** The guest types to offer a price box for. */
-export function priceBoxesOf(variant: Variant, form: PackageForm): PaxType[] {
+export function priceBoxesOf(variant: Pick<Variant, 'prices'>, form: PackageForm): PaxType[] {
   const stored = variant.prices.map((price) => price.paxType);
   if (form.kind !== 'shared' && (stored.includes('vehicle') || stored.length === 0)) {
     return ['vehicle'];
@@ -123,4 +124,42 @@ export function previewFromPrice(packages: readonly { variant: Variant; form: Pa
     }),
   );
   return bases.length ? Math.min(...bases) : 0;
+}
+
+export function emptyPackageForm(): PackageForm {
+  return {
+    name: '',
+    kind: 'shared',
+    minPax: '1',
+    maxPax: '6',
+    allowChild: true,
+    allowInfant: true,
+    slots: '',
+    capacity: '',
+    cutoffMinutes: '180',
+    isActive: true,
+    prices: {},
+  };
+}
+
+/** What adding this package would send, with a message for each box the contract refuses. */
+export function newPackageOf(form: PackageForm) {
+  const result = createVariantRequestSchema.safeParse({
+    name: { en: form.name, ar: '' },
+    kind: form.kind,
+    minPax: numberOf(form.minPax),
+    maxPax: numberOf(form.maxPax),
+    allowChild: form.allowChild,
+    allowInfant: form.allowInfant,
+    slots: timesOf(form.slots),
+    capacity: numberOf(form.capacity),
+    cutoffMinutes: numberOf(form.cutoffMinutes),
+    prices: pricesOf(form) ?? [],
+  });
+  const errors: PackageErrors = {};
+  for (const issue of result.success ? [] : result.error.issues) {
+    const field = issue.path[0] as PackageField;
+    errors[field] = packageStrings.errors[field];
+  }
+  return { request: result.success ? result.data : null, errors };
 }
