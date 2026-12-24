@@ -82,3 +82,18 @@ test('a failed switch says so and changes nothing', async ({ page }) => {
   await expect(onSale).toBeChecked();
   await setState(page, 'normal');
 });
+
+test('a very long name without spaces stays inside the page', async ({ page }) => {
+  await openExtras(page);
+  await page.getByRole('button', { name: 'Add extra' }).click();
+  const long = 'x'.repeat(160);
+  await dialog(page).getByRole('textbox', { name: 'Name' }).fill(long);
+  await dialog(page).getByRole('textbox', { name: 'Price (AED)' }).fill('45');
+  await dialog(page).getByRole('button', { name: 'Save extra' }).click();
+  await expect(rows(page)).toHaveCount(2);
+  await assertNoOverflow(page, 'long extra name');
+  const edit = page.getByRole('button', { name: `Edit ${long}` });
+  await edit.scrollIntoViewIfNeeded();
+  // Not exactly 1: a table's column widths can leave a fraction of a pixel.
+  await expect(edit).toBeInViewport({ ratio: 0.99 });
+});

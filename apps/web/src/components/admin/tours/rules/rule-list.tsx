@@ -12,7 +12,7 @@ function columnsOf(actions: RuleActions): DataTableColumn<RuleRow>[] {
       isRowHeader: true,
       cell: ({ rule, name }) => (
         <>
-          {name}
+          <span className="[overflow-wrap:anywhere]">{name}</span>
           <span className="block text-xs font-medium text-ink-muted">
             {words.priority(rule.priority)}
           </span>
@@ -48,7 +48,7 @@ export function RuleList({ rows, actions }: { rows: RuleRow[]; actions: RuleActi
         {rows.map((row) => (
           <li key={row.rule.id} className="rounded-2xl border border-line p-3.5 text-sm text-ink">
             <div className="flex items-start justify-between gap-3">
-              <p className="font-bold">{row.name}</p>
+              <p className="min-w-0 font-bold [overflow-wrap:anywhere]">{row.name}</p>
               <RuleStatus {...row} />
             </div>
             <p className="mt-1 font-medium">

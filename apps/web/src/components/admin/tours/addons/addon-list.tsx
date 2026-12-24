@@ -45,10 +45,18 @@ function EditButton({ addon, actions }: { addon: Addon; actions: AddonActions })
 
 const chargedText = (addon: Addon) => (addon.perPax ? words.perPax : words.once);
 
+/** A name typed without spaces still breaks, so it cannot push the buttons off screen. */
+const WRAP = '[overflow-wrap:anywhere]';
+
 function columnsOf(actions: AddonActions): DataTableColumn<Addon>[] {
   const { columns } = words;
   return [
-    { id: 'name', header: columns.name, isRowHeader: true, cell: (addon) => addon.name.en },
+    {
+      id: 'name',
+      header: columns.name,
+      isRowHeader: true,
+      cell: (addon) => <span className={WRAP}>{addon.name.en}</span>,
+    },
     {
       id: 'price',
       header: columns.price,
@@ -85,7 +93,7 @@ export function AddonList({ addons, actions }: { addons: Addon[]; actions: Addon
       <ul aria-label={words.table} className="space-y-3 md:hidden">
         {addons.map((addon) => (
           <li key={addon.id} className="rounded-2xl border border-line p-3.5 text-sm text-ink">
-            <p className="font-bold">{addon.name.en}</p>
+            <p className={`font-bold ${WRAP}`}>{addon.name.en}</p>
             <p className="mt-1 font-medium">
               {formatMoney(addon.priceMinor, 'AED', 'en')} · {chargedText(addon)}
             </p>
