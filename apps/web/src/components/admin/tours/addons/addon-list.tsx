@@ -17,10 +17,13 @@ function OnSale({ addon, actions }: { addon: Addon; actions: AddonActions }) {
       <input
         type="checkbox"
         aria-label={words.onFor(addon.name.en)}
-        className="h-6 w-6 cursor-pointer accent-terracotta"
-        disabled={actions.isBusy}
+        className="h-6 w-6 cursor-pointer accent-terracotta aria-disabled:opacity-50"
+        // Not `disabled` while saving: that would throw keyboard focus off the box.
+        aria-disabled={actions.isBusy}
         checked={addon.isActive}
-        onChange={(event) => actions.onToggle(addon, event.target.checked)}
+        onChange={(event) => {
+          if (!actions.isBusy) actions.onToggle(addon, event.target.checked);
+        }}
       />
     </label>
   );
