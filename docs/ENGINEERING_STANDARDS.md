@@ -33,7 +33,7 @@ API flow is one direction: **controller** (HTTP, guard, validation) → **servic
 
 ## 3. Size and structure
 
-- Component file: at most 200 lines. Other source file: at most 250. Function: at most about 40. Test and fixture files are exempt.
+- Component file: at most 200 lines. Other source file: at most 250. Function: at most about 40 lines of logic. In a React component the returned JSX does not count towards that, but a JSX return over about 60 lines is split into sub-components. Test and fixture files are exempt.
 - One exported component per file. No "utils" or "helpers" dumping files; name a file after what it does.
 - Folders: `components/admin/bookings/{bookings-table.tsx, bookings-filters.tsx, use-bookings.ts}`. A folder with more than about 12 files gets a `README.md` or sub-folders.
 - `admin-console.tsx` is dismantled. Nothing is added to it.

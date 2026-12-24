@@ -70,7 +70,7 @@ Rule for the build: **a control that has no working backend is not rendered.** N
 - **API tests:** the Phase 2 Developer and Tester sessions can run the API (`MONGO_MEMORY=true`, `E2E_API=1`). Each runs its own API and `@api` tests; the coordinator does the final run.
 - **Task size:** ≤3 files, one commit. A new controller also touches `app.module.ts`, which counts.
 
-Permissions: `bookings.read`, `bookings.write`, `refunds.issue`, `catalog.write`, `pricing.write`, `partners.manage`, `reports.read`, `content.write`, `team.manage`, `settings.write`.
+Permissions: `bookings.read`, `bookings.write`, `refunds.issue`, `catalog.write`, `pricing.write`, `partners.manage`, `reports.read`, `customers.export` (owner and admin), `content.write`, `team.manage`, `settings.write`.
 
 ---
 
