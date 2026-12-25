@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mergeSiteSettings } from '@safeadventures/shared';
 import { assertNoOverflow, gotoLocale } from './helpers';
+import { staffProfile } from './staff-profile';
 
 /** The admin shell with a mocked API: every screen of the old console at its own address. */
 const profile = {
@@ -22,6 +23,11 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
         status: me.status,
         json: me.status === 200 ? { ...profile, role: me.role } : {},
       });
+    }
+    if (path === '/v1/admin/me') {
+      // The API refuses a customer outright.
+      const status = me.status === 200 && me.role !== 'admin' ? 403 : me.status;
+      return route.fulfill({ status, json: status === 200 ? staffProfile() : {} });
     }
     if (path === '/v1/auth/refresh') return route.fulfill({ status: 401, json: {} });
     if (path === '/v1/admin/summary') {
@@ -100,7 +106,7 @@ test('while the session is being checked neither the admin nor "No access" shows
 }) => {
   await mockApi(page, { status: 200, role: 'admin' });
   // Registered last, so it wins: the profile answer never arrives.
-  await page.route('**/v1/me', () => undefined);
+  await page.route('**/v1/{me,admin/me}', () => undefined);
   await page.goto('/en/admin/products');
   await expect(page.getByRole('status')).toHaveText('Loading…');
   await expect(page.getByText('No access')).toHaveCount(0);

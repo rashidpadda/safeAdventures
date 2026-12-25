@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mergeSiteSettings } from '@safeadventures/shared';
 import { gotoLocale } from './helpers';
+import { staffProfile } from './staff-profile';
 
 /**
  * The access cookie lasts 15 minutes. Each screen is opened, the cookie is then "expired" (the mock
@@ -64,6 +65,7 @@ const order = {
 
 function answer(path: string) {
   if (path === '/v1/me') return profile;
+  if (path === '/v1/admin/me') return staffProfile();
   if (path === '/v1/admin/summary')
     return { bookingsToday: 1, revenueTodayMinor: 12900, topProducts: [] };
   if (path === '/v1/admin/orders') return [order];
@@ -155,7 +157,8 @@ test('the bookings screen loads with an expired access cookie', async ({ page })
   await page.addInitScript(() => localStorage.setItem('sa_session', '1'));
   // Expire as soon as the gate has let the staff member in.
   page.on('response', (response) => {
-    if (response.url().endsWith('/v1/me') && session.refreshes === 0) session.isExpired = true;
+    const isGate = /\/v1\/(admin\/)?me$/.test(response.url());
+    if (isGate && session.refreshes === 0) session.isExpired = true;
   });
   await gotoLocale(page, '/admin/bookings-classic');
   await expect(page.getByText('SA-10001')).toBeVisible();

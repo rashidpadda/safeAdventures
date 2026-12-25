@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { gotoLocale } from './helpers';
+import { staffProfile } from './staff-profile';
 
 /** The old bookings view must only say what the API confirmed about a cancellation. */
 const order = {
@@ -21,6 +22,7 @@ async function openBookings(
     .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
   await page.route('**/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path === '/v1/admin/me') return route.fulfill({ json: staffProfile() });
     if (path === '/v1/me') {
       return route.fulfill({
         json: {
