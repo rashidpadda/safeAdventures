@@ -90,3 +90,15 @@ test('the export is downloaded by those who may take customer data out', async (
   await expect(rows(page).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveCount(0);
 });
+
+test('the figures above the list count everyone, whatever is searched', async ({ page }) => {
+  await openCustomers(page);
+  const figures = page.locator('dl').first();
+  await expect(figures).toContainText('new this month');
+  await expect(figures).toContainText('Average spend per booking');
+  await expect(figures).toContainText(/AED [\d,]+\.\d{2}/);
+  const before = await figures.innerText();
+  await search(page).fill('no such person');
+  await expect(page.getByText('No customers match.')).toBeVisible();
+  await expect(figures).toHaveText(before, { useInnerText: true });
+});
