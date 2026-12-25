@@ -70,8 +70,12 @@ export type Page<Item> = z.infer<ReturnType<typeof pageSchema<z.ZodType<Item>>>>
 export const apiErrorSchema = z
   .object({
     statusCode: z.number().int(),
+    /** What a screen decides on, e.g. `VERSION_CONFLICT`. `message` is for people. */
+    code: z.string().min(1),
     message: z.union([z.string(), z.array(z.string())]),
     error: z.string().optional(),
+    /** Which inputs were refused, when the request failed its schema. */
+    fields: z.array(z.object({ path: z.string(), message: z.string() }).strict()).optional(),
   })
   .strict();
 export type ApiError = z.infer<typeof apiErrorSchema>;

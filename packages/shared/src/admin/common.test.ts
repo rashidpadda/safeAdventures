@@ -60,16 +60,30 @@ test('ids are database ids and dates are real calendar days', () => {
   }
 });
 
-test('an API error carries one message or a list of them', () => {
-  assert.ok(apiErrorSchema.safeParse({ statusCode: 403, message: 'No access' }).success);
-  assert.equal(
-    apiErrorSchema.safeParse({ statusCode: 403, message: 'No access', stack: 'x' }).success,
-    false,
-  );
-  assert.ok(
-    apiErrorSchema.safeParse({ statusCode: 400, message: ['a', 'b'], error: 'Bad Request' })
-      .success,
-  );
+test('an error body names its status and code, and may list the fields at fault', () => {
+  const refused = { statusCode: 403, code: 'FORBIDDEN', message: 'No access' };
+  assert.deepEqual(apiErrorSchema.parse(refused), refused);
+  const invalid = {
+    statusCode: 400,
+    code: 'VALIDATION_FAILED',
+    message: ['a', 'b'],
+    error: 'Bad Request',
+    fields: [{ path: 'contact.email', message: 'Not an email' }],
+  };
+  assert.deepEqual(apiErrorSchema.parse(invalid), invalid);
+});
+
+test('an error body without a code, with a stray key or a malformed field is refused', () => {
+  const base = { statusCode: 400, code: 'BAD_REQUEST', message: 'No' };
+  for (const input of [
+    { statusCode: 400, message: 'No' },
+    { ...base, code: '' },
+    { ...base, stack: 'x' },
+    { ...base, fields: [{ path: 'email' }] },
+    { ...base, fields: [{ path: 'email', message: 'No', value: 'a@b.c' }] },
+  ]) {
+    assert.equal(apiErrorSchema.safeParse(input).success, false, JSON.stringify(input));
+  }
 });
 
 test('the signed-in staff member has a known role and known permissions', () => {
