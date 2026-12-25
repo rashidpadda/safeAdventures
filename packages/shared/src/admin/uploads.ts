@@ -2,6 +2,9 @@
  * `POST /v1/admin/assets` takes one photo (`content.write` or `catalog.write` staff). The limits
  * are the API's; screens check them before sending.
  */
+import { z } from 'zod';
+import { objectIdSchema } from './common';
+
 export const IMAGE_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const IMAGE_UPLOAD_MAX_BYTES = 3 * 1024 * 1024;
 
@@ -13,3 +16,13 @@ export function uploadProblemOf(file: { type: string; size: number }): 'type' | 
   if (!(IMAGE_UPLOAD_TYPES as readonly string[]).includes(file.type)) return 'type';
   return file.size > IMAGE_UPLOAD_MAX_BYTES ? 'size' : null;
 }
+
+/** The file as a data URL; the API reads what it really is from its bytes. */
+export const uploadRequestSchema = z
+  .object({ name: z.string().trim().max(120), dataUrl: z.string().max(6_000_000) })
+  .strict();
+export type UploadRequest = z.infer<typeof uploadRequestSchema>;
+export const uploadResponseSchema = z
+  .object({ id: objectIdSchema, url: z.string().min(1) })
+  .strict();
+export type UploadResponse = z.infer<typeof uploadResponseSchema>;
