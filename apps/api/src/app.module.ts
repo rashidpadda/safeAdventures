@@ -19,6 +19,7 @@ import { requestLogOptions } from './common/request-log.options';
 import { VisitorThrottlerGuard } from './common/visitor-throttler.guard';
 import { BookingController } from './commerce/booking.controller';
 import { BookingService } from './commerce/booking.service';
+import { CancelService } from './commerce/cancel.service';
 import { InventoryHorizonRepository } from './commerce/inventory-horizon.repository';
 import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
 import { InventoryHorizonService } from './commerce/inventory-horizon.service';
@@ -83,6 +84,7 @@ import { SeedService } from './seed/seed.service';
     RefundRepository,
     RefundService,
     LatePaymentService,
+    CancelService,
     BookingService,
     InventoryHorizonRepository,
     InventoryHorizonService,

@@ -3,6 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { RefundService } from '../admin/refunds/refund.service';
 import { BookingService } from '../commerce/booking.service';
+import { OrderStateRepository } from '../commerce/order-state.repository';
 import { Hold, Inventory, Order, Payment, Refund, Voucher } from '../schemas';
 import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
@@ -199,11 +200,9 @@ describe('P1: one cancel per order', () => {
 
   it('T3 a payment landing during a cancel is refunded, not lost', async () => {
     const order = await newOrder();
-    const service = t.app.get(BookingService) as unknown as {
-      failOrder(...args: string[]): Promise<unknown>;
-    };
-    const original = service.failOrder.bind(service);
-    jest.spyOn(service, 'failOrder').mockImplementationOnce(async (...args) => {
+    const state = t.app.get(OrderStateRepository);
+    const original = state.closeUnpaid.bind(state);
+    jest.spyOn(state, 'closeUnpaid').mockImplementationOnce(async (...args) => {
       await pay(order);
       return original(...args);
     });

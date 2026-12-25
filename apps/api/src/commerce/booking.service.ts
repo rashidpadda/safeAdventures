@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -12,7 +11,6 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import {
   discountFor,
-  evaluateCancellation,
   extractVatMinor,
   formatMoney,
   HOLD_MINUTES,
@@ -30,7 +28,6 @@ import { randomUUID } from 'crypto';
 import IORedis from 'ioredis';
 import { Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
-import { ProviderFailedError, RefundService } from '../admin/refunds/refund.service';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
@@ -53,6 +50,7 @@ import {
 } from '../schemas';
 import { CheckoutDto, SelectionDto } from './dto';
 import { orderFactsOf } from './order-facts';
+import { CancelService, type Canceller } from './cancel.service';
 import { presentOrder } from './order-presenter';
 import { priceLinesOf, type PriceLine } from './price-lines';
 import { bookingReference, voucherCode } from './reference';
@@ -107,7 +105,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     private readonly mail: MailService,
     private readonly state: OrderStateRepository,
     private readonly latePayments: LatePaymentService,
-    private readonly refunds: RefundService,
+    private readonly cancellation: CancelService,
     private readonly horizon: InventoryHorizonService,
     @InjectModel(Cart.name) private readonly carts: Model<Cart>,
     @InjectModel(Product.name) private readonly products: Model<Product>,
@@ -519,82 +517,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     return Promise.all(orders.map(async (order) => presentOrder(order, [])));
   }
 
-  async cancel(orderId: string, actor: { userId?: string; email?: string; admin?: boolean }) {
-    let order = await this.orders.findById(orderId);
-    if (!order) throw new NotFoundException();
-    const owns =
-      actor.admin ||
-      (actor.userId && order.userId === actor.userId) ||
-      (actor.email && order.email === actor.email.toLowerCase());
-    if (!owns) throw new ForbiddenException();
-    if (OPEN_STATUSES.includes(order.status)) {
-      if (await this.failOrder(orderId, 'cancelled')) {
-        const closed = await this.orders.findById(orderId).lean();
-        return presentOrder(closed!, []);
-      }
-      // A payment got there first: carry on with the order as it is now.
-      order = await this.orders.findById(orderId);
-      if (!order) throw new NotFoundException();
-    }
-    if (order.status === 'cancelled' || order.status === 'refunded')
-      return presentOrder(order.toObject(), []);
-    const items = order.items as unknown as StoredItem[];
-    if (!actor.admin) {
-      for (const item of items) {
-        const decision = evaluateCancellation(
-          item.cancellation,
-          new Date(item.start),
-          new Date(),
-          item.lineTotalMinor,
-        );
-        if (!decision.allowed) throw new ConflictException(decision.reason);
-      }
-    }
-    // Pay-on-the-day bookings have taken no money, so there is nothing to refund.
-    const unpaid = order.paymentMode === 'pay_on_arrival';
-    if (!(await this.state.claimCancel(orderId))) {
-      const fresh = await this.orders.findById(orderId).lean();
-      if (fresh && (fresh.status === 'cancelled' || fresh.status === 'refunded'))
-        return presentOrder(fresh, []);
-      throw new ConflictException('CANCEL_IN_PROGRESS');
-    }
-    let refundMinor = 0;
-    let status: 'cancelled' | 'refunded';
-    try {
-      // Read under the claim: no other refund can change it now.
-      const returned = (await this.orders.findById(orderId).lean())?.refundedMinor ?? 0;
-      if (!unpaid) refundMinor = this.refundDue(order.totals.totalMinor - returned, items, actor);
-      status = returned + refundMinor > 0 ? 'refunded' : 'cancelled';
-      await this.refundPayment(orderId, refundMinor, actor);
-      await this.state.closeCancelled(orderId, status, items, {
-        at: new Date().toISOString(),
-        text: `Refund ${refundMinor}`,
-        author: actor.userId ?? 'guest',
-      });
-    } catch (error) {
-      await this.state.releaseCancel(orderId);
-      // The guest is answered as before: a provider fault is a server error to them.
-      throw error instanceof ProviderFailedError ? error.cause : error;
-    }
-    return { status, refundMinor };
-  }
-
-  /** Staff return all that is left; a guest, what the policy of each trip allows of it. */
-  private refundDue(remainingMinor: number, items: StoredItem[], actor: { admin?: boolean }) {
-    const allowed = actor.admin
-      ? remainingMinor
-      : items.reduce(
-          (sum, item) =>
-            sum +
-            evaluateCancellation(
-              item.cancellation,
-              new Date(item.start),
-              new Date(),
-              item.lineTotalMinor,
-            ).refundMinor,
-          0,
-        );
-    return Math.max(0, Math.min(remainingMinor, allowed));
+  cancel(orderId: string, actor: Canceller) {
+    return this.cancellation.cancel(orderId, actor);
   }
 
   async voucherPdf(code: string, email: string, reference: string) {
@@ -774,23 +698,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
   private failOrder(orderId: string, status = 'failed') {
     return this.state.closeUnpaid(orderId, status);
-  }
-
-  private async refundPayment(orderId: string, amountMinor: number, actor: { userId?: string }) {
-    if (amountMinor <= 0) return;
-    const payment = await this.payments
-      .findOne({ orderId, status: { $in: ['paid', 'partially_refunded'] } })
-      .lean();
-    if (!payment) return;
-    await this.refunds.refund({
-      orderId,
-      paymentId: String(payment._id),
-      amountMinor,
-      // With the amount, so a retry repeats itself and a different sum is not mistaken for it.
-      idempotencyKey: `cancel:${orderId}:${amountMinor}`,
-      reason: 'Booking cancelled',
-      actorId: actor.userId ?? 'guest',
-    });
   }
 
   private async sweepOnce() {
