@@ -8,8 +8,6 @@ import { AdminCatalogController } from './admin/admin-catalog.controller';
 import { AdminController } from './admin/admin.controller';
 import { RefundBackfillRepository } from './admin/refunds/refund-backfill.repository';
 import { RefundBackfillService } from './admin/refunds/refund-backfill.service';
-import { RefundRepository } from './admin/refunds/refund.repository';
-import { RefundService } from './admin/refunds/refund.service';
 import { PlatformModule } from './admin/platform/platform.module';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
@@ -19,14 +17,13 @@ import { requestLogOptions } from './common/request-log.options';
 import { VisitorThrottlerGuard } from './common/visitor-throttler.guard';
 import { BookingController } from './commerce/booking.controller';
 import { BookingService } from './commerce/booking.service';
-import { CancelService } from './commerce/cancel.service';
 import { InventoryHorizonRepository } from './commerce/inventory-horizon.repository';
 import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
 import { InventoryHorizonService } from './commerce/inventory-horizon.service';
+import { OrderActionsModule } from './commerce/order-actions.module';
 import { LatePaymentService } from './commerce/late-payment.service';
 import { OrderBackfillRepository } from './commerce/order-backfill.repository';
 import { OrderBackfillService } from './commerce/order-backfill.service';
-import { OrderStateRepository } from './commerce/order-state.repository';
 import { validateEnv } from './config/env';
 import { ContentController } from './content/content.controller';
 import { BlogService } from './content/blog.service';
@@ -61,6 +58,7 @@ import { SeedService } from './seed/seed.service';
     DatabaseModule,
     ModelsModule,
     PlatformModule,
+    OrderActionsModule,
   ],
   controllers: [
     HealthController,
@@ -76,15 +74,11 @@ import { SeedService } from './seed/seed.service';
     CatalogService,
     BlogService,
     MailService,
-    OrderStateRepository,
     OrderBackfillRepository,
     OrderBackfillService,
     RefundBackfillRepository,
     RefundBackfillService,
-    RefundRepository,
-    RefundService,
     LatePaymentService,
-    CancelService,
     BookingService,
     InventoryHorizonRepository,
     InventoryHorizonService,
