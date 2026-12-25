@@ -6,7 +6,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AdminCatalogController } from './admin/admin-catalog.controller';
 import { AdminController } from './admin/admin.controller';
-import { StaffRepository } from './admin/platform/staff.repository';
+import { PlatformModule } from './admin/platform/platform.module';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { CatalogController } from './catalog/catalog.controller';
@@ -45,12 +45,15 @@ import { SeedService } from './seed/seed.service';
         { ttl: 60000, limit: config.get<number>('THROTTLE_LIMIT') ?? 180 },
       ],
     }),
+    // Global: the staff guard verifies tokens in whichever module a controller lives.
     JwtModule.registerAsync({
+      global: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({ secret: config.get<string>('JWT_ACCESS_SECRET') }),
     }),
     DatabaseModule,
     ModelsModule,
+    PlatformModule,
   ],
   controllers: [
     HealthController,
@@ -74,7 +77,6 @@ import { SeedService } from './seed/seed.service';
     InventoryHorizonScheduler,
     AuthService,
     SeedService,
-    StaffRepository,
     { provide: APP_GUARD, useClass: VisitorThrottlerGuard },
   ],
 })
