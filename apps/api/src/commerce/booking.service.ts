@@ -12,7 +12,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import {
   discountFor,
   extractVatMinor,
-  formatMoney,
   HOLD_MINUTES,
   inventoryUnits,
   quotePrice,
@@ -50,6 +49,7 @@ import {
 } from '../schemas';
 import { CheckoutDto, SelectionDto } from './dto';
 import { orderFactsOf } from './order-facts';
+import { bookingMail } from './booking-mail';
 import { CancelService, type Canceller } from './cancel.service';
 import { presentOrder } from './order-presenter';
 import { priceLinesOf, type PriceLine } from './price-lines';
@@ -642,24 +642,9 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       { $pull: { items: { id: { $in: items.map((item) => item.id) } } } },
     );
     const vouchers = await this.vouchers.find({ orderId: String(order._id) }).lean();
-    await this.mail.sendBooking({
-      to: order.email,
-      name: order.contact.name,
-      reference: order.reference,
-      total:
-        paymentStatus === 'due'
-          ? `Total to pay on the day ${formatMoney(order.totals.totalMinor, 'AED', 'en')} (cash or card)`
-          : `Total paid ${formatMoney(order.totals.totalMinor, 'AED', 'en')}`,
-      lines: [
-        ...items.map((item) => `${item.title.en} · ${item.date} ${item.slot}`),
-        ...vouchers.map((voucher) => `Voucher ${voucher.code}`),
-      ],
-      heading:
-        order.status === 'confirmed'
-          ? 'You are booked.'
-          : 'Payment received. Awaiting confirmation.',
-      preview: `safeAdventures ${order.reference}`,
-    });
+    await this.mail.sendBooking(
+      bookingMail({ ...order.toObject(), status: order.status, items }, vouchers, paymentStatus),
+    );
   }
 
   /**
