@@ -83,10 +83,22 @@ describe('request log', () => {
     expect(finished.req).toMatchObject({
       id: 'request-42',
       method: 'GET',
-      url: '/tours?page=2',
+      url: '/tours',
       remoteAddress: '127.0.0.1',
     });
     expect(finished).toMatchObject({ responseTime: expect.any(Number) });
+  });
+
+  it('drops query strings, which carry emails and tokens', async () => {
+    const path = '/orders/lookup?email=guest%40example.test&token=value-that-must-not-be-logged';
+
+    const lines = await loggedFor({}, {}, path);
+
+    expect(JSON.stringify(lines)).not.toMatch(/guest|value-that-must-not-be-logged/);
+    for (const line of lines) {
+      expect(line.req.url).toBe('/orders/lookup');
+      expect(line.req).not.toHaveProperty('query');
+    }
   });
 
   it('keeps the response headers on the list, and the status', async () => {

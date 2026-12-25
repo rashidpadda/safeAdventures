@@ -26,7 +26,14 @@ function withHeaders<Serialized extends { headers?: Record<string, unknown> }>(
   return { ...serialized, headers: Object.fromEntries(entries) };
 }
 
-/** How each request is logged: with its id, and with only the listed headers. */
+/** A query can name a guest or carry a token (P19), so only the path is logged. */
+function withoutQuery<Serialized extends { url?: string; query?: unknown }>(
+  serialized: Serialized,
+): Serialized {
+  return { ...serialized, url: serialized.url?.split('?')[0], query: undefined };
+}
+
+/** How each request is logged: its id and path, and only the listed headers. */
 export function requestLogOptions(nodeEnv: string | undefined): Options {
   return {
     genReqId: (req, res) => {
@@ -37,7 +44,7 @@ export function requestLogOptions(nodeEnv: string | undefined): Options {
     },
     // pino-http hands these the standard serialized form, so every other field is kept.
     serializers: {
-      req: (req) => withHeaders(req, (name) => REQUEST_HEADERS.includes(name)),
+      req: (req) => withoutQuery(withHeaders(req, (name) => REQUEST_HEADERS.includes(name))),
       res: (res) =>
         withHeaders(
           res,
