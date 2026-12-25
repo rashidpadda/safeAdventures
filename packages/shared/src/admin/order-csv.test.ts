@@ -11,7 +11,10 @@ test('every cell is quoted, amounts are numbers, and Excel reads Arabic', () => 
 });
 
 test('a cell a spreadsheet would run is made text; a phone number is left alone', () => {
-  for (const formula of ['=1+1', '+SUM(A1)', '-2', '@cmd', '\t=1', '\r=1']) {
+  const bare = ['=1+1', '+SUM(A1)', '-2', '@cmd', '\t=1', '\r=1'];
+  // Spreadsheets skip the space in front, so it must not hide the formula from us.
+  const padded = ['\n=1', ' =1', '\r\n+SUM(A1)', '  -2', '\u00a0@cmd', '\n\n=1'];
+  for (const formula of [...bare, ...padded]) {
     assert.ok(csvOf([formula], []).includes(`"'${formula}"`), JSON.stringify(formula));
   }
   assert.ok(csvOf(['+971 50 000 0000'], []).includes('"+971 50 000 0000"'));

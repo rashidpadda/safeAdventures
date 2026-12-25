@@ -11,7 +11,9 @@ function cell(value: string | CsvAmount): string {
   if (typeof value !== 'string') return `"${(value.amountMinor / 100).toFixed(2)}"`;
   // A phone number starts with "+" but holds nothing a spreadsheet could run.
   const isPhone = /^\+[\d ]+$/.test(value);
-  const safe = !isPhone && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  // Formula signs count behind any leading space or line break; a leading tab or break on its own.
+  const isFormula = /^\s*[=+\-@]|^[\t\r\n]/.test(value);
+  const safe = !isPhone && isFormula ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
