@@ -108,6 +108,15 @@ describe('order backfill', () => {
     expect((await stored(id))?.refundedMinor).toBe(refunded);
   });
 
+  it('leaves the booking’s version alone: nothing about it changed', async () => {
+    const updatedAt = new Date('2026-01-02T03:04:05.000Z');
+    const id = await oldOrder({ fields: { updatedAt } });
+
+    await service.run();
+
+    expect((await stored(id)) as { updatedAt?: Date }).toMatchObject({ updatedAt });
+  });
+
   it('changes nothing on a second run, and leaves newer orders alone', async () => {
     await oldOrder({ payment: { status: 'refunded', amountMinor: 900 } });
     const newer = await oldOrder({

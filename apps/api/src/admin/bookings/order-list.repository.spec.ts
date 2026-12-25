@@ -82,6 +82,18 @@ const idsOf = async (input: object = {}) =>
   (await list(input)).rows.map((row) => String(row._id)).sort();
 
 describe('order list tabs', () => {
+  it('call a pickup blank exactly when JavaScript trims it to nothing', async () => {
+    const spaces = ['', '\t\n', '\u00a0', '\u2028', '\u3000', '\ufeff'];
+    for (const pickup of [...spaces, '\u0085', ' Marina ']) {
+      const id = await order({ status: 'confirmed', dates: [TODAY], pickup });
+      const isBlank = pickup.trim() === '';
+
+      const found = await idsOf({ tab: 'needs_pickup' });
+
+      expect([pickup, found.includes(id)]).toEqual([pickup, isBlank]);
+    }
+  });
+
   it('put every order where the shared rule does, and count them the same way', async () => {
     const dates = [['2027-03-09'], [TODAY], ['2027-03-09', '2027-04-01']];
     const expected: Record<string, string[]> = Object.fromEntries(ORDER_TABS.map((t) => [t, []]));

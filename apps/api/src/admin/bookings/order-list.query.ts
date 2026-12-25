@@ -5,8 +5,11 @@ export type Filter = Record<string, unknown>;
 
 const PAID = { $in: ['paid', 'confirmed'] };
 const RETURNED = { $in: ['cancelled', 'refunded', 'partially_refunded'] };
-/** No character that is not a space. */
-const BLANK = { $not: /\S/ };
+/**
+ * No character that JavaScript's trim() would keep, as `orderTabsOf` reads it. Written as a string
+ * so the byte-order mark reaches MongoDB as itself: its regex engine has no \u escape.
+ */
+const BLANK = { $not: new RegExp('[^\\s\\p{Z}\uFEFF]', 'u') };
 
 /** The stored form of `orderTabsOf`; a spec holds the two together. */
 export function tabFilters(today: string): Record<OrderTab, Filter> {

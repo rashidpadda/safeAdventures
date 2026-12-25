@@ -10,6 +10,7 @@ jest.setTimeout(120_000);
 let t: TestApp;
 let admin: Client;
 let id: string;
+let bookedWithSpaces: string;
 const model = <Row>(name: string) => t.app.get<Model<Row>>(getModelToken(name));
 
 beforeAll(async () => {
@@ -29,6 +30,17 @@ beforeAll(async () => {
     addons: [],
   });
   id = (await browser.post('/checkout/start', contact('pickup@example.test'))).body.orderId;
+  const second = new Client(t.base);
+  await second.post('/cart/items', {
+    productId: tour.id,
+    variantId: tour.variants[0].id,
+    date: nextWeekday(4),
+    slot: '08:00',
+    pax: { adult: 2, child: 0, infant: 0 },
+    addons: [],
+  });
+  const spaced = { ...contact('spaced@example.test'), pickup: '  Marina Gate  ' };
+  bookedWithSpaces = (await second.post('/checkout/start', spaced)).body.orderId;
 });
 
 afterAll(async () => {
@@ -46,6 +58,14 @@ const versionNow = async () =>
 const stored = async () => (await model<Order>(Order.name).findById(id).lean())!;
 
 const audits = () => model<AuditLog>(AuditLog.name).find({ action: 'order.pickup' }).lean();
+
+describe('pickup at checkout', () => {
+  it('is stored without the spaces around it', async () => {
+    const order = await model<Order>(Order.name).findById(bookedWithSpaces).lean();
+
+    expect(order?.pickup).toBe('Marina Gate');
+  });
+});
 
 describe('PATCH /admin/orders/:id/pickup', () => {
   it('saves, answers with the new version and records before and after', async () => {

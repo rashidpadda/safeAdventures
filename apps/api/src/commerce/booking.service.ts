@@ -361,7 +361,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
               { ...dto.lead, lead: true },
               ...dto.otherTravellers.map((traveller) => ({ ...traveller, lead: false })),
             ],
-            pickup: dto.pickup ?? '',
+            pickup: dto.pickup?.trim() ?? '',
             requests: dto.requests ?? '',
             totals: { subtotalMinor, discountMinor, taxMinor, totalMinor },
             currency: 'AED',
