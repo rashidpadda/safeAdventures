@@ -477,6 +477,9 @@ export class AuditLog {
   meta?: Record<string, unknown>;
 }
 export const AuditLogSchema = SchemaFactory.createForClass(AuditLog);
+AuditLogSchema.index({ createdAt: -1, _id: -1 });
+AuditLogSchema.index({ entityType: 1, entityId: 1, createdAt: -1 });
+AuditLogSchema.index({ actorId: 1, createdAt: -1 });
 
 /** Site-wide settings edited in the admin, stored as one document per key. */
 @Schema({ timestamps: true })
