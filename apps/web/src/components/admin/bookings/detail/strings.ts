@@ -93,6 +93,9 @@ export const detailStrings = {
   pickupBody: 'What the driver is told for this booking.',
   pickupField: 'Pickup hotel or address',
   requestsField: 'Requests',
+  pickupChanged:
+    'Someone else changed this booking while you were typing, so nothing was saved. Reload it, then make your change again.',
+  reload: 'Reload booking',
   save: 'Save',
   addNote: 'Add note',
   noteField: 'Internal note',

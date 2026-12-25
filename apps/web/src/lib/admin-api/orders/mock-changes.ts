@@ -70,7 +70,9 @@ export function cancelled(
 }
 
 export function withPickup(order: OrderDetail, change: PickupRequest, now: Date): OrderDetail {
-  return { ...order, ...change, history: recorded(order, 'order.pickup', now) };
+  const { pickup, requests } = change;
+  const history = recorded(order, 'order.pickup', now);
+  return { ...order, pickup, requests, updatedAt: now.toISOString(), history };
 }
 
 export function withNote(order: OrderDetail, text: string, now: Date): OrderDetail {

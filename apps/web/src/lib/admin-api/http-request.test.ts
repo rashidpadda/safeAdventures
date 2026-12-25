@@ -97,3 +97,11 @@ test('no answer at all is unknown', async () => {
 
   assert.deepEqual(result, { ok: false, error: 'unknown' });
 });
+
+test('a stale version is a refusal the screen can name', async () => {
+  answers(409, refusal(409, 'VERSION_CONFLICT'));
+
+  const result = await httpRequest('/v1/admin/things', schema, { reasons: ['version_conflict'] });
+
+  assert.deepEqual(result, { ok: false, error: 'refused', reason: 'version_conflict' });
+});

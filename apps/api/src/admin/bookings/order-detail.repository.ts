@@ -28,6 +28,7 @@ export interface StoredOrder {
   _id: Types.ObjectId;
   reference: string;
   createdAt: Date;
+  updatedAt: Date;
   status: string;
   source: string;
   paymentMode?: string;

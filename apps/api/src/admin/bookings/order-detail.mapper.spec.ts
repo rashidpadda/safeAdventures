@@ -11,6 +11,7 @@ function parts(overrides: Partial<OrderDetailParts['order']> = {}): OrderDetailP
     _id: ID(),
     reference: 'SA-10001',
     createdAt: new Date('2027-01-05T10:00:00Z'),
+    updatedAt: new Date('2027-01-06T11:00:00Z'),
     status: 'confirmed',
     source: 'web',
     paymentMode: 'online',
@@ -80,6 +81,7 @@ describe('order detail', () => {
     expect(detail).toMatchObject({
       paymentState: 'paid',
       cancelReason: null,
+      updatedAt: '2027-01-06T11:00:00.000Z',
       travellers: [{ isLead: true }],
       items: [
         {

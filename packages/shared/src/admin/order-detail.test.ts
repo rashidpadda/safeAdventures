@@ -9,6 +9,7 @@ const sample = {
   id: ID,
   reference: 'SA-TEST0001',
   bookedAt: at,
+  updatedAt: at,
   status: 'confirmed',
   source: 'web',
   paymentMode: 'online',

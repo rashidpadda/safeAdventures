@@ -79,6 +79,7 @@ export function toOrderDetail(parts: OrderDetailParts): OrderDetail {
     id: String(order._id),
     reference: order.reference,
     bookedAt: order.createdAt.toISOString(),
+    updatedAt: order.updatedAt.toISOString(),
     status: storedValue(ORDER_STATUSES, order.status, 'order status'),
     source: storedValue(ORDER_SOURCES, order.source, 'order source'),
     paymentMode: storedValue(PAYMENT_MODES, order.paymentMode ?? 'online', 'payment mode'),

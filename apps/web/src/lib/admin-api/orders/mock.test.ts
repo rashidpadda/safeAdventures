@@ -32,7 +32,9 @@ test('every answer follows the contract', async () => {
   const id = list.items[0]?.id ?? '';
   orderListSchema.parse(list);
   orderDetailSchema.parse(data(await orders.get(id)));
-  pickupResponseSchema.parse(data(await orders.updatePickup(id, { pickup: 'P', requests: '' })));
+  const { updatedAt } = data(await orders.get(id));
+  const change = { pickup: 'P', requests: '', updatedAt };
+  pickupResponseSchema.parse(data(await orders.updatePickup(id, change)));
   orderNoteResponseSchema.parse(data(await orders.addNote(id, { text: 'Note' })));
   resendVoucherResponseSchema.parse(data(await orders.resendVoucher(id)));
   cancelOrderResponseSchema.parse(data(await orders.cancel(id, { reason: 'R', refundMinor: 0 })));
@@ -127,4 +129,20 @@ test('each client starts from fresh data', async () => {
   const order = await orderWith(first, 'SA-TEST0001');
   await first.cancel(order.id, { reason: 'x', refundMinor: 0 });
   assert.equal((await orderWith(client(), 'SA-TEST0001')).status, 'confirmed');
+});
+
+test('a pickup change made on an old version is refused, and nothing is overwritten', async () => {
+  let tick = 0;
+  const later = () => new Date(Date.parse('2027-01-10T08:00:00Z') + (tick += 1000));
+  const orders = createMockOrdersClient({ now: later, delayMs: 0, scenario: () => 'normal' });
+  const { id, updatedAt } = await orderWith(orders, 'SA-TEST0001');
+  const first = { pickup: 'First hotel', requests: '', updatedAt };
+  const saved = data(await orders.updatePickup(id, first));
+  assert.notEqual(saved.updatedAt, updatedAt);
+
+  const stale = await orders.updatePickup(id, { ...first, pickup: 'Second hotel' });
+
+  assert.deepEqual(stale, { ok: false, error: 'refused', reason: 'version_conflict' });
+  assert.equal(data(await orders.get(id)).pickup, 'First hotel');
+  data(await orders.updatePickup(id, { ...first, updatedAt: saved.updatedAt }));
 });

@@ -7,6 +7,7 @@ import {
   cancelOrderResponseSchema,
   orderNoteRequestSchema,
   orderNoteResponseSchema,
+  PICKUP_REFUSALS,
   pickupRequestSchema,
   pickupResponseSchema,
   resendVoucherRequestSchema,
@@ -26,7 +27,11 @@ test('the cancel answer says what happened and what was refunded', () => {
 });
 
 test('pickup, note and voucher messages are strict', () => {
-  const pickup = { pickup: 'Test Hotel', requests: 'Child seat' };
+  const pickup = {
+    pickup: 'Test Hotel',
+    requests: 'Child seat',
+    updatedAt: '2027-01-05T10:00:00.000Z',
+  };
   assertContract(pickupRequestSchema, pickup);
   assertContract(pickupResponseSchema, pickup);
   assertContract(orderNoteRequestSchema, { text: 'Called the guest' });
@@ -38,6 +43,13 @@ test('pickup, note and voucher messages are strict', () => {
     false,
   );
   assert.equal(orderNoteRequestSchema.safeParse({ text: 'x'.repeat(501) }).success, false);
+});
+
+test('a pickup change says which version of the booking it was made on', () => {
+  const change = { pickup: 'Test Hotel', requests: '' };
+  assert.equal(pickupRequestSchema.safeParse(change).success, false);
+  assert.equal(pickupRequestSchema.safeParse({ ...change, updatedAt: 'yesterday' }).success, false);
+  assert.deepEqual(PICKUP_REFUSALS, ['version_conflict']);
 });
 
 test('the reasons a cancellation can be refused for are named', () => {

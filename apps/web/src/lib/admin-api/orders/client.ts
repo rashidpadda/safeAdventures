@@ -10,6 +10,7 @@ import type {
   orderNoteRequestSchema,
   OrderNoteResponse,
   pickupRequestSchema,
+  PickupRefusal,
   PickupResponse,
   ResendVoucherResponse,
 } from '@safeadventures/shared';
@@ -32,7 +33,10 @@ export interface OrdersClient {
     orderId: string,
     request: CancelOrderInput,
   ): Promise<ClientResult<CancelOrderResponse, CancelRefusal>>;
-  updatePickup(orderId: string, request: PickupInput): Promise<ClientResult<PickupResponse>>;
+  updatePickup(
+    orderId: string,
+    request: PickupInput,
+  ): Promise<ClientResult<PickupResponse, PickupRefusal>>;
   resendVoucher(orderId: string): Promise<ClientResult<ResendVoucherResponse>>;
   addNote(orderId: string, request: OrderNoteInput): Promise<ClientResult<OrderNoteResponse>>;
 }

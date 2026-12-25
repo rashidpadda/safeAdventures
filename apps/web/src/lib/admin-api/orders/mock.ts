@@ -5,6 +5,8 @@ import {
   orderListQuerySchema,
   orderNoteRequestSchema,
   pickupRequestSchema,
+  type PickupRefusal,
+  type PickupResponse,
   type CancelOrderResponse,
   type CancelRefusal,
   type OrderDetail,
@@ -55,10 +57,11 @@ function changes({ answer, onRow }: Server, now: () => Date): Omit<OrdersClient,
       answer(() => {
         const change = pickupRequestSchema.safeParse(input);
         if (!change.success) return failed('refused');
-        return onRow(orderId, (row) => ({
-          row: withPickup(row, change.data, now()),
-          data: change.data,
-        }));
+        return onRow<PickupResponse, PickupRefusal>(orderId, (row) => {
+          if (change.data.updatedAt !== row.updatedAt) return { refused: 'version_conflict' };
+          const next = withPickup(row, change.data, now());
+          return { row: next, data: { ...change.data, updatedAt: next.updatedAt } };
+        });
       }),
     // Nothing is sent from sample data, and the answer says so.
     resendVoucher: (orderId) =>
