@@ -123,7 +123,7 @@ Declared with the schema. "New field" ones come with their backfill.
 
 ## 10. Tasks
 
-**Status:** B1 (a–e) and B2 (a–c) PASSED by the Tester (b2a0e8d); sent for cherry-pick into PR #1.
+**Status:** B1, B2 PASSED (in PR #1). Platform B3–B16 PASSED at 35dd9e9. Open S4 follow-ups: B16a below; `VERSION_CONFLICT` as a refusal reason belongs to B28 and B35; audit entry for self-deletion and its screen message belong to B44.
 
 Each is one commit, at most 3 files, spec first. The Proof column says what proves it. A task that does not fit is split with the Tech Lead's agreement and recorded here. **Cut-over** tasks also run the full web e2e with `E2E_API=1`.
 
@@ -153,6 +153,7 @@ Each is one commit, at most 3 files, spec first. The Proof column says what prov
 | B14  | Route-walking and contract-manifest spec                                                                                                                                                         | fails on a deliberately unguarded test route                                                                         |
 | B15  | Lint rules for `src/admin/**` (standards §1)                                                                                                                                                     | lint fails on a seeded violation, then passes                                                                        |
 | B16  | Web `http-request.ts`: `authFetch`, schema parse, `ClientResult` mapping                                                                                                                         | unit test per status                                                                                                 |
+| B16a | Unknown stored `staffRole` gets 403 on `me`; route walker requires the cross-site guard; lint covers the `mongodb` driver and dynamic imports; one odd audit row cannot fail the whole list      | one spec or seeded violation each                                                                                    |
 
 ### Bookings
 
