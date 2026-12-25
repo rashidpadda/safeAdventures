@@ -1,7 +1,12 @@
 /** B31: the dashboard over HTTP, with and without the right to see money. */
 import { getModelToken } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { dashboardSchema, gulfDate, type StaffRole } from '@safeadventures/shared';
+import {
+  dashboardSchema,
+  gulfDate,
+  tourReportSchema,
+  type StaffRole,
+} from '@safeadventures/shared';
 import type { Model } from 'mongoose';
 import { User } from '../schemas';
 import { ADMIN, Client, TestApp, startApp } from './harness';
@@ -72,5 +77,23 @@ describe('GET /admin/dashboard', () => {
     expect((await customer.get(`/admin/dashboard?date=${today}`)).status).toBe(403);
     expect((await new Client(t.base).get(`/admin/dashboard?date=${today}`)).status).toBe(401);
     expect((await owner.get('/admin/dashboard?date=tomorrow')).status).toBe(400);
+  });
+});
+
+describe('GET /admin/reports/tours', () => {
+  const range = `/admin/reports/tours?from=${today}&to=${today}`;
+
+  it('needs reports.read, and a range that runs forwards', async () => {
+    const report = await owner.get(range);
+    expect(report.status).toBe(200);
+    tourReportSchema.parse(report.body);
+    const member = await staff('finance');
+    expect((await member.get(range)).status).toBe(200);
+    await t.app
+      .get<Model<User>>(getModelToken(User.name))
+      .updateOne({ email: 'finance@example.test' }, { staffRole: 'reservations' });
+    expect((await member.get(range)).status).toBe(403);
+    const backwards = '/admin/reports/tours?from=2030-02-01&to=2030-01-01';
+    expect((await owner.get(backwards)).status).toBe(400);
   });
 });
