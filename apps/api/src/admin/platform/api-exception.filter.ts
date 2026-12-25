@@ -1,0 +1,75 @@
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import type { ApiError } from '@safeadventures/shared';
+import type { Request, Response } from 'express';
+import { DomainError } from './domain-error';
+
+/** Any extra key a route already sends stays in the body. */
+type ErrorBody = ApiError & Record<string, unknown>;
+
+const DUPLICATE_KEY = 11000;
+const CODE_SHAPE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
+
+/** A message that is already a code keeps it; otherwise the status names the refusal. */
+function codeFor(status: number, message: unknown): string {
+  if (typeof message === 'string' && CODE_SHAPE.test(message)) return message;
+  return HttpStatus[status] ?? 'ERROR';
+}
+
+function fromDomainError({ status, code, fields }: DomainError): ErrorBody {
+  return { statusCode: status, code, message: code, ...(fields && { fields }) };
+}
+
+/** Adds to Nest's own body, so what clients read today is still there. */
+function fromHttpException(exception: HttpException): ErrorBody {
+  const statusCode = exception.getStatus();
+  const sent = exception.getResponse();
+  const body = typeof sent === 'string' ? { message: sent } : (sent as Record<string, unknown>);
+  const message = (body.message ?? exception.message) as ApiError['message'];
+  return { ...body, message, statusCode, code: codeFor(statusCode, message) };
+}
+
+/** Body parser errors carry the status and say whether their message may be shown. */
+function isClientError(error: unknown): error is Error & { status: number; expose: true } {
+  const { status, expose } = (error ?? {}) as { status?: unknown; expose?: unknown };
+  return expose === true && typeof status === 'number' && status >= 400 && status < 500;
+}
+
+/** The one place an error becomes a response: `{ statusCode, code, message, fields? }`. */
+@Catch()
+export class ApiExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(ApiExceptionFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const http = host.switchToHttp();
+    const body = this.bodyFor(exception, http.getRequest<Request & { id?: unknown }>());
+    const response = http.getResponse<Response>();
+    // A file that failed half way through cannot be turned into an error any more.
+    if (response.headersSent) response.end();
+    else response.status(body.statusCode).json(body);
+  }
+
+  private bodyFor(exception: unknown, request: Request & { id?: unknown }): ErrorBody {
+    if (exception instanceof DomainError) return fromDomainError(exception);
+    if (exception instanceof HttpException && exception.getStatus() !== 500) {
+      return fromHttpException(exception);
+    }
+    // Not logged and not repeated: the driver's message holds the value, often an email.
+    if ((exception as { code?: unknown } | null)?.code === DUPLICATE_KEY) {
+      return { statusCode: 409, code: codeFor(409, null), message: codeFor(409, null) };
+    }
+    if (isClientError(exception)) {
+      const { status, message } = exception;
+      return { statusCode: status, code: codeFor(status, message), message };
+    }
+    const stack = exception instanceof Error ? exception.stack : undefined;
+    this.logger.error(`Request ${String(request.id)} failed`, stack);
+    return { statusCode: 500, code: 'INTERNAL', message: 'Internal server error' };
+  }
+}
