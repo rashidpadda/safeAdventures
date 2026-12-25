@@ -102,6 +102,21 @@ describe('rate limit behind the web proxy', () => {
   });
 });
 
+describe('sign-in', () => {
+  it('is still held to the visitor’s ordinary limit when every attempt names a new email', async () => {
+    const url = (await start()).replace('/health', '/auth/login');
+    const seen: number[] = [];
+
+    for (let sent = 0; sent <= LIMIT; sent += 1) {
+      const body = JSON.stringify({ email: `guess-${sent}@example.test`, password: 'x' });
+      const headers = { 'content-type': 'application/json' };
+      seen.push((await fetch(url, { method: 'POST', headers, body })).status);
+    }
+
+    expect(seen.map((status) => status === 429)).toEqual([false, false, false, true]);
+  });
+});
+
 describe('server renders', () => {
   const render = { 'x-proxy-secret': SECRET, 'x-server-render': '1' };
 

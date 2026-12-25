@@ -1,6 +1,6 @@
-import { Throttle } from '@nestjs/throttler';
+import { applyDecorators, SetMetadata, UseGuards } from '@nestjs/common';
+import { ACCOUNT_LIMIT_KEY, AccountLimitGuard } from './account-limit.guard';
 
-const MINUTE_MS = 60_000;
 /** The ordinary limit in production. `THROTTLE_LIMIT` is raised only for e2e and development. */
 const ORDINARY_LIMIT = 180;
 
@@ -14,9 +14,10 @@ export function strictLimit(perMinute: number, env: Record<string, string | unde
   return Math.ceil((perMinute * ordinary) / ORDINARY_LIMIT);
 }
 
-/** A lower limit for a route worth abusing. */
+/** A lower limit for a route worth abusing, counted for each visitor and submitted email. */
 export const StrictLimit = (perMinute: number) =>
-  Throttle({
+  applyDecorators(
     // Read per request: the env is loaded after this module is.
-    default: { ttl: MINUTE_MS, limit: () => strictLimit(perMinute, process.env) },
-  });
+    SetMetadata(ACCOUNT_LIMIT_KEY, () => strictLimit(perMinute, process.env)),
+    UseGuards(AccountLimitGuard),
+  );
