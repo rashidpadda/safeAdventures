@@ -47,7 +47,8 @@ interface CancellableItem extends SeatRequest {
   lineTotalMinor: number;
 }
 
-const cancelKey = (orderId: string, amountMinor: number) => `cancel:${orderId}:${amountMinor}`;
+const cancelKeys = (orderId: string) => `cancel:${orderId}:`;
+const cancelKey = (orderId: string, amountMinor: number) => `${cancelKeys(orderId)}${amountMinor}`;
 
 const isClosed = (status: string) => status === 'cancelled' || status === 'refunded';
 
@@ -161,19 +162,24 @@ export class CancelService {
     { reason, refundMinor, actorId }: StaffCancel,
     record: RecordCancel,
   ): Promise<CancelOutcome> {
+    // Money a failed earlier attempt already sent is this cancel's: it is recorded as sent, and
+    // this request's amount is not sent on top of it.
+    const sent = await this.refunds.returnedUnder(orderId, cancelKeys(orderId));
     // Read under the claim: no other cancel can change the booking now.
     const order = (await this.orders.findById(orderId).lean())!;
     const returned = order.refundedMinor ?? 0;
-    // Money a failed earlier attempt already sent is this cancel's, not money on top of it.
-    const isSent = await this.refunds.hasReturned(cancelKey(orderId, refundMinor));
-    if (!isSent && refundMinor > (await this.refundableMinor(orderId, returned))) {
+    if (!sent && refundMinor > (await this.refundableMinor(orderId, returned))) {
       throw new DomainError(409, 'REFUND_TOO_HIGH');
     }
-    const total = isSent ? returned : returned + refundMinor;
-    const outcome: CancelOutcome = { status: total > 0 ? 'refunded' : 'cancelled', refundMinor };
-    if (!isSent) await this.refundPayment(orderId, refundMinor, { userId: actorId });
+    const amountMinor = sent || refundMinor;
+    const total = sent ? returned : returned + refundMinor;
+    const outcome: CancelOutcome = {
+      status: total > 0 ? 'refunded' : 'cancelled',
+      refundMinor: amountMinor,
+    };
+    if (!sent) await this.refundPayment(orderId, refundMinor, { userId: actorId });
     const items = order.items as unknown as CancellableItem[];
-    const note = { at: new Date().toISOString(), text: `Refund ${refundMinor}`, author: actorId };
+    const note = { at: new Date().toISOString(), text: `Refund ${amountMinor}`, author: actorId };
     await this.state.closeCancelled(orderId, outcome.status, items, note, {
       cancelReason: reason,
       alongside: (session) => record(session, outcome),
@@ -199,13 +205,15 @@ export class CancelService {
     // Pay-on-the-day bookings have taken no money, so there is nothing to refund.
     const unpaid = order.paymentMode === 'pay_on_arrival';
     try {
+      const sent = await this.refunds.returnedUnder(orderId, cancelKeys(orderId));
       // Read under the claim: no other refund can change it now.
       const returned = (await this.orders.findById(orderId).lean())?.refundedMinor ?? 0;
       const remaining = order.totals.totalMinor - returned;
-      const refundMinor = unpaid ? 0 : refundDue(remaining, items, Boolean(actor.admin));
+      // An earlier attempt at this cancel that sent money is the refund: nothing more is sent.
+      const refundMinor = sent || (unpaid ? 0 : refundDue(remaining, items, Boolean(actor.admin)));
       const status: 'cancelled' | 'refunded' =
         returned + refundMinor > 0 ? 'refunded' : 'cancelled';
-      await this.refundPayment(orderId, refundMinor, actor);
+      if (!sent) await this.refundPayment(orderId, refundMinor, actor);
       await this.state.closeCancelled(orderId, status, items, {
         at: new Date().toISOString(),
         text: `Refund ${refundMinor}`,

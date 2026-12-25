@@ -79,8 +79,15 @@ export class RefundRepository {
     }
   }
 
-  async hasSucceeded(idempotencyKey: string): Promise<boolean> {
-    return Boolean(await this.refunds.exists({ idempotencyKey, status: 'succeeded' }));
+  /** What an order has had back under the keys starting with this. */
+  async succeededUnder(orderId: string, keyPrefix: string): Promise<number> {
+    const rows = await this.refunds
+      .find({ orderId, status: 'succeeded' })
+      .select('idempotencyKey amountMinor')
+      .lean();
+    return rows
+      .filter((row) => row.idempotencyKey.startsWith(keyPrefix))
+      .reduce((sum, row) => sum + row.amountMinor, 0);
   }
 
   /** The order's refunds that were asked for and not yet settled. */

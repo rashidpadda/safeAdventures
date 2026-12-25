@@ -1,9 +1,18 @@
 /** B25: staff cancel a booking and choose how much goes back. */
 import { getModelToken } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
+import { AuditRepository } from '../admin/platform/audit.repository';
+import { isRefundSent, sendRefund } from '../commerce/stripe-refunds';
 import { CancelService, type StaffCancel } from '../commerce/cancel.service';
 import { Inventory, Order, Payment, Refund } from '../schemas';
 import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
+
+jest.mock('../commerce/stripe-refunds', () => ({
+  sendRefund: jest.fn(),
+  isRefundSent: jest.fn(),
+}));
+const provider = jest.mocked(sendRefund);
+const stripeHas = jest.mocked(isRefundSent);
 
 jest.setTimeout(120_000);
 
@@ -21,7 +30,11 @@ afterAll(async () => {
   await t?.close();
 });
 
-beforeEach(() => record.mockReset().mockResolvedValue());
+beforeEach(() => {
+  record.mockReset().mockResolvedValue();
+  provider.mockReset().mockResolvedValue();
+  stripeHas.mockReset().mockResolvedValue(true);
+});
 
 async function booking({ isPaid = true } = {}) {
   day += 1;
@@ -152,5 +165,51 @@ describe('staff cancel', () => {
       booked: 0,
       ledger: [order.total],
     });
+  });
+});
+
+/** Stripe sends the money, then the database refuses to record it. */
+describe('a cancel retried after the database failed', () => {
+  async function cardBooking() {
+    const order = await booking();
+    await model<Payment>(Payment.name).updateOne(
+      { orderId: order.id },
+      { $set: { provider: 'stripe', providerRef: 'pi_1' } },
+    );
+    jest.spyOn(AuditRepository.prototype, 'insert').mockRejectedValueOnce(new Error('db down'));
+    return order;
+  }
+
+  it('records what was sent, not what the retry asks for', async () => {
+    const order = await cardBooking();
+    const half = order.total / 2;
+    await expect(service().cancelByStaff(order.id, request(half), record)).rejects.toThrow(
+      'db down',
+    );
+
+    const outcome = await service().cancelByStaff(order.id, request(order.total), record);
+
+    expect(outcome).toEqual({ status: 'refunded', refundMinor: half });
+    expect(await stateOf(order)).toMatchObject({
+      status: 'refunded',
+      refunded: half,
+      booked: 0,
+      ledger: [half],
+    });
+    expect(provider).toHaveBeenCalledTimes(1);
+  });
+
+  it('does the same for the guest’s or admin’s own cancel', async () => {
+    const order = await cardBooking();
+    await expect(service().cancel(order.id, { admin: true })).rejects.toThrow('db down');
+
+    await service().cancel(order.id, { admin: true });
+
+    expect(await stateOf(order)).toMatchObject({
+      status: 'refunded',
+      refunded: order.total,
+      ledger: [order.total],
+    });
+    expect(provider).toHaveBeenCalledTimes(1);
   });
 });

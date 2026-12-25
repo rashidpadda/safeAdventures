@@ -40,6 +40,9 @@ const REFUSALS: Record<Exclude<Reservation['kind'], 'reserved' | 'already_succee
   over_cap: 'OVER_REFUNDABLE',
 };
 
+const isStale = (entry: PendingRefund) =>
+  Date.now() - entry.updatedAt.getTime() >= ABANDONED_AFTER_MS;
+
 /** Money taken for the order, counting the payment being returned even if not yet recorded. */
 function takenMinor(payments: RefundablePayment[], target: RefundablePayment): number {
   const others = payments
@@ -64,14 +67,21 @@ export class RefundService {
     private readonly config: ConfigService,
   ) {}
 
-  /** Whether the refund asked for under this key has already been made. */
-  hasReturned(idempotencyKey: string): Promise<boolean> {
-    return this.repository.hasSucceeded(idempotencyKey);
+  /**
+   * What earlier attempts under these keys really returned. The caller must be the only one able
+   * to use them, so anything still pending under them is abandoned, however young.
+   */
+  async returnedUnder(orderId: string, keyPrefix: string): Promise<number> {
+    await this.settleAbandoned(orderId, (entry) => entry.idempotencyKey.startsWith(keyPrefix));
+    return this.repository.succeededUnder(orderId, keyPrefix);
   }
 
   /** True when this call returned the money; false when an earlier one already had. */
   async refund(command: RefundCommand): Promise<boolean> {
-    await this.settleAbandoned(command.orderId, command.idempotencyKey);
+    await this.settleAbandoned(
+      command.orderId,
+      (entry) => entry.idempotencyKey !== command.idempotencyKey && isStale(entry),
+    );
     const payments = await this.repository.paymentsOf(command.orderId);
     const payment = payments.find((row) => String(row._id) === command.paymentId);
     if (!payment) throw new DomainError(404, 'NOT_FOUND');
@@ -90,12 +100,11 @@ export class RefundService {
    * Settles what a request that died left pending, from what the provider really did: sent is
    * recorded, unsent is failed. Otherwise it would hold its amount for ever.
    */
-  private async settleAbandoned(orderId: string, ownKey: string): Promise<void> {
-    const abandoned = (await this.repository.pendingOf(orderId)).filter(
-      (entry) =>
-        entry.idempotencyKey !== ownKey &&
-        Date.now() - entry.updatedAt.getTime() >= ABANDONED_AFTER_MS,
-    );
+  private async settleAbandoned(
+    orderId: string,
+    isAbandoned: (entry: PendingRefund) => boolean,
+  ): Promise<void> {
+    const abandoned = (await this.repository.pendingOf(orderId)).filter(isAbandoned);
     if (abandoned.length === 0) return;
     const payments = await this.repository.paymentsOf(orderId);
     for (const entry of abandoned) {
