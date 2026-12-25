@@ -4,6 +4,13 @@ import { ExperiencePhoto } from '@/components/experience-photo';
 import { Link } from '@/i18n/routing';
 import { toursStrings as words } from './strings';
 
+/** A tour with nothing to book has no price to show. */
+function priceLineOf(tour: Product) {
+  const packages = tour.variants.filter((variant) => variant.isActive).length;
+  if (packages === 0) return words.noPackages;
+  return words.fromPrice(formatMoney(tour.fromPriceMinor, 'AED', 'en'), packages);
+}
+
 export function TourList({ tours }: { tours: readonly Product[] }) {
   if (tours.length === 0) return <p className="text-sm text-ink-muted">{words.noneInGroup}</p>;
   return (
@@ -20,12 +27,7 @@ export function TourList({ tours }: { tours: readonly Product[] }) {
             >
               {tour.title.en}
             </Link>
-            <span className="text-[13px] text-ink-muted">
-              {words.fromPrice(
-                formatMoney(tour.fromPriceMinor, 'AED', 'en'),
-                tour.variants.filter((variant) => variant.isActive).length,
-              )}
-            </span>
+            <span className="text-[13px] text-ink-muted">{priceLineOf(tour)}</span>
           </span>
           <StatusPill
             tone={tour.status === 'published' ? 'success' : 'neutral'}

@@ -128,6 +128,9 @@ test('a new tour asks for what it needs, then opens hidden', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Sunrise Safari');
   await expect(page.getByText('Hidden', { exact: true }).first()).toBeVisible();
   await assertNoOverflow(page, 'the new tour');
+  await page.getByRole('main').getByRole('link', { name: 'Tours and pricing' }).click();
+  const row = page.getByRole('listitem').filter({ hasText: 'Test Sunrise Safari' });
+  await expect(row).toContainText('No packages yet');
 });
 
 test('leaving a half-typed new tour asks first', async ({ page }) => {

@@ -12,6 +12,7 @@ export const toursStrings = {
     } live · prices include 5% VAT`,
   fromPrice: (price: string, packages: number) =>
     `From ${price} · ${packages} ${packages === 1 ? 'package' : 'packages'}`,
+  noPackages: 'No packages yet',
   status: { published: 'Live', hidden: 'Hidden' },
   noTours: 'No tours yet',
   noneInGroup: 'No tours in this group.',
