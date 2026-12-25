@@ -1,4 +1,5 @@
 import { gulfDate } from '@safeadventures/shared';
+import { Logger } from '@nestjs/common';
 import mongoose, { Connection, Model, Types } from 'mongoose';
 import { startMemoryMongo, stopMemoryMongo } from '../database/memory-mongo';
 import {
@@ -161,6 +162,70 @@ describe('inventory horizon fill', () => {
     expect(await rowsOf(deleted)).toHaveLength(0);
   });
 
+  it.each([
+    ['no slots', { slots: undefined }],
+    ['a slot that is not a time', { slots: ['08:00', 'noon'] }],
+    ['no capacity', { capacity: undefined }],
+    ['a negative capacity', { capacity: -1 }],
+    ['a capacity stored as text', { capacity: '12' }],
+    ['a fractional cutoff', { cutoffMinutes: 1.5 }],
+  ])('skips and logs a package with %s, and fills the others', async (_case, fault) => {
+    const logged = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const bad = await addTour();
+    const good = await addTour();
+    await variants.collection.updateOne({ _id: new Types.ObjectId(bad) }, [
+      { $set: Object.fromEntries(Object.entries(fault).map(([k, v]) => [k, v ?? '$$REMOVE'])) },
+    ]);
+
+    expect(await service.fill(NOW, 3)).toBe(6);
+
+    expect(await rowsOf(good)).toHaveLength(6);
+    expect(await rowsOf(bad)).toHaveLength(0);
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining(bad));
+  });
+
+  it('keeps inserting the rows after one the database refuses', async () => {
+    const collection = inventory.collection.collectionName;
+    await connection.db!.command({ collMod: collection, validator: { capacity: { $lt: 100 } } });
+    const row = { variantId: 'v', date: DAYS[0], cutoffMinutes: 0 };
+
+    await expect(
+      repository.insertMissing([
+        { ...row, slot: '08:00', capacity: 100 },
+        { ...row, slot: '15:00', capacity: 1 },
+      ]),
+    ).rejects.toThrow('Document failed validation');
+
+    await connection.db!.command({ collMod: collection, validator: {} });
+    expect((await rowsOf('v')).map((stored) => stored.slot)).toEqual(['15:00']);
+  });
+
+  it('throws when the database cannot satisfy the write concern', async () => {
+    // No automatic index build: it would wait on the same impossible concern.
+    const strict = await mongoose
+      .createConnection(await startMemoryMongo(), {
+        writeConcern: { w: 3, wtimeoutMS: 500 },
+        autoIndex: false,
+        autoCreate: false,
+      })
+      .asPromise();
+    try {
+      const unsafe = new InventoryHorizonRepository(
+        products,
+        variants,
+        strict.model<Inventory>(Inventory.name, InventorySchema),
+        settings,
+      );
+      const row = { variantId: 'w', date: DAYS[0], slot: '08:00', capacity: 1, cutoffMinutes: 0 };
+
+      await expect(unsafe.insertMissing([row])).rejects.toBeInstanceOf(
+        mongoose.mongo.MongoServerError,
+      );
+    } finally {
+      await strict.close();
+    }
+  });
+
   it('fills more tours and rows than one batch holds', async () => {
     for (let tour = 0; tour < 120; tour += 1) await addTour();
 
@@ -260,12 +325,12 @@ describe('inventory horizon insert errors', () => {
     return new InventoryHorizonRepository(products, variants, failing, settings);
   };
 
-  const bulkError = (codes: number[], upsertedCount: number) =>
+  const bulkError = (codes: number[], upsertedCount: number, concern?: object) =>
     Object.assign(
       new mongoose.mongo.MongoBulkWriteError({ message: 'bulk', code: 1 }, {} as never),
       {
         writeErrors: codes.map((code) => ({ code })),
-        result: { upsertedCount },
+        result: { upsertedCount, getWriteConcernError: () => concern },
       },
     );
 
@@ -278,6 +343,13 @@ describe('inventory horizon insert errors', () => {
   it('throws any other write error', async () => {
     const error = bulkError([11000, 121], 0);
 
+    await expect(repositoryFailingWith(error).insertMissing([slot])).rejects.toBe(error);
+  });
+
+  it.each([
+    ['no write errors at all', bulkError([], 1, { code: 64 })],
+    ['duplicates and a write concern error', bulkError([11000], 1, { code: 64 })],
+  ])('throws for %s', async (_case, error) => {
     await expect(repositoryFailingWith(error).insertMissing([slot])).rejects.toBe(error);
   });
 });
