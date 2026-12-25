@@ -3,7 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
 import { addonSchema, productSchema, variantSchema, type StaffRole } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
-import { AuditLog, Inventory, User } from '../schemas';
+import { AuditLog, Inventory, User, Product } from '../schemas';
 import { ADMIN, Client, TestApp, nextWeekday, startApp } from './harness';
 
 jest.setTimeout(120_000);
@@ -39,10 +39,8 @@ beforeAll(async () => {
   await admin.post('/auth/login', ADMIN);
   const made = await admin.post('/admin/catalog/products', newTour);
   tourId = made.body.id;
-  await admin.patch(`/admin/catalog/products/${tourId}`, {
-    status: 'published',
-    updatedAt: made.body.updatedAt,
-  });
+  // Straight to the database: the admin publishes only a tour that already has a package.
+  await model<Product>(Product.name).updateOne({ _id: tourId }, { status: 'published' });
 });
 
 afterAll(async () => {

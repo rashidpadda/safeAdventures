@@ -160,6 +160,58 @@ describe('a free cancellation policy', () => {
   });
 });
 
+const seat = {
+  name: { en: 'Shared Seat', ar: '' },
+  kind: 'shared',
+  minPax: 1,
+  maxPax: 6,
+  allowChild: false,
+  allowInfant: false,
+  slots: ['09:00'],
+  capacity: 10,
+  cutoffMinutes: 60,
+  prices: [{ paxType: 'adult', amountMinor: 10000 }],
+};
+
+/** The tour with one package on sale, read again: adding it changed the version. */
+async function priced(tour: { id: string }) {
+  expect((await admin.post(`/admin/catalog/products/${tour.id}/variants`, seat)).status).toBe(201);
+  return productSchema.parse((await admin.get(`/admin/catalog/products/${tour.id}`)).body);
+}
+
+describe('publishing a tour', () => {
+  const publish = (tour: { id: string; updatedAt: string }) =>
+    admin.patch(`/admin/catalog/products/${tour.id}`, {
+      status: 'published',
+      updatedAt: tour.updatedAt,
+    });
+  const read = async (id: string) =>
+    productSchema.parse((await admin.get(`/admin/catalog/products/${id}`)).body);
+
+  it('is refused while no package on sale has a price, changing nothing', async () => {
+    const bare = productSchema.parse((await create({ slug: 'test-unpriced' })).body);
+
+    const without = await publish(bare);
+    const offSale = await priced(bare);
+    const [only] = offSale.variants;
+    await admin.patch(`/admin/catalog/products/${bare.id}/variants/${only!.id}`, {
+      isActive: false,
+      updatedAt: only!.updatedAt,
+    });
+    const withdrawn = await publish(await read(bare.id));
+
+    expect([without.status, without.body.code]).toEqual([409, 'NO_PRICED_PACKAGE']);
+    expect([withdrawn.status, withdrawn.body.code]).toEqual([409, 'NO_PRICED_PACKAGE']);
+    expect((await read(bare.id)).status).toBe('hidden');
+  });
+
+  it('is allowed once a package on sale has a price', async () => {
+    const tour = await priced((await create({ slug: 'test-priced' })).body);
+
+    expect((await publish(tour)).status).toBe(200);
+  });
+});
+
 describe('PATCH /admin/catalog/products/:id', () => {
   const made = async (slug: string) => productSchema.parse((await create({ slug })).body);
   const change = (id: string, body: object, browser = admin) =>
@@ -167,7 +219,7 @@ describe('PATCH /admin/catalog/products/:id', () => {
   const audits = () => t.app.get<Model<AuditLog>>(getModelToken(AuditLog.name));
 
   it('saves only what was sent, gives a new version and records it', async () => {
-    const tour = await made('test-update');
+    const tour = await priced(await made('test-update'));
 
     const reply = await change(tour.id, {
       title: { en: 'Renamed', ar: 'معاد' },

@@ -14,7 +14,12 @@ import { amountMinorSchema, baseCurrencySchema, objectIdSchema, timestampSchema 
 import { priceRuleSchema } from './price-rules';
 
 /** Why creating or changing a tour can be refused. */
-export const PRODUCT_REFUSALS = ['slug_taken', 'version_conflict'] as const;
+export const PRODUCT_REFUSALS = [
+  'slug_taken',
+  'version_conflict',
+  /** A tour is published only with a package on sale that has a price. */
+  'no_priced_package',
+] as const;
 export type ProductRefusal = (typeof PRODUCT_REFUSALS)[number];
 
 export const PRODUCT_STATUSES = ['published', 'hidden'] as const;

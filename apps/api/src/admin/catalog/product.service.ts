@@ -84,6 +84,11 @@ export class ProductService {
         throw new DomainError(409, 'SLUG_TAKEN');
       }
     }
+    const isPublishing = change.status === 'published' && stored.status !== 'published';
+    // Package changes move the tour's version, so this holds until the write below.
+    if (isPublishing && !(stored.fromPriceMinor > 0)) {
+      throw new DomainError(409, 'NO_PRICED_PACKAGE');
+    }
     const ids = await this.changedReferences(change, session);
     const group = await this.repository.categoryGroup(ids.categoryId ?? stored.categoryId, session);
     const write = writeOf(change, stored, { ...ids, group });
