@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model, Types } from 'mongoose';
-import { Order, Refund } from '../../schemas';
+import { Order, Payment, Refund } from '../../schemas';
 import { isDuplicateKey } from '../platform/api-exception.filter';
 import { TransactionRunner } from '../platform/transaction-runner';
 
@@ -18,6 +18,17 @@ export interface RefundAsk {
   reason: string;
   actorId: string;
 }
+
+export interface RefundablePayment {
+  _id: Types.ObjectId;
+  orderId: string;
+  provider: string;
+  providerRef: string;
+  status: string;
+  amountMinor: number;
+}
+
+type RefundAmounts = Pick<RefundAsk, 'orderId' | 'paymentId' | 'amountMinor'>;
 
 export type Reservation =
   | { kind: 'reserved'; refundId: string }
@@ -42,6 +53,7 @@ export class RefundRepository {
   constructor(
     @InjectModel(Order.name) private readonly orders: Model<Order>,
     @InjectModel(Refund.name) private readonly refunds: Model<Refund>,
+    @InjectModel(Payment.name) private readonly payments: Model<Payment>,
     private readonly transactions: TransactionRunner,
   ) {}
 
@@ -54,6 +66,43 @@ export class RefundRepository {
       if (isDuplicateKey(error)) return { kind: 'key_reused' };
       throw error;
     }
+  }
+
+  /** Every payment record of an order. */
+  paymentsOf(orderId: string): Promise<RefundablePayment[]> {
+    return this.payments
+      .find({ orderId })
+      .select('orderId provider providerRef status amountMinor')
+      .lean<RefundablePayment[]>();
+  }
+
+  /** What the ledger has already sent back to one payment. */
+  async returnedTo(paymentId: string, session?: ClientSession): Promise<number> {
+    const rows = await this.refunds
+      .find({ paymentId, status: 'succeeded' })
+      .select('amountMinor')
+      .session(session ?? null)
+      .lean();
+    return rows.reduce((sum, row) => sum + row.amountMinor, 0);
+  }
+
+  /** The money left: adds it to the order and marks how much of the payment is gone. */
+  async recordReturn(
+    { orderId, paymentId, amountMinor }: RefundAmounts,
+    providerRef: string,
+    session: ClientSession,
+  ): Promise<void> {
+    await this.orders.updateOne(
+      { _id: orderId },
+      { $inc: { refundedMinor: amountMinor } },
+      { session },
+    );
+    const returned = await this.returnedTo(paymentId, session);
+    const payment = await this.payments.findById(paymentId).session(session);
+    if (!payment) return;
+    payment.status = returned < payment.amountMinor ? 'partially_refunded' : 'refunded';
+    payment.providerRef = providerRef;
+    await payment.save({ session });
   }
 
   /** False when the entry was no longer pending. */

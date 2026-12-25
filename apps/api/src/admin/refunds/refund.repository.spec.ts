@@ -1,6 +1,6 @@
 import mongoose, { Connection, Model, Types } from 'mongoose';
 import { startMemoryMongo, stopMemoryMongo } from '../../database/memory-mongo';
-import { Order, OrderSchema, Refund, RefundSchema } from '../../schemas';
+import { Order, OrderSchema, Payment, PaymentSchema, Refund, RefundSchema } from '../../schemas';
 import { TransactionRunner } from '../platform/transaction-runner';
 import { RefundRepository, type RefundAsk } from './refund.repository';
 
@@ -18,7 +18,8 @@ beforeAll(async () => {
   refunds = connection.model<Refund>(Refund.name, RefundSchema);
   await Promise.all([orders.init(), refunds.init()]);
   transactions = new TransactionRunner(connection);
-  repository = new RefundRepository(orders, refunds, transactions);
+  const payments = connection.model<Payment>(Payment.name, PaymentSchema);
+  repository = new RefundRepository(orders, refunds, payments, transactions);
 });
 
 afterAll(async () => {
