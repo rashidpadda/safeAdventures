@@ -354,6 +354,9 @@ export class Order {
   /** Money given back, in fils. Every refund path adds to it. */
   @Prop({ default: 0 })
   refundedMinor: number;
+  /** Written to by each refund reservation, so two of one order cannot both pass the cap. */
+  @Prop()
+  refundRevision?: number;
 }
 export const OrderSchema = SchemaFactory.createForClass(Order);
 OrderSchema.index({ email: 1, reference: 1 });
@@ -528,3 +531,26 @@ export class Asset {
   name: string;
 }
 export const AssetSchema = SchemaFactory.createForClass(Asset);
+
+/** The refund ledger (plan, section 5): one entry for each refund asked for. */
+@Schema({ timestamps: true })
+export class Refund {
+  @Prop({ required: true })
+  orderId: string;
+  /** Made by whoever asks, so asking twice cannot move money twice. */
+  @Prop({ required: true })
+  idempotencyKey: string;
+  @Prop({ required: true })
+  amountMinor: number;
+  @Prop({ required: true, enum: ['pending', 'succeeded', 'failed'] })
+  status: string;
+  @Prop({ default: '' })
+  reason: string;
+  /** The staff member, or "system". */
+  @Prop({ required: true })
+  actorId: string;
+}
+export const RefundSchema = SchemaFactory.createForClass(Refund);
+RefundSchema.index({ idempotencyKey: 1 }, { unique: true });
+RefundSchema.index({ orderId: 1, createdAt: -1 });
+RefundSchema.index({ createdAt: -1, _id: -1 });

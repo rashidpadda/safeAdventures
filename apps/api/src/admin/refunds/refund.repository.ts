@@ -1,0 +1,137 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { ClientSession, Model, Types } from 'mongoose';
+import { Order, Refund } from '../../schemas';
+import { isDuplicateKey } from '../platform/api-exception.filter';
+import { TransactionRunner } from '../platform/transaction-runner';
+
+/** A pending entry this old was abandoned by a request that died; the same key may take it over. */
+const ABANDONED_AFTER_MS = 5 * 60_000;
+
+export interface RefundAsk {
+  orderId: string;
+  idempotencyKey: string;
+  amountMinor: number;
+  /** What was taken for the order: together its refunds may never exceed this. */
+  paidMinor: number;
+  reason: string;
+  actorId: string;
+}
+
+export type Reservation =
+  | { kind: 'reserved'; refundId: string }
+  | { kind: 'already_succeeded'; refundId: string }
+  /** Another request holds it. */
+  | { kind: 'in_progress' }
+  /** The key already names a refund of another order or amount. */
+  | { kind: 'key_reused' }
+  | { kind: 'over_cap' };
+
+interface Entry {
+  _id: Types.ObjectId;
+  orderId: string;
+  amountMinor: number;
+  status: string;
+  updatedAt: Date;
+}
+
+@Injectable()
+export class RefundRepository {
+  constructor(
+    @InjectModel(Order.name) private readonly orders: Model<Order>,
+    @InjectModel(Refund.name) private readonly refunds: Model<Refund>,
+    private readonly transactions: TransactionRunner,
+  ) {}
+
+  /** Claims the money for one refund before any of it moves. */
+  async reserve(ask: RefundAsk): Promise<Reservation> {
+    try {
+      return await this.transactions.run((session) => this.reserveIn(ask, session));
+    } catch (error) {
+      // The same key arrived for another order at the same moment.
+      if (isDuplicateKey(error)) return { kind: 'key_reused' };
+      throw error;
+    }
+  }
+
+  /** False when the entry was no longer pending. */
+  async settle(
+    refundId: string,
+    status: 'succeeded' | 'failed',
+    session: ClientSession,
+  ): Promise<boolean> {
+    const settled = await this.refunds.updateOne(
+      { _id: refundId, status: 'pending' },
+      { $set: { status } },
+      { session },
+    );
+    return settled.modifiedCount === 1;
+  }
+
+  private async reserveIn(ask: RefundAsk, session: ClientSession): Promise<Reservation> {
+    // First the order is written, so another reservation for it waits and then sees this one.
+    const order = await this.orders
+      .findByIdAndUpdate(ask.orderId, { $inc: { refundRevision: 1 } }, { session })
+      .select('refundedMinor')
+      .lean<{ refundedMinor?: number }>();
+    if (!order) return { kind: 'over_cap' };
+    const existing = await this.refunds
+      .findOne({ idempotencyKey: ask.idempotencyKey })
+      .session(session)
+      .lean<Entry>();
+    if (existing) {
+      const taken = this.answerFor(existing, ask);
+      if (taken) return taken;
+    }
+    if ((await this.committedMinor(ask, order.refundedMinor ?? 0, session)) > ask.paidMinor) {
+      return { kind: 'over_cap' };
+    }
+    if (existing) return this.takeOver(existing, session);
+    const { orderId, idempotencyKey, amountMinor, reason, actorId } = ask;
+    const [created] = await this.refunds.create(
+      [{ orderId, idempotencyKey, amountMinor, reason, actorId, status: 'pending' }],
+      { session },
+    );
+    return { kind: 'reserved', refundId: String(created._id) };
+  }
+
+  /** The answer for a key already in the ledger, or null when this request may take it over. */
+  private answerFor(entry: Entry, ask: RefundAsk): Reservation | null {
+    if (entry.orderId !== ask.orderId || entry.amountMinor !== ask.amountMinor) {
+      return { kind: 'key_reused' };
+    }
+    if (entry.status === 'succeeded') {
+      return { kind: 'already_succeeded', refundId: String(entry._id) };
+    }
+    const isHeld = Date.now() - entry.updatedAt.getTime() < ABANDONED_AFTER_MS;
+    return entry.status === 'pending' && isHeld ? { kind: 'in_progress' } : null;
+  }
+
+  private async takeOver(entry: Entry, session: ClientSession): Promise<Reservation> {
+    await this.refunds.updateOne(
+      { _id: entry._id },
+      { $set: { status: 'pending', updatedAt: new Date() } },
+      { session },
+    );
+    return { kind: 'reserved', refundId: String(entry._id) };
+  }
+
+  /**
+   * What the order's refunds would add up to with this one: the returned money (recorded on the
+   * order, or in the ledger, whichever is larger) plus what is still pending.
+   */
+  private async committedMinor(ask: RefundAsk, recorded: number, session: ClientSession) {
+    const rows = await this.refunds
+      .find({
+        orderId: ask.orderId,
+        status: { $in: ['pending', 'succeeded'] },
+        idempotencyKey: { $ne: ask.idempotencyKey },
+      })
+      .select('amountMinor status')
+      .session(session)
+      .lean();
+    const sum = (status: string) =>
+      rows.filter((row) => row.status === status).reduce((all, row) => all + row.amountMinor, 0);
+    return Math.max(recorded, sum('succeeded')) + sum('pending') + ask.amountMinor;
+  }
+}
