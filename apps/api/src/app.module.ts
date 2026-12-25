@@ -13,6 +13,9 @@ import { CatalogController } from './catalog/catalog.controller';
 import { CatalogService } from './catalog/catalog.service';
 import { BookingController } from './commerce/booking.controller';
 import { BookingService } from './commerce/booking.service';
+import { InventoryHorizonRepository } from './commerce/inventory-horizon.repository';
+import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
+import { InventoryHorizonService } from './commerce/inventory-horizon.service';
 import { LatePaymentService } from './commerce/late-payment.service';
 import { OrderStateRepository } from './commerce/order-state.repository';
 import { validateEnv } from './config/env';
@@ -79,6 +82,9 @@ import { SeedService } from './seed/seed.service';
     OrderStateRepository,
     LatePaymentService,
     BookingService,
+    InventoryHorizonRepository,
+    InventoryHorizonService,
+    InventoryHorizonScheduler,
     AuthService,
     SeedService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
