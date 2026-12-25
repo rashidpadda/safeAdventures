@@ -537,6 +537,9 @@ export const AssetSchema = SchemaFactory.createForClass(Asset);
 export class Refund {
   @Prop({ required: true })
   orderId: string;
+  /** The payment the money goes back to: the provider counts refunds per payment. */
+  @Prop({ required: true })
+  paymentId: string;
   /** Made by whoever asks, so asking twice cannot move money twice. */
   @Prop({ required: true })
   idempotencyKey: string;
@@ -553,4 +556,5 @@ export class Refund {
 export const RefundSchema = SchemaFactory.createForClass(Refund);
 RefundSchema.index({ idempotencyKey: 1 }, { unique: true });
 RefundSchema.index({ orderId: 1, createdAt: -1 });
+RefundSchema.index({ paymentId: 1 });
 RefundSchema.index({ createdAt: -1, _id: -1 });

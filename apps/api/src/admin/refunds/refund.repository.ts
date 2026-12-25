@@ -10,6 +10,7 @@ const ABANDONED_AFTER_MS = 5 * 60_000;
 
 export interface RefundAsk {
   orderId: string;
+  paymentId: string;
   idempotencyKey: string;
   amountMinor: number;
   /** What was taken for the order: together its refunds may never exceed this. */
@@ -23,13 +24,14 @@ export type Reservation =
   | { kind: 'already_succeeded'; refundId: string }
   /** Another request holds it. */
   | { kind: 'in_progress' }
-  /** The key already names a refund of another order or amount. */
+  /** The key already names a refund of another order, payment or amount. */
   | { kind: 'key_reused' }
   | { kind: 'over_cap' };
 
 interface Entry {
   _id: Types.ObjectId;
   orderId: string;
+  paymentId: string;
   amountMinor: number;
   status: string;
   updatedAt: Date;
@@ -87,9 +89,9 @@ export class RefundRepository {
       return { kind: 'over_cap' };
     }
     if (existing) return this.takeOver(existing, session);
-    const { orderId, idempotencyKey, amountMinor, reason, actorId } = ask;
+    const { orderId, paymentId, idempotencyKey, amountMinor, reason, actorId } = ask;
     const [created] = await this.refunds.create(
-      [{ orderId, idempotencyKey, amountMinor, reason, actorId, status: 'pending' }],
+      [{ orderId, paymentId, idempotencyKey, amountMinor, reason, actorId, status: 'pending' }],
       { session },
     );
     return { kind: 'reserved', refundId: String(created._id) };
@@ -97,7 +99,11 @@ export class RefundRepository {
 
   /** The answer for a key already in the ledger, or null when this request may take it over. */
   private answerFor(entry: Entry, ask: RefundAsk): Reservation | null {
-    if (entry.orderId !== ask.orderId || entry.amountMinor !== ask.amountMinor) {
+    const isSame =
+      entry.orderId === ask.orderId &&
+      entry.paymentId === ask.paymentId &&
+      entry.amountMinor === ask.amountMinor;
+    if (!isSame) {
       return { kind: 'key_reused' };
     }
     if (entry.status === 'succeeded') {

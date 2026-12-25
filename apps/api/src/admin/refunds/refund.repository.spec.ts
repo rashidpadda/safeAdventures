@@ -39,6 +39,7 @@ async function order(refundedMinor = 0) {
 let serial = 0;
 const ask = (orderId: string, fields: Partial<RefundAsk> = {}): RefundAsk => ({
   orderId,
+  paymentId: 'payment-1',
   idempotencyKey: `key-${(serial += 1)}`,
   amountMinor: 400,
   paidMinor: 1000,
@@ -64,6 +65,7 @@ describe('refund ledger', () => {
 
     expect(await refunds.findOne().lean()).toMatchObject({
       orderId: id,
+      paymentId: 'payment-1',
       amountMinor: 400,
       status: 'pending',
       reason: 'Guest asked',
@@ -140,11 +142,12 @@ describe('refund ledger', () => {
 
   it.each([
     ['another amount', { amountMinor: 100 }],
+    ['another payment', { paymentId: 'payment-2' }],
     ['another order', {}],
   ])('refuses a key used for %s', async (_case, change) => {
     const request = ask(await order());
     await reserved(request);
-    const other = 'amountMinor' in change ? request.orderId : await order();
+    const other = Object.keys(change).length > 0 ? request.orderId : await order();
 
     const outcome = await repository.reserve({ ...request, ...change, orderId: other });
 
