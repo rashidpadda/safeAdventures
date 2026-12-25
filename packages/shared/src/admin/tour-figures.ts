@@ -19,6 +19,9 @@ export interface TourOrder {
 /** Seats on offer for a tour in the range; null when none are recorded. */
 export type CapacityOf = (productId: string) => number | null;
 
+/** Seats taken, in the unit capacity is counted in: a vehicle is one, however many ride it. */
+export type BookedOf = (productId: string) => number;
+
 /** An attempt that never completed holds no money of ours, whatever its payments say. */
 const EARNING: readonly OrderStatus[] = [
   'paid',
@@ -53,8 +56,8 @@ const guestsOf = (items: TourOrder['items']) => {
 
 type Counted = Omit<TourRow, 'fillRate'>;
 
-const rateOf = (guests: number, capacity: number) =>
-  capacity > 0 ? Math.min(1, guests / capacity) : null;
+const rateOf = (booked: number, capacity: number) =>
+  capacity > 0 ? Math.min(1, booked / capacity) : null;
 
 /**
  * Bookings, guests and fill rate count bookings that travel. Revenue also counts money kept on a
@@ -64,6 +67,8 @@ export function tourFiguresOf(
   orders: readonly TourOrder[],
   range: { from: string; to: string },
   capacityOf: CapacityOf,
+  /** Without it each guest is taken to fill one seat, as in the sample data. */
+  bookedOf?: BookedOf,
 ): TourReport {
   const rows = new Map<string, Counted>();
   const totals = { bookings: 0, guests: 0 };
@@ -99,9 +104,10 @@ export function tourFiguresOf(
     .sort((a, b) => b.revenueMinor - a.revenueMinor)
     .map((row) => {
       const capacity = capacityOf(row.productId) ?? 0;
+      const booked = bookedOf?.(row.productId) ?? row.guests;
       seats += capacity;
-      seated += capacity > 0 ? row.guests : 0;
-      return { ...row, fillRate: rateOf(row.guests, capacity) };
+      seated += capacity > 0 ? booked : 0;
+      return { ...row, fillRate: rateOf(booked, capacity) };
     });
   const revenueMinor = counted.reduce((sum, row) => sum + row.revenueMinor, 0);
   return { rows: counted, totals: { ...totals, revenueMinor, fillRate: rateOf(seated, seats) } };

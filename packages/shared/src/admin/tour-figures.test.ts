@@ -117,3 +117,32 @@ test('the totals count a booking and its party once, however many tours it has',
   const { totals } = tourFiguresOf([two], range, () => 10);
   assert.deepEqual(totals, { bookings: 1, guests: 2, revenueMinor: 30000, fillRate: 0.2 });
 });
+
+test('fill rate counts the seats booked when the caller knows them: a vehicle is one seat', () => {
+  const report = tourFiguresOf(
+    [
+      {
+        status: 'confirmed',
+        items: [
+          {
+            productId: 'buggy',
+            title: 'Buggy',
+            date: '2027-03-02',
+            slot: '08:00',
+            pax: { adult: 2, child: 0, infant: 0 },
+            lineTotalMinor: 1000,
+          },
+        ],
+        payments: [{ status: 'paid', amountMinor: 1000 }],
+        refundedMinor: 0,
+      },
+    ],
+    { from: '2027-03-01', to: '2027-03-31' },
+    () => 10,
+    () => 1,
+  );
+
+  assert.equal(report.rows[0]?.fillRate, 0.1);
+  assert.equal(report.totals.fillRate, 0.1);
+  assert.equal(report.rows[0]?.guests, 2);
+});
