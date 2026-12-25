@@ -40,6 +40,8 @@ Facts from the code. "Default now" is what runs when the variable is not set; "B
 
 The API refuses to start with `NODE_ENV=production` when `MONGO_MEMORY=true`, when a JWT secret starts with `dev-`, or when `ADMIN_PASSWORD` is the default (`superRefine` in `apps/api/src/config/env.ts`).
 
+**Purge old logs and clear stored refresh tokens: not applicable.** API logs used to hold session tokens (fixed in `778abd1` and `b2a0e8d`), but the owner confirms the site has never been deployed live, so no production logs exist.
+
 ## 2. Values still missing (hidden on the site until filled)
 
 Owner decision (docs/UI_AUDIT.md B-01): an element whose value is still a bracket token is **not rendered**. Nothing is invented. When the real value is filled in, the element appears.
