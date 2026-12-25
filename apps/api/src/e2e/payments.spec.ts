@@ -230,6 +230,17 @@ describe('B17: the order records what was given back', () => {
     expect(refunded).toBe(total);
   });
 
+  it('counts a late payment that was sent back, once', async () => {
+    const order = await newOrder();
+    await cancel(order);
+
+    await pay(order);
+    await send('payment_intent.succeeded', { id: order.intent });
+
+    const { refunded, total } = await moneyOf(order);
+    expect(refunded).toBe(total);
+  });
+
   it('counts nothing when the refund fails', async () => {
     const order = await newOrder();
     await pay(order);

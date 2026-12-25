@@ -47,7 +47,12 @@ export class LatePaymentService {
       text: `Late payment refunded ${amount}`,
       author: 'system',
     };
-    const order = await this.orders.findByIdAndUpdate(orderId, { $push: { notes: note } }).lean();
+    const order = await this.orders
+      .findByIdAndUpdate(orderId, {
+        $push: { notes: note },
+        $inc: { refundedMinor: amountMinor },
+      })
+      .lean();
     if (!order) return;
     try {
       await this.mail.sendBooking({
