@@ -40,6 +40,12 @@ function loggedStack(error: unknown): string | undefined {
   return [error.name, ...frames].join('\n');
 }
 
+/** Which unique index was broken. Only the text before the driver quotes the value is read. */
+function brokenIndex(error: unknown): string {
+  const message = error instanceof Error ? error.message : '';
+  return /index: (\S+)/.exec(message.split(' dup key')[0])?.[1] ?? 'unknown';
+}
+
 /** A message that is already a code keeps it; otherwise the status names the refusal. */
 function codeFor(status: number, message: unknown): string {
   if (typeof message === 'string' && CODE_SHAPE.test(message)) return message;
@@ -74,8 +80,8 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const body = this.bodyFor(exception, http.getRequest<Request & { id?: unknown }>());
     const response = http.getResponse<Response>();
-    // A file that failed half way through cannot be turned into an error any more.
-    if (response.headersSent) response.end();
+    // Half a file cannot become an error any more: break the connection so it is not kept.
+    if (response.headersSent) response.destroy();
     else response.status(body.statusCode).json(body);
   }
 
@@ -84,8 +90,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException && exception.getStatus() !== 500) {
       return fromHttpException(exception);
     }
-    // Not logged and not repeated: the driver's message holds the value, often an email.
+    // The driver's message holds the value, often an email: neither logged nor repeated.
     if (isDuplicateKey(exception)) {
+      const index = brokenIndex(exception);
+      this.logger.warn(`Request ${String(request.id)}: duplicate key on index ${index}`);
       return { statusCode: 409, code: codeFor(409, null), message: codeFor(409, null) };
     }
     if (isClientError(exception)) {

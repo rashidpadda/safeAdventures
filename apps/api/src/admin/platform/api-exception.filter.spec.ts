@@ -1,4 +1,5 @@
 import {
+  ArgumentsHost,
   BadRequestException,
   Body,
   ConflictException,
@@ -27,7 +28,8 @@ const PRIVATE = 'guest@example.test';
 
 /** What the MongoDB driver throws for a broken unique index: the value is in the message. */
 function duplicateKey() {
-  return Object.assign(new Error(`E11000 duplicate key error dup key: { email: "${PRIVATE}" }`), {
+  const message = `E11000 duplicate key error collection: db.users index: email_1 dup key: { email: "${PRIVATE}" }`;
+  return Object.assign(new Error(message), {
     name: 'MongoServerError',
     code: 11000,
     keyValue: { email: PRIVATE },
@@ -160,13 +162,29 @@ describe('error bodies', () => {
     });
   });
 
-  it('answers a duplicate key with 409, without logging or repeating the value', async () => {
+  it('answers a duplicate key with 409 and logs the index, never the value', async () => {
     const logged = logs();
+    const warned = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
     const body = await answer('duplicate');
 
     expect(body).toEqual({ statusCode: 409, code: 'CONFLICT', message: 'CONFLICT' });
     expect(logged).not.toHaveBeenCalled();
+    expect(warned.mock.calls).toEqual([['Request request-42: duplicate key on index email_1']]);
+  });
+
+  it('cuts off a response that failed half way, so it cannot pass for a whole one', () => {
+    logs();
+    const response = { headersSent: true, destroy: jest.fn(), end: jest.fn(), status: jest.fn() };
+    const host = {
+      switchToHttp: () => ({ getRequest: () => ({}), getResponse: () => response }),
+    } as unknown as ArgumentsHost;
+
+    new ApiExceptionFilter().catch(new Error('stream broke'), host);
+
+    expect(response.destroy).toHaveBeenCalled();
+    expect(response.end).not.toHaveBeenCalled();
+    expect(response.status).not.toHaveBeenCalled();
   });
 
   it.each(['crash', 'explicit500', 'text'])('says nothing about a 500: %s', async (path) => {
