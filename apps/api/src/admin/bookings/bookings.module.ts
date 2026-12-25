@@ -3,6 +3,7 @@ import { OrderActionsModule } from '../../commerce/order-actions.module';
 import { OrderCancelService } from './order-cancel.service';
 import { OrderChangesRepository } from './order-changes.repository';
 import { OrderChangesService } from './order-changes.service';
+import { OrderExportService } from './order-export.service';
 import { OrderDetailRepository } from './order-detail.repository';
 import { OrderDetailService } from './order-detail.service';
 import { OrderListRepository } from './order-list.repository';
@@ -21,6 +22,7 @@ import { OrdersController } from './orders.controller';
     OrderCancelService,
     OrderChangesRepository,
     OrderChangesService,
+    OrderExportService,
   ],
 })
 export class BookingsModule {}

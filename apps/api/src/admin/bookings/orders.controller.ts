@@ -1,6 +1,8 @@
-import { Body, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import { Body, Get, Param, Patch, Post, Query, Req, StreamableFile } from '@nestjs/common';
 import {
   cancelOrderRequestSchema,
+  orderExportQuerySchema,
+  type OrderExportQuery,
   orderListQuerySchema,
   orderNoteRequestSchema,
   pickupRequestSchema,
@@ -14,11 +16,13 @@ import {
   type OrderList,
   type OrderListQuery,
 } from '@safeadventures/shared';
+import { StrictLimit } from '../../common/strict-limit.decorator';
 import { AdminController, Can } from '../platform/admin-controller.decorator';
 import type { StaffRequest } from '../platform/staff.guard';
 import { ZodPipe } from '../platform/zod.pipe';
 import { OrderCancelService } from './order-cancel.service';
 import { OrderChangesService } from './order-changes.service';
+import { OrderExportService } from './order-export.service';
 import { OrderDetailService } from './order-detail.service';
 import { OrderListService } from './order-list.service';
 
@@ -29,12 +33,27 @@ export class OrdersController {
     private readonly details: OrderDetailService,
     private readonly cancellations: OrderCancelService,
     private readonly changes: OrderChangesService,
+    private readonly exports: OrderExportService,
   ) {}
 
   @Get()
   @Can('bookings.read')
   list(@Query(new ZodPipe(orderListQuerySchema)) query: OrderListQuery): Promise<OrderList> {
     return this.lists.list(query);
+  }
+
+  @Get('export.csv')
+  @Can('bookings.read')
+  @StrictLimit(5)
+  async export(
+    @Query(new ZodPipe(orderExportQuerySchema)) query: OrderExportQuery,
+    @Req() request: StaffRequest,
+  ): Promise<StreamableFile> {
+    const { filename, csv } = await this.exports.export(query, request.staff);
+    return new StreamableFile(Buffer.from(csv, 'utf8'), {
+      type: 'text/csv; charset=utf-8',
+      disposition: `attachment; filename="${filename}"`,
+    });
   }
 
   /** Keep last among the GETs: a fixed path such as `export.csv` must be declared before it. */

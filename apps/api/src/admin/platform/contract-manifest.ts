@@ -7,7 +7,7 @@ import {
   orderListSchema,
   pickupResponseSchema,
 } from '@safeadventures/shared';
-import type { z } from 'zod';
+import { z } from 'zod';
 
 /**
  * What each admin route answers with, by method and path. A new route adds its line, and its HTTP
@@ -17,6 +17,8 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/me': meSchema,
   'GET /admin/audit': auditListSchema,
   'GET /admin/orders': orderListSchema,
+  // A file, not JSON.
+  'GET /admin/orders/export.csv': z.string(),
   'GET /admin/orders/:id': orderDetailSchema,
   'POST /admin/orders/:id/cancel': cancelOrderResponseSchema,
   'POST /admin/orders/:id/notes': orderNoteResponseSchema,

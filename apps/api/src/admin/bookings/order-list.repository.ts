@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { ORDER_TABS, type OrderList, type OrderListQuery } from '@safeadventures/shared';
+import {
+  ORDER_TABS,
+  type OrderExportQuery,
+  type OrderList,
+  type OrderListQuery,
+} from '@safeadventures/shared';
 import { Model, Types } from 'mongoose';
 import { Order, Payment } from '../../schemas';
 import { pageWindow } from '../platform/pagination';
@@ -54,6 +59,17 @@ export class OrderListRepository {
       this.tabCounts(base, today),
     ]);
     return { rows, counts, total: counts[query.tab] };
+  }
+
+  /** Every order the filters and tab match, in the order asked for, up to `limit`. */
+  matching(query: OrderExportQuery, today: string, limit: number): Promise<OrderListRow[]> {
+    const { filter, order } = orderListFilters(query, today);
+    return this.orders
+      .find(filter)
+      .sort(order)
+      .limit(limit)
+      .select(ROW_FIELDS)
+      .lean<OrderListRow[]>();
   }
 
   /** The status of each order's latest payment record, in one query. */
