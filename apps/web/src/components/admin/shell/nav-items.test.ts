@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bottomBarItems, isCurrentPath, visibleNavGroups } from './nav-items.ts';
+import { bottomBarItems, currentItem, isCurrentPath, visibleNavGroups } from './nav-items.ts';
 
 const hrefs = (permissions: Parameters<typeof visibleNavGroups>[0]) =>
   visibleNavGroups(permissions).flatMap((group) => group.items.map((item) => item.href));
@@ -69,4 +69,11 @@ test('the phone bar follows the sidebar: no entry without a permission or a scre
   assert.deepEqual(ids(['bookings.read'], only('dashboard')), ['dashboard', 'bookings']);
   assert.deepEqual(ids(['bookings.read'], only()), ['bookings']);
   assert.deepEqual(ids(['content.write'], only('dashboard')), []);
+});
+
+test('the current screen is the menu entry the address falls under', () => {
+  const at = (path: string) => currentItem(['bookings.read'], path, only('dashboard'))?.id;
+  assert.equal(at('/admin'), 'dashboard');
+  assert.equal(at('/admin/bookings-classic'), 'bookings');
+  assert.equal(at('/admin/nowhere'), undefined);
 });

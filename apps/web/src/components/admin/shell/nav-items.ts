@@ -135,6 +135,17 @@ export function bottomBarItems(
     .filter((item) => item.id === 'dashboard' || item.id === 'bookings');
 }
 
+/** The menu entry an address falls under, for the phone's title bar. */
+export function currentItem(
+  permissions: readonly Permission[],
+  pathname: string,
+  sourceOf: SourceOf = moduleSource,
+): NavItem | undefined {
+  return visibleNavGroups(permissions, sourceOf)
+    .flatMap((group) => group.items)
+    .find((item) => isCurrentPath(pathname, item.href));
+}
+
 export function isCurrentPath(pathname: string, href: string): boolean {
   // Every admin address starts with "/admin", so the dashboard matches only itself.
   if (href === '/admin') return pathname === href;
