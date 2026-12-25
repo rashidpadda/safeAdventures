@@ -182,6 +182,8 @@ Update this table with the commit of each fix, and keep it until the fixes are i
 
 **Backporting defects 1 and 2:** the fix commits will not cherry-pick onto the live branch. They depend on F16 (`authFetch`) and on files that Phase 2 moved or added (the cancel client and the kit dialog). Bringing them over means a small rewrite of `AdminView` there.
 
+**Release candidate: code at `bc6ac64`** (later commits change documents only). Tester PASS: build, typecheck, lint and tests; full e2e with the live API 2866 passed, 0 failed, 370 skipped. A signed-in normal build was last checked by hand at `dd207fd`; the changes since touch sample-data screens only. No new admin module has run against a real API. Minor (S4) admin findings from the design audit remain.
+
 **Before go-live, for 3 and 4**
 
 - Not tried against real Stripe (no test keys): do one test-mode payment, cancel and refund. The Redis queue was not tested either.
