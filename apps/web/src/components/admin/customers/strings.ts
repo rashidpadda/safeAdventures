@@ -9,6 +9,15 @@ export const customerStrings = {
   segmentsLabel: 'Which customers',
   segments: { all: 'All', upcoming: 'Upcoming trip', returning: 'Returning' },
   table: 'Customers',
+  figures: {
+    customers: 'Customers',
+    newThisMonth: (count: number) => `${count} new this month`,
+    returning: 'Returning',
+    returningNote: 'Booked more than once',
+    averageSpend: 'Average spend per booking',
+    averageNote: 'Collected, last 90 days',
+    none: '—',
+  },
   columns: {
     customer: 'Customer',
     bookings: 'Bookings',

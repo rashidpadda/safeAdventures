@@ -5,6 +5,7 @@ import {
   CUSTOMER_SORTS,
   type CustomerSegment,
   type CustomerSort,
+  type CustomerSummary,
 } from '@safeadventures/shared';
 import { useEffect, useState } from 'react';
 import { useStaff } from '@/components/admin/shell/staff-context';
@@ -16,6 +17,7 @@ import { StatePanel } from '@/components/admin/ui/state-panel';
 import { Tabs } from '@/components/admin/ui/tabs';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { Select } from '@/components/ui/field';
+import { CustomerFigures } from './customer-figures';
 import { CustomerList } from './customer-list';
 import { customersClient } from './customers-client';
 import { customerStrings as words } from './strings';
@@ -73,6 +75,10 @@ export function CustomersBoard() {
     (await customersClient()).list(query),
   );
 
+  // Kept while the next search or tab is read, so the figures do not blink.
+  const [summary, setSummary] = useState<CustomerSummary>();
+  if (state.status === 'ready' && state.data.summary !== summary) setSummary(state.data.summary);
+
   function content() {
     if (state.status !== 'ready') {
       if (state.status === 'loading' || state.error === 'signedOut') {
@@ -99,6 +105,9 @@ export function CustomersBoard() {
   return (
     <>
       {isStale ? <StaleNotice onRefresh={refresh} /> : null}
+      {summary && summary.customers > 0 && state.status !== 'error' ? (
+        <CustomerFigures summary={summary} />
+      ) : null}
       <FilterBar searchLabel={words.search} searchValue={text} onSearchChange={setText}>
         <SortPicker
           value={query.sort}
