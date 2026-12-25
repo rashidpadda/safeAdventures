@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { ApiExceptionFilter } from './admin/platform/api-exception.filter';
 
 /** Everything that shapes how a request is read and answered, for the app and for its specs. */
 export function configureApp(app: NestExpressApplication): void {
@@ -16,4 +17,5 @@ export function configureApp(app: NestExpressApplication): void {
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
   );
+  app.useGlobalFilters(new ApiExceptionFilter());
 }
