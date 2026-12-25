@@ -30,10 +30,10 @@ import { randomUUID } from 'crypto';
 import IORedis from 'ioredis';
 import { Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
+import { ProviderFailedError, RefundService } from '../admin/refunds/refund.service';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
-import { refundUpTo } from './stripe-refunds';
 import {
   APPLICABLE_PAYMENT_STATUSES,
   OPEN_STATUSES,
@@ -106,6 +106,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     private readonly mail: MailService,
     private readonly state: OrderStateRepository,
     private readonly latePayments: LatePaymentService,
+    private readonly refunds: RefundService,
     private readonly horizon: InventoryHorizonService,
     @InjectModel(Cart.name) private readonly carts: Model<Cart>,
     @InjectModel(Product.name) private readonly products: Model<Product>,
@@ -550,43 +551,49 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     }
     // Pay-on-the-day bookings have taken no money, so there is nothing to refund.
     const unpaid = order.paymentMode === 'pay_on_arrival';
-    const refundMinor = unpaid
-      ? 0
-      : actor.admin
-        ? order.totals.totalMinor
-        : Math.min(
-            order.totals.totalMinor,
-            items.reduce(
-              (sum, item) =>
-                sum +
-                evaluateCancellation(
-                  item.cancellation,
-                  new Date(item.start),
-                  new Date(),
-                  item.lineTotalMinor,
-                ).refundMinor,
-              0,
-            ),
-          );
     if (!(await this.state.claimCancel(orderId))) {
       const fresh = await this.orders.findById(orderId).lean();
       if (fresh && (fresh.status === 'cancelled' || fresh.status === 'refunded'))
         return this.presentOrder(fresh, []);
       throw new ConflictException('CANCEL_IN_PROGRESS');
     }
-    const status = refundMinor > 0 ? 'refunded' : 'cancelled';
+    let refundMinor = 0;
+    let status: 'cancelled' | 'refunded';
     try {
-      if (!unpaid) await this.refundPayment(orderId, refundMinor);
-      await this.state.closeCancelled(orderId, { status, refundMinor }, items, {
+      // Read under the claim: no other refund can change it now.
+      const returned = (await this.orders.findById(orderId).lean())?.refundedMinor ?? 0;
+      if (!unpaid) refundMinor = this.refundDue(order.totals.totalMinor - returned, items, actor);
+      status = returned + refundMinor > 0 ? 'refunded' : 'cancelled';
+      await this.refundPayment(orderId, refundMinor, actor);
+      await this.state.closeCancelled(orderId, status, items, {
         at: new Date().toISOString(),
         text: `Refund ${refundMinor}`,
         author: actor.userId ?? 'guest',
       });
     } catch (error) {
       await this.state.releaseCancel(orderId);
-      throw error;
+      // The guest is answered as before: a provider fault is a server error to them.
+      throw error instanceof ProviderFailedError ? error.cause : error;
     }
     return { status, refundMinor };
+  }
+
+  /** Staff return all that is left; a guest, what the policy of each trip allows of it. */
+  private refundDue(remainingMinor: number, items: StoredItem[], actor: { admin?: boolean }) {
+    const allowed = actor.admin
+      ? remainingMinor
+      : items.reduce(
+          (sum, item) =>
+            sum +
+            evaluateCancellation(
+              item.cancellation,
+              new Date(item.start),
+              new Date(),
+              item.lineTotalMinor,
+            ).refundMinor,
+          0,
+        );
+    return Math.max(0, Math.min(remainingMinor, allowed));
   }
 
   async voucherPdf(code: string, email: string, reference: string) {
@@ -768,15 +775,21 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     return this.state.closeUnpaid(orderId, status);
   }
 
-  private async refundPayment(orderId: string, amountMinor: number) {
-    const payment = await this.payments.findOne({ orderId, status: 'paid' });
-    if (!payment || amountMinor <= 0) return;
-    if (payment.provider === 'stripe' && payment.providerRef.startsWith('pi_')) {
-      const key = this.config.get<string>('STRIPE_SECRET_KEY') ?? '';
-      await refundUpTo(key, payment.providerRef, amountMinor);
-    }
-    payment.status = amountMinor < payment.amountMinor ? 'partially_refunded' : 'refunded';
-    await payment.save();
+  private async refundPayment(orderId: string, amountMinor: number, actor: { userId?: string }) {
+    if (amountMinor <= 0) return;
+    const payment = await this.payments
+      .findOne({ orderId, status: { $in: ['paid', 'partially_refunded'] } })
+      .lean();
+    if (!payment) return;
+    await this.refunds.refund({
+      orderId,
+      paymentId: String(payment._id),
+      amountMinor,
+      // With the amount, so a retry repeats itself and a different sum is not mistaken for it.
+      idempotencyKey: `cancel:${orderId}:${amountMinor}`,
+      reason: 'Booking cancelled',
+      actorId: actor.userId ?? 'guest',
+    });
   }
 
   private async sweepOnce() {

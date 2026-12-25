@@ -8,6 +8,8 @@ import { AdminCatalogController } from './admin/admin-catalog.controller';
 import { AdminController } from './admin/admin.controller';
 import { RefundBackfillRepository } from './admin/refunds/refund-backfill.repository';
 import { RefundBackfillService } from './admin/refunds/refund-backfill.service';
+import { RefundRepository } from './admin/refunds/refund.repository';
+import { RefundService } from './admin/refunds/refund.service';
 import { PlatformModule } from './admin/platform/platform.module';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
@@ -78,6 +80,8 @@ import { SeedService } from './seed/seed.service';
     OrderBackfillService,
     RefundBackfillRepository,
     RefundBackfillService,
+    RefundRepository,
+    RefundService,
     LatePaymentService,
     BookingService,
     InventoryHorizonRepository,

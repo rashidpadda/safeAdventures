@@ -1,8 +1,9 @@
 /** P1 (one cancel per order) and P1b (late payment). Real replica set, Stripe mocked. */
 import { getModelToken } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
+import { RefundService } from '../admin/refunds/refund.service';
 import { BookingService } from '../commerce/booking.service';
-import { Hold, Inventory, Order, Payment, Voucher } from '../schemas';
+import { Hold, Inventory, Order, Payment, Refund, Voucher } from '../schemas';
 import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
 const mockStripe = {
@@ -250,6 +251,64 @@ describe('B17: the order records what was given back', () => {
     mockStripe.shouldFailRefund = false;
 
     expect((await moneyOf(order)).refunded).toBe(0);
+  });
+});
+
+describe('B23: cancel goes through the refund ledger', () => {
+  const ledgerOf = async (order: Booked) =>
+    (
+      await model<Refund>(Refund.name).find({ orderId: order.id }).sort({ createdAt: 1 }).lean()
+    ).map((row) => [row.amountMinor, row.status]);
+
+  async function refundPart(order: Booked, amountMinor: number) {
+    const payment = await model<Payment>(Payment.name).findOne({ orderId: order.id }).lean();
+    await t.app.get(RefundService).refund({
+      orderId: order.id,
+      paymentId: String(payment!._id),
+      amountMinor,
+      idempotencyKey: `part-${order.id}`,
+      reason: 'Short drive',
+      actorId: 'staff-1',
+    });
+  }
+
+  it('writes one entry for a cancel', async () => {
+    const order = await newOrder();
+    await pay(order);
+
+    await cancel(order);
+
+    const { total } = await moneyOf(order);
+    expect(await ledgerOf(order)).toEqual([[total, 'succeeded']]);
+  });
+
+  it('returns only the rest when part was already given back', async () => {
+    const order = await newOrder();
+    await pay(order);
+    await refundPart(order, 10_000);
+
+    const reply = await cancel(order);
+
+    const { total, refunded } = await moneyOf(order);
+    expect(reply.body).toEqual({ status: 'refunded', refundMinor: total! - 10_000 });
+    expect(refunded).toBe(total);
+    expect(mockStripe.refunds.reduce((sum, refund) => sum + refund.amount, 0)).toBe(total);
+    expect((await stateOf(order)).payment).toBe('refunded');
+  });
+
+  it('leaves a failed entry, and the money counted once after the retry', async () => {
+    const order = await newOrder();
+    await pay(order);
+    mockStripe.shouldFailRefund = true;
+    await cancel(order);
+    mockStripe.shouldFailRefund = false;
+    const { total } = await moneyOf(order);
+    expect(await ledgerOf(order)).toEqual([[total, 'failed']]);
+
+    await cancel(order);
+
+    expect(await ledgerOf(order)).toEqual([[total, 'succeeded']]);
+    expect((await moneyOf(order)).refunded).toBe(total);
   });
 });
 
