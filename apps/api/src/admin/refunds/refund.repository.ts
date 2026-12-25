@@ -5,8 +5,8 @@ import { Order, Payment, Refund } from '../../schemas';
 import { isDuplicateKey } from '../platform/api-exception.filter';
 import { TransactionRunner } from '../platform/transaction-runner';
 
-/** A pending entry this old was abandoned by a request that died; the same key may take it over. */
-const ABANDONED_AFTER_MS = 5 * 60_000;
+/** A pending entry this old was abandoned by a request that died. */
+export const ABANDONED_AFTER_MS = 5 * 60_000;
 
 export interface RefundAsk {
   orderId: string;
@@ -26,6 +26,17 @@ export interface RefundablePayment {
   providerRef: string;
   status: string;
   amountMinor: number;
+}
+
+export interface PendingRefund {
+  _id: Types.ObjectId;
+  orderId: string;
+  paymentId: string;
+  idempotencyKey: string;
+  amountMinor: number;
+  reason: string;
+  actorId: string;
+  updatedAt: Date;
 }
 
 type RefundAmounts = Pick<RefundAsk, 'orderId' | 'paymentId' | 'amountMinor'>;
@@ -70,6 +81,14 @@ export class RefundRepository {
 
   async hasSucceeded(idempotencyKey: string): Promise<boolean> {
     return Boolean(await this.refunds.exists({ idempotencyKey, status: 'succeeded' }));
+  }
+
+  /** The order's refunds that were asked for and not yet settled. */
+  pendingOf(orderId: string): Promise<PendingRefund[]> {
+    return this.refunds
+      .find({ orderId, status: 'pending' })
+      .select('orderId paymentId idempotencyKey amountMinor reason actorId updatedAt')
+      .lean<PendingRefund[]>();
   }
 
   /** Every payment record of an order. */

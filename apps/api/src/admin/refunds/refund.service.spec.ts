@@ -1,5 +1,5 @@
 import mongoose, { Connection, Model, Types } from 'mongoose';
-import { refundUpTo } from '../../commerce/stripe-refunds';
+import { isRefundSent, sendRefund } from '../../commerce/stripe-refunds';
 import { startMemoryMongo, stopMemoryMongo } from '../../database/memory-mongo';
 import {
   AuditLog,
@@ -17,8 +17,12 @@ import { TransactionRunner } from '../platform/transaction-runner';
 import { RefundRepository } from './refund.repository';
 import { RefundService, type RefundCommand } from './refund.service';
 
-jest.mock('../../commerce/stripe-refunds', () => ({ refundUpTo: jest.fn() }));
-const provider = jest.mocked(refundUpTo);
+jest.mock('../../commerce/stripe-refunds', () => ({
+  sendRefund: jest.fn(),
+  isRefundSent: jest.fn(),
+}));
+const provider = jest.mocked(sendRefund);
+const stripeHas = jest.mocked(isRefundSent);
 
 jest.setTimeout(120_000);
 
@@ -52,6 +56,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   provider.mockReset().mockResolvedValue();
+  stripeHas.mockReset().mockResolvedValue(false);
   await Promise.all(
     [orders, payments, refunds, logs].map((model: Model<any>) => model.deleteMany()),
   );
@@ -98,7 +103,10 @@ describe('RefundService', () => {
 
     expect(await service.refund(command(money))).toBe(true);
 
-    expect(provider).toHaveBeenCalledWith('sk_test_spec', 'pi_1', 400);
+    expect(provider).toHaveBeenCalledWith(
+      'sk_test_spec',
+      expect.objectContaining({ paymentIntent: 'pi_1', amountMinor: 400, recordedMinor: 0 }),
+    );
     expect(await stateOf(money)).toEqual({
       refunded: 400,
       payment: 'partially_refunded',
@@ -113,13 +121,16 @@ describe('RefundService', () => {
     });
   });
 
-  it('asks the provider for the running total, and marks a full return refunded', async () => {
+  it('tells the provider what is already recorded, and marks a full return refunded', async () => {
     const money = await paid();
     await service.refund(command(money));
 
     await service.refund(command(money, { amountMinor: 600 }));
 
-    expect(provider).toHaveBeenLastCalledWith('sk_test_spec', 'pi_1', 1000);
+    expect(provider).toHaveBeenLastCalledWith(
+      'sk_test_spec',
+      expect.objectContaining({ amountMinor: 600, recordedMinor: 400 }),
+    );
     expect(await stateOf(money)).toMatchObject({ refunded: 1000, payment: 'refunded' });
   });
 
@@ -184,7 +195,10 @@ describe('RefundService', () => {
 
     await service.refund(command(money, { providerRef: 'pi_late', amountMinor: 1000 }));
 
-    expect(provider).toHaveBeenCalledWith('sk_test_spec', 'pi_late', 1000);
+    expect(provider).toHaveBeenCalledWith(
+      'sk_test_spec',
+      expect.objectContaining({ paymentIntent: 'pi_late', amountMinor: 1000 }),
+    );
     expect((await payments.findById(money.paymentId).lean())?.providerRef).toBe('pi_late');
   });
 
@@ -197,5 +211,92 @@ describe('RefundService', () => {
 
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(2);
     expect((await stateOf(money)).refunded).toBe(800);
+  });
+
+  /** A request that died between asking Stripe and writing the database. */
+  async function abandoned(money: { orderId: string; paymentId: string }, ageMs: number) {
+    const at = new Date(Date.now() - ageMs);
+    const { insertedId } = await refunds.collection.insertOne({
+      ...money,
+      idempotencyKey: `dead-${(serial += 1)}`,
+      amountMinor: 500,
+      status: 'pending',
+      reason: 'Weather',
+      actorId: 'staff-1',
+      createdAt: at,
+      updatedAt: at,
+    });
+    return String(insertedId);
+  }
+  const TEN_MINUTES = 10 * 60_000;
+
+  it('records an abandoned refund the provider did send, then makes the new one', async () => {
+    const money = await paid();
+    const dead = await abandoned(money, TEN_MINUTES);
+    stripeHas.mockResolvedValue(true);
+
+    expect(await service.refund(command(money, { amountMinor: 500 }))).toBe(true);
+
+    expect(stripeHas).toHaveBeenCalledWith('sk_test_spec', 'pi_1', dead);
+    expect(await stateOf(money)).toEqual({
+      refunded: 1000,
+      payment: 'refunded',
+      ledger: ['succeeded', 'succeeded'],
+    });
+    expect(await logs.countDocuments()).toBe(2);
+  });
+
+  it('fails an abandoned refund the provider never sent, freeing its amount', async () => {
+    const money = await paid();
+    await abandoned(money, TEN_MINUTES);
+
+    await service.refund(command(money, { amountMinor: 1000 }));
+
+    expect(await stateOf(money)).toMatchObject({
+      refunded: 1000,
+      ledger: ['failed', 'succeeded'],
+    });
+  });
+
+  it('leaves a young pending refund alone, and still counts it', async () => {
+    const money = await paid();
+    await abandoned(money, 0);
+
+    await expect(service.refund(command(money, { amountMinor: 600 }))).rejects.toThrow(
+      'OVER_REFUNDABLE',
+    );
+
+    expect(stripeHas).not.toHaveBeenCalled();
+  });
+
+  it('records a refund whose answer was lost but which the provider has', async () => {
+    const money = await paid();
+    provider.mockRejectedValueOnce(new Error('timeout'));
+    stripeHas.mockResolvedValue(true);
+
+    expect(await service.refund(command(money))).toBe(true);
+
+    expect(await stateOf(money)).toMatchObject({ refunded: 400, ledger: ['succeeded'] });
+  });
+
+  it('keeps the entry pending when the provider cannot say whether it sent', async () => {
+    const money = await paid();
+    provider.mockRejectedValueOnce(new Error('timeout'));
+    stripeHas.mockRejectedValueOnce(new Error('still down'));
+
+    await expect(service.refund(command(money))).rejects.toThrow('PROVIDER_FAILED');
+
+    expect(await stateOf(money)).toMatchObject({ refunded: 0, ledger: ['pending'] });
+  });
+
+  it('writes the order and the payment together or not at all', async () => {
+    const money = await paid();
+    const audit = jest.spyOn(AuditRepository.prototype, 'insert');
+    audit.mockRejectedValueOnce(new Error('database down'));
+
+    await expect(service.refund(command(money))).rejects.toThrow('database down');
+
+    expect(await stateOf(money)).toEqual({ refunded: 0, payment: 'paid', ledger: ['pending'] });
+    audit.mockRestore();
   });
 });
