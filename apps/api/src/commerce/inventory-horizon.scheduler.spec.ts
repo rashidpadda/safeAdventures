@@ -26,25 +26,21 @@ afterEach(() => {
 });
 
 describe('inventory horizon scheduler', () => {
-  it('fills on boot with the configured horizon', () => {
+  it('does not fill during boot, while the seed may still be adding tours', () => {
     scheduler.onApplicationBootstrap();
 
-    expect(ensureCurrent.mock.calls).toEqual([[NOW, 90]]);
+    expect(ensureCurrent).not.toHaveBeenCalled();
   });
 
-  it('does not hold up boot while the fill runs', () => {
-    ensureCurrent.mockReturnValue(new Promise(() => undefined));
-
-    expect(scheduler.onApplicationBootstrap()).toBeUndefined();
-  });
-
-  it('fills again on a timer, with the time of that run', async () => {
+  it('fills every hour with the configured horizon and the time of that run', async () => {
     scheduler.onApplicationBootstrap();
 
-    await jest.advanceTimersByTimeAsync(HOUR_MS);
+    await jest.advanceTimersByTimeAsync(2 * HOUR_MS);
 
-    expect(ensureCurrent).toHaveBeenLastCalledWith(new Date(NOW.getTime() + HOUR_MS), 90);
-    expect(ensureCurrent).toHaveBeenCalledTimes(2);
+    expect(ensureCurrent.mock.calls).toEqual([
+      [new Date(NOW.getTime() + HOUR_MS), 90],
+      [new Date(NOW.getTime() + 2 * HOUR_MS), 90],
+    ]);
   });
 
   it('stops the timer when the app closes', async () => {
@@ -53,7 +49,7 @@ describe('inventory horizon scheduler', () => {
     scheduler.onModuleDestroy();
     await jest.advanceTimersByTimeAsync(3 * HOUR_MS);
 
-    expect(ensureCurrent).toHaveBeenCalledTimes(1);
+    expect(ensureCurrent).not.toHaveBeenCalled();
   });
 
   it('logs a failed fill and carries on', async () => {
@@ -61,7 +57,7 @@ describe('inventory horizon scheduler', () => {
     ensureCurrent.mockRejectedValueOnce(new Error('database away'));
 
     scheduler.onApplicationBootstrap();
-    await jest.advanceTimersByTimeAsync(HOUR_MS);
+    await jest.advanceTimersByTimeAsync(2 * HOUR_MS);
 
     expect(logged).toHaveBeenCalledWith(expect.stringContaining('database away'));
     expect(ensureCurrent).toHaveBeenCalledTimes(2);
