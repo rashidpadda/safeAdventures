@@ -1,51 +1,30 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PERMISSIONS } from '@safeadventures/shared';
+import { PERMISSIONS, permissionsFor } from '@safeadventures/shared';
 import { accessFromProfile } from './staff-access.ts';
 
-const profile = {
+const me = {
   id: '64b000000000000000000001',
   name: 'Test Staff 01',
   email: 'staff01@example.test',
-  role: 'admin',
-  wishlist: [],
+  staffRole: 'reservations',
+  permissions: permissionsFor('reservations'),
 };
 
-test('an admin is an owner with every permission', () => {
-  assert.deepEqual(accessFromProfile(200, profile), {
-    status: 'allowed',
-    staff: {
-      id: profile.id,
-      name: profile.name,
-      email: profile.email,
-      staffRole: 'owner',
-      permissions: [...PERMISSIONS],
-    },
-  });
+test('a staff member has the role and permissions the API names', () => {
+  assert.deepEqual(accessFromProfile(200, me), { status: 'allowed', staff: me });
+  const owner = { ...me, staffRole: 'owner', permissions: [...PERMISSIONS] };
+  assert.deepEqual(accessFromProfile(200, owner), { status: 'allowed', staff: owner });
 });
 
-test('a signed-in customer has no access', () => {
-  assert.deepEqual(accessFromProfile(200, { ...profile, role: 'customer' }), {
-    status: 'noAccess',
-  });
-});
-
-test('401 means signed out', () => {
+test('401 means signed out, and 403 means not staff', () => {
   assert.deepEqual(accessFromProfile(401, null), { status: 'signedOut' });
+  assert.deepEqual(accessFromProfile(403, null), { status: 'noAccess' });
 });
 
 test('a server error or an unreadable answer is not treated as signed out', () => {
   assert.deepEqual(accessFromProfile(500, null), { status: 'error' });
   assert.deepEqual(accessFromProfile(200, { role: 'admin' }), { status: 'error' });
-});
-
-test('a staff role in the profile is honoured; without one an admin stays an owner', () => {
-  const result = accessFromProfile(200, { ...profile, staffRole: 'reservations' });
-  assert.equal(result.status, 'allowed');
-  if (result.status !== 'allowed') return;
-  assert.equal(result.staff.staffRole, 'reservations');
-  assert.deepEqual(result.staff.permissions, ['bookings.read', 'bookings.write']);
-  assert.deepEqual(accessFromProfile(200, { ...profile, staffRole: 'driver' }), {
-    status: 'error',
-  });
+  assert.deepEqual(accessFromProfile(200, { ...me, staffRole: 'driver' }), { status: 'error' });
+  assert.deepEqual(accessFromProfile(200, { ...me, permissions: undefined }), { status: 'error' });
 });
