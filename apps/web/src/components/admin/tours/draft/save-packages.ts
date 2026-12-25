@@ -1,5 +1,5 @@
 /** Sends each changed package in its own request; one that fails does not stop the others. */
-import type { UpdateVariantRequest, Variant, VersionRefusal } from '@safeadventures/shared';
+import type { UpdateVariantRequest, Variant, VariantRefusal } from '@safeadventures/shared';
 import {
   failed,
   refused,
@@ -15,16 +15,15 @@ export async function savePackages(
 ) {
   const saved: Variant[] = [];
   const failedIds: string[] = [];
-  let failure: ClientResult<null, VersionRefusal> | null = null;
+  let failure: ClientResult<null, VariantRefusal> | null = null;
   for (const { variant, request } of changes) {
     const result = await client.updateVariant(tourId, variant.id, request);
     if (result.ok) saved.push(result.data);
     else {
       failedIds.push(variant.id);
-      // A version conflict is named, so the screen can say what happened.
+      // A refusal the contract names is passed on, so the screen can say what happened.
       if (result.error !== 'refused') failure ??= failed(result.error);
-      else if (result.reason === 'version_conflict') failure ??= refused(result.reason);
-      else failure ??= failed('unknown');
+      else failure ??= result.reason ? refused(result.reason) : failed('unknown');
     }
   }
   return { saved, failedIds, result: failure ?? succeeded(null) };

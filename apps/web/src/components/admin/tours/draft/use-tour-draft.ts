@@ -53,6 +53,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
   const [isSlugTaken, setSlugTaken] = useState(false);
   // Someone else saved between the read and the write of the last save.
   const [isStale, setStale] = useState(false);
+  const [isBelowTaken, setBelowTaken] = useState(false);
   // Lists the last save left out because someone else had changed them.
   const [conflicts, setConflicts] = useState<readonly DraftField[]>([]);
   const [isCheckingPhoto, setCheckingPhoto] = useState(false);
@@ -74,6 +75,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     setErrors({});
     setSlugTaken(false);
     setStale(false);
+    setBelowTaken(false);
     setConflicts([]);
     packages.discard();
     reset();
@@ -110,6 +112,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     let latest: Product | null = null;
     setConflicts([]);
     setStale(false);
+    setBelowTaken(false);
     const result = await run(async () => {
       const client = await toursClient();
       // Read again before sending a text: someone may have changed its other language.
@@ -137,6 +140,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
       const reason = result.error === 'refused' ? result.reason : undefined;
       setSlugTaken(reason === 'slug_taken');
       setStale(reason === 'version_conflict');
+      setBelowTaken(reason === 'below_taken');
       // Read again, so the next save is made on what is there now. The edits stay.
       if (reason === 'version_conflict') onSaved();
     }
@@ -167,6 +171,7 @@ export function useTourDraft(tour: Product, onSaved: () => void) {
     error,
     isSlugTaken,
     isStale,
+    isBelowTaken,
     conflictNames: conflicts
       .filter((field) => field in changes)
       .map((field) => draftStrings.fields[field]),

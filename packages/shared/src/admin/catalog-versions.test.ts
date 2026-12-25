@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { updateVariantRequestSchema, variantSchema } from './catalog-options';
+import { updateVariantRequestSchema, VARIANT_REFUSALS, variantSchema } from './catalog-options';
 import { PRODUCT_REFUSALS, productSchema, updateProductRequestSchema } from './catalog-product';
 import { sampleProduct, sampleRule, sampleVariant } from './catalog-samples.test';
 import { VERSION_REFUSALS } from './common';
@@ -35,4 +35,8 @@ test('a change says which version it was made on, and a version alone changes no
 test('a save on an older version is refused by name', () => {
   assert.ok(PRODUCT_REFUSALS.includes('version_conflict'));
   assert.deepEqual(VERSION_REFUSALS, ['version_conflict']);
+});
+
+test('a package change can also be refused for seats already taken', () => {
+  assert.deepEqual(VARIANT_REFUSALS, ['version_conflict', 'below_taken']);
 });

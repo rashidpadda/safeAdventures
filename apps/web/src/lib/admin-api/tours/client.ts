@@ -15,6 +15,7 @@ import type {
   updateProductRequestSchema,
   updateVariantRequestSchema,
   Variant,
+  VariantRefusal,
   VersionRefusal,
 } from '@safeadventures/shared';
 import type { z } from 'zod';
@@ -54,7 +55,7 @@ export interface TourOptionsClient {
     productId: string,
     variantId: string,
     request: UpdateVariantInput,
-  ): Promise<ClientResult<Variant, VersionRefusal>>;
+  ): Promise<ClientResult<Variant, VariantRefusal>>;
   createAddon(productId: string, request: CreateAddonInput): Saved<Addon>;
   updateAddon(productId: string, addonId: string, request: UpdateAddonInput): Saved<Addon>;
   createPriceRule(variantId: string, request: CreatePriceRuleInput): Saved<PriceRuleRecord>;

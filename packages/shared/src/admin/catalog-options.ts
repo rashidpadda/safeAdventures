@@ -22,6 +22,10 @@ export const ADULTS_ONLY_MINIMUM_AGE = 16;
 
 export const VARIANT_KINDS = ['shared', 'private', 'vip'] as const;
 
+/** Why changing a package can be refused: saved meanwhile, or capacity under what is taken. */
+export const VARIANT_REFUSALS = ['version_conflict', 'below_taken'] as const;
+export type VariantRefusal = (typeof VARIANT_REFUSALS)[number];
+
 /** One price per guest type; only a child or an infant may be free. */
 const priceListSchema = z
   .array(z.object({ paxType: z.enum(PRICE_PAX_TYPES), amountMinor: amountMinorSchema }).strict())
