@@ -6,6 +6,7 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
+    "smoke": "node scripts/smoke-boot.mjs",
     "lint": "eslint src",
     "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
     "test": "jest --runInBand"
