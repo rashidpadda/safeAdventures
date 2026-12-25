@@ -286,3 +286,27 @@ test('a member switched off while the admin is open lands on log in, once', asyn
   expect(arrivals).toEqual(['/en/admin/products', '/en/login']);
   expect(calls.gate).toBeLessThanOrEqual(2);
 });
+
+test('staff without the revenue figures still get the bookings', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await page.route('**/v1/admin/summary', (route) => route.fulfill({ status: 403, json: {} }));
+  await page.route('**/v1/admin/orders', (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: 'o1',
+          reference: 'SA-10001',
+          email: 'guest01@example.test',
+          status: 'confirmed',
+          totalMinor: 12900,
+        },
+      ],
+    }),
+  );
+
+  await gotoLocale(page, '/admin/bookings-classic');
+
+  await expect(page.getByText('SA-10001')).toBeVisible();
+  await expect(page.getByText('Revenue')).toHaveCount(0);
+  await expect(page.getByText('Log in with an admin account')).toHaveCount(0);
+});
