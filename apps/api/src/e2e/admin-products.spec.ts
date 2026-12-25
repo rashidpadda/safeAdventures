@@ -142,6 +142,24 @@ describe('POST /admin/catalog/products', () => {
   });
 });
 
+describe('a free cancellation policy', () => {
+  const policy = { kind: 'free_until_hours', hours: 24, percent: 50, summary: text };
+  const named = (reply: { body: { fields?: { path: string }[] } }) =>
+    reply.body.fields?.map((field) => field.path);
+
+  it('takes no percentage, on a new tour or a saved one', async () => {
+    const created = await create({ slug: 'test-percent', cancellation: policy });
+    const [tour] = await list();
+    const updated = await admin.patch(`/admin/catalog/products/${tour!.id}`, {
+      cancellation: policy,
+      updatedAt: tour!.updatedAt,
+    });
+
+    expect([created.status, named(created)]).toEqual([400, ['cancellation.percent']]);
+    expect([updated.status, named(updated)]).toEqual([400, ['cancellation.percent']]);
+  });
+});
+
 describe('PATCH /admin/catalog/products/:id', () => {
   const made = async (slug: string) => productSchema.parse((await create({ slug })).body);
   const change = (id: string, body: object, browser = admin) =>

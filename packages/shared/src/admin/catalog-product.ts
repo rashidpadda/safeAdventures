@@ -43,6 +43,8 @@ const cancellationSchema = z
     }
     if (hours === undefined) report('hours', 'Give the hours before the start');
     if (kind === 'partial' && percent === undefined) report('percent', 'Give the refund percent');
+    if (kind === 'free_until_hours' && percent !== undefined)
+      report('percent', 'A free cancellation refunds in full');
   });
 
 /** Everything the database requires and has no default for. */

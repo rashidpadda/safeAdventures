@@ -64,6 +64,7 @@ test('a cancellation policy carries exactly the figures its kind needs', () => {
   assert.equal(accepts({ kind: 'partial', percent: 50 }), false);
   assert.equal(accepts({ kind: 'non_refundable', hours: 24 }), false);
   assert.equal(accepts({ kind: 'non_refundable', percent: 0 }), false);
+  assert.equal(accepts({ kind: 'free_until_hours', hours: 24, percent: 50 }), false);
 });
 
 test('a photo is a library name, an upload or an https link, and no other word', () => {
