@@ -154,7 +154,7 @@ export class CatalogService {
 
   async availability(productId: string, query: AvailabilityQuery) {
     const product = isValidObjectId(productId)
-      ? await this.products.findById(productId).lean()
+      ? await this.products.findOne({ _id: productId, deletedAt: null }).lean()
       : null;
     if (!product) throw new NotFoundException('Product not found');
     const horizonDays = this.config.getOrThrow<number>('BOOKING_HORIZON_DAYS');
@@ -196,7 +196,10 @@ export class CatalogService {
     return {
       variants: variants.map((variant) => {
         const variantId = idOf(variant);
-        const mine = rows.filter((row) => row.variantId === variantId);
+        // Only the package's own times: a fill may have written one that has since been removed.
+        const mine = rows.filter(
+          (row) => row.variantId === variantId && variant.slots.includes(row.slot),
+        );
         const dates = [...new Set(mine.map((row) => row.date))].sort();
         return {
           variantId,
