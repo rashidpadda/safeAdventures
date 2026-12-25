@@ -18,6 +18,7 @@ import {
 import { Test } from '@nestjs/testing';
 import { ThrottlerException } from '@nestjs/throttler';
 import { apiErrorSchema } from '@safeadventures/shared';
+import mongoose from 'mongoose';
 import type { AddressInfo } from 'net';
 import { ApiExceptionFilter } from './api-exception.filter';
 import { DomainError } from './domain-error';
@@ -33,7 +34,17 @@ function duplicateKey() {
   });
 }
 
+/** The database libraries repeat the submitted value in their messages. */
+function validationError() {
+  const schema = new mongoose.Schema({ age: Number });
+  const Model = mongoose.models.Probe ?? mongoose.model('Probe', schema);
+  return new Model({ age: PRIVATE }).validateSync();
+}
+
 const thrown: Record<string, () => unknown> = {
+  cast: () => new mongoose.Error.CastError('ObjectId', PRIVATE, '_id'),
+  validation: validationError,
+  driver: () => new mongoose.mongo.MongoServerError({ message: `bad value ${PRIVATE}` }),
   refusal: () => new DomainError(409, 'VERSION_CONFLICT'),
   fields: () => new DomainError(400, 'VALIDATION_FAILED', [{ path: 'name', message: 'Required' }]),
   snake: () => new BadRequestException('CART_EMPTY'),
@@ -177,6 +188,22 @@ describe('error bodies', () => {
       'Request request-42 failed',
       expect.stringContaining('database said no'),
     );
+  });
+
+  it.each([
+    ['cast', 'CastError'],
+    ['validation', 'ValidationError'],
+    ['driver', 'MongoServerError'],
+  ])('logs where a database %s error happened, but not its message', async (path, name) => {
+    const logged = logs();
+
+    await answer(path);
+
+    const written = logged.mock.calls.flat().join('\n');
+    expect(written).not.toContain(PRIVATE);
+    expect(written).toContain('Request request-42 failed');
+    expect(written).toContain(name);
+    expect(written).toMatch(/\n\s+at .+:\d+:\d+/);
   });
 
   it.each([

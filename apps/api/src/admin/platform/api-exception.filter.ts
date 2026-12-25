@@ -20,6 +20,26 @@ export function isDuplicateKey(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === DUPLICATE_KEY;
 }
 
+/** Base classes of Mongoose and MongoDB driver errors. */
+const DATABASE_ERRORS = ['MongooseError', 'MongoError', 'BSONError'];
+/** A line of a stack that names a file position. */
+const STACK_FRAME = /^\s+at .+:\d+:\d+\)?$/;
+
+function isDatabaseError(error: object): boolean {
+  for (let type = Object.getPrototypeOf(error); type; type = Object.getPrototypeOf(type)) {
+    if (DATABASE_ERRORS.includes(type.constructor.name)) return true;
+  }
+  return false;
+}
+
+/** The stack to log. A database error's message holds submitted values, so only its frames go. */
+function loggedStack(error: unknown): string | undefined {
+  if (!(error instanceof Error)) return undefined;
+  if (!isDatabaseError(error)) return error.stack;
+  const frames = (error.stack ?? '').split('\n').filter((line) => STACK_FRAME.test(line));
+  return [error.name, ...frames].join('\n');
+}
+
 /** A message that is already a code keeps it; otherwise the status names the refusal. */
 function codeFor(status: number, message: unknown): string {
   if (typeof message === 'string' && CODE_SHAPE.test(message)) return message;
@@ -72,8 +92,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       const { status, message } = exception;
       return { statusCode: status, code: codeFor(status, message), message };
     }
-    const stack = exception instanceof Error ? exception.stack : undefined;
-    this.logger.error(`Request ${String(request.id)} failed`, stack);
+    this.logger.error(`Request ${String(request.id)} failed`, loggedStack(exception));
     return { statusCode: 500, code: 'INTERNAL', message: 'Internal server error' };
   }
 }
