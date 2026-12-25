@@ -5,25 +5,13 @@ import {
   type ReturnedPayment,
   type UnfilledOrder,
 } from './order-backfill.repository';
+import { notedRefundMinor, returnedMinorOf } from './historic-refunds';
 import { orderFactsOf } from './order-facts';
 
 const BATCH = 500;
-/** The note a cancel writes. */
-const REFUND_NOTE = /^Refund (\d+)$/;
-
-/**
- * What an old order gave back (P5): a refunded payment counts in full. A part refund is only in the
- * cancel's note; staff notes are signed with an email, so theirs are not read.
- */
 function refundedMinorOf(order: UnfilledOrder, payments: ReturnedPayment[]): number {
-  const noted = (order.notes ?? [])
-    .filter((note) => !note.author.includes('@'))
-    .reduce((sum, note) => sum + Number(REFUND_NOTE.exec(note.text)?.[1] ?? 0), 0);
-  return payments.reduce(
-    (sum, { status, amountMinor }) =>
-      sum + (status === 'refunded' ? amountMinor : Math.min(noted, amountMinor)),
-    0,
-  );
+  const noted = notedRefundMinor(order.notes ?? []);
+  return payments.reduce((sum, payment) => sum + returnedMinorOf(payment, noted), 0);
 }
 
 /** Gives orders from before the admin screens the fields those screens read. Safe to repeat. */
