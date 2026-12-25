@@ -10,7 +10,12 @@ export function requestLogOptions(nodeEnv: string | undefined): Options {
       res.setHeader('x-request-id', id);
       return id;
     },
-    redact: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-proxy-secret"]'],
+    redact: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'req.headers["x-proxy-secret"]',
+      'res.headers["set-cookie"]',
+    ],
     level: nodeEnv === 'test' ? 'silent' : 'info',
     transport:
       nodeEnv === 'production' || nodeEnv === 'test'
