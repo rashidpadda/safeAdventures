@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { OrderActionsModule } from '../../commerce/order-actions.module';
 import { OrderCancelService } from './order-cancel.service';
+import { OrderChangesRepository } from './order-changes.repository';
+import { OrderChangesService } from './order-changes.service';
 import { OrderDetailRepository } from './order-detail.repository';
 import { OrderDetailService } from './order-detail.service';
 import { OrderListRepository } from './order-list.repository';
@@ -17,6 +19,8 @@ import { OrdersController } from './orders.controller';
     OrderDetailRepository,
     OrderDetailService,
     OrderCancelService,
+    OrderChangesRepository,
+    OrderChangesService,
   ],
 })
 export class BookingsModule {}

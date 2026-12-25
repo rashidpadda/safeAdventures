@@ -2,6 +2,9 @@ import { Body, Get, Param, Post, Query, Req } from '@nestjs/common';
 import {
   cancelOrderRequestSchema,
   orderListQuerySchema,
+  orderNoteRequestSchema,
+  type OrderNoteRequest,
+  type OrderNoteResponse,
   type CancelOrderRequest,
   type CancelOrderResponse,
   type OrderDetail,
@@ -12,6 +15,7 @@ import { AdminController, Can } from '../platform/admin-controller.decorator';
 import type { StaffRequest } from '../platform/staff.guard';
 import { ZodPipe } from '../platform/zod.pipe';
 import { OrderCancelService } from './order-cancel.service';
+import { OrderChangesService } from './order-changes.service';
 import { OrderDetailService } from './order-detail.service';
 import { OrderListService } from './order-list.service';
 
@@ -21,6 +25,7 @@ export class OrdersController {
     private readonly lists: OrderListService,
     private readonly details: OrderDetailService,
     private readonly cancellations: OrderCancelService,
+    private readonly changes: OrderChangesService,
   ) {}
 
   @Get()
@@ -45,5 +50,15 @@ export class OrdersController {
     @Req() request: StaffRequest,
   ): Promise<CancelOrderResponse> {
     return this.cancellations.cancel(id, body, request.staff);
+  }
+
+  @Post(':id/notes')
+  @Can('bookings.write')
+  addNote(
+    @Param('id') id: string,
+    @Body(new ZodPipe(orderNoteRequestSchema)) body: OrderNoteRequest,
+    @Req() request: StaffRequest,
+  ): Promise<OrderNoteResponse> {
+    return this.changes.addNote(id, body, request.staff);
   }
 }
