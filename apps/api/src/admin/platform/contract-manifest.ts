@@ -1,4 +1,4 @@
-import { auditListSchema, meSchema } from '@safeadventures/shared';
+import { auditListSchema, meSchema, orderListSchema } from '@safeadventures/shared';
 import type { z } from 'zod';
 
 /**
@@ -8,4 +8,5 @@ import type { z } from 'zod';
 export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/me': meSchema,
   'GET /admin/audit': auditListSchema,
+  'GET /admin/orders': orderListSchema,
 };

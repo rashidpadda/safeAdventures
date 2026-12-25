@@ -40,7 +40,10 @@ async function problemsWith(extra: Type[] = []) {
   Object.assign(process.env, { NODE_ENV: 'test', MONGO_MEMORY: 'true', SEED_ON_BOOT: 'false' });
   // Imported after the env is set: ConfigModule reads it when the module loads.
   const { AppModule } = await import('../app.module');
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule, ...extra] }).compile();
+  // Modules not yet registered in the app are walked too.
+  const { BookingsModule } = await import('../admin/bookings/bookings.module');
+  const imports = [BookingsModule, AppModule, ...extra];
+  const moduleRef = await Test.createTestingModule({ imports }).compile();
   app = moduleRef.createNestApplication({ logger: false });
   await app.init();
   return adminRouteProblems(app, RESPONSE_SCHEMAS);

@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, type Type } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
@@ -36,7 +36,14 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function startApp(overrides: Record<string, string> = {}): Promise<TestApp> {
+/**
+ * `modules` registers ones the app does not have yet (ADR 8). Listed first, their routes answer
+ * before a legacy route of the same path.
+ */
+export async function startApp(
+  overrides: Record<string, string> = {},
+  modules: (() => Promise<Type>)[] = [],
+): Promise<TestApp> {
   Object.assign(process.env, {
     NODE_ENV: 'test',
     MONGO_MEMORY: 'true',
@@ -55,7 +62,8 @@ export async function startApp(overrides: Record<string, string> = {}): Promise<
   // Import after the env is set: ConfigModule.forRoot reads it when app.module loads.
   const { AppModule } = await import('../app.module');
   let mail: CaptureMail | undefined;
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  const extra = await Promise.all(modules.map((load) => load()));
+  const moduleRef = await Test.createTestingModule({ imports: [...extra, AppModule] })
     .overrideProvider(MailService)
     .useFactory({
       factory: (config: ConfigService) => {
