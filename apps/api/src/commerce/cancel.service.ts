@@ -1,4 +1,3 @@
-import { cancelKey, cancelKeys } from './cancel-keys';
 import {
   ConflictException,
   ForbiddenException,
@@ -6,19 +5,16 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import {
-  evaluateCancellation,
-  PAYMENT_STATUSES,
-  refundableMinorOf,
-  type CancellationPolicy,
-} from '@safeadventures/shared';
+import { PAYMENT_STATUSES, refundableMinorOf } from '@safeadventures/shared';
 import { ClientSession, isValidObjectId, Model } from 'mongoose';
 import { DomainError } from '../admin/platform/domain-error';
 import { storedValue } from '../admin/platform/stored-value';
 import { ProviderFailedError, RefundService } from '../admin/refunds/refund.service';
 import { Order, Payment } from '../schemas';
+import { cancelKey, cancelKeys } from './cancel-keys';
+import { assertWithinPolicy, refundDue, type CancellableItem } from './cancel-policy';
 import { presentOrder } from './order-presenter';
-import { OPEN_STATUSES, OrderStateRepository, type SeatRequest } from './order-state.repository';
+import { OPEN_STATUSES, OrderStateRepository } from './order-state.repository';
 
 export interface StaffCancel {
   reason: string;
@@ -42,40 +38,7 @@ export interface Canceller {
   admin?: boolean;
 }
 
-interface CancellableItem extends SeatRequest {
-  cancellation: CancellationPolicy;
-  start: string;
-  lineTotalMinor: number;
-}
-
 const isClosed = (status: string) => status === 'cancelled' || status === 'refunded';
-
-/** Staff return all that is left; a guest, what the policy of each trip allows of it. */
-function refundDue(remainingMinor: number, items: CancellableItem[], isStaff: boolean): number {
-  const now = new Date();
-  const allowed = isStaff
-    ? remainingMinor
-    : items.reduce(
-        (sum, item) =>
-          sum +
-          evaluateCancellation(item.cancellation, new Date(item.start), now, item.lineTotalMinor)
-            .refundMinor,
-        0,
-      );
-  return Math.max(0, Math.min(remainingMinor, allowed));
-}
-
-function assertWithinPolicy(items: CancellableItem[]): void {
-  for (const item of items) {
-    const { allowed, reason } = evaluateCancellation(
-      item.cancellation,
-      new Date(item.start),
-      new Date(),
-      item.lineTotalMinor,
-    );
-    if (!allowed) throw new ConflictException(reason);
-  }
-}
 
 /** Cancels a booking: one at a time per order, money first, then the seats. */
 @Injectable()
