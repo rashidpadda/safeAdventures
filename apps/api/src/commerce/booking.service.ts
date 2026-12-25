@@ -52,6 +52,7 @@ import {
   Voucher,
 } from '../schemas';
 import { CheckoutDto, SelectionDto } from './dto';
+import { orderFactsOf } from './order-facts';
 import { bookingReference, voucherCode } from './reference';
 import Stripe from 'stripe';
 
@@ -346,6 +347,11 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             email: dto.contact.email.toLowerCase(),
             cartId: String(cart._id),
             items: stored,
+            ...orderFactsOf(
+              stored,
+              dto.contact.email,
+              this.config.getOrThrow<string>('CUSTOMER_ID_SECRET'),
+            ),
             contact: { ...dto.contact, email: dto.contact.email.toLowerCase() },
             travellers: [
               { ...dto.lead, lead: true },

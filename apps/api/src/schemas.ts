@@ -343,9 +343,30 @@ export class Order {
   source: string;
   @Prop({ type: [Object], default: [] })
   notes: { at: string; text: string; author: string }[];
+  /** The earliest and latest trip day, YYYY-MM-DD. */
+  @Prop()
+  firstTripDate?: string;
+  @Prop()
+  lastTripDate?: string;
+  /** HMAC of the email (ADR 11): every order of one customer has the same key. */
+  @Prop()
+  customerKey?: string;
+  /** Money given back, in fils. Every refund path adds to it. */
+  @Prop({ default: 0 })
+  refundedMinor: number;
 }
 export const OrderSchema = SchemaFactory.createForClass(Order);
 OrderSchema.index({ email: 1, reference: 1 });
+// The admin's lists, filters, sorts and figures (plan, section 8).
+OrderSchema.index({ createdAt: -1, _id: -1 });
+OrderSchema.index({ status: 1, createdAt: -1 });
+OrderSchema.index({ status: 1, lastTripDate: 1 });
+OrderSchema.index({ firstTripDate: 1, _id: 1 });
+OrderSchema.index({ 'items.productId': 1, createdAt: -1 });
+OrderSchema.index({ 'totals.totalMinor': 1, _id: 1 });
+OrderSchema.index({ customerKey: 1, createdAt: -1 });
+OrderSchema.index({ 'contact.phone': 1 });
+OrderSchema.index({ promoCode: 1, createdAt: -1 });
 
 @Schema({ timestamps: true })
 export class Payment {
