@@ -37,7 +37,7 @@ describe('app setup', () => {
       body: JSON.stringify({ message: 'x'.repeat(bytes) }),
     });
 
-  it.each(['/contact', '/payments/webhook/stripe', '/admin/assets-other'])(
+  it.each(['/contact', '/payments/webhook/stripe', '/administrator'])(
     'refuses more than 100 kB on %s, in the one error shape',
     async (path) => {
       const response = await post(path, 110_000);
@@ -51,6 +51,15 @@ describe('app setup', () => {
     // Refused for what it says, not for its size.
     expect((await post('/contact', 90_000)).status).toBe(400);
   });
+
+  it.each(['/admin/posts', '/admin/assets-other'])(
+    'reads an admin save of up to 1 MB on %s, and no more',
+    async (path) => {
+      // Past the parser and stopped by the guard, or by there being no such route.
+      expect([401, 404]).toContain((await post(path, 900_000)).status);
+      expect((await post(path, 1_100_000)).status).toBe(413);
+    },
+  );
 
   it('reads a photo upload of several MB, and no more than 5', async () => {
     // Past the parser and stopped by the guard: no one is signed in.

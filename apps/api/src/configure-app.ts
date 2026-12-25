@@ -6,19 +6,26 @@ import type { IncomingMessage } from 'http';
 import helmet from 'helmet';
 import { ApiExceptionFilter } from './admin/platform/api-exception.filter';
 
+/** Public routes and the webhook. */
 const BODY_LIMIT = '100kb';
-/** The one route taking a photo, as base64 JSON: up to 3 MB of image. */
-const UPLOAD_PATH = /^\/v1\/admin\/assets\/?(\?|$)/i;
-const UPLOAD_LIMIT = '5mb';
 
-const isJsonUpload = (request: IncomingMessage) =>
-  UPLOAD_PATH.test(request.url ?? '') &&
+/** Routes that may send more. The first match reads the body, so the narrower one comes first. */
+const LARGER_BODIES = [
+  // A photo as base64 JSON: up to 3 MB of image.
+  { path: /^\/v1\/admin\/assets\/?(\?|$)/i, limit: '5mb' },
+  // Long bilingual texts: an itinerary with its FAQs, or the site's wording.
+  { path: /^\/v1\/admin\//i, limit: '1mb' },
+];
+
+const isJsonFor = (path: RegExp) => (request: IncomingMessage) =>
+  path.test(request.url ?? '') &&
   (request.headers['content-type'] ?? '').startsWith('application/json');
 
 /** Everything that shapes how a request is read and answered, for the app and for its specs. */
 export function configureApp(app: NestExpressApplication): void {
-  // First, so it has read an upload before the smaller limit below sees it.
-  app.useBodyParser('json', { limit: UPLOAD_LIMIT, type: isJsonUpload });
+  for (const { path, limit } of LARGER_BODIES) {
+    app.useBodyParser('json', { limit, type: isJsonFor(path) });
+  }
   app.useBodyParser('json', { limit: BODY_LIMIT });
   app.use(helmet({ contentSecurityPolicy: false }));
   app.use(cookieParser());
