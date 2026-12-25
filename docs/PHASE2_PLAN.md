@@ -345,6 +345,8 @@ Reviews (A7) follows only after OQ9, in the same C → U → P order.
 
 Omitted: bulk selection and bulk resend on the bookings list (single resend exists; a bulk email action is the owner's call).
 
+**Calls confirmed at `dd207fd`.** The new-tour city list is the fixed one (Dubai, Abu Dhabi, Sharjah); P7 accepts the same values from `packages/shared`, and a new city is a code change until the owner asks for a list to edit. P19: average spend is money kept, divided by the bookings that money came from (unpaid pay-on-arrival and fully refunded bookings are left out of both); the sample figure is corrected then. Known, S4: narrowing the window below 1440 with the New tour dialog open over an open tour loses what was typed (read from the code, not tested).
+
 ## 5. Owner questions
 
 | #    | Question                                                                                                             | Default if unanswered                                                                                                        |
