@@ -37,6 +37,6 @@ test('a save on an older version is refused by name', () => {
   assert.deepEqual(VERSION_REFUSALS, ['version_conflict']);
 });
 
-test('a package change can also be refused for seats already taken', () => {
-  assert.deepEqual(VARIANT_REFUSALS, ['version_conflict', 'below_taken']);
+test('a package change can also be refused for seats taken, or to keep a tour priced', () => {
+  assert.deepEqual(VARIANT_REFUSALS, ['version_conflict', 'below_taken', 'no_priced_package']);
 });
