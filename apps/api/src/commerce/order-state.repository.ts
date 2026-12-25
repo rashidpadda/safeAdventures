@@ -3,8 +3,9 @@
  * conditional update or one transaction, so the database decides who wins.
  */
 import { Injectable } from '@nestjs/common';
-import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import { ClientSession, Connection, Model } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
+import { ClientSession, Model } from 'mongoose';
+import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { Hold, Inventory, Order, Payment } from '../schemas';
 
 /** A cancel that died without releasing its claim can be taken over after this long. */
@@ -24,7 +25,7 @@ export interface SeatRequest {
 @Injectable()
 export class OrderStateRepository {
   constructor(
-    @InjectConnection() private readonly connection: Connection,
+    private readonly transactions: TransactionRunner,
     @InjectModel(Inventory.name) private readonly inventory: Model<Inventory>,
     @InjectModel(Hold.name) private readonly holds: Model<Hold>,
     @InjectModel(Order.name) private readonly orders: Model<Order>,
@@ -76,7 +77,7 @@ export class OrderStateRepository {
 
   /** Closes an order that has taken no money. False when it is no longer open. */
   async closeUnpaid(orderId: string, status: string): Promise<boolean> {
-    return this.inTransaction(async (session) => {
+    return this.transactions.run(async (session) => {
       const closed = await this.orders.updateOne(
         { _id: orderId, status: { $in: OPEN_STATUSES } },
         { $set: { status } },
@@ -118,7 +119,7 @@ export class OrderStateRepository {
     items: SeatRequest[],
     note: { at: string; text: string; author: string },
   ) {
-    await this.inTransaction(async (session) => {
+    await this.transactions.run(async (session) => {
       const closed = await this.orders.updateOne(
         { _id: orderId, status: { $in: ['paid', 'confirmed'] } },
         { $set: { status }, $unset: { cancellingAt: 1 }, $push: { notes: note } },
@@ -175,7 +176,7 @@ export class OrderStateRepository {
 
   /** Removes one expired hold and its seats together. False when none is left. */
   async expireOneHold(): Promise<boolean> {
-    return this.inTransaction(async (session) => {
+    return this.transactions.run(async (session) => {
       const hold = await this.holds.findOneAndDelete(
         { expiresAt: { $lte: new Date() } },
         { session },
@@ -202,18 +203,5 @@ export class OrderStateRepository {
   private async recountHeld(variantId: string, date: string, slot: string, session: ClientSession) {
     const held = await this.activeQty(variantId, date, slot, session);
     await this.inventory.updateOne({ variantId, date, slot }, { $set: { held } }, { session });
-  }
-
-  private async inTransaction<Result>(work: (session: ClientSession) => Promise<Result>) {
-    const session = await this.connection.startSession();
-    try {
-      let result!: Result;
-      await session.withTransaction(async () => {
-        result = await work(session);
-      });
-      return result;
-    } finally {
-      await session.endSession();
-    }
   }
 }

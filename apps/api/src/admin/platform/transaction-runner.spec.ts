@@ -48,6 +48,17 @@ describe('TransactionRunner', () => {
     expect(await notes.countDocuments()).toBe(0);
   });
 
+  it('returns normally when the work abandons the transaction itself', async () => {
+    const result = await runner.run(async (session) => {
+      await notes.create([{ text: 'dropped' }], { session });
+      await session.abortTransaction();
+      return 'abandoned';
+    });
+
+    expect(result).toBe('abandoned');
+    expect(await notes.countDocuments()).toBe(0);
+  });
+
   it('runs the work again after a transient failure, keeping one attempt', async () => {
     let attempts = 0;
 

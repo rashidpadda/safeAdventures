@@ -9,7 +9,7 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { InjectConnection, InjectModel } from '@nestjs/mongoose';
+import { InjectModel } from '@nestjs/mongoose';
 import {
   discountFor,
   evaluateCancellation,
@@ -28,8 +28,9 @@ import {
 import { Queue, Worker } from 'bullmq';
 import { randomUUID } from 'crypto';
 import IORedis from 'ioredis';
-import { Connection, Model, Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
+import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
 import { refundUpTo } from './stripe-refunds';
@@ -96,7 +97,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   private sweeping = false;
 
   constructor(
-    @InjectConnection() private readonly connection: Connection,
+    private readonly transactions: TransactionRunner,
     private readonly config: ConfigService,
     private readonly mail: MailService,
     private readonly state: OrderStateRepository,
@@ -298,96 +299,91 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     }));
 
     const paidAlready = await this.expireOlderSessions(String(cart._id));
-    const session = await this.connection.startSession();
-    try {
-      await session.withTransaction(async () => {
-        await this.state.supersede(String(cart._id), paidAlready, session);
-        for (const row of stored) {
-          const active = await this.state.activeQty(row.variantId, row.date, row.slot, session);
-          await this.inventory.updateOne(
-            { variantId: row.variantId, date: row.date, slot: row.slot },
-            { $set: { held: active } },
-            { session },
-          );
-          const updated = await this.inventory.findOneAndUpdate(
+    await this.transactions.run(async (session) => {
+      await this.state.supersede(String(cart._id), paidAlready, session);
+      for (const row of stored) {
+        const active = await this.state.activeQty(row.variantId, row.date, row.slot, session);
+        await this.inventory.updateOne(
+          { variantId: row.variantId, date: row.date, slot: row.slot },
+          { $set: { held: active } },
+          { session },
+        );
+        const updated = await this.inventory.findOneAndUpdate(
+          {
+            variantId: row.variantId,
+            date: row.date,
+            slot: row.slot,
+            blocked: false,
+            $expr: {
+              $gte: [{ $subtract: ['$capacity', { $add: ['$booked', '$held'] }] }, row.seatQty],
+            },
+          },
+          { $inc: { held: row.seatQty } },
+          { session, new: true },
+        );
+        if (!updated) throw new ConflictException('SOLD_OUT');
+        await this.holds.create(
+          [
             {
+              orderId: String(orderId),
+              cartId: String(cart._id),
               variantId: row.variantId,
               date: row.date,
               slot: row.slot,
-              blocked: false,
-              $expr: {
-                $gte: [{ $subtract: ['$capacity', { $add: ['$booked', '$held'] }] }, row.seatQty],
-              },
+              qty: row.seatQty,
+              expiresAt,
             },
-            { $inc: { held: row.seatQty } },
-            { session, new: true },
-          );
-          if (!updated) throw new ConflictException('SOLD_OUT');
-          await this.holds.create(
-            [
-              {
-                orderId: String(orderId),
-                cartId: String(cart._id),
-                variantId: row.variantId,
-                date: row.date,
-                slot: row.slot,
-                qty: row.seatQty,
-                expiresAt,
-              },
+          ],
+          { session },
+        );
+      }
+      await this.orders.create(
+        [
+          {
+            _id: orderId,
+            reference,
+            userId,
+            email: dto.contact.email.toLowerCase(),
+            cartId: String(cart._id),
+            items: stored,
+            contact: { ...dto.contact, email: dto.contact.email.toLowerCase() },
+            travellers: [
+              { ...dto.lead, lead: true },
+              ...dto.otherTravellers.map((traveller) => ({ ...traveller, lead: false })),
             ],
-            { session },
-          );
-        }
-        await this.orders.create(
-          [
-            {
-              _id: orderId,
-              reference,
-              userId,
-              email: dto.contact.email.toLowerCase(),
-              cartId: String(cart._id),
-              items: stored,
-              contact: { ...dto.contact, email: dto.contact.email.toLowerCase() },
-              travellers: [
-                { ...dto.lead, lead: true },
-                ...dto.otherTravellers.map((traveller) => ({ ...traveller, lead: false })),
-              ],
-              pickup: dto.pickup ?? '',
-              requests: dto.requests ?? '',
-              totals: { subtotalMinor, discountMinor, taxMinor, totalMinor },
-              currency: 'AED',
-              status: 'pending_payment',
-              paymentMode: provider === 'pay_on_arrival' ? 'pay_on_arrival' : 'online',
-              paymentIds: [String(paymentId)],
-              promoCode: promo?.code,
-              source: 'web',
-              notes: [],
-            },
-          ],
-          { session },
-        );
-        await this.payments.create(
-          [
-            {
-              _id: paymentId,
-              orderId: String(orderId),
-              provider,
-              providerRef:
-                provider === 'stripe'
-                  ? `pending_${paymentId.toString()}`
-                  : `${provider}_${paymentId.toString()}`,
-              amountMinor: totalMinor,
-              currency: 'AED',
-              status: 'requires_action',
-              rawEventIds: [],
-            },
-          ],
-          { session },
-        );
-      });
-    } finally {
-      await session.endSession();
-    }
+            pickup: dto.pickup ?? '',
+            requests: dto.requests ?? '',
+            totals: { subtotalMinor, discountMinor, taxMinor, totalMinor },
+            currency: 'AED',
+            status: 'pending_payment',
+            paymentMode: provider === 'pay_on_arrival' ? 'pay_on_arrival' : 'online',
+            paymentIds: [String(paymentId)],
+            promoCode: promo?.code,
+            source: 'web',
+            notes: [],
+          },
+        ],
+        { session },
+      );
+      await this.payments.create(
+        [
+          {
+            _id: paymentId,
+            orderId: String(orderId),
+            provider,
+            providerRef:
+              provider === 'stripe'
+                ? `pending_${paymentId.toString()}`
+                : `${provider}_${paymentId.toString()}`,
+            amountMinor: totalMinor,
+            currency: 'AED',
+            status: 'requires_action',
+            rawEventIds: [],
+          },
+        ],
+        { session },
+      );
+    });
 
     let checkoutUrl: string | null = null;
     if (provider === 'stripe') {
@@ -635,71 +631,66 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     if (!order) return;
     const orderId = String(order._id);
     const items = order.items as unknown as StoredItem[];
-    const session = await this.connection.startSession();
     let created = false;
     let isUnbookable = false;
-    try {
-      await session.withTransaction(async () => {
-        created = false;
-        isUnbookable = false;
-        const updated = await this.payments.findOneAndUpdate(
-          {
-            _id: paymentId,
-            status: { $in: APPLICABLE_PAYMENT_STATUSES },
-            rawEventIds: { $ne: eventId },
-          },
-          { $set: { status: paymentStatus, providerRef }, $addToSet: { rawEventIds: eventId } },
-          { session, new: true },
-        );
-        if (!updated) return;
-        const current = await this.orders.findById(orderId).session(session);
-        if (!current) return;
-        const isOpen = OPEN_STATUSES.includes(current.status);
-        // Cancelled and replaced bookings stay closed; an expired one comes back only with seats.
-        isUnbookable =
-          current.status === 'cancelled' ||
-          Boolean(current.supersededAt) ||
-          (isOpen && !(await this.state.takeSeats(orderId, items, session)));
-        if (isUnbookable || !isOpen) {
-          await session.abortTransaction();
-          return;
-        }
-        order.status = items.every((item) => item.confirmationType === 'instant')
-          ? 'confirmed'
-          : 'paid';
-        await this.orders.updateOne(
-          { _id: orderId },
-          { $set: { status: order.status } },
+    await this.transactions.run(async (session) => {
+      created = false;
+      isUnbookable = false;
+      const updated = await this.payments.findOneAndUpdate(
+        {
+          _id: paymentId,
+          status: { $in: APPLICABLE_PAYMENT_STATUSES },
+          rawEventIds: { $ne: eventId },
+        },
+        { $set: { status: paymentStatus, providerRef }, $addToSet: { rawEventIds: eventId } },
+        { session, new: true },
+      );
+      if (!updated) return;
+      const current = await this.orders.findById(orderId).session(session);
+      if (!current) return;
+      const isOpen = OPEN_STATUSES.includes(current.status);
+      // Cancelled and replaced bookings stay closed; an expired one comes back only with seats.
+      isUnbookable =
+        current.status === 'cancelled' ||
+        Boolean(current.supersededAt) ||
+        (isOpen && !(await this.state.takeSeats(orderId, items, session)));
+      if (isUnbookable || !isOpen) {
+        await session.abortTransaction();
+        return;
+      }
+      order.status = items.every((item) => item.confirmationType === 'instant')
+        ? 'confirmed'
+        : 'paid';
+      await this.orders.updateOne(
+        { _id: orderId },
+        { $set: { status: order.status } },
+        { session },
+      );
+      if (order.promoCode) {
+        await this.promos.updateOne(
+          { code: order.promoCode, $expr: { $lt: ['$usedCount', '$usageLimit'] } },
+          { $inc: { usedCount: 1 } },
           { session },
         );
-        if (order.promoCode) {
-          await this.promos.updateOne(
-            { code: order.promoCode, $expr: { $lt: ['$usedCount', '$usageLimit'] } },
-            { $inc: { usedCount: 1 } },
-            { session },
-          );
-        }
-        const already = await this.vouchers.countDocuments({ orderId }).session(session);
-        if (already === 0) {
-          await this.vouchers.create(
-            items.map((item) => {
-              const code = voucherCode();
-              return {
-                orderId,
-                orderItemId: item.id,
-                code,
-                qrData: `SAV|${order.reference}|${code}`,
-                pdfPath: '',
-              };
-            }),
-            { session, ordered: true },
-          );
-        }
-        created = true;
-      });
-    } finally {
-      await session.endSession();
-    }
+      }
+      const already = await this.vouchers.countDocuments({ orderId }).session(session);
+      if (already === 0) {
+        await this.vouchers.create(
+          items.map((item) => {
+            const code = voucherCode();
+            return {
+              orderId,
+              orderItemId: item.id,
+              code,
+              qrData: `SAV|${order.reference}|${code}`,
+              pdfPath: '',
+            };
+          }),
+          { session, ordered: true },
+        );
+      }
+      created = true;
+    });
     // Cash is only promised, so there is nothing to give back.
     if (isUnbookable && paymentStatus === 'paid')
       await this.latePayments.refund(paymentId, providerRef, eventId);
