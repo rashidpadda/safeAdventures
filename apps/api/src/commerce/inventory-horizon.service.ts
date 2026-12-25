@@ -80,16 +80,34 @@ export class InventoryHorizonService {
     let added = 0;
     const failures: unknown[] = [];
     for await (const variants of this.repository.variantBatches()) {
-      const rows = this.usable(variants).flatMap((variant) => slotsFor(variant, dates));
-      for (let start = 0; start < rows.length; start += WRITE_BATCH) {
-        try {
-          added += await this.repository.insertMissing(rows.slice(start, start + WRITE_BATCH));
-        } catch (error) {
-          failures.push(error);
-        }
-      }
+      added += await this.insertFor(variants, dates, failures);
     }
     if (failures.length > 0) throw failures[0];
+    return added;
+  }
+
+  /** The departures of packages made or changed just now: the day's fill may already have run. */
+  async fillPackages(variants: StockedVariant[], now: Date, horizonDays: number): Promise<number> {
+    const failures: unknown[] = [];
+    const added = await this.insertFor(variants, gulfDates(now, horizonDays), failures);
+    if (failures.length > 0) throw failures[0];
+    return added;
+  }
+
+  private async insertFor(
+    variants: StockedVariant[],
+    dates: string[],
+    failures: unknown[],
+  ): Promise<number> {
+    let added = 0;
+    const rows = this.usable(variants).flatMap((variant) => slotsFor(variant, dates));
+    for (let start = 0; start < rows.length; start += WRITE_BATCH) {
+      try {
+        added += await this.repository.insertMissing(rows.slice(start, start + WRITE_BATCH));
+      } catch (error) {
+        failures.push(error);
+      }
+    }
     return added;
   }
 

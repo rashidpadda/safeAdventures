@@ -233,6 +233,21 @@ describe('inventory horizon fill', () => {
   });
 });
 
+describe('filling packages made during the day', () => {
+  it('adds their departures at once, though the day is already filled, and nobody else’s', async () => {
+    await service.ensureCurrent(NOW, DAYS.length);
+    const made = await addTour();
+    const other = await addTour();
+    const stored = await variants.findById(made).lean();
+
+    const added = await service.fillPackages([stored!], NOW, DAYS.length);
+
+    expect(added).toBe(DAYS.length * SLOTS.length);
+    expect(await inventory.countDocuments({ variantId: String(other) })).toBe(0);
+    expect(await service.fillPackages([stored!], NOW, DAYS.length)).toBe(0);
+  });
+});
+
 describe('inventory horizon, once per Gulf day', () => {
   const tomorrow = new Date(NOW.getTime() + 24 * 60 * 60 * 1000);
   /** Another instance of the API: same database, no memory of earlier calls. */
