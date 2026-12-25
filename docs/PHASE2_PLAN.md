@@ -334,6 +334,17 @@ Reviews (A7) follows only after OQ9, in the same C → U → P order.
 - **Never supersede a paid checkout.** If expiring the old session fails, read the session: when Stripe says it is paid, leave that order unmarked so its webhook confirms it. A superseded order (`supersededAt`, status `failed`) is not a payment failure: P6 leaves it out of attention.
 - **A confirmation removes only its own cart items** (matched by item id), not the whole cart.
 
+**Board audit rulings (Tester, at `0f82263`).** Built in Stage U:
+
+1. Dashboard departures get "Manifest", opened in place from the manifest endpoint (`bookings.read`), reusing the calendar's view.
+2. "New tour" button and dialog for the required fields; the tour starts hidden.
+3. Tours at desktop width is list plus panel; separate pages below that. The address still names the tour.
+4. Settings "Changes" in the right column.
+5. The dark title bar on phones, once, in the shell.
+6. Customers: total and new this month, share returning, average spend per booking over 90 days. These can be computed, so the earlier "no headline figures" ruling was wrong for them; review rate stays out.
+
+Omitted: bulk selection and bulk resend on the bookings list (single resend exists; a bulk email action is the owner's call).
+
 ## 5. Owner questions
 
 | #    | Question                                                                                                             | Default if unanswered                                                                                                        |
