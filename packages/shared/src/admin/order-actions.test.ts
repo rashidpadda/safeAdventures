@@ -53,5 +53,10 @@ test('a pickup change says which version of the booking it was made on', () => {
 });
 
 test('the reasons a cancellation can be refused for are named', () => {
-  assert.deepEqual(CANCEL_REFUSALS, ['refund_too_high']);
+  assert.deepEqual(CANCEL_REFUSALS, [
+    'refund_too_high',
+    'cancel_in_progress',
+    'order_closed',
+    'provider_failed',
+  ]);
 });

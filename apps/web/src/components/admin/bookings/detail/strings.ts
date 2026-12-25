@@ -82,7 +82,15 @@ export const detailStrings = {
     isSample
       ? `Cancelled in the sample data. Refund recorded: ${amount}. No money moved.`
       : `Cancelled. Refunded: ${amount}.`,
-  refundTooHigh: 'That is more than can still be refunded. Nothing was changed.',
+  cancelRefusals: {
+    refund_too_high: 'That is more than can still be refunded. Nothing was changed.',
+    cancel_in_progress:
+      'Another cancellation of this booking is under way. This one changed nothing. Wait a moment, then reload the page.',
+    provider_failed:
+      'The payment provider did not send the refund. Nothing was changed. You can try again.',
+  },
+  bookingChanged:
+    'The booking changed while you were cancelling it, so this attempt cancelled nothing. It is shown here as it is now.',
   resend: 'Resend voucher',
   voucherOutcome: (isSent: boolean, isSample: boolean) => {
     if (isSent) return 'Voucher sent.';

@@ -19,7 +19,13 @@ export const cancelOrderRequestSchema = z
 export type CancelOrderRequest = z.infer<typeof cancelOrderRequestSchema>;
 
 /** Why the API may refuse a cancellation; screens word each one. */
-export const CANCEL_REFUSALS = ['refund_too_high'] as const;
+export const CANCEL_REFUSALS = [
+  'refund_too_high',
+  'cancel_in_progress',
+  /** The booking changed under the person cancelling it: the screen reads it again. */
+  'order_closed',
+  'provider_failed',
+] as const;
 export type CancelRefusal = (typeof CANCEL_REFUSALS)[number];
 
 export const cancelOrderResponseSchema = z

@@ -77,6 +77,19 @@ const failures = [
   },
 ];
 
+failures.push(
+  {
+    name: 'another cancel under way (409)',
+    cancel: answer(409, 'CANCEL_IN_PROGRESS'),
+    words: 'Another cancellation of this booking is under way.',
+  },
+  {
+    name: 'a provider that did not send (409)',
+    cancel: answer(409, 'PROVIDER_FAILED'),
+    words: 'The payment provider did not send the refund. Nothing was changed.',
+  },
+);
+
 for (const failure of failures) {
   test(`${failure.name} is worded and the booking is shown unchanged`, async ({ page }) => {
     const { before } = await openBooking(page, failure.cancel);
@@ -84,6 +97,8 @@ for (const failure of failures) {
     const dialog = await askToCancel(page);
 
     await expect(dialog.getByRole('alert')).toContainText(failure.words);
+    // The keyboard is not dropped behind the dialog: it lands on what was said.
+    await expect(dialog.getByRole('alert')).toBeFocused();
     await expect(page.getByRole('status').filter({ hasText: 'Cancelled.' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Keep booking' }).click();
     expect(await header(page).innerText()).toBe(before);
@@ -141,4 +156,23 @@ test('only one request goes while it is in flight, and the dialog stays', async 
 
   await expect(dialog).toHaveCount(0);
   expect(sent).toEqual([{ reason: 'Guest asked', refundMinor: refundableMinorOf(paidBooking) }]);
+});
+
+test('a booking closed in the meantime is read again, and says why', async ({ page }) => {
+  let isClosed = false;
+  await openBooking(page, (route) => {
+    isClosed = true;
+    return answer(409, 'ORDER_CLOSED')(route);
+  });
+  await page.route(`**${bookingPath}`, (route) =>
+    route.fulfill({ json: isClosed ? { ...paidBooking, status: 'cancelled' } : paidBooking }),
+  );
+
+  await askToCancel(page);
+
+  const notice = page.getByRole('status').filter({ hasText: 'changed while you were cancelling' });
+  await expect(notice).toBeFocused();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(header(page)).toContainText('Cancelled');
+  await expect(opener(page)).toHaveCount(0);
 });

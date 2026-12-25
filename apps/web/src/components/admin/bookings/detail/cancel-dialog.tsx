@@ -1,8 +1,8 @@
 'use client';
 
 import { ActionError } from '@/components/admin/ui/action-error';
-import type { OrderDetail } from '@safeadventures/shared';
-import { useState, type FormEvent } from 'react';
+import type { CancelRefusal, OrderDetail } from '@safeadventures/shared';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/admin/ui/dialog';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
@@ -18,11 +18,13 @@ export function CancelDialog({
   options,
   onClose,
   onCancelled,
+  onBookingChanged,
 }: {
   order: OrderDetail;
   options: CancelOptions;
   onClose: () => void;
   onCancelled: (refundMinor: number) => void;
+  onBookingChanged: () => void;
 }) {
   // One choice is no choice: keeping the money needs no click.
   const [choice, setChoice] = useState<RefundChoice | null>(
@@ -30,20 +32,27 @@ export function CancelDialog({
   );
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
-  const [isTooHigh, setTooHigh] = useState(false);
+  const [refusal, setRefusal] = useState<Exclude<CancelRefusal, 'order_closed'>>();
   const { isBusy, error, run } = useClientAction();
   const refundMinor = choice && refundMinorFor(choice, amount, options.refundableMinor);
   const isComplete = typeof refundMinor === 'number' && reason.trim() !== '';
+  // The buttons were off while the request ran, so focus has to be put back inside.
+  const failure = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) failure.current?.focus();
+  }, [error]);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (typeof refundMinor !== 'number' || !isComplete) return;
-    setTooHigh(false);
+    setRefusal(undefined);
     const result = await run(async () =>
       (await bookingsClient()).cancel(order.id, { reason, refundMinor }),
     );
     if (result?.ok) onCancelled(result.data.refundMinor);
-    else if (result?.error === 'refused') setTooHigh(result.reason === 'refund_too_high');
+    else if (result?.error !== 'refused') return;
+    else if (result.reason === 'order_closed') onBookingChanged();
+    else setRefusal(result.reason);
   }
 
   return (
@@ -98,8 +107,8 @@ export function CancelDialog({
           )}
         </Field>
         {error ? (
-          <p role="alert" className="text-sm font-medium text-danger">
-            <ActionError error={error} message={isTooHigh ? words.refundTooHigh : undefined} />
+          <p ref={failure} role="alert" tabIndex={-1} className="text-sm font-medium text-danger">
+            <ActionError error={error} message={refusal && words.cancelRefusals[refusal]} />
           </p>
         ) : null}
       </form>

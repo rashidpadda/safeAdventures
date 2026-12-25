@@ -83,3 +83,13 @@ test('the refusals the screens word come through by name', async () => {
   const stale = await client.updatePickup('o1', { pickup: '', requests: '', updatedAt: 'x' });
   assert.deepEqual(stale, { ok: false, error: 'refused', reason: 'version_conflict' });
 });
+
+test('each reason a cancel can be refused for comes through by name', async () => {
+  for (const code of ['CANCEL_IN_PROGRESS', 'ORDER_CLOSED', 'PROVIDER_FAILED']) {
+    answers(409, refusal(code));
+
+    const result = await client.cancel('o1', { reason: 'x', refundMinor: 0 });
+
+    assert.deepEqual(result, { ok: false, error: 'refused', reason: code.toLowerCase() });
+  }
+});

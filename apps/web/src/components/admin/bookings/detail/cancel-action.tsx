@@ -20,20 +20,23 @@ export function CancelAction({
 }) {
   const [isOpen, setOpen] = useState(false);
   const [refunded, setRefunded] = useState<number | null>(null);
+  const [isChanged, setChanged] = useState(false);
   const outcome = useRef<HTMLParagraphElement>(null);
   const options = cancelOptionsFor(order, permissions);
   // The dialog hands focus back to the button; the button leaves when the refreshed order
   // arrives, and only then does focus move to the outcome.
-  const hasClosed = refunded !== null && !options;
+  const hasClosed = (refunded !== null || isChanged) && !options;
   useEffect(() => {
     if (hasClosed) outcome.current?.focus();
   }, [hasClosed]);
 
   return (
     <div className="mt-4 space-y-2">
-      {refunded !== null ? (
+      {refunded !== null || isChanged ? (
         <p ref={outcome} role="status" tabIndex={-1} className="text-sm font-bold">
-          {words.cancelDone(formatMoney(refunded, 'AED', 'en'), isMockDataEnabled)}
+          {refunded !== null
+            ? words.cancelDone(formatMoney(refunded, 'AED', 'en'), isMockDataEnabled)
+            : words.bookingChanged}
         </p>
       ) : null}
       {options ? (
@@ -41,7 +44,10 @@ export function CancelAction({
           variant="outline"
           size="sm"
           className="w-full text-danger"
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setChanged(false);
+            setOpen(true);
+          }}
         >
           {words.cancel[options.action]}
         </Button>
@@ -54,6 +60,11 @@ export function CancelAction({
           onCancelled={(refundMinor) => {
             setOpen(false);
             setRefunded(refundMinor);
+            onCancelled();
+          }}
+          onBookingChanged={() => {
+            setOpen(false);
+            setChanged(true);
             onCancelled();
           }}
         />
