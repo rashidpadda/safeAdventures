@@ -25,6 +25,8 @@ export const envSchema = z
     BOOKING_HORIZON_DAYS: z.coerce.number().int().positive().max(365).default(60),
     /** Shared with the web proxy, which alone may name the visitor a request is for. */
     PROXY_SHARED_SECRET: z.union([z.literal(''), z.string().min(16)]).default(''),
+    /** Keys customer ids. Changing it re-keys every customer, so set it once. */
+    CUSTOMER_ID_SECRET: z.string().min(16).default('dev-customer-id-secret'),
     ADMIN_EMAIL: z.string().email().default('admin@safeadventures.test'),
     ADMIN_PASSWORD: z.string().min(8).default('SafeAdmin!2026'),
   })
@@ -38,6 +40,9 @@ export const envSchema = z
         code: 'custom',
         message: 'Replace development JWT secrets before production',
       });
+    }
+    if (value.CUSTOMER_ID_SECRET.startsWith('dev-')) {
+      ctx.addIssue({ code: 'custom', message: 'Set CUSTOMER_ID_SECRET before production' });
     }
     if (value.ADMIN_PASSWORD === 'SafeAdmin!2026') {
       ctx.addIssue({ code: 'custom', message: 'Replace ADMIN_PASSWORD before production' });
