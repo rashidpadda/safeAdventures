@@ -573,7 +573,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const status = refundMinor > 0 ? 'refunded' : 'cancelled';
     try {
       if (!unpaid) await this.refundPayment(orderId, refundMinor);
-      await this.state.closeCancelled(orderId, status, items, {
+      await this.state.closeCancelled(orderId, { status, refundMinor }, items, {
         at: new Date().toISOString(),
         text: `Refund ${refundMinor}`,
         author: actor.userId ?? 'guest',

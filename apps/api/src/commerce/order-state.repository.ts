@@ -112,17 +112,22 @@ export class OrderStateRepository {
     await this.orders.updateOne({ _id: orderId }, { $unset: { cancellingAt: 1 } });
   }
 
-  /** Gives back the booked seats and closes a claimed order. */
+  /** Gives back the booked seats, records the money returned and closes a claimed order. */
   async closeCancelled(
     orderId: string,
-    status: 'cancelled' | 'refunded',
+    { status, refundMinor }: { status: 'cancelled' | 'refunded'; refundMinor: number },
     items: SeatRequest[],
     note: { at: string; text: string; author: string },
   ) {
     await this.transactions.run(async (session) => {
       const closed = await this.orders.updateOne(
         { _id: orderId, status: { $in: ['paid', 'confirmed'] } },
-        { $set: { status }, $unset: { cancellingAt: 1 }, $push: { notes: note } },
+        {
+          $set: { status },
+          $unset: { cancellingAt: 1 },
+          $push: { notes: note },
+          $inc: { refundedMinor: refundMinor },
+        },
         { session },
       );
       if (closed.matchedCount === 0) return;

@@ -212,6 +212,36 @@ describe('P1: one cancel per order', () => {
   });
 });
 
+/** What the order says has been given back, and what it cost. */
+async function moneyOf(order: { id: string }) {
+  const stored = await model<Order>(Order.name).findById(order.id).lean();
+  return { refunded: stored?.refundedMinor, total: stored?.totals.totalMinor };
+}
+
+describe('B17: the order records what was given back', () => {
+  it('counts a cancel once, however many times it is asked', async () => {
+    const order = await newOrder();
+    await pay(order);
+
+    await Promise.all([cancel(order), cancel(order)]);
+    await cancel(order);
+
+    const { refunded, total } = await moneyOf(order);
+    expect(refunded).toBe(total);
+  });
+
+  it('counts nothing when the refund fails', async () => {
+    const order = await newOrder();
+    await pay(order);
+    mockStripe.shouldFailRefund = true;
+
+    await cancel(order);
+    mockStripe.shouldFailRefund = false;
+
+    expect((await moneyOf(order)).refunded).toBe(0);
+  });
+});
+
 describe('P1b: late payment', () => {
   it('T4 paying after a cancel keeps it cancelled, refunds once and issues nothing', async () => {
     const order = await newOrder();
