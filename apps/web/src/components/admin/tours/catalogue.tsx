@@ -26,11 +26,14 @@ export function Catalogue({
   isSplit = false,
   selectedId,
   readKey = '',
+  onRetry,
 }: {
   isSplit?: boolean;
   selectedId?: string;
   /** Changes when the tours may have, so they are read again. */
   readKey?: string;
+  /** The list is being read again after it failed. */
+  onRetry?: () => void;
 }) {
   const [picked, setGroup] = useState<TourGroup>();
   const [service, setService] = useState('');
@@ -60,7 +63,11 @@ export function Catalogue({
     if (state.status === 'error') {
       if (state.error === 'signedOut') return <StatePanel kind="loading" />;
       if (state.error === 'forbidden') return <StatePanel kind="noPermission" />;
-      return <StatePanel kind="error" onRetry={reload} />;
+      const retry = () => {
+        reload();
+        onRetry?.();
+      };
+      return <StatePanel kind="error" onRetry={retry} />;
     }
     if (state.data.length === 0) return <StatePanel kind="empty" title={words.noTours} />;
     const shown = service ? state.data.filter((tour) => tour.categorySlug === service) : state.data;

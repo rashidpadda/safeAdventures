@@ -15,7 +15,7 @@ import { toursClient } from './tours-client';
 const SPLIT_FROM = '(min-width: 1440px)';
 
 /** Beside the list some tour is always open, and the address says which. */
-function useFirstTour(isNeeded: boolean) {
+function useFirstTour(isNeeded: boolean, attempt: number) {
   const router = useRouter();
   useEffect(() => {
     if (!isNeeded) return;
@@ -30,7 +30,7 @@ function useFirstTour(isNeeded: boolean) {
     return () => {
       isCurrent = false;
     };
-  }, [isNeeded, router]);
+  }, [isNeeded, attempt, router]);
 }
 
 /**
@@ -47,7 +47,7 @@ export function TourWorkspace({ children }: { children: ReactNode }) {
   const [changes, setChanges] = useState(0);
   const listChanged = useCallback(() => setChanges((count) => count + 1), []);
   const pane = useMemo(() => ({ listChanged }), [listChanged]);
-  useFirstTour(isSplit && !selectedId);
+  useFirstTour(isSplit && !selectedId, changes);
   return (
     <div className="space-y-6">
       {isSplit && isMockDataEnabled ? <SampleDataBanner /> : null}
@@ -55,7 +55,12 @@ export function TourWorkspace({ children }: { children: ReactNode }) {
         className={isSplit ? 'grid grid-cols-[300px_minmax(0,1fr)] items-start gap-6' : undefined}
       >
         {isSplit ? (
-          <Catalogue isSplit selectedId={selectedId} readKey={`${selectedId}:${changes}`} />
+          <Catalogue
+            isSplit
+            selectedId={selectedId}
+            readKey={`${selectedId}:${changes}`}
+            onRetry={listChanged}
+          />
         ) : null}
         <div className="min-w-0">
           <TourPaneContext.Provider value={isSplit ? pane : null}>

@@ -130,3 +130,14 @@ test('the price table stays inside its card at every table width', async ({ page
     expect(await table.evaluate(overhang), `${width}, long name`).toBeLessThanOrEqual(0);
   }
 });
+
+test('retrying a list that failed to load opens a tour', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signInAsStaff(page, 'error');
+  await gotoLocale(page, '/admin/products');
+  const retry = page.getByRole('button', { name: 'Try again' });
+  await expect(retry).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('sa_mock_state', 'normal'));
+  await retry.click();
+  await expect(page).toHaveURL(new RegExp(`/admin/products/${EVENING}$`));
+});
