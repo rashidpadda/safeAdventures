@@ -16,6 +16,10 @@ type ErrorBody = ApiError & Record<string, unknown>;
 const DUPLICATE_KEY = 11000;
 const CODE_SHAPE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
 
+export function isDuplicateKey(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === DUPLICATE_KEY;
+}
+
 /** A message that is already a code keeps it; otherwise the status names the refusal. */
 function codeFor(status: number, message: unknown): string {
   if (typeof message === 'string' && CODE_SHAPE.test(message)) return message;
@@ -61,7 +65,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       return fromHttpException(exception);
     }
     // Not logged and not repeated: the driver's message holds the value, often an email.
-    if ((exception as { code?: unknown } | null)?.code === DUPLICATE_KEY) {
+    if (isDuplicateKey(exception)) {
       return { statusCode: 409, code: codeFor(409, null), message: codeFor(409, null) };
     }
     if (isClientError(exception)) {

@@ -28,7 +28,7 @@ function captureLogs() {
 }
 
 describe('error answers on the real app', () => {
-  it('D6 parallel registers of one email give 201 or 409 and put no email in the log', async () => {
+  it('D6 parallel registers of one email: one 201, the rest EMAIL_IN_USE, no email in the log', async () => {
     const logged = captureLogs();
     const email = 'race.guest@example.test';
     const account = { email, password: 'Sturdy!Pass2027', name: 'Race Guest' };
@@ -41,7 +41,7 @@ describe('error answers on the real app', () => {
     expect(statuses).toEqual([201, 409, 409, 409, 409, 409]);
     expect(logged()).not.toContain(email);
     for (const reply of replies.filter((item) => item.status === 409)) {
-      expect(['EMAIL_IN_USE', 'CONFLICT']).toContain(reply.body.code);
+      expect(reply.body).toMatchObject({ code: 'EMAIL_IN_USE', message: 'EMAIL_IN_USE' });
       expect(JSON.stringify(reply.body)).not.toContain(email);
     }
   });

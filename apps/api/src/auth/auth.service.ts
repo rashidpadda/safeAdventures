@@ -16,6 +16,7 @@ import { MailService } from '../notifications/mail.service';
 import { User } from '../schemas';
 import { RegisterDto, ResetDto, TravellerDto, UpdateMeDto } from './dto';
 import { AuthUser } from './auth.guard';
+import { isDuplicateKey } from '../admin/platform/api-exception.filter';
 import { BookingService } from '../commerce/booking.service';
 
 function hash(value: string): string {
@@ -44,16 +45,27 @@ export class AuthService {
     const email = dto.email.toLowerCase();
     const existing = await this.users.findOne({ email }).lean();
     if (existing) throw new ConflictException('EMAIL_IN_USE');
-    const user = await this.users.create({
-      email,
-      name: dto.name,
-      passwordHash: await bcrypt.hash(dto.password, 10),
-      role: 'customer',
-      emailVerifiedAt: this.config.get<string>('NODE_ENV') === 'production' ? null : new Date(),
-    });
+    const user = await this.createCustomer(email, dto);
     await this.issue(user.id, user.role, user.email, res);
     await this.booking.mergeGuestCart(user.id, guestToken);
     return this.profile(user);
+  }
+
+  /** Another register of the same email can land between the check above and this insert. */
+  private async createCustomer(email: string, dto: RegisterDto) {
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    try {
+      return await this.users.create({
+        email,
+        name: dto.name,
+        passwordHash,
+        role: 'customer',
+        emailVerifiedAt: this.config.get<string>('NODE_ENV') === 'production' ? null : new Date(),
+      });
+    } catch (error) {
+      if (isDuplicateKey(error)) throw new ConflictException('EMAIL_IN_USE');
+      throw error;
+    }
   }
 
   async login(email: string, password: string, res: Response, guestToken?: string) {
