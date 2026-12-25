@@ -21,6 +21,8 @@ export const envSchema = z
     EMAIL_FROM: z.string().default('safeAdventures <bookings@safeadventures.test>'),
     SEED_ON_BOOT: z.enum(['true', 'false']).default('true'),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(180),
+    /** How many days ahead, today included, every departure can be booked. */
+    BOOKING_HORIZON_DAYS: z.coerce.number().int().positive().max(365).default(60),
     ADMIN_EMAIL: z.string().email().default('admin@safeadventures.test'),
     ADMIN_PASSWORD: z.string().min(8).default('SafeAdmin!2026'),
   })
