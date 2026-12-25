@@ -5,6 +5,8 @@
 import { Logger, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
+import { JwtService } from '@nestjs/jwt';
+import cookieParser from 'cookie-parser';
 import { Test } from '@nestjs/testing';
 import type { AddressInfo } from 'net';
 import { stopMemoryMongo } from '../database/memory-mongo';
@@ -14,6 +16,7 @@ jest.setTimeout(120_000);
 
 const SECRET = 'proxy-secret-for-specs';
 const LIMIT = 3;
+const ACCESS_SECRET = 'access-secret-for-specs';
 
 let app: INestApplication | undefined;
 
@@ -25,11 +28,13 @@ async function start(): Promise<string> {
     SEED_ON_BOOT: 'false',
     THROTTLE_LIMIT: String(LIMIT),
     PROXY_SHARED_SECRET: SECRET,
+    JWT_ACCESS_SECRET: ACCESS_SECRET,
   });
   // Imported after the env is set: ConfigModule reads it when the module loads.
   const { AppModule } = await import('../app.module');
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   app = moduleRef.createNestApplication({ logger: false });
+  app.use(cookieParser());
   await app.listen(0, '127.0.0.1');
   const { port } = app.getHttpServer().address() as AddressInfo;
   return `http://127.0.0.1:${port}/health`;
@@ -130,6 +135,48 @@ describe('server renders', () => {
   });
 });
 
+describe('admin requests', () => {
+  /** A signed access cookie, as the guard would see it. No route need exist: it is counted first. */
+  const staff = (sub: string, secret = ACCESS_SECRET) => ({
+    cookie: `sa_access=${new JwtService().sign({ sub }, { secret })}`,
+  });
+  const adminUrl = async () => (await start()).replace('/health', '/admin/me');
+  const isRefused = (seen: number[]) => seen.map((status) => status === 429);
+  const LAST_REFUSED = [false, false, false, true];
+
+  it('are counted for each staff member, though they share one address', async () => {
+    const url = await adminUrl();
+
+    expect(isRefused(await statuses(url, staff('member-one')))).toEqual(LAST_REFUSED);
+    expect(isRefused(await statuses(url, staff('member-two')))).toEqual(LAST_REFUSED);
+  });
+
+  it('follow a member to another address', async () => {
+    const url = await adminUrl();
+    const member = staff('member-one');
+
+    await statuses(url, { ...member, ...from('203.0.113.1') }, LIMIT);
+
+    expect(await statuses(url, { ...member, ...from('203.0.113.2') }, 1)).toEqual([429]);
+  });
+
+  it('with a forged token are counted by address, as anyone is', async () => {
+    const url = await adminUrl();
+
+    await statuses(url, staff('member-one', 'some-other-secret'), LIMIT);
+
+    expect(await statuses(url, staff('member-two', 'some-other-secret'), 1)).toEqual([429]);
+  });
+
+  it('do not give a signed-in caller a second allowance on public routes', async () => {
+    const url = await start();
+
+    await statuses(url, staff('member-one'), LIMIT);
+
+    expect(await statuses(url, staff('member-two'), 1)).toEqual([429]);
+  });
+});
+
 describe('the visitor a request names', () => {
   const headers = { 'x-client-ip': '203.0.113.1', 'x-proxy-secret': SECRET };
 
@@ -160,6 +207,7 @@ describe('boot warning', () => {
       new Reflector(),
       // Not a real ConfigService: that reads process.env before the values it is given.
       { get: (key: string) => env[key] } as ConfigService,
+      new JwtService(),
     );
     await guard.onModuleInit();
     return warn.mock.calls.flat().join(' ');

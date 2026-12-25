@@ -1,6 +1,7 @@
 import { ExecutionContext, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
+import { JwtService } from '@nestjs/jwt';
 import {
   InjectThrottlerOptions,
   InjectThrottlerStorage,
@@ -9,8 +10,12 @@ import {
   type ThrottlerStorage,
 } from '@nestjs/throttler';
 import { createHash, timingSafeEqual } from 'crypto';
+import type { Request } from 'express';
 import type { IncomingHttpHeaders } from 'http';
 import { isIP } from 'net';
+import { readUser } from '../auth/auth.guard';
+
+const ADMIN_PATH = /^\/v1\/admin\/|^\/admin\//i;
 
 /** Compares digests, so the time taken says nothing about the secret or its length. */
 function isSameSecret(given: string, expected: string): boolean {
@@ -38,7 +43,8 @@ export function namedVisitor(headers: IncomingHttpHeaders, secret: string): stri
 
 /**
  * All traffic reaches the API from the web proxy, so limits count the visitor the proxy names.
- * Anyone else, and a proxy without the shared secret, is counted by their own address.
+ * Anyone else, and a proxy without the shared secret, is counted by their own address. A signed-in
+ * admin request is counted by the account instead (ADR 10).
  */
 @Injectable()
 export class VisitorThrottlerGuard extends ThrottlerGuard {
@@ -47,6 +53,7 @@ export class VisitorThrottlerGuard extends ThrottlerGuard {
     @InjectThrottlerStorage() storage: ThrottlerStorage,
     reflector: Reflector,
     private readonly config: ConfigService,
+    private readonly jwt: JwtService,
   ) {
     super(options, storage, reflector);
   }
@@ -67,9 +74,18 @@ export class VisitorThrottlerGuard extends ThrottlerGuard {
   }
 
   protected override getTracker(req: Record<string, any>): Promise<string> {
+    const staffId = this.signedInAdmin(req as Request);
+    if (staffId) return Promise.resolve(`staff:${staffId}`);
     const visitor = namedVisitor(req.headers, this.secret());
     // The parent groups IPv6 addresses by network, for a named visitor as for any other.
     return super.getTracker(visitor ? { ip: visitor } : req);
+  }
+
+  /** The account of an admin request with a valid token. Whether it may act is the staff guard's. */
+  private signedInAdmin(request: Request): string | null {
+    if (!ADMIN_PATH.test(request.originalUrl ?? '')) return null;
+    const secret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
+    return readUser(request, this.jwt, secret)?.sub ?? null;
   }
 
   private secret(): string {
