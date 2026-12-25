@@ -119,8 +119,11 @@ Declared with the schema. "New field" ones come with their backfill.
 | D4  | Legacy admin routes allow any `role: admin`                                                                              | An invited reservations or finance member would have full legacy access | B7   |
 | D5  | Promo usage limit does not stop a discount                                                                               | Limit can be overrun                                                    | B52  |
 | D6  | Parallel registers of one email answer 500, and the duplicate-key message puts the email in the log (seen by the Tester) | Personal data in logs                                                   | B3   |
+| D7  | A Stripe webhook with a bad signature answers 500 (seen by the Tester)                                                   | Wrong status; Stripe retries                                            | B3   |
 
 ## 10. Tasks
+
+**Status:** B1 (a–e) and B2 (a–c) PASSED by the Tester (b2a0e8d); sent for cherry-pick into PR #1.
 
 Each is one commit, at most 3 files, spec first. The Proof column says what proves it. A task that does not fit is split with the Tech Lead's agreement and recorded here. **Cut-over** tasks also run the full web e2e with `E2E_API=1`.
 
@@ -136,7 +139,7 @@ Each is one commit, at most 3 files, spec first. The Proof column says what prov
 | B2a  | D3: the API keys limits on the visitor address the web proxy sends, trusted only with `PROXY_SHARED_SECRET`; otherwise as before                                                                 | two visitors get separate limits; header without the secret is ignored                                               |
 | B2b  | Web proxy drops incoming `x-client-ip` and `x-proxy-secret` and sets them itself; check server-side render traffic                                                                               | unit test; a forged header does not get through                                                                      |
 | B2c  | Server renders (GET, secret, `x-server-render`) skip the limit; request logs keep an allowlist of headers, never tokens                                                                          | log specs; forged headers from visitors are counted                                                                  |
-| B3   | Error filter and `DomainError`; `apiErrorSchema` gains `code`, `fields`. D6: a duplicate key answers 409 and its value is never logged                                                           | filter spec (each status, 500 hides detail); storefront extras preserved                                             |
+| B3   | Error filter and `DomainError`; `apiErrorSchema` gains `code`, `fields`. D6: a duplicate key answers 409 and its value is never logged. D7: a bad webhook signature answers 400                  | filter spec (each status, 500 hides detail); storefront extras preserved                                             |
 | B4   | `configureApp(app)` shared by `main.ts` and the test harness                                                                                                                                     | existing API specs green                                                                                             |
 | B5   | `ZodPipe` with field errors                                                                                                                                                                      | pipe spec: unknown field, wrong type, coercion                                                                       |
 | B6   | `staffRole`, `isActive` on User; staff guard, `@Can`, `@AdminController`; login and refresh refuse inactive. A deactivated or demoted member is refused on their very next request               | guard spec: four roles, customer, inactive, stale token role; same session, next request                             |
