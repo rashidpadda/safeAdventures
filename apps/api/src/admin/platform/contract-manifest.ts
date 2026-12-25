@@ -6,6 +6,7 @@ import {
   orderDetailSchema,
   dashboardSchema,
   tourReportSchema,
+  manifestSchema,
   orderListSchema,
   pickupResponseSchema,
   resendVoucherResponseSchema,
@@ -21,6 +22,7 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/audit': auditListSchema,
   'GET /admin/dashboard': dashboardSchema,
   'GET /admin/reports/tours': tourReportSchema,
+  'GET /admin/availability/:date/manifest': manifestSchema,
   'GET /admin/orders': orderListSchema,
   // A file, not JSON.
   'GET /admin/orders/export.csv': z.string(),

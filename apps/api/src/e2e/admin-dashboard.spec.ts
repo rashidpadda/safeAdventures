@@ -4,12 +4,13 @@ import { JwtService } from '@nestjs/jwt';
 import {
   dashboardSchema,
   gulfDate,
+  manifestSchema,
   tourReportSchema,
   type StaffRole,
 } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
 import { User } from '../schemas';
-import { ADMIN, Client, TestApp, startApp } from './harness';
+import { ADMIN, Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
 jest.setTimeout(120_000);
 
@@ -95,5 +96,60 @@ describe('GET /admin/reports/tours', () => {
     expect((await member.get(range)).status).toBe(403);
     const backwards = '/admin/reports/tours?from=2030-02-01&to=2030-01-01';
     expect((await owner.get(backwards)).status).toBe(400);
+  });
+});
+
+describe('GET /admin/availability/:date/manifest', () => {
+  const date = nextWeekday(5);
+  const path = `/admin/availability/${date}/manifest`;
+
+  async function paidBooking() {
+    const guest = new Client(t.base);
+    const tour = (await guest.get('/catalog/products/buggy-1000cc-two-seat')).body;
+    await guest.post('/cart/items', {
+      productId: tour.id,
+      variantId: tour.variants[0].id,
+      date,
+      slot: '08:00',
+      pax: { adult: 2, child: 0, infant: 0 },
+      addons: [],
+    });
+    const started = await guest.post('/checkout/start', contact('manifest@example.test'));
+    await guest.post('/payments/dev/confirm', { paymentId: started.body.payment.id });
+    return started.body as { orderId: string; reference: string };
+  }
+
+  it('lists who travels that day, and only bookings that travel', async () => {
+    const booked = await paidBooking();
+    const guest = new Client(t.base);
+    const tour = (await guest.get('/catalog/products/buggy-1000cc-two-seat')).body;
+    await guest.post('/cart/items', {
+      productId: tour.id,
+      variantId: tour.variants[0].id,
+      date,
+      slot: '08:00',
+      pax: { adult: 1, child: 0, infant: 0 },
+      addons: [],
+    });
+    await guest.post('/checkout/start', contact('unpaid@example.test'));
+
+    const reply = await owner.get(path);
+
+    expect(reply.status).toBe(200);
+    expect(manifestSchema.parse(reply.body)).toEqual([
+      expect.objectContaining({
+        orderId: booked.orderId,
+        reference: booked.reference,
+        guestName: 'Noor Test',
+        phone: '+971501112233',
+        slot: '08:00',
+        pax: { adult: 2, child: 0, infant: 0 },
+      }),
+    ]);
+  });
+
+  it('needs bookings.read and a real date', async () => {
+    expect((await new Client(t.base).get(path)).status).toBe(401);
+    expect((await owner.get('/admin/availability/someday/manifest')).status).toBe(400);
   });
 });
