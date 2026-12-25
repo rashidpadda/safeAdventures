@@ -1,4 +1,5 @@
 import { apiUrl } from './api-url';
+import { serverRenderHeaders } from './visitor-headers';
 import {
   cardVehicle,
   categoryBySlug,
@@ -168,6 +169,7 @@ export function samplePosts() {
 export async function apiGet<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(apiUrl(path), {
+      headers: serverRenderHeaders(process.env.PROXY_SHARED_SECRET),
       next: { revalidate: 30 },
       signal: AbortSignal.timeout(2500),
     });
