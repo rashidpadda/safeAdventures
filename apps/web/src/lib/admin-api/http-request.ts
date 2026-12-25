@@ -1,0 +1,60 @@
+/**
+ * The one place an admin API answer becomes a `ClientResult` (plan, section 7). Every module's
+ * `http` client goes through it.
+ */
+import type { z } from 'zod';
+import { authFetch } from '../session.ts';
+import { failed, succeeded, type ClientResult } from './client-result.ts';
+
+export interface RequestOptions<Reason extends string> {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  /** The refusals this call can explain, as the shared contract lists them. */
+  reasons?: readonly Reason[];
+}
+
+/** Statuses that say the request was understood and nothing changed. */
+const REFUSALS = [400, 409, 413, 422, 429];
+
+/** The API writes codes in capitals; the contract's refusal lists are in small letters. */
+async function reasonIn<Reason extends string>(
+  response: Response,
+  reasons: readonly Reason[],
+): Promise<Reason | undefined> {
+  const body = (await response.json().catch(() => null)) as { code?: unknown } | null;
+  const code = typeof body?.code === 'string' ? body.code.toLowerCase() : null;
+  return reasons.find((reason) => reason.toLowerCase() === code);
+}
+
+async function failureOf<Data, Reason extends string>(
+  response: Response,
+  reasons: readonly Reason[],
+): Promise<ClientResult<Data, Reason>> {
+  if (response.status === 401) return failed('signedOut');
+  if (response.status === 403) return failed('forbidden');
+  if (response.status === 404) return failed('notFound');
+  if (!REFUSALS.includes(response.status)) return failed('unknown');
+  return { ok: false, error: 'refused', reason: await reasonIn(response, reasons) };
+}
+
+export async function httpRequest<Schema extends z.ZodTypeAny, Reason extends string = never>(
+  path: string,
+  schema: Schema,
+  { method = 'GET', body, reasons = [] }: RequestOptions<Reason> = {},
+): Promise<ClientResult<z.output<Schema>, Reason>> {
+  try {
+    const response = await authFetch(path, {
+      method,
+      ...(body !== undefined && {
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    });
+    if (!response.ok) return await failureOf(response, reasons);
+    const answer = schema.safeParse(await response.json());
+    // A success that cannot be read may or may not have changed something.
+    return answer.success ? succeeded(answer.data) : failed('unknown');
+  } catch {
+    return failed('unknown');
+  }
+}
