@@ -19,6 +19,7 @@ export function SaveBar({ draft }: { draft: TourDraft }) {
     if (draft.isSlugTaken) return words.slugTaken;
     if (draft.isStale) return words.stale;
     if (draft.isBelowTaken) return words.belowTaken;
+    if (draft.isLastPriced) return words.lastPriced;
     if (draft.error === 'signedOut') {
       return <ActionError error={draft.error} message={words.sessionEnded} />;
     }

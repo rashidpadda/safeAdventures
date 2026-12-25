@@ -130,3 +130,18 @@ test('a tour whose only package is off sale cannot be shown', async () => {
   const result = await client.update(first.id, { status: 'published' });
   assert.equal(result.ok, false);
 });
+
+test('a published tour keeps its last priced package on sale', async () => {
+  const { client, first } = await withTours();
+  const [only, ...others] = first.variants;
+  assert.ok(only);
+  for (const variant of others) {
+    await client.updateVariant(first.id, variant.id, { isActive: false });
+  }
+  assert.deepEqual(await client.updateVariant(first.id, only.id, { isActive: false }), {
+    ok: false,
+    error: 'refused',
+    reason: 'no_priced_package',
+  });
+  assert.equal(dataOf(await client.get(first.id)).variants[0]?.isActive, true);
+});

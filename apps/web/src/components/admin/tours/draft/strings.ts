@@ -12,6 +12,7 @@ export const draftStrings = {
     `Someone else changed ${names.join(', ')}. Your change to that was not saved.`,
   discardTheirs: 'Discard my change to it',
   slugTaken: 'Another tour already uses that web address.',
+  lastPriced: 'This is the last priced package on sale. Hide the tour first, then switch it off.',
   belowTaken:
     'A capacity is below the seats or vehicles already taken on a coming day, so that package was not saved.',
   stale:

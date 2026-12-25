@@ -81,6 +81,8 @@ function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient
           if (saved.isActive && !hasEveryPrice(saved)) return failed('refused');
           const next = { ...saved, priceRules: rules };
           const variants = tour.variants.map((entry) => (entry.id === variantId ? next : entry));
+          const isLastPriced = fromPriceOf(tour.variants) > 0 && fromPriceOf(variants) === 0;
+          if (isLastPriced && tour.status === 'published') return refused('no_priced_package');
           return { row: { ...tour, variants }, data: saved };
         });
       }),
