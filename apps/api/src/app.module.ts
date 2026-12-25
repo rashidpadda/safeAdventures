@@ -4,13 +4,13 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
-import { randomUUID } from 'crypto';
 import { AdminCatalogController } from './admin/admin-catalog.controller';
 import { AdminController } from './admin/admin.controller';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { CatalogController } from './catalog/catalog.controller';
 import { CatalogService } from './catalog/catalog.service';
+import { requestLogOptions } from './common/request-log.options';
 import { VisitorThrottlerGuard } from './common/visitor-throttler.guard';
 import { BookingController } from './commerce/booking.controller';
 import { BookingService } from './commerce/booking.service';
@@ -36,22 +36,7 @@ import { SeedService } from './seed/seed.service';
       validate: validateEnv,
       envFilePath: ['.env', '../../.env'],
     }),
-    LoggerModule.forRoot({
-      pinoHttp: {
-        genReqId: (req, res) => {
-          const header = req.headers['x-request-id'];
-          const id = (Array.isArray(header) ? header[0] : header) ?? randomUUID();
-          res.setHeader('x-request-id', id);
-          return id;
-        },
-        redact: ['req.headers.authorization', 'req.headers.cookie'],
-        level: process.env.NODE_ENV === 'test' ? 'silent' : 'info',
-        transport:
-          process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'test'
-            ? undefined
-            : { target: 'pino-pretty', options: { singleLine: true } },
-      },
-    }),
+    LoggerModule.forRoot({ pinoHttp: requestLogOptions(process.env.NODE_ENV) }),
     // 180 requests a minute per client unless THROTTLE_LIMIT says otherwise (e2e and dev only).
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
