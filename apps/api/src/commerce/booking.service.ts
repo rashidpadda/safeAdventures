@@ -53,6 +53,7 @@ import {
 } from '../schemas';
 import { CheckoutDto, SelectionDto } from './dto';
 import { orderFactsOf } from './order-facts';
+import { presentOrder } from './order-presenter';
 import { priceLinesOf, type PriceLine } from './price-lines';
 import { bookingReference, voucherCode } from './reference';
 import Stripe from 'stripe';
@@ -507,7 +508,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const order = await this.orders.findOne({ email: email.toLowerCase(), reference }).lean();
     if (!order) throw new NotFoundException('Booking not found');
     const vouchers = await this.vouchers.find({ orderId: String(order._id) }).lean();
-    return this.presentOrder(
+    return presentOrder(
       order,
       vouchers.map((voucher) => ({ code: voucher.code, qrData: voucher.qrData })),
     );
@@ -515,7 +516,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
 
   async myOrders(userId: string) {
     const orders = await this.orders.find({ userId }).sort({ createdAt: -1 }).lean();
-    return Promise.all(orders.map(async (order) => this.presentOrder(order, [])));
+    return Promise.all(orders.map(async (order) => presentOrder(order, [])));
   }
 
   async cancel(orderId: string, actor: { userId?: string; email?: string; admin?: boolean }) {
@@ -529,14 +530,14 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     if (OPEN_STATUSES.includes(order.status)) {
       if (await this.failOrder(orderId, 'cancelled')) {
         const closed = await this.orders.findById(orderId).lean();
-        return this.presentOrder(closed!, []);
+        return presentOrder(closed!, []);
       }
       // A payment got there first: carry on with the order as it is now.
       order = await this.orders.findById(orderId);
       if (!order) throw new NotFoundException();
     }
     if (order.status === 'cancelled' || order.status === 'refunded')
-      return this.presentOrder(order.toObject(), []);
+      return presentOrder(order.toObject(), []);
     const items = order.items as unknown as StoredItem[];
     if (!actor.admin) {
       for (const item of items) {
@@ -554,7 +555,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     if (!(await this.state.claimCancel(orderId))) {
       const fresh = await this.orders.findById(orderId).lean();
       if (fresh && (fresh.status === 'cancelled' || fresh.status === 'refunded'))
-        return this.presentOrder(fresh, []);
+        return presentOrder(fresh, []);
       throw new ConflictException('CANCEL_IN_PROGRESS');
     }
     let refundMinor = 0;
@@ -937,40 +938,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
         totalMinor,
         currency: 'AED' as const,
       },
-    };
-  }
-
-  private presentOrder(
-    order: {
-      _id: unknown;
-      reference: string;
-      email: string;
-      status: string;
-      items: unknown[];
-      totals: Order['totals'];
-      contact: Order['contact'];
-      travellers: Order['travellers'];
-      pickup: string;
-      requests: string;
-      currency: string;
-      paymentMode?: string;
-    },
-    vouchers: { code: string; qrData: string }[],
-  ) {
-    return {
-      id: String(order._id),
-      reference: order.reference,
-      email: order.email,
-      status: order.status,
-      items: order.items,
-      totals: order.totals,
-      contact: order.contact,
-      travellers: order.travellers,
-      pickup: order.pickup,
-      requests: order.requests,
-      currency: order.currency,
-      paymentMode: order.paymentMode ?? 'online',
-      vouchers,
     };
   }
 
