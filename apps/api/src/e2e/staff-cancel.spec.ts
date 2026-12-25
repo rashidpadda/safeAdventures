@@ -47,7 +47,8 @@ async function booking({ isPaid = true } = {}) {
   const started = await browser.post('/checkout/start', contact(`cancel${day}@example.test`));
   if (isPaid) await browser.post('/payments/dev/confirm', { paymentId: started.body.payment.id });
   const order = await model<Order>(Order.name).findById(started.body.orderId).lean();
-  return { id: started.body.orderId as string, total: order!.totals.totalMinor, seat };
+  const id = started.body.orderId as string;
+  return { id, reference: order!.reference, total: order!.totals.totalMinor, seat };
 }
 
 const request = (refundMinor: number): StaffCancel => ({
@@ -235,6 +236,28 @@ describe('a cancel retried after the database failed', () => {
       expect.any(String),
       expect.objectContaining({ amountMinor: order.total - half, recordedMinor: half }),
     );
+  });
+
+  it.each([
+    ['the free window has closed', { 'items.$[].start': '2020-01-01T00:00:00.000Z' }],
+    ['the booking is non-refundable', { 'items.$[].cancellation': { kind: 'non_refundable' } }],
+  ])('records what already left, then refuses the guest when %s', async (_case, change) => {
+    const { order, half } = await halfSent();
+    const orders = model<Order>(Order.name);
+    await orders.collection.updateOne({ reference: order.reference }, { $set: change });
+    const stored = await orders.findById(order.id).lean();
+
+    await expect(service().cancel(order.id, { email: stored!.email })).rejects.toMatchObject({
+      status: 409,
+    });
+
+    expect(await stateOf(order)).toMatchObject({
+      status: 'confirmed',
+      refunded: half,
+      ledger: [half],
+    });
+    expect((await orders.findById(order.id).lean())?.cancellingAt).toBeFalsy();
+    expect(provider).toHaveBeenCalledTimes(1);
   });
 
   it('does the same for the guest’s or admin’s own cancel', async () => {

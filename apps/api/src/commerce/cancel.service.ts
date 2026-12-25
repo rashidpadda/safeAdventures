@@ -106,7 +106,6 @@ export class CancelService {
     }
     if (isClosed(order.status)) return presentOrder(order.toObject(), []);
     const items = order.items as unknown as CancellableItem[];
-    if (!actor.admin) assertWithinPolicy(items);
     if (!(await this.state.claimCancel(orderId))) {
       const fresh = await this.orders.findById(orderId).lean();
       if (fresh && isClosed(fresh.status)) return presentOrder(fresh, []);
@@ -204,6 +203,8 @@ export class CancelService {
     const unpaid = order.paymentMode === 'pay_on_arrival';
     try {
       const sent = await this.refunds.returnedUnder(orderId, cancelKeys(orderId));
+      // Refused only now: money an earlier attempt sent is on the record either way.
+      if (!actor.admin) assertWithinPolicy(items);
       // Read under the claim: no other refund can change it now.
       const returned = (await this.orders.findById(orderId).lean())?.refundedMinor ?? 0;
       // What the policy gives this cancel, counting what its earlier attempts already sent.
