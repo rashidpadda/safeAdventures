@@ -89,6 +89,27 @@ describe('GET /admin/audit', () => {
     expect(reply.body.code).toBe('VALIDATION_FAILED');
   });
 
+  it.each<[string, Record<string, unknown>]>([
+    ['an unknown kind of record', { entityType: 'spaceship' }],
+    ['no time', { entityType: 'order', createdAt: null }],
+    ['a number where the action belongs', { entityType: 'order', action: 7 }],
+  ])('leaves out a row with %s and still lists the rest', async (_case, fields) => {
+    const logs: Model<AuditLog> = t.app.get(getModelToken(AuditLog.name));
+    // Past the schema, as an old or hand-edited record would be.
+    const { insertedId } = await logs.collection.insertOne({
+      actorId: ownerId,
+      action: 'order.note',
+      entityId: 'odd',
+      createdAt: new Date(Date.UTC(2027, 1, 1)),
+      ...fields,
+    });
+
+    const page = await listed();
+
+    expect(page.items.map((item) => item.entityId).sort()).toEqual(['o1', 'o1', 'p1']);
+    await logs.deleteOne({ _id: insertedId });
+  });
+
   it('is for owners only', async () => {
     await users.updateOne({ email: ADMIN.email }, { staffRole: 'admin' });
 
