@@ -19,6 +19,8 @@ import { InventoryHorizonRepository } from './commerce/inventory-horizon.reposit
 import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
 import { InventoryHorizonService } from './commerce/inventory-horizon.service';
 import { LatePaymentService } from './commerce/late-payment.service';
+import { OrderBackfillRepository } from './commerce/order-backfill.repository';
+import { OrderBackfillService } from './commerce/order-backfill.service';
 import { OrderStateRepository } from './commerce/order-state.repository';
 import { validateEnv } from './config/env';
 import { ContentController } from './content/content.controller';
@@ -70,6 +72,8 @@ import { SeedService } from './seed/seed.service';
     BlogService,
     MailService,
     OrderStateRepository,
+    OrderBackfillRepository,
+    OrderBackfillService,
     LatePaymentService,
     BookingService,
     InventoryHorizonRepository,
