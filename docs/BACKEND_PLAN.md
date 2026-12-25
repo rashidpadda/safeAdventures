@@ -31,25 +31,25 @@ request → staff guard (@Can) → ZodPipe(shared schema) → controller
         → mapper (shared type) → response
 ```
 
-One schema per shape in `packages/shared`: the API parses input with it, the web's `http` client parses the answer with it, the API spec asserts it strictly. Each module's web `http.ts` implements the same client interface as its mock; screens do not change except for `version` (section 6).
+One schema per shape in `packages/shared`: the API parses input with it, the web's `http` client parses the answer with it, the API spec asserts it strictly. Each module's web `http.ts` implements the same client interface as its mock; screens do not change except to send `updatedAt` back (ADR 7).
 
 ## 3. Decisions (ADRs)
 
 Status of all: accepted by the Tech Lead.
 
-| #   | Decision                                                                                                                          | Why, and what was rejected                                                                                                                                 | Cost                                                    |
-| --- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| 1   | Controller → service → repository per domain, lint-enforced                                                                       | Services testable without a database; queries and indexes in one place. Rejected: models in controllers (today, a 714-line file)                           | More small files                                        |
-| 2   | Keep page/pageSize/total (contract and screens are built); cap `pageSize` 100 and `page` 1000; keyset only for CSV export batches | Screens show page numbers and totals, which keyset cannot give; volumes are small. Revisit past ~100k orders                                               | Deep pages skip rows                                    |
-| 3   | Error body is today's Nest body plus `code` and `fields`                                                                          | The storefront reads `message`, `errors`, `availability`; replacing the shape would break checkout                                                         | `message` and `code` often repeat                       |
-| 4   | Refund ledger (`Refund` collection) built with bookings, not with payments                                                        | Cancel-with-amount and the dashboard need dated refunds first. Rejected: reading Stripe or order notes                                                     | Backfill for old orders                                 |
-| 5   | Our idempotency key is stored with a unique index; Stripe keys stay new per attempt, after listing Stripe's refunds               | Keeps the P1 ruling (a fixed Stripe key can stick on a saved 500) and still makes our API repeat-safe                                                      | One extra Stripe read                                   |
-| 6   | Audit written in the same transaction as the change                                                                               | No change without its record, none for a refused change. Rejected: interceptor after the response                                                          | Services pass a session                                 |
-| 7   | `version` integer for optimistic concurrency                                                                                      | Explicit and cheap. Rejected: comparing `updatedAt` text (P7's earlier note), last write wins                                                              | Contract and screen change                              |
-| 8   | Cut over per module: new controllers are registered, and the legacy route and screen removed, in the module's last task           | Several new routes use legacy paths with other shapes; the old screens must work until then. Before cut-over, HTTP specs register the module in a test app | Cut-over task is the integration point                  |
-| 9   | Cross-site check uses `Sec-Fetch-Site`: a write marked `cross-site` or `same-site` is refused                                     | The web proxy deletes `Origin`, so the planned Origin check would never see it. `SameSite=Lax` stays the main defence                                      | Old browsers send no header and rely on the cookie rule |
-| 10  | Admin rate limits are keyed by staff id                                                                                           | Behind the proxy every request has the proxy's address                                                                                                     | Separate tracker                                        |
-| 11  | `customerKey` = HMAC of the lower-case email, stored and indexed on orders and users                                              | Contract ids are opaque; hashing every email per lookup is unbounded. Secret: derived from a new `CUSTOMER_ID_SECRET` env value                            | Backfill                                                |
+| #   | Decision                                                                                                                               | Why, and what was rejected                                                                                                                                 | Cost                                                    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1   | Controller → service → repository per domain, lint-enforced                                                                            | Services testable without a database; queries and indexes in one place. Rejected: models in controllers (today, a 714-line file)                           | More small files                                        |
+| 2   | Keep page/pageSize/total (contract and screens are built); cap `pageSize` 100 and `page` 1000; keyset only for CSV export batches      | Screens show page numbers and totals, which keyset cannot give; volumes are small. Revisit past ~100k orders                                               | Deep pages skip rows                                    |
+| 3   | Error body is today's Nest body plus `code` and `fields`                                                                               | The storefront reads `message`, `errors`, `availability`; replacing the shape would break checkout                                                         | `message` and `code` often repeat                       |
+| 4   | Refund ledger (`Refund` collection) built with bookings, not with payments                                                             | Cancel-with-amount and the dashboard need dated refunds first. Rejected: reading Stripe or order notes                                                     | Backfill for old orders                                 |
+| 5   | Our idempotency key is stored with a unique index; Stripe keys stay new per attempt, after listing Stripe's refunds                    | Keeps the P1 ruling (a fixed Stripe key can stick on a saved 500) and still makes our API repeat-safe                                                      | One extra Stripe read                                   |
+| 6   | Audit written in the same transaction as the change                                                                                    | No change without its record, none for a refused change. Rejected: interceptor after the response                                                          | Services pass a session                                 |
+| 7   | `updatedAt` is the concurrency token (the P7 and P12 ruling): responses carry it, the save sends it back, and the update filters on it | Already stored, and one token type everywhere. Rejected: a second `version` integer, last write wins                                                       | Contract and screen change                              |
+| 8   | Cut over per module: new controllers are registered, and the legacy route and screen removed, in the module's last task                | Several new routes use legacy paths with other shapes; the old screens must work until then. Before cut-over, HTTP specs register the module in a test app | Cut-over task is the integration point                  |
+| 9   | Cross-site check uses `Sec-Fetch-Site`: a write marked `cross-site` or `same-site` is refused                                          | The web proxy deletes `Origin`, so the planned Origin check would never see it. `SameSite=Lax` stays the main defence                                      | Old browsers send no header and rely on the cookie rule |
+| 10  | Admin rate limits are keyed by staff id                                                                                                | Behind the proxy every request has the proxy's address                                                                                                     | Separate tracker                                        |
+| 11  | `customerKey` = HMAC of the lower-case email, stored and indexed on orders and users                                                   | Contract ids are opaque; hashing every email per lookup is unbounded. Secret: derived from a new `CUSTOMER_ID_SECRET` env value                            | Backfill                                                |
 
 ## 4. Transactions and concurrency
 
@@ -59,7 +59,7 @@ Status of all: accepted by the Tech Lead.
 - **Capacity:** `capacity >= booked + held + partnerHold` is in the update filter.
 - **Last owner:** demote and deactivate run in a transaction that also writes one `team` lock document, so two parallel changes conflict instead of both passing the count.
 - **Promo limit:** today `usedCount` is only counted at payment and a full code still discounts. B52 reserves the use at checkout.
-- **Versioned:** product, variant, price rule, promo, site settings, order pickup. Package prices stay a merge by guest type (ruled).
+- **Concurrency token (`updatedAt`):** product, variant, price rule, promo, site settings, order pickup. Package prices stay a merge by guest type (ruled).
 
 ## 5. Refunds and idempotency
 
@@ -81,15 +81,15 @@ As in `admin/common.ts`: `?q&page&pageSize&sort` → `{ items, total, page, page
 
 `{ statusCode, code, message, error?, fields?: [{ path, message }] }`, plus any extra keys a route already sends.
 
-| Status    | Meaning                                                                |
-| --------- | ---------------------------------------------------------------------- |
-| 400       | input fails its schema (`VALIDATION_FAILED`, with `fields`)            |
-| 401 / 403 | signed out / not allowed (`FORBIDDEN`, `CROSS_SITE`)                   |
-| 404       | no such record                                                         |
-| 409       | state says no: refusal codes, `VERSION_CONFLICT`, `CANCEL_IN_PROGRESS` |
-| 422       | valid input the rules refuse                                           |
-| 429       | rate limit                                                             |
-| 500       | `INTERNAL`, no detail                                                  |
+| Status    | Meaning                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------ |
+| 400       | input fails its schema (`VALIDATION_FAILED`, with `fields`)                                |
+| 401 / 403 | signed out / not allowed (`FORBIDDEN`, `CROSS_SITE`)                                       |
+| 404       | no such record                                                                             |
+| 409       | state says no: refusal codes, `VERSION_CONFLICT` (stale `updatedAt`), `CANCEL_IN_PROGRESS` |
+| 422       | valid input the rules refuse                                                               |
+| 429       | rate limit                                                                                 |
+| 500       | `INTERNAL`, no detail                                                                      |
 
 The web `http` client maps these to `ClientResult` (`signedOut`, `forbidden`, `notFound`, `refused` + reason, `unknown`), once, in `lib/admin-api/http-request.ts`, using `authFetch`.
 
@@ -125,103 +125,103 @@ Each is one commit, at most 3 files, spec first. The Proof column says what prov
 
 ### Stage B0: platform
 
-| Task | Content and acceptance                                                                                                          | Proof                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| B1   | D1: inventory covers a rolling window (`BOOKING_HORIZON_DAYS`, default 60): filled on boot and daily; only inserts missing rows | spec: a day beyond the seeded window is bookable after the job; existing rows unchanged |
-| B2   | D3: public limits key on the visitor's address forwarded by the web proxy (trusted hop only)                                    | two visitors through the proxy get separate limits; a forged header does not            |
-| B3   | Error filter and `DomainError`; `apiErrorSchema` gains `code`, `fields`                                                         | filter spec (each status, 500 hides detail); storefront extras preserved                |
-| B4   | `configureApp(app)` shared by `main.ts` and the test harness                                                                    | existing API specs green                                                                |
-| B5   | `ZodPipe` with field errors                                                                                                     | pipe spec: unknown field, wrong type, coercion                                          |
-| B6   | `staffRole`, `isActive` on User; staff guard, `@Can`, `@AdminController`; login and refresh refuse inactive                     | guard spec: four roles, customer, inactive, stale token role                            |
-| B7   | D4: `@Can` on legacy admin and catalog routes                                                                                   | table spec per route and role; admin-cms spec green                                     |
-| B8   | `GET me`; web `staff-access` uses it                                                                                            | contract spec; access unit test                                                         |
-| B9   | Cross-site guard (ADR 9) and write rate limit by staff id (ADR 10); stricter limit on login and forgot                          | specs: 403 `CROSS_SITE`, 429                                                            |
-| B10  | Transaction runner                                                                                                              | commit, abort, retry spec; P1/P1b green                                                 |
-| B11  | Audit repository and writer (`record(change, session)`), indexes                                                                | rolled-back change leaves no entry                                                      |
-| B12  | `GET audit`                                                                                                                     | filters, paging, contract, 403 without `team.manage`                                    |
-| B13  | Pagination and escaped-search query builders                                                                                    | unit specs; page past end; `_id` tiebreak                                               |
-| B14  | Route-walking and contract-manifest spec                                                                                        | fails on a deliberately unguarded test route                                            |
-| B15  | Lint rules for `src/admin/**` (standards §1)                                                                                    | lint fails on a seeded violation, then passes                                           |
-| B16  | Web `http-request.ts`: `authFetch`, schema parse, `ClientResult` mapping                                                        | unit test per status                                                                    |
+| Task | Content and acceptance                                                                                                                                                                           | Proof                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| B1   | D1: inventory covers a rolling window (`BOOKING_HORIZON_DAYS`, default 60): filled on boot and daily; only inserts missing rows                                                                  | spec: a day beyond the seeded window is bookable after the job; existing rows unchanged  |
+| B2   | D3: public limits key on the visitor's address forwarded by the web proxy (trusted hop only)                                                                                                     | two visitors through the proxy get separate limits; a forged header does not             |
+| B3   | Error filter and `DomainError`; `apiErrorSchema` gains `code`, `fields`                                                                                                                          | filter spec (each status, 500 hides detail); storefront extras preserved                 |
+| B4   | `configureApp(app)` shared by `main.ts` and the test harness                                                                                                                                     | existing API specs green                                                                 |
+| B5   | `ZodPipe` with field errors                                                                                                                                                                      | pipe spec: unknown field, wrong type, coercion                                           |
+| B6   | `staffRole`, `isActive` on User; staff guard, `@Can`, `@AdminController`; login and refresh refuse inactive. A deactivated or demoted member is refused on their very next request               | guard spec: four roles, customer, inactive, stale token role; same session, next request |
+| B7   | D4: `@Can` on legacy admin and catalog routes                                                                                                                                                    | table spec per route and role; admin-cms spec green                                      |
+| B8   | `GET me`; web `staff-access` uses it                                                                                                                                                             | contract spec; access unit test                                                          |
+| B9   | Cross-site guard (ADR 9) and write rate limit by staff id (ADR 10); stricter limit on login and forgot. Also stricter limits on invite, export and refund; request logs drop query strings (P19) | specs: 403 `CROSS_SITE`, 429; log capture has no query string                            |
+| B10  | Transaction runner                                                                                                                                                                               | commit, abort, retry spec; P1/P1b green                                                  |
+| B11  | Audit repository and writer (`record(change, session)`), indexes                                                                                                                                 | rolled-back change leaves no entry                                                       |
+| B12  | `GET audit`                                                                                                                                                                                      | filters, paging, contract, 403 without `team.manage`                                     |
+| B13  | Pagination and escaped-search query builders                                                                                                                                                     | unit specs; page past end; `_id` tiebreak                                                |
+| B14  | Route-walking and contract-manifest spec                                                                                                                                                         | fails on a deliberately unguarded test route                                             |
+| B15  | Lint rules for `src/admin/**` (standards §1)                                                                                                                                                     | lint fails on a seeded violation, then passes                                            |
+| B16  | Web `http-request.ts`: `authFetch`, schema parse, `ClientResult` mapping                                                                                                                         | unit test per status                                                                     |
 
 ### Bookings
 
-| Task | Content and acceptance                                                                                                           | Proof                                                                  |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| B17  | Order fields `firstTripDate`, `lastTripDate`, `customerKey`, `refundedMinor`, indexes, idempotent backfill; checkout writes them | backfill spec (old `Refund n` notes included)                          |
-| B18  | List repository: tabs, filters, sorts, search, counts in one aggregation                                                         | parity with `orderTabsOf` over every status; `explain` uses indexes    |
-| B19  | List mapper, service, controller                                                                                                 | contract; 403; search by reference, name, phone                        |
-| B20  | Detail repository and mapper (batched payments, vouchers, audit, customer figures); `priceLines` stored at checkout              | contract for old and new orders; query count fixed                     |
-| B21  | Detail service and controller                                                                                                    | 404, 403                                                               |
-| B22  | Refund ledger: schema, repository (section 5)                                                                                    | unique key; cap under `Promise.all`                                    |
-| B23  | Refund service (Stripe mocked), used by cancel and late payment; D-rules of section 5                                            | failure changes nothing; replay; partial then cancel                   |
-| B24  | Extract cancel from `booking.service.ts` into its own service (behaviour unchanged)                                              | P1/P1b and flows green                                                 |
-| B25  | Staff cancel with `reason`, `refundMinor`; `refunds.issue` when > 0                                                              | over-refund 409; two parallel cancels, one refund; seats released once |
-| B26  | Pickup (versioned), note                                                                                                         | 403, audit before/after, 409 on stale version                          |
-| B27  | Voucher resend, CSV export (formula-safe, UTF-8 BOM, audited, limited)                                                           | mail captured; non-Latin names; injection cells                        |
-| B28  | `version` in pickup contract, mock and screen                                                                                    | existing mock e2e green                                                |
-| B29  | **Cut-over:** web `http.ts`, registry `live`, register module, delete legacy order routes and `bookings-classic`                 | live e2e; no banner                                                    |
+| Task | Content and acceptance                                                                                                                                                                                                                                                                            | Proof                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| B17  | Order fields `firstTripDate`, `lastTripDate`, `customerKey`, `refundedMinor`, indexes, idempotent backfill; checkout writes them. Historic refunds (P5 rule): a `refunded` payment counts in full, a `partially_refunded` one takes the `Refund <n>` note; dated ledger rows from the same source | backfill spec (old `Refund n` notes included)                                              |
+| B18  | List repository: tabs, filters, sorts, search, counts in one aggregation                                                                                                                                                                                                                          | parity with `orderTabsOf` over every status; `explain` uses indexes                        |
+| B19  | List mapper, service, controller. Includes `paymentMode`; guest count is `partyOf`                                                                                                                                                                                                                | contract; 403; search by reference, name, phone; two-trip booking counts guests once       |
+| B20  | Detail repository and mapper (batched payments, vouchers, audit, customer figures); `priceLines` stored at checkout                                                                                                                                                                               | contract for old and new orders; query count fixed                                         |
+| B21  | Detail service and controller                                                                                                                                                                                                                                                                     | 404, 403                                                                                   |
+| B22  | Refund ledger: schema, repository (section 5)                                                                                                                                                                                                                                                     | unique key; cap under `Promise.all`                                                        |
+| B23  | Refund service (Stripe mocked), used by cancel and late payment; D-rules of section 5. P18: payments in `partially_refunded` included; capped at amount minus refunded; order status unchanged by a partial refund                                                                                | failure changes nothing; replay; partial then cancel; partial then cancel returns the rest |
+| B24  | Extract cancel from `booking.service.ts` into its own service (behaviour unchanged)                                                                                                                                                                                                               | P1/P1b and flows green                                                                     |
+| B25  | Staff cancel with `reason`, `refundMinor`; `refunds.issue` when > 0                                                                                                                                                                                                                               | over-refund 409; two parallel cancels, one refund; seats released once                     |
+| B26  | Pickup (with `updatedAt`), note                                                                                                                                                                                                                                                                   | 403, audit before/after, 409 on stale `updatedAt`                                          |
+| B27  | Voucher resend, CSV export (formula-safe, UTF-8 BOM, audited, limited)                                                                                                                                                                                                                            | mail captured; non-Latin names; injection cells                                            |
+| B28  | `updatedAt` in pickup contract, mock and screen                                                                                                                                                                                                                                                   | existing mock e2e green                                                                    |
+| B29  | **Cut-over:** web `http.ts`, registry `live`, register module, delete legacy order routes and `bookings-classic`. Session expiry: a save answered `signedOut` keeps the draft; after signing in in a second tab the same save succeeds. A read redirects to sign-in                               | live e2e; no banner; browser test on the live API, two tabs                                |
 
 ### Dashboard
 
-| Task | Content and acceptance                                                           | Proof                                                               |
-| ---- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| B30  | Dashboard repository: day aggregations in Gulf time (collected money only)       | hand-counted seed with pay-on-arrival and refund; midnight boundary |
-| B31  | Service and controller; money fields only with `reports.read`                    | contract for both shapes; empty day                                 |
-| B32  | Tour report repository, service, controller (split rules of PHASE2_PLAN A1)      | remainder on first line; totals count once                          |
-| B33  | **Cut-over** dashboard and manifest (manifest endpoint moves here from calendar) | live e2e; `summary` route removed                                   |
+| Task | Content and acceptance                                                                                                      | Proof                                                               |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| B30  | Dashboard repository: day aggregations in Gulf time (collected money only). Superseded orders are not payment failures (P6) | hand-counted seed with pay-on-arrival and refund; midnight boundary |
+| B31  | Service and controller; money fields only with `reports.read`                                                               | contract for both shapes; empty day                                 |
+| B32  | Tour report repository, service, controller (split rules of PHASE2_PLAN A1)                                                 | remainder on first line; totals count once                          |
+| B33  | **Cut-over** dashboard and manifest (manifest endpoint moves here from calendar)                                            | live e2e; `summary` route removed                                   |
 
 ### Tours
 
-| Task | Content and acceptance                                                                 | Proof                                                  |
-| ---- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| B34  | `version` on product, variant, price rule: schema, contract, mock                      | shared tests                                           |
-| B35  | Screen sends `version`, words the conflict                                             | mock e2e                                               |
-| B36  | Product repository and mapper (badge `instant` kept; bad stored cancellation reported) | contract over every seeded product                     |
-| B37  | List, get, create (hidden; city from shared list; photo rule)                          | 409 `slug_taken`; invisible on storefront              |
-| B38  | Update (changed fields, versioned), delete, duplicate                                  | stale 409; TC totals unchanged                         |
-| B39  | Variants: create, update, price merge, inventory sync that keeps overrides             | `pricing.write` enforced; capacity below taken refused |
-| B40  | Add-ons; asset upload (type sniffed, 3 MB)                                             | 403; wrong bytes refused                               |
-| B41  | Shared engine: `percent`, `leadDays`, `isActive`                                       | shared tests first; old quotes unchanged               |
-| B42  | Price-rule CRUD                                                                        | 403 without `pricing.write`; quote reflects rule       |
-| B43  | **Cut-over** tours; delete legacy catalog routes and product screens                   | live e2e; storefront quote shows a saved price         |
+| Task | Content and acceptance                                                                                                                                                                                                                                                           | Proof                                                                         |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| B34  | `updatedAt` on product, variant, price rule: schema, contract, mock                                                                                                                                                                                                              | shared tests                                                                  |
+| B35  | Screen sends `updatedAt`, words the conflict. A list (bullets, itinerary, FAQs) changed by someone else: nothing is overwritten and the screen offers to discard the edit                                                                                                        | mock e2e; browser test of the list 409                                        |
+| B36  | Product repository and mapper (badge `instant` kept; bad stored cancellation reported)                                                                                                                                                                                           | contract over every seeded product                                            |
+| B37  | List, get, create (hidden; city from shared list; photo rule). Refuses a photo value that is not a library name, upload or `https` link; refuses missing or extra cancellation figures (create and update)                                                                       | 409 `slug_taken`; invisible on storefront; 400 per bad case                   |
+| B38  | Update (changed fields, `updatedAt` checked), delete, duplicate. Same photo and cancellation refusals as B37                                                                                                                                                                     | stale 409; TC totals unchanged                                                |
+| B39  | Variants: create, update, price merge, inventory sync that keeps overrides. Adult and vehicle price > 0, child and infant may be 0; prices of switched-off or unused guest types are dropped from the stored package (`mergePrices`); every allowed type is priced while on sale | `pricing.write` enforced; capacity below taken refused; table spec over kinds |
+| B40  | Add-ons; asset upload (type sniffed, 3 MB). An extra may be free (AED 0)                                                                                                                                                                                                         | 403; wrong bytes refused                                                      |
+| B41  | Shared engine: `percent`, `leadDays`, `isActive`. Must be merged before any price rule can be saved (B42)                                                                                                                                                                        | shared tests first; old quotes unchanged                                      |
+| B42  | Price-rule CRUD. A fixed-amount rule for a guest type the package does not allow is refused; adult and vehicle > 0                                                                                                                                                               | 403 without `pricing.write`; quote reflects rule                              |
+| B43  | **Cut-over** tours; delete legacy catalog routes and product screens. The list 409 (B35) checked in a browser on the live API                                                                                                                                                    | live e2e; storefront quote shows a saved price; live two-editor test          |
 
 ### Team and settings
 
-| Task | Content and acceptance                                                                                                                            | Proof                                                          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| B44  | Team repository and service: list, invite (set-password link valid 72 h), update; own role and last owner rules; deactivate revokes refresh token | parallel demotion keeps one owner; deactivated refused at once |
-| B45  | Team controller, web `http.ts`, **cut-over**                                                                                                      | live e2e                                                       |
-| B45a | Settings: `business` merge (never replaced), `version`, `GET/PUT site`; old form drops `business`                                                 | legacy save keeps licence numbers                              |
-| B45b | Checkout respects booking pause; storefront reads business values; **cut-over** settings                                                          | paused checkout 409; placeholders replaced                     |
+| Task | Content and acceptance                                                                                                                                                                                                | Proof                                                                                       |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| B44  | Team repository and service: list, invite (set-password link valid 72 h), update; own role and last owner rules; deactivate revokes refresh token. Deactivation revokes refresh tokens; nobody deactivates themselves | parallel demotion keeps one owner; deactivated refused at once; old refresh token gives 401 |
+| B45  | Team controller, web `http.ts`, **cut-over**                                                                                                                                                                          | live e2e                                                                                    |
+| B45a | Settings: `business` merge (never replaced), `updatedAt`, `GET/PUT site`; old form drops `business`. Test: the old form neither wipes nor restores `business` (it drops the block before saving)                      | legacy save keeps licence numbers; save from a stale old form keeps pause and licence       |
+| B45b | Checkout respects booking pause; storefront reads business values; **cut-over** settings. The old settings form stays reachable by its link                                                                           | paused checkout 409; placeholders replaced                                                  |
 
 ### Calendar
 
-| Task | Content and acceptance                                                                             | Proof                                                       |
-| ---- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| B46  | D2: inventory sync never overwrites a staff-set capacity; `partnerHold`, `note`, `reason` fields   | override survives a package save and the daily job          |
-| B47  | Checkout, `takeSeats` and `remainingSeats` respect `partnerHold`                                   | hold not sold; late payment respects it                     |
-| B48  | Month read (days without rows built from the package)                                              | month and week agree                                        |
-| B49  | Day write (conditional), close and close-preview (upsert rows, so beyond-horizon days stay closed) | 409 `below_taken` under race; storefront refuses closed day |
-| B50  | **Cut-over** calendar                                                                              | live e2e                                                    |
+| Task | Content and acceptance                                                                              | Proof                                                       |
+| ---- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| B46  | D2: inventory sync never overwrites a staff-set capacity; `partnerHold`, `note`, `reason` fields    | override survives a package save and the daily job          |
+| B47  | Checkout, `takeSeats` and `remainingSeats` respect `partnerHold`                                    | hold not sold; late payment respects it                     |
+| B48  | Month read (days without rows built from the package). Each slot carries `unit` (seats or vehicles) | month and week agree                                        |
+| B49  | Day write (conditional), close and close-preview (upsert rows, so beyond-horizon days stay closed)  | 409 `below_taken` under race; storefront refuses closed day |
+| B50  | **Cut-over** calendar                                                                               | live e2e                                                    |
 
 ### Promos
 
-| Task | Content and acceptance                                                                                                                      | Proof                                             |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| B51  | Promo fields and shared redemption rules                                                                                                    | existing codes unchanged                          |
-| B52  | D5: reserve a use atomically at checkout, release on expiry or failure; first-booking, per-guest, tour, pax rules; zero total needs no card | parallel checkouts hold the limit; P1/P1b green   |
-| B53  | CRUD and stats                                                                                                                              | `code_taken`, `limit_below_used`, each order once |
-| B54  | **Cut-over** promos                                                                                                                         | live e2e                                          |
+| Task | Content and acceptance                                                                                                                                                                                                          | Proof                                                            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| B51  | Promo fields and shared redemption rules                                                                                                                                                                                        | existing codes unchanged                                         |
+| B52  | D5: reserve a use atomically at checkout, release on expiry or failure; first-booking, per-guest, tour, pax rules; zero total needs no card. A 100% code gives a zero-total checkout with no card step, confirmed with vouchers | parallel checkouts hold the limit; P1/P1b green; zero-total flow |
+| B53  | CRUD and stats                                                                                                                                                                                                                  | `code_taken`, `limit_below_used`, each order once                |
+| B54  | **Cut-over** promos                                                                                                                                                                                                             | live e2e                                                         |
 
 ### Payments
 
-| Task | Content and acceptance                          | Proof                                              |
-| ---- | ----------------------------------------------- | -------------------------------------------------- |
-| B55  | List repository (payments and refunds, totals)  | totals equal all filtered rows                     |
-| B56  | List and CSV (VAT rules, OQ18)                  | contract; negative refunds                         |
-| B57  | `POST orders/:id/refunds`; booking stays active | over, replay, parallel with cancel, Stripe failure |
-| B58  | **Cut-over** payments                           | live e2e                                           |
+| Task | Content and acceptance                                                                    | Proof                                                   |
+| ---- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| B55  | List repository (payments and refunds, totals)                                            | totals equal all filtered rows                          |
+| B56  | List and CSV (VAT rules, OQ18)                                                            | contract; negative refunds                              |
+| B57  | `POST orders/:id/refunds`; booking stays active. Unpaid pay-on-arrival cannot be refunded | over, replay, parallel with cancel, Stripe failure; 409 |
+| B58  | **Cut-over** payments                                                                     | live e2e                                                |
 
 ### Customers and partners
 
@@ -233,6 +233,12 @@ Each is one commit, at most 3 files, spec first. The Proof column says what prov
 | B62  | **Cut-over** customers and partners                                               | live e2e                                           |
 | B63  | Cleanup: unused mock paths, old controllers, `summary`; release checklist updated | full suite                                         |
 
-## 11. Not verifiable here
+## 11. Owner rulings in force
+
+- Adult and per-vehicle prices are above 0; child and infant may be 0. An extra may be free.
+- A payment arriving after the hold expired is confirmed if seats are free, else refunded (built in P1b).
+- The rulings in `docs/PHASE2_PLAN.md` sections 3 and 4 apply to every task. The one replaced is P2's `Origin` check (ADR 9: the proxy removes the header).
+
+## 12. Not verifiable here
 
 Real Stripe refunds (no test keys), SMTP delivery, Redis queue, the proxy's forwarded address on Vercel.

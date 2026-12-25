@@ -42,7 +42,7 @@ Enforced by `apps/api/eslint.config.js` for `src/admin/**`: `max-lines` 250, `ma
 - Money: integer minor units (fils). No floats; a percentage is rounded once, in shared code.
 - A state change is one conditional update (the expected state is in the filter) or a transaction. Never read, check in code, then write.
 - A transaction body may run twice: no email, Stripe or other side effect inside it.
-- Records two staff can edit carry `version`; the write filters on it and increments it; a mismatch is 409 `VERSION_CONFLICT`.
+- Records two staff can edit are saved with the `updatedAt` they were read with; the write filters on it; a mismatch is 409 `VERSION_CONFLICT`.
 - Money calls to Stripe go through the refund ledger (plan, section 5). A repeated request returns the first result and moves no money.
 - Every admin write records an audit entry in the same transaction: actor, action, entity, and `before`/`after` of the changed fields. No tokens, passwords or card data; guest contact fields are named, not copied.
 - Days are Gulf time (`gulfDate`); timestamps are stored in UTC.
@@ -89,7 +89,7 @@ Run: `pnpm -r --workspace-concurrency=1 build`, `typecheck`, `lint`, `test`; for
 4. Auth: signed out → 401; customer → 403; each staff role against the permission map; deactivated user → refused on the next request.
 5. Errors: body matches the one shape; no stack, path or database text.
 6. Writes: audit entry present with before/after; a refused write leaves data and audit unchanged.
-7. Races (money, seats, roles, versions): two simultaneous calls give one effect.
+7. Races (money, seats, roles, stale `updatedAt`): two simultaneous calls give one effect.
 8. Refunds: same idempotency key twice → one refund; Stripe failure → nothing recorded as refunded.
 9. Lists: page past the end, `pageSize=101`, each filter and sort; `explain()` shows an index, not `COLLSCAN`.
 10. Contract: the HTTP spec parses every response with the strict schema.
