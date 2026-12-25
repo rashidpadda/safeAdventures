@@ -29,11 +29,17 @@ export interface NewSlot {
   cutoffMinutes: number;
 }
 
-/** Another run inserting the same rows first is the outcome wanted, not a failure. */
+/**
+ * Another run inserting the same rows first is the outcome wanted, not a failure. A write concern
+ * error is one even then, and arrives with no write errors of its own.
+ */
 function isOnlyDuplicates(error: unknown): error is mongo.MongoBulkWriteError {
+  if (!(error instanceof mongo.MongoBulkWriteError)) return false;
+  const writeErrors = [error.writeErrors].flat();
   return (
-    error instanceof mongo.MongoBulkWriteError &&
-    [error.writeErrors].flat().every((writeError) => writeError.code === DUPLICATE_KEY)
+    writeErrors.length > 0 &&
+    writeErrors.every((writeError) => writeError.code === DUPLICATE_KEY) &&
+    !error.result.getWriteConcernError()
   );
 }
 

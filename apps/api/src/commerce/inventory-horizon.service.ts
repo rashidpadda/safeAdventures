@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { gulfDate } from '@safeadventures/shared';
+import { Injectable, Logger } from '@nestjs/common';
+import { countSchema, gulfDate, slotSchema } from '@safeadventures/shared';
+import { z } from 'zod';
 import {
   InventoryHorizonRepository,
   type HorizonFill,
@@ -10,6 +11,12 @@ import {
 /** Rows sent to the database in one write. */
 const WRITE_BATCH = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** What a stored package needs before rows can be made from it. */
+const stockSchema = z.object({
+  slots: z.array(slotSchema),
+  capacity: countSchema,
+  cutoffMinutes: countSchema,
+});
 
 /** Today and the days after it in Gulf time, which has no daylight saving. */
 function gulfDates(now: Date, count: number): string[] {
@@ -33,6 +40,7 @@ function covers(done: HorizonFill | null, wanted: HorizonFill): boolean {
 /** Keeps every departure bookable for `horizonDays` ahead. */
 @Injectable()
 export class InventoryHorizonService {
+  private readonly logger = new Logger(InventoryHorizonService.name);
   /** The last fill this process knows is complete, so a warm instance needs no read. */
   private known: HorizonFill | null = null;
   /** Fills under way, by day and horizon, shared by concurrent callers. */
@@ -58,12 +66,21 @@ export class InventoryHorizonService {
     const dates = gulfDates(now, horizonDays);
     let added = 0;
     for await (const variants of this.repository.variantBatches()) {
-      const rows = variants.flatMap((variant) => slotsFor(variant, dates));
+      const rows = this.usable(variants).flatMap((variant) => slotsFor(variant, dates));
       for (let start = 0; start < rows.length; start += WRITE_BATCH) {
         added += await this.repository.insertMissing(rows.slice(start, start + WRITE_BATCH));
       }
     }
     return added;
+  }
+
+  /** A package stored wrongly is left out, so it cannot stop the others from being filled. */
+  private usable(variants: StockedVariant[]): StockedVariant[] {
+    return variants.filter((variant) => {
+      const isUsable = stockSchema.safeParse(variant).success;
+      if (!isUsable) this.logger.warn(`Package ${variant._id} has bad stock settings: not filled`);
+      return isUsable;
+    });
   }
 
   /** Recorded only after the fill succeeds, so a failed one is tried again. */
