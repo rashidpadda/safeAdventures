@@ -4,7 +4,7 @@ import type { Manifest } from '@safeadventures/shared';
 import { Dialog } from '@/components/admin/ui/dialog';
 import { StatePanel } from '@/components/admin/ui/state-panel';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
-import { calendarClient } from './calendar-client';
+import { loadManifest } from '@/lib/admin-api/manifest/load-manifest';
 import { dayAndMonth } from './date-words';
 import { calendarStrings as words } from './strings';
 
@@ -38,9 +38,7 @@ function Departures({ entries }: { entries: Manifest }) {
 }
 
 export function ManifestDialog({ date, onClose }: { date: string; onClose: () => void }) {
-  const { state, reload } = useClientQuery(`manifest|${date}`, async () =>
-    (await calendarClient()).manifest(date),
-  );
+  const { state, reload } = useClientQuery(`manifest|${date}`, () => loadManifest(date));
   return (
     <Dialog
       isOpen

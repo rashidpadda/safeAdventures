@@ -6,7 +6,6 @@ import { Card } from '@/components/admin/ui/card';
 import { DataTable, type DataTableColumn } from '@/components/admin/ui/data-table';
 import { useMediaQuery } from '@/components/admin/ui/use-media-query';
 import { Button } from '@/components/ui/button';
-import { moduleSource } from '@/lib/admin-api/registry';
 import { ManifestDialog } from '../calendar/manifest-dialog';
 import { calendarStrings } from '../calendar/strings';
 import { dashboardStrings as words } from './strings';
@@ -71,9 +70,7 @@ export function DeparturesCard({
   date: string;
 }) {
   const [isListing, setListing] = useState(false);
-  // The list is the calendar's: without its data there is nothing to open.
-  const source = moduleSource('calendar');
-  const hasGuestList = rows.length > 0 && (source === 'mock' || source === 'live');
+  const hasGuestList = rows.length > 0;
   return (
     <Card title={words.departures}>
       {rows.length === 0 ? (
