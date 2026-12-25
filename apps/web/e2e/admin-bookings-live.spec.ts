@@ -103,4 +103,28 @@ test.describe('@api bookings on the real API', () => {
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain(booking.reference);
   });
+
+  test('a partial refund is made, recorded and shown', async ({ page }) => {
+    const booking = await bookAsGuest(page);
+    await gotoLocale(page, '/login?next=%2Fadmin');
+    await logIn(page);
+    await gotoLocale(page, `/admin/bookings/${booking.orderId}`);
+    await page.getByRole('button', { name: 'Cancel booking and refund' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('radio', { name: /Part of it/ }).check();
+    await dialog.getByLabel('Amount to refund, AED').fill('10');
+    await dialog.getByLabel('Reason').fill('Sandstorm');
+    await dialog.getByRole('button', { name: 'Yes, cancel booking' }).click();
+
+    await expect(page.getByRole('status').filter({ hasText: 'Cancelled.' })).toContainText(
+      'AED 10.00',
+    );
+    await page.reload();
+    await expect(page.getByText('Sandstorm').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Cancel booking/ })).toHaveCount(0);
+    const stored = await (
+      await page.context().request.get(`/v1/admin/orders/${booking.orderId}`)
+    ).json();
+    expect(stored).toMatchObject({ status: 'refunded', refundedMinor: 1000 });
+  });
 });
