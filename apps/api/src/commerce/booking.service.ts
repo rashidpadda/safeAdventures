@@ -467,8 +467,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const key = this.config.get<string>('STRIPE_SECRET_KEY') ?? '';
     const secret = this.config.get<string>('STRIPE_WEBHOOK_SECRET') ?? '';
     if (!key || !secret || !raw || !signature) throw new BadRequestException('SIGNATURE');
-    const stripe = new Stripe(key);
-    const event = stripe.webhooks.constructEvent(raw, signature, secret);
+    const event = this.verifiedEvent(new Stripe(key), raw, signature, secret);
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
       const payment = await this.payments.findOne({ providerRef: session.id }).lean();
@@ -486,6 +485,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       await this.finalizeByRef(intent.id, event.id);
     }
     return { received: true };
+  }
+
+  /** Stripe's check throws for a forged or altered event, which is a refusal and not a failure. */
+  private verifiedEvent(stripe: Stripe, raw: Buffer, signature: string, secret: string) {
+    try {
+      return stripe.webhooks.constructEvent(raw, signature, secret);
+    } catch {
+      throw new BadRequestException('SIGNATURE');
+    }
   }
 
   async lookup(email: string, reference: string) {
