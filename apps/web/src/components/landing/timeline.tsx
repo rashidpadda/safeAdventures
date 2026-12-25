@@ -1,143 +1,64 @@
-'use client';
-
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'motion/react';
-import { Car } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
 import { TIMELINE_STEPS } from '@/content/desert';
-import { cn } from '@/lib/cn';
+import { Link } from '@/i18n/routing';
 import { SectionHeading } from './heading';
+import { productHref } from './types';
 
-/** A winding dune track drawn in a 200 × 1000 box. */
-const PATH =
-  'M100 0 C 180 80, 180 160, 100 220 S 20 360, 100 440 S 180 600, 100 660 S 20 820, 100 880 S 140 960, 100 1000';
+/** Six highlights out of the full itinerary (pickup, dune drive, sunset, camp, dinner, drop-off). */
+const HIGHLIGHTS = [0, 2, 3, 4, 6, 9].filter((index) => index < TIMELINE_STEPS);
 
+/** "Your evening, hour by hour": a plain vertical timeline, stacked on phones, no scroll effects. */
 export function LandingTimeline() {
   const t = useTranslations('landing.timeline');
-  const ref = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const path = useRef<SVGPathElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: track, offset: ['start 70%', 'end 60%'] });
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-  const drawn = useTransform(progress, (value) => (reduce ? 1 : value));
-  const [pos, setPos] = useState({ x: 50, y: 0, active: 0 });
-
-  // Afternoon blue, sunset orange, then night navy.
-  const background = useTransform(
-    scrollYProgress,
-    [0, 0.45, 0.7, 1],
-    ['#ffffff', '#fdf5e4', '#fbecd2', '#ffffff'],
-  );
-
-  const place = (value: number) => {
-    const node = path.current;
-    const box = track.current;
-    if (!node || !box) return;
-    const length = node.getTotalLength();
-    const point = node.getPointAtLength(Math.max(0, Math.min(1, value)) * length);
-    setPos({
-      x: (point.x / 200) * 100,
-      y: (point.y / 1000) * box.clientHeight,
-      active: Math.min(TIMELINE_STEPS - 1, Math.floor(value * TIMELINE_STEPS)),
-    });
-  };
-  useMotionValueEvent(progress, 'change', place);
-  useEffect(() => place(reduce ? 1 : progress.get()), [reduce]); // eslint-disable-line react-hooks/exhaustive-deps
-
+  const h = useTranslations('home.timeline');
   return (
-    <motion.section
-      ref={ref}
+    <section
+      id="itinerary"
       aria-labelledby="timeline-title"
-      style={{ backgroundColor: reduce ? '#ffffff' : background }}
-      className="relative overflow-hidden py-24 text-ink"
+      className="bg-stone py-14 sm:py-20 xl:py-[120px]"
     >
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.12),transparent_60%)]"
-      />
-      <div className="relative mx-auto max-w-5xl px-4">
-        <SectionHeading center id="timeline-title" kicker={t('kicker')} title={t('title')} />
-        <div ref={track} className="relative mt-16">
-          <div className="pointer-events-none absolute inset-y-0 start-0 w-16 md:start-1/2 md:w-40 md:-translate-x-1/2 rtl:md:translate-x-1/2">
-            <svg
-              viewBox="0 0 200 1000"
-              preserveAspectRatio="none"
-              className="h-full w-full"
-              aria-hidden
-            >
-              <path
-                d={PATH}
-                fill="none"
-                stroke="rgba(138,109,26,0.2)"
-                strokeWidth="6"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <motion.path
-                ref={path}
-                d={PATH}
-                fill="none"
-                stroke="url(#tl-grad)"
-                strokeWidth="6"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                style={{ pathLength: drawn }}
-              />
-              <defs>
-                <linearGradient id="tl-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#e9cf7a" />
-                  <stop offset="0.6" stopColor="#d4af37" />
-                  <stop offset="1" stopColor="#9c7a1e" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <span
-              aria-hidden
-              className="absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-desert-gold text-dusk shadow-glow"
-              style={{ left: `${pos.x}%`, top: pos.y }}
-            >
-              <Car className="h-5 w-5" />
-            </span>
-          </div>
-          <ol className="relative grid gap-10">
-            {Array.from({ length: TIMELINE_STEPS }, (_, i) => {
-              const right = i % 2 === 1;
-              const done = i <= pos.active;
-              return (
-                <motion.li
-                  key={i}
-                  initial={reduce ? false : { opacity: 0, x: right ? 40 : -40 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: '-80px' }}
-                  transition={{ duration: 0.6 }}
-                  className={cn(
-                    'ms-20 md:ms-0 md:w-[calc(50%-5rem)]',
-                    right ? 'md:ms-auto' : 'md:text-end',
-                  )}
-                >
-                  <div
-                    className={cn(
-                      'rounded-2xl border border-sand-300 bg-white p-5 shadow-card transition duration-500',
-                      done ? 'border-desert-gold shadow-glow' : 'opacity-80',
-                    )}
-                  >
-                    <p className="font-poster text-3xl text-gold-dark">{t(`steps.${i}.time`)}</p>
-                    <p className="mt-1 text-lg font-semibold">{t(`steps.${i}.title`)}</p>
-                  </div>
-                </motion.li>
-              );
-            })}
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
+        <SectionHeading
+          id="timeline-title"
+          kicker={t('kicker')}
+          title={h('title')}
+          lead={h('lead')}
+        />
+        <div className="relative mt-9 xl:mt-20">
+          {/* Horizontal rail through the dots, desktop only. */}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-[9px] hidden h-px bg-teal/70 xl:block"
+          />
+          <ol className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-6 xl:gap-7">
+            {HIGHLIGHTS.map((step) => (
+              <li
+                key={step}
+                className="relative min-w-0 pb-7 ps-11 before:absolute before:inset-y-3 before:start-[9px] before:w-px before:bg-teal/70 last:pb-0 last:before:hidden md:before:hidden xl:pb-0 xl:ps-0"
+              >
+                <span
+                  aria-hidden
+                  className="absolute start-0 top-1 block h-[19px] w-[19px] rounded-full bg-teal shadow-[0_0_0_5px_var(--stone)] xl:relative xl:top-0 xl:shadow-[0_0_0_6px_var(--stone)]"
+                />
+                <p className="text-[22px] font-bold leading-[1.15] tracking-tight text-ink xl:mt-7 xl:text-[26px]">
+                  <bdi dir="ltr">{t(`steps.${step}.time`)}</bdi>
+                </p>
+                <p className="mt-1.5 text-sm leading-[1.6] text-ink/80 xl:mt-3 xl:text-[15px]">
+                  {t(`steps.${step}.title`)}
+                </p>
+              </li>
+            ))}
           </ol>
         </div>
+        <Link
+          href={`${productHref('classic-evening-safari')}#itinerary`}
+          className="mt-9 inline-flex min-h-11 items-center gap-3 border-b border-teal pb-1.5 text-sm font-semibold text-teal xl:mt-16 xl:text-[15px]"
+        >
+          {h('full', { count: TIMELINE_STEPS })}
+          <ArrowRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
+        </Link>
       </div>
-    </motion.section>
+    </section>
   );
 }

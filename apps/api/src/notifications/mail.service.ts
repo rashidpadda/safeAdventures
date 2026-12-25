@@ -31,10 +31,13 @@ export class MailService {
     lines: string[];
     heading: string;
     preview: string;
+    /** Left out for a booking confirmation, which explains the voucher. */
+    footer?: string;
   }) {
     const html = await renderBookingEmail({
       ...input,
       footer:
+        input.footer ??
         'Show the QR voucher at the meeting point. A safety briefing is part of every departure.',
     });
     const transporter = createTransport({

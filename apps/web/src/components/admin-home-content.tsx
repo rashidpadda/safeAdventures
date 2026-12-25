@@ -194,7 +194,7 @@ export function HomeContentTab() {
       <p className="text-sm text-ink-muted">
         Photos, videos, cards, figures and questions on the home page. Anything left on “built-in”
         keeps the original. Wording of headings and buttons is in the <strong>Website text</strong>{' '}
-        tab.
+        screen.
       </p>
       <Status message={message} />
 
@@ -209,7 +209,10 @@ export function HomeContentTab() {
           const value = home.videos[slot];
           const library = (LIBRARY_VIDEOS as readonly string[]).includes(value);
           return (
-            <div key={slot} className="grid gap-2 md:grid-cols-[16rem_1fr_1fr] md:items-center">
+            <div
+              key={slot}
+              className="grid gap-2 md:grid-cols-[16rem_minmax(0,1fr)_minmax(0,1fr)] md:items-center"
+            >
               <span className="text-sm font-semibold">{VIDEO_LABELS[slot][0]}</span>
               <select
                 aria-label={`${VIDEO_LABELS[slot][0]}: library video`}
@@ -361,7 +364,7 @@ export function HomeContentTab() {
         <h2 className="font-display text-2xl">Adventure cards (“Choose your thrill”)</h2>
         <p className="text-sm text-ink-muted">
           Hide a card, change its photo or thrill level, or point its Book button at another
-          product. Names and descriptions are in the Website text tab.
+          product. Names and descriptions are in the Website text screen.
         </p>
         <div className="divide-y divide-sand-300">
           {ADVENTURES.map((item) => {
@@ -553,7 +556,7 @@ export function HomeContentTab() {
         <h2 className="font-display text-2xl">Safari packages</h2>
         <p className="text-sm text-ink-muted">
           Prices come from the linked product. Names, times and “what’s included” lines are in the
-          Website text tab.
+          Website text screen.
         </p>
         <div className="divide-y divide-sand-300">
           {PACKAGES.map((item) => {

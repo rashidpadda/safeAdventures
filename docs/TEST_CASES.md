@@ -6,6 +6,16 @@ Use these to walk every flow that ships in this slice. Admin stays inside the sa
 
 `pnpm test` runs the automated suite. [apps/api/src/e2e/flows.spec.ts](../apps/api/src/e2e/flows.spec.ts) boots the real API on in-memory MongoDB and checks the API side of TC-01 to TC-05 and TC-07 to TC-32 (each test name carries its TC number), and [apps/api/src/e2e/admin-cms.spec.ts](../apps/api/src/e2e/admin-cms.spec.ts) covers TC-33 to TC-38, TC-41 and TC-42, [apps/api/src/e2e/pay-on-arrival.spec.ts](../apps/api/src/e2e/pay-on-arrival.spec.ts) covers TC-39 and TC-40, plus seat holds, sold-out slots, double payment confirmation and account deletion. The screen-only checks still need a person: the cookie notice, RTL layout, the USD display (TC-06), the calendar link, and how the pages look.
 
+Browser checks run with Playwright, in five viewports (320, 360, 390, 1024, 1440) and both languages:
+
+```bash
+pnpm --filter @safeadventures/web e2e                          # everything that does not need the API
+E2E_API=1 pnpm --filter @safeadventures/web e2e                # also the @api tests (API running with MONGO_MEMORY=true)
+pnpm --filter @safeadventures/web exec playwright test e2e/a11y.spec.ts   # axe on every Phase 1 route
+```
+
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chromium instead of running `pnpm --filter @safeadventures/web e2e:install`. For a full `@api` run set `THROTTLE_LIMIT=10000` on the API so the rate limiter does not interfere.
+
 ## Before you start
 
 1. From the repo root: `cp .env.example .env` if `.env` is missing, then `pnpm install` and `pnpm dev`.
@@ -35,51 +45,50 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 
 1. Open `/en`.
 2. Accept the cookie notice.
-3. Check the hero **Choose your service** panel, the desert safari grid, the photo gallery, the chauffeur fleet, and the **Driver for your own car** panel.
+3. Check the hero with its tab row and Book button, the package cards, the experiences, the itinerary, the trust strip, the reviews, the FAQ and the closing call to action.
 
-**Expected:** Title mentions safeAdventures. Three services are offered: Desert safaris, Rent a car with driver, and Airport transfers. Golden Hour dune safari shows **From AED 249.00**. The Lexus ES 300h car card shows AED 600.00 / 10 hours, AED 350.00 / 5 hours, 4 seats, 3 bags and Travel outside Dubai +AED 100.00. Cookie notice does not come back after refresh. No “sample catalog” banner while the API is up.
+**Expected:** Title mentions Safe Adventures. Package cards show **From AED** prices that match the catalog. Figures that are not confirmed (rating, review count, guests, years) show as bracket placeholders such as `[RATING]`, and the sample review cards say so. The cookie notice does not come back after a refresh. No “sample catalog” banner while the API is up. No horizontal scroll at 320, 360 or 390 px.
 
 ### TC-02 Home, Arabic
 
 1. Choose **العربية**.
 
-**Expected:** URL is `/ar`. The page direction is right-to-left (`dir="rtl"`). The same safari title is **سفاري الكثبان في الساعة الذهبية**. Prices still show AED. **English** switches back to `/en` and keeps the page you were on.
+**Expected:** URL is `/ar`. The page direction is right-to-left (`dir="rtl"`) and arrows, carousels and the hero mirror. Prices still show AED. **English** switches back to `/en` and keeps the page you were on.
 
 ### TC-03 Search
 
 1. In the header search, type `dune` and wait for the list.
-2. Open Golden Hour dune safari.
+2. Open the first result.
 3. Repeat on `/ar` with `كثبان`.
 
-**Expected:** Matching products appear. The English hit opens `/en/desert-safaris/golden-hour-dune-safari`. A one-letter query shows nothing.
+**Expected:** Matching products appear. The English hit opens `/en/<category>/<product>`. A one-letter query shows nothing.
 
 ### TC-04 Listing filters
 
 1. Open **Desert safaris**.
-2. Set city to Sharjah and choose **Show experiences**.
-3. Set city to Dubai and show experiences again.
-4. Set **Price up to (AED)** to `200` and show experiences.
-5. Clear the price, set style to **Private**, and show experiences.
+2. Use a chip (Evening, Morning, Overnight, Private, Balloon, Adventure) and read the count line.
+3. Open **Filters** (a side column on desktop, a sheet on phones), move the price slider and choose **Show experiences**.
+4. Add a second filter, then remove one tag and use **Clear all**.
+5. Sort, then open **Compare** with two or more cards ticked.
 
-**Expected:** Sharjah shows **0 experiences** and the empty-state sentence. Dubai shows the Golden Hour card. AED 200 hides it (the from-price is 249). Private still lists it, because that product has a private vehicle.
+**Expected:** The count follows every change, active filters show as tags, and an empty result shows the empty state with a clear action. The price limit hides products whose from-price is higher. The compare table scrolls inside its own box. Nothing overflows horizontally at 320 px.
 
 ### TC-05 Product page
 
-1. Open Golden Hour dune safari.
-2. Read overview, highlights, itinerary, inclusions, exclusions, what to bring, important information, safety, meeting point, cancellation, and both questions.
+1. Open a safari.
+2. Read the gallery, the facts row, the tabs (overview, itinerary, included, good to know), the cancellation line, and the related safaris.
 3. Open the meeting-point link.
+4. Tap the heart (**Save**).
 
-**Expected:** Cancellation says free until 24 hours before the start. The map link opens OpenStreetMap near Al Quoz. **Save to wishlist** becomes **Saved**. The header wishlist count becomes 1.
+**Expected:** The cancellation line is taken from the product's own policy (for example free until 24 hours before). The heart fills and the header wishlist count goes up. On phones the book bar sits at the bottom and opens the booking sheet. Signed in, the heart is also kept on the account.
 
 ### TC-06 Currency is display-only
 
-1. On the product page, switch currency to USD.
-2. Note the “about” amount after you pick a date and the 15:00 slot.
+1. In the header menu (or the footer), switch currency to USD.
+2. Note the “about” amount after you pick a date and a time.
 3. Add to cart and open checkout.
 
 **Expected:** The card can show a USD figure. Cart and checkout still say you will be charged in AED, and the pay amount is the AED total. Switch back to AED before the money cases below so the figures match.
-
-## 2. Quote and cart
 
 ### TC-07 Weekday quote
 
@@ -131,7 +140,7 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 3. Apply `WELCOME10`.
 4. Remove the item.
 
-**Expected:** `NOPE` leaves the total at AED 249.00. The screen does not show a promo error. With `WELCOME10`, subtotal AED 249.00, discount AED 24.90, VAT included AED 10.67, total due **AED 224.10**. There is no “remove promo” button yet; removing the line clears the cart. An empty cart offers a link back to the catalog.
+**Expected:** `NOPE` leaves the total at AED 249.00 and shows the neutral message **Code not valid**. With `WELCOME10`, subtotal AED 249.00, discount AED 24.90, VAT included AED 10.67, total due **AED 224.10**. There is no “remove promo” button yet; removing the line clears the cart. An empty cart offers a link back to the catalog.
 
 ## 3. Guest checkout
 
@@ -200,14 +209,14 @@ Prices below are for a **weekday** (Sunday–Thursday). Friday and Saturday on t
 
 ## 5. Admin (same site, role gated)
 
-Log in as `admin@safeadventures.test` / `SafeAdmin!2026`, then open `/en/admin`.
+Log in as `admin@safeadventures.test` / `SafeAdmin!2026`, then open `/en/admin`. It opens the bookings screen; the other screens are in the menu.
 
 ### TC-21 Customer cannot open operations
 
 1. Log in as the customer from TC-18.
 2. Open `/en/admin`.
 
-**Expected:** “Log in with an admin account to see operations.” No order list and no revenue figure.
+**Expected:** “No access”. No admin menu, no order list and no revenue figure. Signed out, the same address opens the login page instead.
 
 ### TC-22 Admin sees the guest booking
 

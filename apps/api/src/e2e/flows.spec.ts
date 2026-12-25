@@ -127,6 +127,19 @@ describe('Catalog', () => {
     expect(card).toMatchObject({ bookable: true, fromPriceMinor: 24900, currencyBase: 'AED' });
   });
 
+  it('TC-04 cards say whether hotel pickup is offered, from the pickup zones', async () => {
+    const res = await client().get('/catalog/products?pageSize=24');
+    const by = (slug: string) =>
+      res.body.items.find((row: { slug: string }) => row.slug === slug) as
+        { hotelPickup: boolean } | undefined;
+    for (const row of res.body.items) expect(typeof row.hotelPickup).toBe('boolean');
+    // A real zone: yes. A "No hotel pickup" note or no zones at all: no.
+    expect(by('golden-hour-dune-safari')?.hotelPickup).toBe(true);
+    expect(by('morning-dunes-sandboarding')?.hotelPickup).toBe(true);
+    expect(by('red-dune-buggy-session')?.hotelPickup).toBe(false);
+    expect(by('sunset-camel-trek')?.hotelPickup).toBe(false);
+  });
+
   it('TC-01 home rails: categories, cities and featured groups are served', async () => {
     const [categories, cities, desert] = await Promise.all([
       client().get('/catalog/categories'),
@@ -732,6 +745,29 @@ describe('Account', () => {
     });
     expect(res.body.slugs).toEqual(['golden-hour-dune-safari', 'private-majlis-camp']);
     expect((await customer.get('/me/wishlist')).body.slugs).toHaveLength(2);
+  });
+
+  it('TC-19 wishlist delete removes one slug, is repeatable and needs a login', async () => {
+    const removed = await customer.delete('/me/wishlist/golden-hour-dune-safari');
+    expect(removed.status).toBe(204);
+    expect((await customer.get('/me/wishlist')).body.slugs).toEqual(['private-majlis-camp']);
+    // Removing it again, or a slug that was never saved, is still a 204 and changes nothing.
+    expect((await customer.delete('/me/wishlist/golden-hour-dune-safari')).status).toBe(204);
+    expect((await customer.delete('/me/wishlist/never-saved')).status).toBe(204);
+    expect((await customer.get('/me/wishlist')).body.slugs).toEqual(['private-majlis-camp']);
+    // Add-only union is unchanged: adding it back works.
+    await customer.post('/me/wishlist', { slugs: ['golden-hour-dune-safari'] });
+    expect((await customer.get('/me/wishlist')).body.slugs).toHaveLength(2);
+    expect((await client().delete('/me/wishlist/private-majlis-camp')).status).toBe(401);
+  });
+
+  it('TC-20 the profile carries the account creation time for "Member since"', async () => {
+    const me = await customer.get('/me');
+    expect(me.status).toBe(200);
+    expect(typeof me.body.createdAt).toBe('string');
+    const age = Date.now() - new Date(me.body.createdAt).getTime();
+    expect(age).toBeGreaterThanOrEqual(0);
+    expect(age).toBeLessThan(10 * 60 * 1000);
   });
 
   it('TC-20 profile phone persists', async () => {

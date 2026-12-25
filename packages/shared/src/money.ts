@@ -4,14 +4,24 @@ export function isCurrency(value: string): value is CurrencyCode {
   return (CURRENCIES as readonly string[]).includes(value);
 }
 
-/** Format integer minor units without converting them through a float. */
-export function formatMoney(amountMinor: number, currency: CurrencyCode, locale: string): string {
+/**
+ * Format integer minor units without converting them through a float.
+ * `trimWhole` is display only: a whole amount drops its ".00" ("AED 129"), other amounts keep
+ * their decimals. Off by default, so cart, checkout and order totals keep two decimals.
+ */
+export function formatMoney(
+  amountMinor: number,
+  currency: CurrencyCode,
+  locale: string,
+  options: { trimWhole?: boolean } = {},
+): string {
   const negative = amountMinor < 0;
   const abs = Math.abs(Math.trunc(amountMinor));
   const major = Math.trunc(abs / 100);
   const minor = abs % 100;
   const formattedMajor = new Intl.NumberFormat(locale === 'ar' ? 'ar' : 'en').format(major);
-  const body = `${currency} ${formattedMajor}.${minor.toString().padStart(2, '0')}`;
+  const decimals = options.trimWhole && minor === 0 ? '' : `.${minor.toString().padStart(2, '0')}`;
+  const body = `${currency} ${formattedMajor}${decimals}`;
   return negative ? `-${body}` : body;
 }
 

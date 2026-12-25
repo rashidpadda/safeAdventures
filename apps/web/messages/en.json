@@ -25,7 +25,18 @@
     "close": "Close menu",
     "english": "English",
     "arabic": "العربية",
-    "contact": "Contact"
+    "contact": "Contact",
+    "desertSafaris": "Desert safaris",
+    "experiencesLink": "Experiences",
+    "whyUs": "Why us",
+    "journal": "Journal",
+    "signIn": "Sign in",
+    "bookNow": "Book now",
+    "openMenu": "Open menu",
+    "menuTitle": "Menu",
+    "mainNav": "Main",
+    "tagline": "Dubai desert safari",
+    "chatWhatsapp": "Chat on WhatsApp"
   },
   "groups": {
     "desert": "Desert safaris"
@@ -147,8 +158,69 @@
     "trustLicensed": "Licensed operator",
     "trustCancel": "Clear cancellation rule",
     "trustSecure": "Secure payment",
-    "save": "Save to wishlist",
-    "saved": "Saved"
+    "save": "Save",
+    "saved": "Saved",
+    "onThisPage": "On this page",
+    "header": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "pickup": "Pickup",
+      "pickupFrom": "From {time}",
+      "duration": "Duration",
+      "durationAbout": "About {hours, plural, one {# hour} other {# hours}}",
+      "guides": "Guides speak",
+      "cancellation": "Cancellation",
+      "freeCancellation": "Free cancellation",
+      "instantConfirmation": "Instant confirmation",
+      "rating": "{avg} · {count, plural, one {# review} other {# reviews}}"
+    },
+    "cancellationLabel": {
+      "freeUntil": "Free until {hours} hours before",
+      "freeUntilShort": "Free until {hours}h before",
+      "partial": "{percent}% refund until {hours} hours before",
+      "partialShort": "{percent}% back until {hours}h before",
+      "nonRefundable": "Non-refundable",
+      "unknown": "See the cancellation policy"
+    },
+    "gallery": {
+      "label": "Photos",
+      "photoOf": "Photo {current} of {total}",
+      "save": "Save to wishlist",
+      "saved": "Saved to wishlist",
+      "showAll": "Show all photos",
+      "allPhotos": "All photos",
+      "close": "Close photos",
+      "photoAlt": "{title}, photo {current}",
+      "previous": "Previous photo",
+      "next": "Next photo"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "itinerary": "Itinerary",
+      "included": "What is included",
+      "includedShort": "Included",
+      "know": "Good to know",
+      "related": "More safaris"
+    },
+    "bar": {
+      "from": "From",
+      "check": "Check availability",
+      "whatsapp": "Ask on WhatsApp",
+      "sheetTitle": "Book your safari",
+      "close": "Close booking"
+    },
+    "added": {
+      "title": "Added to your cart",
+      "close": "Close",
+      "checkout": "Go to checkout",
+      "browse": "Keep browsing safaris",
+      "whatsapp": "Questions? Ask on WhatsApp"
+    },
+    "relatedBlock": {
+      "title": "More safaris you might like",
+      "from": "From",
+      "all": "See all safaris"
+    }
   },
   "booking": {
     "title": "Choose a departure",
@@ -184,11 +256,32 @@
       "BLOCKED": "That date is closed.",
       "CUTOFF": "The booking cutoff has passed.",
       "SOLD_OUT": "That time is sold out.",
-      "INSUFFICIENT": "Not enough seats left for this group."
+      "INSUFFICIENT": "Not enough seats left for this group.",
+      "GENERIC": "Something went wrong. Please try again."
     },
     "package": "Package",
     "pickupTime": "Pickup time",
-    "passengers": "Passengers"
+    "passengers": "Passengers",
+    "from": "From",
+    "perGuest": "per guest",
+    "perVehicle": "per vehicle",
+    "vat": "VAT included",
+    "freeCancellation": "Free cancellation",
+    "step1": "Choose your option",
+    "step2": "Pick a date and time",
+    "step3": "Who is coming?",
+    "agesUp": "Ages {min}+",
+    "infantFree": "Ages {min}–{max} · free",
+    "fewer": "Fewer {type}",
+    "more": "More {type}",
+    "addToCart": "Add to cart",
+    "secure": "Secure checkout",
+    "instant": "Instant confirmation",
+    "moreDates": "More",
+    "paxAdults": "{count, plural, one {# adult} other {# adults}}",
+    "paxChildren": "{count, plural, one {# child} other {# children}}",
+    "paxInfants": "{count, plural, one {# infant} other {# infants}}",
+    "pickTime": "Pick a time"
   },
   "cart": {
     "title": "Your cart",
@@ -203,10 +296,74 @@
     "vat": "VAT included",
     "total": "Total due",
     "aed": "You will be charged in AED.",
-    "unavailable": "This item is no longer available and is excluded from the total."
+    "unavailable": "This item is no longer available and is excluded from the total.",
+    "count": "{trips, plural, one {# trip} other {# trips}} · {seats, plural, one {# seat} other {# seats}}",
+    "keepBrowsing": "Keep browsing safaris",
+    "hold": {
+      "reassure": "Free cancellation on your trips shows on each one. Nothing is charged until you pay.",
+      "holding": "We are holding your seats until {time}. That is {minutes, plural, one {# minute} other {# minutes}} left.",
+      "expired": "Your hold has ended. Go back to your cart to start again."
+    },
+    "line": {
+      "adults": "{count, plural, one {# adult} other {# adults}}",
+      "children": "{count, plural, one {# child} other {# children}}",
+      "infants": "{count, plural, one {# infant} other {# infants}}",
+      "vehicle": "Vehicle",
+      "addon": "Add-on",
+      "pickup": "Pickup {time}",
+      "freeUntil": "Free cancellation until {time}, {date}",
+      "edit": "Edit",
+      "remove": "Remove",
+      "unavailable": "This trip is no longer available and is excluded from the total."
+    },
+    "summary": {
+      "title": "Order summary",
+      "promo": "Promo code",
+      "apply": "Apply",
+      "removePromo": "Remove",
+      "applied": "Code {code} applied: {amount} off.",
+      "appliedNoDiscount": "{code} is saved. It takes effect when your cart reaches the minimum.",
+      "invalid": "Code not valid",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "promoLine": "Promo {code}",
+      "totalDue": "Total due",
+      "vat": "Includes {percent}% VAT, {amount}",
+      "checkout": "Go to checkout",
+      "charged": "You will be charged in AED. No booking fees.",
+      "tripsTitle": "Your trips",
+      "editCart": "Edit cart"
+    },
+    "upsell": {
+      "title": "Make it even better",
+      "perGuest": "per guest",
+      "add": "Add",
+      "addLabel": "Add {name}"
+    },
+    "reassure": {
+      "secure": "Secure payment",
+      "secureText": "Your payment is processed securely.",
+      "cancel": "Free cancellation",
+      "cancelText": "Each trip shows the time its free cancellation ends.",
+      "help": "Help 24/7",
+      "helpText": "WhatsApp"
+    },
+    "bar": {
+      "includes": "Includes VAT",
+      "checkout": "Go to checkout",
+      "includesCancel": "Includes VAT · free cancellation"
+    },
+    "emptyState": {
+      "title": "Your cart is empty",
+      "text": "The desert can wait, but the good slots do not. Pick a safari to get started.",
+      "browse": "Browse safaris"
+    },
+    "loading": "Loading your cart…",
+    "loadFailed": "We could not load your cart. Please try again.",
+    "retry": "Try again"
   },
   "checkout": {
-    "title": "Checkout",
+    "title": "Your details",
     "contact": "Contact",
     "name": "Full name",
     "email": "Email",
@@ -224,9 +381,76 @@
     "dev": "Test mode: no card is charged.",
     "stripe": "You will pay by card on a secure Stripe page. Your booking is confirmed as soon as payment goes through.",
     "failed": "We could not start checkout. Check the cart and try again.",
-    "reserve": "Confirm booking",
+    "reserve": "Reserve",
     "working": "Please wait…",
-    "arrival": "No payment now. Confirm your booking and pay on the day in cash or by card to your driver or guide."
+    "arrival": "No payment now. Confirm your booking and pay on the day in cash or by card to your driver or guide.",
+    "subtitle": "Takes about 2 minutes.",
+    "subtitleShort": "Takes about 2 minutes.",
+    "showSummary": "Show order summary",
+    "hideSummary": "Hide order summary",
+    "loading": "Loading your checkout…",
+    "backToCart": "Back to your cart",
+    "released": "Some seats are no longer available.",
+    "errorsTitle": "{count, plural, one {Please fix 1 thing} other {Please fix # things}}",
+    "sections": {
+      "contactTitle": "Contact details",
+      "contactSub": "Where we send your voucher and updates.",
+      "travelTitle": "Who is travelling",
+      "travelSub": "The lead traveller shows ID at pickup.",
+      "pickupTitle": "Pickup",
+      "pickupSub": "Your driver collects you here for each trip.",
+      "paymentTitle": "Payment",
+      "paymentSub": "Choose how you pay."
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "emailHint": "We send your voucher here.",
+      "phone": "Phone with country code",
+      "country": "Country code",
+      "first": "First name",
+      "last": "Last name",
+      "guestAdult": "Adult",
+      "guestChild": "Child",
+      "guestNumber": "Guest {number}",
+      "pickup": "Pickup address or hotel",
+      "pickupHint": "Your hotel or address in Dubai",
+      "trips": "Your trips",
+      "requests": "Special requests (optional)"
+    },
+    "payment": {
+      "cardTitle": "Pay now by card",
+      "cardText": "You will pay by card on a secure Stripe page. Your booking is confirmed as soon as payment goes through.",
+      "devTitle": "Test payment",
+      "devText": "Test mode: no card is charged.",
+      "arrivalTitle": "Pay on the day",
+      "arrivalText": "Pay when you are picked up. No payment now.",
+      "brands": "Cards accepted",
+      "terms": "I agree to the <terms>booking terms</terms> and the <cancellation>cancellation policy</cancellation>."
+    },
+    "errors": {
+      "required": "This is required",
+      "email": "Enter a valid email address",
+      "phone": "Enter a valid phone number",
+      "tooLong": "This is too long",
+      "terms": "Please agree to continue"
+    },
+    "errorFields": {
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "leadFirst": "First name",
+      "leadLast": "Last name",
+      "pickup": "Pickup",
+      "requests": "Special requests",
+      "terms": "Terms"
+    },
+    "bar": {
+      "summary": "{count, plural, one {# trip} other {# trips}} · VAT included",
+      "pay": "Pay securely",
+      "working": "Please wait…"
+    },
+    "stripeNote": "You will pay on a secure Stripe page, then come back here."
   },
   "order": {
     "title": "Booking {reference}",
@@ -242,7 +466,69 @@
     "lookupLead": "Use the email and reference from your confirmation.",
     "lookup": "Find booking",
     "missing": "We could not find that booking.",
-    "payOnDay": "Payment is due on the day, in cash or by card to your driver or guide."
+    "payOnDay": "Payment is due on the day, in cash or by card to your driver or guide.",
+    "loading": "Loading your booking…",
+    "missingHint": "Check that the email and reference match your confirmation, or find your booking again.",
+    "bookedName": "You are booked, {name}.",
+    "booked": "You are booked.",
+    "tripConfirmed": "Confirmed",
+    "tripStatus": {
+      "pending_payment": "Waiting for payment",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "failed": "Not completed"
+    },
+    "paidReady": "Payment received. Your voucher is ready to download. Booking email: <email></email>.",
+    "paidSent": "Payment received. We sent the voucher to <email></email>.",
+    "confirmedPayLater": "Your booking is confirmed. Pay when you are picked up. Your voucher is ready to download.",
+    "referenceLabel": "Booking reference",
+    "copyReference": "Copy the booking reference",
+    "copy": "Copy",
+    "copied": "Copied",
+    "showShort": "Show this QR code at pickup. Download the voucher to keep it on your phone.",
+    "showLong": "Show this QR code to your driver at pickup. Download the voucher to keep it on your phone.",
+    "showReference": "Show this reference at pickup.",
+    "qrLabel": "Booking QR code",
+    "voucherN": "Download voucher {number}",
+    "share": "Share with your group",
+    "shareText": "Booking {reference}",
+    "shareTitle": "My Safe Adventures booking",
+    "adults": "{count, plural, one {# adult} other {# adults}}",
+    "children": "{count, plural, one {# child} other {# children}}",
+    "infants": "{count, plural, one {# infant} other {# infants}}",
+    "tripsTitle": "Your trips",
+    "date": "Date",
+    "pickup": "Pickup",
+    "guests": "Guests",
+    "pickupFrom": "Pickup from {place}",
+    "nextTitle": "What happens next",
+    "nextEmail": "Check your email",
+    "nextEmailText": "We sent your voucher to {email}.",
+    "nextVoucher": "Your voucher is ready",
+    "nextVoucherText": "Download it above to keep it on your phone.",
+    "nextBring": "Bring the basics",
+    "paymentTitle": "Payment",
+    "tripsAmount": "Trips",
+    "discount": "Discount",
+    "paidLabel": "Paid",
+    "payOnDayTotal": "To pay on the day",
+    "totalDue": "Total due",
+    "vatIncluded": "VAT included",
+    "changeTitle": "Need to change something?",
+    "changeText": "Cancel for free until {time}, {date}, or message us any time.",
+    "changeTextNoDeadline": "Message us any time and we will help.",
+    "whatsappUs": "WhatsApp us",
+    "whatsappMessage": "Hi, about my booking {reference}",
+    "manage": "Manage booking",
+    "cross": {
+      "kicker": "While you are in Dubai",
+      "title": "More safaris you might like",
+      "all": "See all safaris"
+    },
+    "paidPlain": "Payment received. Booking email: <email></email>.",
+    "confirmedPayLaterPlain": "Your booking is confirmed. Pay when you are picked up.",
+    "backToCheckout": "Back to checkout",
+    "findBooking": "Find my booking"
   },
   "auth": {
     "loginTitle": "Log in",
@@ -306,7 +592,78 @@
     "sent": "Message received. We will reply to that email.",
     "phone": "Phone",
     "email": "Email",
-    "address": "Business Bay, Dubai, United Arab Emirates"
+    "address": "Business Bay, Dubai, United Arab Emirates",
+    "hero": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "title": "Contact",
+      "kicker": "Contact us",
+      "h1": "Talk to a real person.",
+      "leadShort": "Ask about a trip, a change or a group. We read every message.",
+      "lead": "Ask about a trip, change an existing booking or plan something for a group. Pick the way that suits you; every message is read by our team."
+    },
+    "cards": {
+      "label": "Ways to reach us",
+      "whatsapp": "WhatsApp",
+      "whatsappText": "The fastest way to ask a question or change a booking.",
+      "whatsappCta": "Chat on WhatsApp",
+      "call": "Call",
+      "callCta": "Call us",
+      "email": "Email",
+      "emailCta": "Write an email",
+      "visit": "Visit",
+      "visitCta": "Get directions"
+    },
+    "formTitle": "Send us a message",
+    "form": {
+      "topic": "What is it about?",
+      "topics": {
+        "booking": "New booking",
+        "change": "Change or cancel",
+        "group": "Group or company trip",
+        "other": "Something else"
+      },
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "date": "Safari date",
+      "optional": "Optional",
+      "message": "Your message",
+      "messagePlaceholder": "Tell us what you need, with dates and number of guests if you have them.",
+      "replyWhatsApp": "Reply to me on WhatsApp if possible",
+      "honeypot": "Leave this empty",
+      "sending": "Sending...",
+      "send": "Send message",
+      "failed": "We could not send your message. Please try again, or write to us on WhatsApp.",
+      "sentTitle": "Message received",
+      "sentText": "Thank you. We will reply to the email you gave us.",
+      "errors": {
+        "long": "Please keep your message under {max} characters.",
+        "name": {
+          "required": "Enter your name.",
+          "short": "Enter your full name."
+        },
+        "email": {
+          "required": "Enter your email.",
+          "email": "Enter a valid email address."
+        },
+        "message": {
+          "required": "Write a message.",
+          "short": "Add a little more detail (at least 10 characters)."
+        }
+      }
+    },
+    "aside": {
+      "officeTitle": "Our office",
+      "directions": "Get directions",
+      "bookedTitle": "Already booked?",
+      "bookedText": "Find your voucher and trip details with your booking reference and email.",
+      "bookedCta": "Find my booking"
+    },
+    "faq": {
+      "title": "Quick answers",
+      "all": "All questions"
+    }
   },
   "trade": {
     "title": "Become a trade partner",
@@ -343,7 +700,13 @@
     "chip_licensed": "Licensed",
     "chip_fixed": "Fixed price",
     "chip_card": "Card",
-    "chip_cash": "Cash"
+    "chip_cash": "Cash",
+    "aboutBrand": "Adventure, done safely. Desert safaris with hotel pickup, licensed by Dubai Tourism (DTCM).",
+    "safaris": "Safaris",
+    "company": "Company",
+    "licenceDtcm": "Licensed by Dubai Tourism (DTCM), licence no. <tok>{dtcm}</tok>.",
+    "licenceTrn": "TRN <tok>{trn}</tok>.",
+    "licenceAddress": "Registered office: <tok>{address}</tok>."
   },
   "consent": {
     "body": "We use a currency cookie and a booking cookie to run the site. We do not use advertising trackers.",
@@ -359,13 +722,15 @@
   },
   "notFound": {
     "title": "That page has moved on",
-    "body": "The link does not match an experience. Head back to the catalog.",
+    "body": "This page does not exist or has moved. Head back to the home page.",
     "cta": "Back home"
   },
   "topbar": {
     "support": "24/7 support on WhatsApp",
     "fixed": "Fixed prices in AED, no surprises",
-    "airport": "Free hotel pickup in Dubai"
+    "airport": "Free hotel pickup in Dubai",
+    "free": "Free hotel pickup and free cancellation up to 24 hours on most safaris",
+    "freeShort": "Free hotel pickup · free cancellation on most safaris"
   },
   "landing": {
     "preloader": "Preparing Your Adventure...",
@@ -748,11 +1113,11 @@
         "dune-bashing": "4x4 climbing a red dune",
         "camel-caravan": "Camel caravan at sunset",
         "desert-camp": "Desert camp lit at night",
-        "quad-bike": "Quad bikes on the sand",
+        "quad-bike": "A couple on a quad bike in the dunes",
         "stargazing": "Milky Way over a tent",
-        "sunrise-dunes": "Sun over the dunes",
+        "sunrise-dunes": "People on a dune at sunset",
         "fire-show": "Fire performer at night",
-        "dune-buggy": "Dune buggy in the desert",
+        "dune-buggy": "A driver in a dune buggy on the sand",
         "glamping": "Glamping domes in the desert",
         "balloon": "Hot air balloons over the desert",
         "lantern-camp": "Lanterns leading to a desert tent",
@@ -760,8 +1125,8 @@
         "desert-campfire": "Campfire under desert rocks",
         "dune-convoy": "4x4 convoy crossing the dunes",
         "desert-dinner": "Lantern-lit camp path",
-        "desert-footprints": "Footprints in the sand at golden hour",
-        "falconry": "Falcon perched on a handler’s glove",
+        "desert-footprints": "Guests and a guide on the dunes",
+        "falconry": "A falconer holding a falcon in the dunes",
         "coffee-dates": "Arabic coffee and dates at the camp",
         "camel": "Camel standing on the desert sand",
         "belly-dance": "Belly dancer performing at the camp",
@@ -874,6 +1239,623 @@
       "packages": "Packages",
       "gallery": "Gallery",
       "whatsappFloat": "Chat with us on WhatsApp"
+    }
+  },
+  "home": {
+    "hero": {
+      "tab": {
+        "evening": "Evening safari",
+        "morning": "Morning safari",
+        "overnight": "Overnight safari",
+        "quad": "Quad bikes",
+        "duneBashing": "Dune bashing",
+        "vip": "VIP safari"
+      },
+      "label": "Welcome",
+      "title": "Pick your desert day.",
+      "subtitle": "Choose a safari, and we collect you from your hotel.",
+      "badge": "Licensed by Dubai Tourism (DTCM)",
+      "from": "From",
+      "whatsapp": "WhatsApp",
+      "book": "Book now",
+      "whatsappMessage": "Hello, I would like to ask about the {name}.",
+      "pickup": "Hotel pickup",
+      "prev": "Previous safari",
+      "next": "Next safari",
+      "tilesLabel": "Safari types"
+    },
+    "trust": {
+      "label": "Why book with us",
+      "cancel": "Free cancellation on most trips",
+      "payment": "Secure payment",
+      "vat": "AED, VAT included",
+      "rating": "{rating} ★ from {count} reviews",
+      "licensed": "DTCM licensed",
+      "pickup": "Free hotel pickup"
+    },
+    "packages": {
+      "kicker": "Safari packages",
+      "title": "{count} ways to meet the desert.",
+      "lead": "Live prices, VAT included. Free cancellation 24 to 72 hours before on most packages.",
+      "who": "Who is coming?",
+      "audience": {
+        "all": "All",
+        "family": "Family",
+        "couples": "Couples",
+        "thrill": "Thrill-seekers",
+        "luxury": "Luxury",
+        "overnight": "Overnight"
+      },
+      "sort": "Sort by",
+      "sortPopular": "Most popular",
+      "sortPriceAsc": "Price, low to high",
+      "sortPriceDesc": "Price, high to low",
+      "count": "{count, plural, one {# package} other {# packages}}",
+      "popular": "Most popular",
+      "more": "+{count} more included",
+      "from": "From, per person",
+      "vatIncluded": "VAT included",
+      "check": "Check availability",
+      "empty": "No packages match this filter.",
+      "save": "Save to wishlist",
+      "saved": "Saved to wishlist",
+      "compare": "Compare all packages"
+    },
+    "adventures": {
+      "kicker": "What you will do",
+      "title": "{count} things to do. {ways} ways to book them.",
+      "lead": "Most are included in a package. Tap one to see which.",
+      "chipsLabel": "Desert experiences",
+      "hint": "Tap an experience to see how to book it.",
+      "seePackage": "See the package",
+      "seeAll": "See all {count} experiences",
+      "fewer": "Show fewer",
+      "inPackage": "In {name}",
+      "separately": "Book separately"
+    },
+    "timeline": {
+      "title": "Your evening, hour by hour.",
+      "lead": "A typical evening safari, from hotel pickup to drop-off.",
+      "full": "See the full {count}-step itinerary"
+    },
+    "reviews": {
+      "kicker": "Guest reviews",
+      "title": "Stories from our adventurers.",
+      "summary": "{count} reviews",
+      "sample": "Sample"
+    },
+    "safety": {
+      "title": "Adventure with confidence."
+    },
+    "faq": {
+      "title": "Good to know.",
+      "lead": "Cannot find your answer? We reply on WhatsApp, any hour of the day.",
+      "ask": "Ask on WhatsApp"
+    },
+    "cta": {
+      "title": "The dunes are calling. Will you answer?",
+      "lead": "Pick your safari, see the live price, and confirm in two minutes. Or ask us anything first.",
+      "check": "Check availability",
+      "whatsapp": "Ask on WhatsApp"
+    }
+  },
+  "category": {
+    "chips": {
+      "label": "Trip type",
+      "all": "All safaris",
+      "evening": "Evening",
+      "morning": "Morning",
+      "overnight": "Overnight",
+      "private": "Private",
+      "balloon": "Balloon",
+      "adventure": "Adventure"
+    },
+    "filters": {
+      "title": "Filters",
+      "clear": "Clear all",
+      "tripType": "Trip type",
+      "price": "Price per person",
+      "priceMin": "Minimum price",
+      "priceMax": "Maximum price",
+      "duration": "Duration",
+      "style": "Style",
+      "good": "Good to have",
+      "rating": "Rating"
+    },
+    "durations": {
+      "short": "Up to 4 hours",
+      "half": "4 to 7 hours",
+      "overnight": "Overnight"
+    },
+    "styles": {
+      "shared": "Shared",
+      "private": "Private",
+      "vip": "VIP"
+    },
+    "toggles": {
+      "freeCancellation": "Free cancellation",
+      "instant": "Instant confirmation",
+      "hotelPickup": "Hotel pickup"
+    },
+    "ratings": {
+      "r45": "4.5 ★ and up",
+      "r40": "4.0 ★ and up"
+    },
+    "help": {
+      "title": "Not sure which one?",
+      "text": "Tell us who is coming and we will pick for you in 5 minutes.",
+      "cta": "Ask on WhatsApp",
+      "message": "Hi, I need help choosing a desert safari."
+    },
+    "sheet": {
+      "show": "Show {count, plural, one {# safari} other {# safaris}}",
+      "close": "Close filters"
+    },
+    "toolbar": {
+      "active": "{count, plural, one {# filter} other {# filters}} active"
+    },
+    "sort": {
+      "label": "Sort",
+      "options": {
+        "recommended": "Recommended",
+        "priceAsc": "Price: low to high",
+        "priceDesc": "Price: high to low",
+        "rating": "Rating",
+        "duration": "Duration"
+      },
+      "prefix": "Sort:"
+    },
+    "trip": {
+      "any": "Any date",
+      "guests": "{count, plural, one {# guest} other {# guests}}",
+      "button": "Change date and guests",
+      "dialogTitle": "Date and guests",
+      "close": "Close",
+      "date": "Date",
+      "guestsLabel": "Guests",
+      "fewer": "Fewer guests",
+      "more": "More guests",
+      "apply": "Apply"
+    },
+    "tags": {
+      "list": "Active filters",
+      "remove": "Remove filter: {label}",
+      "any": "Any",
+      "price": "{min} to {max}"
+    },
+    "results": {
+      "count": "{count, plural, one {# safari} other {# safaris}}",
+      "for": "for {day} · {guests}",
+      "empty": "No safaris match these filters.",
+      "emptyClear": "Clear all filters",
+      "seenAll": "You have seen all {count, plural, one {# safari} other {# safaris}}. Looking for quad bikes or buggies?",
+      "seeAll": "See all {total} experiences"
+    },
+    "card": {
+      "popular": "Most popular",
+      "hrs": "{value} hrs",
+      "mins": "{value} min",
+      "pickup": "Pickup {time}",
+      "reviews": "({count} reviews)",
+      "more": "+{count} more included",
+      "from": "From",
+      "vat": "VAT included",
+      "check": "Check availability",
+      "save": "Save to wishlist",
+      "saved": "Saved to wishlist"
+    },
+    "header": {
+      "breadcrumb": "Breadcrumb",
+      "home": "Home",
+      "h1": "Desert safaris in Dubai",
+      "lead": "Ways to see the red dunes, with a licensed driver and hotel pickup. Free cancellation up to 24 hours before pickup on most safaris, 72 hours on balloon and overnight trips.",
+      "leadMobile": "Hotel pickup and free cancellation on most safaris.",
+      "ratingLine": "[RATING] · [REVIEW COUNT] reviews",
+      "ratingValue": "[RATING] ★",
+      "reviewsLabel": "[REVIEW COUNT] Google reviews",
+      "guestsValue": "[GUESTS]+",
+      "guestsLabel": "guests since [YEAR]",
+      "lowestLabel": "lowest price, per person"
+    },
+    "compare": {
+      "kicker": "Side by side",
+      "title": "Compare the {count} safaris",
+      "lead": "All prices include VAT.",
+      "package": "Package",
+      "time": "Time out",
+      "pickup": "Pickup",
+      "from": "From, per person"
+    },
+    "guide": {
+      "kicker": "Before you book",
+      "title": "Which safari is right for us?",
+      "lead": "First time in the desert? Most guests start with the Evening Safari. With small children, ask us about a gentler route.",
+      "items": {
+        "change": {
+          "q": "Can I change my date?",
+          "a": "Yes, free of charge up to 24 hours before pickup, if the new date has seats."
+        },
+        "pickup": {
+          "q": "Where do you pick up from?",
+          "a": "We collect you from hotels and homes across Dubai in a 4x4. Each safari page lists its pickup zones."
+        },
+        "weather": {
+          "q": "What if the weather is bad?",
+          "a": "Message us on WhatsApp and we will help you move your safari to another day."
+        }
+      }
+    }
+  },
+  "steps": {
+    "label": "Booking steps",
+    "cart": "Cart",
+    "details": "Your details",
+    "payment": "Payment",
+    "booked": "Booked"
+  },
+  "findBooking": {
+    "kicker": "Find my booking",
+    "h1": "Find your booking",
+    "lead": "Use the reference and email from your confirmation.",
+    "form": {
+      "reference": "Booking reference",
+      "referenceHint": "It starts with SA- and is in your confirmation email.",
+      "email": "Email",
+      "emailHint": "The email address you used when booking.",
+      "submit": "Find my booking",
+      "searching": "Searching...",
+      "errors": {
+        "email": "Enter the email you booked with.",
+        "reference": "Enter your booking reference.",
+        "missing": "We could not find a booking with that reference and email. Check both and try again.",
+        "network": "Something went wrong on our side. Please try again in a moment."
+      }
+    },
+    "actions": {
+      "title": "What you can do",
+      "voucher": "Get your voucher",
+      "voucherText": "Download your voucher and see pickup details.",
+      "change": "Change something?",
+      "changeLink": "Message us on WhatsApp.",
+      "account": "Have an account?",
+      "login": "Log in"
+    },
+    "lost": {
+      "title": "Lost your reference?",
+      "text": "Message us with the name and email you booked with and we will find it for you.",
+      "cta": "Ask on WhatsApp"
+    },
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "eyebrow": "No account needed"
+  },
+  "whyUs": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "crumb": "Why us",
+    "topics": "Why us topics",
+    "kicker": "Why Safe Adventures · {topic}",
+    "safetyH1": "Safety first, on every single trip.",
+    "book": "Book a safari",
+    "ask": "Ask us anything",
+    "licensed": "Licensed by Dubai Tourism",
+    "licenceNo": "DTCM licence no.",
+    "tabs": {
+      "safety": "Safety",
+      "culture": "Culture",
+      "nature": "Nature",
+      "howWeBook": "How we book",
+      "trade": "Travel agents"
+    },
+    "moreKicker": "More about how we work",
+    "moreTitle": "More about how we work",
+    "readMore": "Read more",
+    "stats": {
+      "label": "Safe Adventures in numbers",
+      "years": "years in the Dubai desert",
+      "guests": "guests so far",
+      "rating": "average guest rating",
+      "support": "live support on WhatsApp"
+    },
+    "rules": {
+      "kicker": "What we do",
+      "title": "Six rules on every trip"
+    },
+    "timeline": {
+      "kicker": "Your evening, step by step",
+      "title": "What happens, and when"
+    },
+    "good": {
+      "kicker": "Good to know",
+      "title": "The dune drive is not for everyone"
+    }
+  },
+  "longForm": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "legal": "Legal",
+    "updated": "Last updated {date}",
+    "minRead": "{minutes} min read",
+    "helpTitle": "Need help?",
+    "helpText": "Message us on WhatsApp and a real person will answer.",
+    "helpCta": "Chat on WhatsApp",
+    "inShort": "In short",
+    "jump": "Jump to a section",
+    "onThisPage": "On this page"
+  },
+  "authShell": {
+    "kicker": "Welcome back",
+    "headline": "Your next desert evening is a tap away.",
+    "bookings": "All your bookings in one place",
+    "wishlist": "A wishlist that follows you",
+    "tradeKicker": "Partner portal",
+    "tradeHeadline": "Welcome back.",
+    "tradeLine": "Log in with the email of your trade account."
+  },
+  "authForm": {
+    "email": "Email",
+    "password": "Password",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "wait": "Please wait...",
+    "or": "or",
+    "emailError": "Enter a valid email address.",
+    "strength": {
+      "empty": "Use at least 8 characters with a letter and a number.",
+      "short": "Too short. Use at least 8 characters with a letter and a number.",
+      "weak": "Almost there. Use at least 8 characters with a letter and a number.",
+      "ok": "Good enough. A longer password is stronger.",
+      "good": "Good password. {count} characters with letters and numbers."
+    },
+    "login": {
+      "title": "Log in",
+      "lead": "Booked as a guest? You do not need an account to manage it.",
+      "error": "Those details were not recognised. Check your email and password, or reset it.",
+      "forgot": "Forgot password?",
+      "submit": "Log in",
+      "findBooking": "Find a booking without an account",
+      "new": "New here?",
+      "create": "Create an account"
+    },
+    "register": {
+      "title": "Create an account",
+      "lead": "Takes 30 seconds.",
+      "exists": "This email already has an account.",
+      "logIn": "Log in",
+      "failed": "We could not create your account. Please try again.",
+      "first": "First name",
+      "last": "Last name",
+      "nameError": "Enter your name.",
+      "weak": "Use at least 8 characters with a letter and a number.",
+      "submit": "Create account",
+      "agree": "By creating an account you agree to our <terms>terms</terms> and <privacy>privacy policy</privacy>.",
+      "have": "Already have an account?",
+      "or": "or",
+      "resetIt": "reset your password"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "lead": "We will email you a link.",
+      "sent": "If that email is registered, a reset link is on its way. It works for {hours, plural, one {# hour} other {# hours}}.",
+      "failed": "Something went wrong. Please try again.",
+      "again": "Send the link again in {seconds}s",
+      "sendAgain": "Send the link again",
+      "spam": "Not in your inbox? Check spam, or ask us on WhatsApp.",
+      "whatsapp": "Message us",
+      "submit": "Send reset link",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "doneTitle": "Password updated",
+      "doneText": "You can now log in with your new password.",
+      "toLogin": "Log in",
+      "title": "Choose a new password",
+      "expired": "This link is missing, invalid or has expired.",
+      "newLink": "Request a new link",
+      "failed": "We could not update your password. Please try again.",
+      "newPassword": "New password",
+      "repeat": "Type it again",
+      "ruleLength": "At least 8 characters",
+      "ruleMix": "A letter and a number",
+      "ruleMatch": "Both passwords match",
+      "met": "Done:",
+      "notMet": "Not yet:",
+      "submit": "Update password"
+    },
+    "trade": {
+      "kicker": "Partner portal",
+      "title": "Partner log in",
+      "lead": "For hotels, agents and tour operators with a trade account.",
+      "new": "Not a partner yet?",
+      "apply": "Apply for a trade account"
+    }
+  },
+  "accountShell": {
+    "loginTitle": "Log in to see your account",
+    "loginText": "Your bookings, wishlist and saved travellers are here once you are logged in.",
+    "loginCta": "Log in",
+    "nav": "Account",
+    "bookings": "Bookings",
+    "wishlist": "Wishlist",
+    "travellers": "Saved travellers",
+    "profile": "Profile and settings",
+    "logout": "Log out",
+    "helpTitle": "Need help with a booking?",
+    "helpText": "Message us on WhatsApp and a real person will answer.",
+    "helpCta": "WhatsApp us",
+    "memberSince": "Member since {year}"
+  },
+  "accountTrips": {
+    "kicker": "Your account",
+    "hi": "Hi {name}.",
+    "hiDays": "{days, plural, =0 {Hi {name}, your trip is today.} one {Hi {name}, # day to go.} other {Hi {name}, # days to go.}}",
+    "findGuest": "Find a guest booking",
+    "trips": "Trips",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "noUpcoming": "No upcoming trips",
+    "noUpcomingText": "When you book a safari it appears here.",
+    "browse": "See all safaris",
+    "noPast": "No past trips yet.",
+    "inDays": "{count, plural, =0 {Today} =1 {Tomorrow} other {In # days}}",
+    "booking": "Booking",
+    "paid": "{amount} paid",
+    "payOnDay": "{amount} to pay on the day",
+    "more": "{count, plural, one {+ # more trip in this booking} other {+ # more trips in this booking}}",
+    "freeUntil": "Free cancellation until {time}, {date}",
+    "voucher": "Voucher",
+    "changeDate": "Change date",
+    "changeMessage": "Hello, I would like to change the date of booking {reference} ({date}).",
+    "cancel": "Cancel",
+    "cancelBooking": "Cancel booking",
+    "completed": "Completed",
+    "cancelledRefunded": "Cancelled",
+    "bookAgain": "Book again"
+  },
+  "cancelDialog": {
+    "title": "Cancel booking {reference}?",
+    "close": "Close",
+    "closed": "This booking can no longer be cancelled online. Its cancellation window has passed or it is not refundable.",
+    "unpaid": "Nothing was paid online, so there is nothing to refund. The booking will be cancelled.",
+    "full": "You will be refunded {amount} in full.",
+    "partial": "You will be refunded {amount} of the {total} you paid.",
+    "none": "The booking will be cancelled and no refund is due.",
+    "askUs": "Need a hand?",
+    "whatsapp": "Ask us on WhatsApp.",
+    "whatsappMessage": "Hello, I need help with booking {reference}.",
+    "final": "This cannot be undone.",
+    "failed": "We could not cancel the booking. Please try again or message us.",
+    "keep": "Keep my booking",
+    "done": "Close",
+    "confirm": "Cancel booking",
+    "wait": "Cancelling..."
+  },
+  "savedTravellers": {
+    "title": "Saved travellers",
+    "lead": "People you travel with. Saving them here does not fill in checkout yet.",
+    "empty": "No saved travellers yet.",
+    "remove": "Remove {name}",
+    "addTitle": "Add a traveller",
+    "first": "First name",
+    "last": "Last name",
+    "required": "Required.",
+    "failed": "Something went wrong. Please try again.",
+    "add": "Add traveller"
+  },
+  "profilePanel": {
+    "title": "Profile and settings",
+    "name": "Full name",
+    "nameError": "Enter your name.",
+    "email": "Email",
+    "emailHint": "The email you log in with cannot be changed here.",
+    "phone": "Phone",
+    "saved": "Saved.",
+    "failed": "Something went wrong. Please try again.",
+    "save": "Save changes",
+    "deleteTitle": "Delete my account",
+    "deleteText": "This removes your profile and saved travellers. Bookings you have already made stay so your vouchers keep working.",
+    "deleteConfirm": "Yes, delete my account",
+    "keep": "Keep my account",
+    "delete": "Delete my account data"
+  },
+  "wishlistPage": {
+    "kicker": "Saved for later",
+    "sharedKicker": "Shared with you",
+    "title": "Your wishlist",
+    "sharedTitle": "A shared wishlist",
+    "count": "{count, plural, one {# experience} other {# experiences}}",
+    "share": "Share list",
+    "shareTitle": "My Safe Adventures wishlist",
+    "copied": "Link copied",
+    "emptyTitle": "Nothing saved yet",
+    "emptyText": "Tap the heart on a safari to keep it here.",
+    "browse": "See all safaris",
+    "noteTitle": "Not logged in? Your list still works.",
+    "noteText": "Saved safaris stay on this device. Log in and they follow you to your phone.",
+    "syncFailed": "We could not save that change to your account. The heart was put back. Please try again."
+  },
+  "tradePage": {
+    "kicker": "For hotels and travel agents",
+    "h1": "Sell Dubai’s safest desert safaris",
+    "apply": "Apply for a trade account",
+    "login": "Partner log in",
+    "licensed": "Licensed by Dubai Tourism (DTCM)",
+    "whoKicker": "Who it is for",
+    "whoTitle": "Built for the desk, not just the website",
+    "howKicker": "How it works",
+    "howTitle": "Selling in three steps",
+    "getsTitle": "What every partner gets",
+    "applyKicker": "Apply",
+    "applyTitle": "Open a trade account",
+    "questionsTitle": "Questions first?",
+    "questionsCta": "WhatsApp trade team",
+    "partnerTitle": "Already a partner?",
+    "partnerText": "Log in to your partner account."
+  },
+  "tradeForm": {
+    "businessType": "What kind of business?",
+    "types": {
+      "hotel": "Hotel",
+      "agent": "Travel agent",
+      "operator": "Tour operator",
+      "company": "Company or events"
+    },
+    "company": "Company name",
+    "cityCountry": "City and country",
+    "licence": "Trade licence number",
+    "dtcmIata": "DTCM or IATA number",
+    "dtcmHint": "Optional. Helps us approve you faster.",
+    "contactName": "Your name",
+    "email": "Work email",
+    "phone": "Phone, with WhatsApp",
+    "guests": "Guests you could send each month",
+    "guestsChoose": "Choose one",
+    "bands": {
+      "upto20": "Up to 20",
+      "20to100": "20 to 100",
+      "over100": "More than 100"
+    },
+    "notes": "Anything we should know?",
+    "agree": "I agree to the <privacy>privacy policy</privacy> and to be contacted about my application.",
+    "failed": "We could not send your application. Please try again, or message us on WhatsApp.",
+    "sending": "Sending...",
+    "send": "Send application",
+    "sentTitle": "Application received",
+    "sentText": "Thank you. Our trade team reviews every application by hand and will contact you at the email you gave.",
+    "home": "Back to home",
+    "errors": {
+      "businessType": {
+        "required": "Choose your type of business."
+      },
+      "company": {
+        "required": "Enter your company name.",
+        "short": "Enter the full company name."
+      },
+      "cityCountry": {
+        "required": "Enter your city and country.",
+        "short": "Enter your city and country."
+      },
+      "licence": {
+        "required": "Enter your trade licence number.",
+        "short": "The licence number needs at least 3 characters."
+      },
+      "contactName": {
+        "required": "Enter your name.",
+        "short": "Enter your full name."
+      },
+      "email": {
+        "required": "Enter your work email.",
+        "email": "Enter a valid email address."
+      },
+      "phone": {
+        "required": "Enter a phone number.",
+        "short": "Enter the full phone number."
+      },
+      "agreed": {
+        "required": "Please tick the box to send your application."
+      }
     }
   }
 }

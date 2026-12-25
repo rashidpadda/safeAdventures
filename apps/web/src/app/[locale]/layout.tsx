@@ -1,27 +1,34 @@
-import { Anton, Bebas_Neue, Noto_Sans_Arabic, Poppins, Reem_Kufi } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic, Plus_Jakarta_Sans } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { apiGet, sampleCategories } from '@/lib/catalog';
 import { currentCurrency } from '@/lib/currency';
+import { ContentLandmark } from '@/components/content-landmark';
 import { CookieBanner } from '@/components/cookie-banner';
-import { FloatingWhatsApp, Preloader } from '@/components/landing/effects';
+import { FloatingWhatsApp } from '@/components/landing/effects';
+import { WishlistNotice } from '@/components/wishlist-notice';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { StorefrontOnly } from '@/components/storefront-only';
+import { TopBar } from '@/components/top-bar';
 import { SiteSettingsProvider } from '@/components/site-settings';
-import { getSiteSettings, pick } from '@/lib/site';
+import { getSiteSettings } from '@/lib/site';
 import '../globals.css';
 
-const display = Anton({ subsets: ['latin'], weight: '400', variable: '--font-display' });
-const poster = Bebas_Neue({ subsets: ['latin'], weight: '400', variable: '--font-poster' });
-const body = Poppins({
+const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-body',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-sans',
+  display: 'swap',
 });
-const arabic = Noto_Sans_Arabic({ subsets: ['arabic'], variable: '--font-arabic' });
-const kufi = Reem_Kufi({ subsets: ['arabic', 'latin'], variable: '--font-kufi' });
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-arabic',
+  display: 'swap',
+});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -60,39 +67,25 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className={`${display.variable} ${poster.variable} ${body.variable} ${arabic.variable} ${kufi.variable}`}
+      className={`${sans.variable} ${arabic.variable}`}
     >
       <body>
         <NextIntlClientProvider messages={messages}>
           <SiteSettingsProvider value={settings}>
-            {settings.announcement.enabled ? (
-              <Announcement text={settings.announcement.text} locale={locale} />
-            ) : null}
-            <SiteHeader categories={navCategories} currency={currency} />
-            <main id="content">{children}</main>
-            <SiteFooter categories={navCategories} currency={currency} />
-            <CookieBanner />
-            <FloatingWhatsApp />
-            <Preloader />
-            <div aria-hidden className="film-grain" />
+            <StorefrontOnly>
+              <TopBar announcement={settings.announcement} locale={locale} />
+              <SiteHeader categories={navCategories} currency={currency} />
+            </StorefrontOnly>
+            <ContentLandmark>{children}</ContentLandmark>
+            <StorefrontOnly>
+              <SiteFooter categories={navCategories} currency={currency} />
+              <CookieBanner />
+              <FloatingWhatsApp />
+              <WishlistNotice />
+            </StorefrontOnly>
           </SiteSettingsProvider>
         </NextIntlClientProvider>
       </body>
     </html>
-  );
-}
-
-async function Announcement({
-  text,
-  locale,
-}: {
-  text: { en: string; ar: string };
-  locale: string;
-}) {
-  const t = await getTranslations();
-  return (
-    <p className="bg-dusk px-4 py-2 text-center text-xs tracking-wide text-desert-gold">
-      {pick(text, locale, t('announcement'))}
-    </p>
   );
 }

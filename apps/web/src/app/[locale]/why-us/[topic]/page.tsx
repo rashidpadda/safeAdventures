@@ -1,7 +1,8 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
-
-const topics = ['safety', 'culture', 'nature', 'innovation', 'partners'] as const;
+import { setRequestLocale } from 'next-intl/server';
+import { notFound, redirect } from 'next/navigation';
+import { WhyUsShell } from '@/components/why-us-shell';
+import { isWhyUsTopic, WHY_US_REDIRECTS } from '@/content/pages/why-us';
+import { getSiteSettings } from '@/lib/site';
 
 export default async function Page({
   params,
@@ -9,15 +10,11 @@ export default async function Page({
   params: Promise<{ locale: string; topic: string }>;
 }) {
   const { locale, topic } = await params;
-  if (!topics.includes(topic as (typeof topics)[number])) notFound();
+  // Old addresses (`innovation`, `partners`) keep working.
+  const moved = WHY_US_REDIRECTS[topic];
+  if (moved) redirect(`/${locale}${moved}`);
+  if (!isWhyUsTopic(topic)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations('why');
-  const key = topic as (typeof topics)[number];
-  return (
-    <article className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-sm uppercase tracking-wide text-gold">{t('title')}</p>
-      <h1 className="mt-2 font-display text-5xl">{t(key)}</h1>
-      <p className="mt-6 text-lg leading-8">{t(`${key}Body` as 'safetyBody')}</p>
-    </article>
-  );
+  const settings = await getSiteSettings();
+  return <WhyUsShell topic={topic} hasWhatsApp={settings.contact.whatsapp.trim() !== ''} />;
 }

@@ -174,6 +174,11 @@ export class AuthService {
     return { slugs: user.wishlist };
   }
 
+  /** Removes one saved safari. Removing one that is not saved changes nothing, so it is safe to repeat. */
+  async removeWishlist(userId: string, slug: string) {
+    await this.users.updateOne({ _id: userId }, { $pull: { wishlist: slug } });
+  }
+
   async deleteMe(userId: string, res: Response) {
     await this.users.updateOne(
       { _id: userId },
@@ -232,6 +237,8 @@ export class AuthService {
       savedTravellers: user.savedTravellers,
       wishlist: user.wishlist,
       emailVerified: Boolean(user.emailVerifiedAt),
+      // Set by the schema's timestamps: the web shows "Member since" from it.
+      createdAt: (user as { createdAt?: Date }).createdAt?.toISOString() ?? null,
     };
   }
 }

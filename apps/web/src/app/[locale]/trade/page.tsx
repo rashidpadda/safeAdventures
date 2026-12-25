@@ -1,15 +1,10 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { TradeForm } from '@/components/message-form';
+import { setRequestLocale } from 'next-intl/server';
+import { TradeLanding } from '@/components/trade-landing';
+import { getSiteSettings } from '@/lib/site';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations('trade');
-  return (
-    <div className="mx-auto max-w-xl px-4 py-12">
-      <h1 className="font-display text-5xl">{t('title')}</h1>
-      <p className="mt-3 text-ink-muted">{t('lead')}</p>
-      <TradeForm />
-    </div>
-  );
+  const settings = await getSiteSettings();
+  return <TradeLanding hasWhatsApp={settings.contact.whatsapp.trim() !== ''} />;
 }

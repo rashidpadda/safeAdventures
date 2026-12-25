@@ -107,6 +107,7 @@ export function ProductCard({
               currency={currency}
               locale={locale}
               className="text-xl font-semibold"
+              trim
             />
           </p>
           <Button asChild variant="cta" size="sm">

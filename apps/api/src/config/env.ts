@@ -20,6 +20,11 @@ export const envSchema = z
     SMTP_PORT: z.coerce.number().default(1025),
     EMAIL_FROM: z.string().default('safeAdventures <bookings@safeadventures.test>'),
     SEED_ON_BOOT: z.enum(['true', 'false']).default('true'),
+    THROTTLE_LIMIT: z.coerce.number().int().positive().default(180),
+    /** How many days ahead, today included, every departure can be booked. */
+    BOOKING_HORIZON_DAYS: z.coerce.number().int().positive().max(365).default(60),
+    /** Shared with the web proxy, which alone may name the visitor a request is for. */
+    PROXY_SHARED_SECRET: z.union([z.literal(''), z.string().min(16)]).default(''),
     ADMIN_EMAIL: z.string().email().default('admin@safeadventures.test'),
     ADMIN_PASSWORD: z.string().min(8).default('SafeAdmin!2026'),
   })

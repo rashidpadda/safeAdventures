@@ -1,70 +1,17 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Clock3, Flame } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
-import type { Localized } from '@safeadventures/shared';
-import {
-  ADVENTURE_TABS,
-  ADVENTURES,
-  type Adventure,
-  type AdventureTab,
-  type Booking,
-} from '@/content/desert';
-import { photoSrc } from '@/lib/media';
-import { Link } from '@/i18n/routing';
+import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import type { Localized } from '@safeadventures/shared';
+import { ADVENTURES, PACKAGES, type Adventure, type Booking } from '@/content/desert';
 import { Price } from '@/components/price';
 import { useSiteSettings, WhatsAppLink } from '@/components/site-settings';
+import { Link } from '@/i18n/routing';
+import { AdventureTile } from './adventure-tile';
 import { SectionHeading } from './heading';
-import { Tilt } from './motion';
 import { productHref, type PriceProps } from './types';
-
-function Flames({ level, label }: { level: number; label: string }) {
-  return (
-    <span className="flex items-center gap-0.5" role="img" aria-label={label}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Flame
-          key={n}
-          aria-hidden
-          className={cn('h-4 w-4', n <= level ? 'fill-sunset text-sunset' : 'text-white/25')}
-        />
-      ))}
-    </span>
-  );
-}
-
-/** Loads the clip only on first hover, then fades it in over the photo. */
-function HoverVideo({ name, active }: { name: string; active: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    const video = ref.current;
-    if (active && !loaded) setLoaded(true);
-    if (!video) return;
-    if (active) void video.play().catch(() => undefined);
-    else video.pause();
-  }, [active, loaded]);
-  if (!loaded && !active) return null;
-  return (
-    <video
-      ref={ref}
-      className={cn(
-        'absolute inset-0 h-full w-full object-cover transition-opacity duration-500',
-        active ? 'opacity-100' : 'opacity-0',
-      )}
-      src={`/videos/${name}.mp4`}
-      muted
-      loop
-      playsInline
-      autoPlay
-      aria-hidden
-      tabIndex={-1}
-    />
-  );
-}
 
 /** One card as shown: built-in adventures with the admin's changes, then extra ones from the admin. */
 interface AdventureView {
@@ -118,172 +65,148 @@ function useAdventures(): AdventureView[] {
   return [...builtIn, ...extra];
 }
 
-function AdventureCard({ item, prices, currency }: { item: AdventureView } & PriceProps) {
-  const t = useTranslations('landing.adventures');
+/** Experiences shown in the mosaic first, in board order. The rest open under "See all". */
+const FEATURED = [
+  'duneBashing',
+  'camel',
+  'quad',
+  'sandboarding',
+  'fireShow',
+  'falconry',
+  'stargazing',
+  'henna',
+  'balloon',
+];
+/** Desktop grid placement per featured tile (12 columns, 290px rows). */
+const SPAN: Record<string, string> = {
+  duneBashing: 'lg:col-span-5 lg:row-span-2',
+  camel: 'lg:col-span-4',
+  quad: 'lg:col-span-3',
+  sandboarding: 'lg:col-span-3',
+  fireShow: 'lg:col-span-4',
+  falconry: 'lg:col-span-3',
+  stargazing: 'lg:col-span-3',
+  henna: 'lg:col-span-3',
+  balloon: 'lg:col-span-3 max-lg:col-span-2',
+};
+
+export function LandingAdventures({ prices, currency }: PriceProps) {
+  const t = useTranslations('home.adventures');
+  const a = useTranslations('landing.adventures');
   const pk = useTranslations('landing.packages.items');
   const locale = useLocale();
-  const [hover, setHover] = useState(false);
-  const name = item.name;
-  const booking = item.booking;
-  const price = booking.kind === 'product' ? prices[booking.slug] : undefined;
-  return (
-    <Tilt className="h-full" max={8}>
-      <article
-        className="gold-hover group flex bg-[#1a1a1a] shadow-[0_24px_48px_-24px_rgba(0,0,0,0.55)] h-full flex-col overflow-hidden rounded-3xl border border-desert-gold/30 text-white transition hover:border-desert-gold hover:shadow-glow"
-        onPointerEnter={() => setHover(true)}
-        onPointerLeave={() => setHover(false)}
-      >
-        <div className="relative aspect-[4/3] overflow-hidden">
-          <Image
-            src={photoSrc(item.image)}
-            alt=""
-            fill
-            sizes="(min-width:1280px) 25vw, (min-width:640px) 50vw, 100vw"
-            className="object-cover transition duration-700 group-hover:scale-110"
-          />
-          {item.video ? <HoverVideo name={item.video} active={hover} /> : null}
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-dusk/75 via-transparent to-transparent"
-          />
-          <span className="absolute start-3 top-3 rounded-full bg-dusk/70 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-desert-gold backdrop-blur">
-            {t(`tabs.${item.group}`)}
-          </span>
-          <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-sm">
-            {item.thrill > 0 ? (
-              <Flames level={item.thrill} label={t('thrill', { level: item.thrill })} />
-            ) : (
-              <span className="text-dune">{t('relaxed')}</span>
-            )}
-            {item.duration ? (
-              <span className="flex items-center gap-1 text-white/90">
-                <Clock3 className="h-4 w-4" aria-hidden />
-                {item.duration}
-              </span>
-            ) : null}
-          </div>
-        </div>
-        <div className="flex flex-1 flex-col p-5">
-          <h3 className="font-display text-xl uppercase leading-tight">{name}</h3>
-          <p className="mt-2 flex-1 text-sm text-white/70">{item.desc}</p>
-          <div className="mt-4 flex items-end justify-between gap-3">
-            <div className="text-sm">
-              {booking.kind === 'product' && price ? (
-                <>
-                  <span className="block text-xs uppercase tracking-wider text-white/60">
-                    {t('from')}
-                  </span>
-                  <Price
-                    amountMinor={price}
-                    currency={currency}
-                    locale={locale}
-                    className="font-poster text-2xl text-desert-gold"
-                  />
-                </>
-              ) : booking.kind === 'included' ? (
-                <span className="text-dune">
-                  {t('included', { name: pk(`${booking.pkg}.name`) })}
-                </span>
-              ) : (
-                <span className="text-dune">{t('request')}</span>
-              )}
-            </div>
-            {booking.kind === 'request' ? (
-              <WhatsAppLink
-                message={t('askMessage', { name })}
-                className="shrink-0 rounded-full border border-desert-gold/60 px-4 py-2 text-sm font-semibold text-desert-gold transition hover:bg-desert-gold hover:text-dusk"
-              >
-                {t('ask')}
-              </WhatsAppLink>
-            ) : (
-              <Link
-                href={productHref(booking.slug)}
-                className="btn-heat shrink-0 rounded-full px-5 py-2 text-sm font-semibold uppercase"
-                aria-label={`${t('book')}: ${name}`}
-              >
-                {t('book')}
-              </Link>
-            )}
-          </div>
-        </div>
-      </article>
-    </Tilt>
-  );
-}
+  const items = useAdventures();
+  const [all, setAll] = useState(false);
 
-export function LandingAdventures(props: PriceProps) {
-  const t = useTranslations('landing.adventures');
-  const reduce = useReducedMotion();
-  const [tab, setTab] = useState<AdventureTab>('all');
-  const all = useAdventures();
-  const items = all.filter((item) =>
-    tab === 'all' ? true : tab === 'family' ? item.family : item.group === tab,
-  );
+  const featured = FEATURED.flatMap((key) => items.find((entry) => entry.key === key) ?? []);
+  const rest = items.filter((entry) => !featured.includes(entry));
+  const packageName = (slug: string) => {
+    const pkg = PACKAGES.find((item) => item.slug === slug);
+    return pkg ? pk(`${pkg.key}.name`) : null;
+  };
+
+  /** Label from real data only: package it is part of, a separate price, or "on request". */
+  const labelOf = (booking: Booking): ReactNode => {
+    if (booking.kind === 'included') return t('inPackage', { name: pk(`${booking.pkg}.name`) });
+    if (booking.kind === 'product') {
+      const own = packageName(booking.slug);
+      if (own) return t('inPackage', { name: own });
+      const price = prices[booking.slug];
+      return price ? (
+        <>
+          {t('separately')} {'\u00b7'}{' '}
+          <Price
+            amountMinor={price}
+            currency={currency}
+            locale={locale}
+            className="whitespace-nowrap"
+            trim
+          />
+        </>
+      ) : (
+        t('separately')
+      );
+    }
+    return a('request');
+  };
+
+  const tile = (entry: AdventureView, index: number, big: boolean) => {
+    const { booking } = entry;
+    const href = booking.kind === 'request' ? null : productHref(booking.slug);
+    return (
+      <AdventureTile
+        key={entry.key}
+        image={entry.image}
+        name={entry.name}
+        label={labelOf(booking)}
+        big={big}
+        className={big || index < FEATURED.length ? SPAN[entry.key] : undefined}
+        render={(inner, className) =>
+          href ? (
+            <Link href={href} className={className}>
+              {inner}
+            </Link>
+          ) : (
+            <WhatsAppLink message={a('askMessage', { name: entry.name })} className={className}>
+              {inner}
+            </WhatsAppLink>
+          )
+        }
+      />
+    );
+  };
+
   return (
     <section
       id="adventures"
       aria-labelledby="adventures-title"
-      className="relative scroll-mt-20 bg-white py-24 text-neutral-900"
+      className="bg-ink-deep py-16 text-white sm:py-24 lg:py-[120px]"
     >
-      <div className="mx-auto max-w-7xl px-4">
-        <SectionHeading
-          light
-          center
-          id="adventures-title"
-          kicker={t('kicker')}
-          title={t('title')}
-          lead={t('subtitle')}
-        />
-        <div
-          role="tablist"
-          aria-label={t('filterLabel')}
-          className="no-scrollbar mx-auto mt-10 flex max-w-full gap-1 overflow-x-auto rounded-full border border-[#d4af37]/50 bg-neutral-50 p-1 shadow-sm md:w-fit"
-        >
-          {ADVENTURE_TABS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={tab === key}
-              onClick={() => setTab(key)}
-              className={cn(
-                'relative shrink-0 rounded-full px-5 py-2 text-sm font-semibold uppercase tracking-wider transition',
-                tab === key ? 'text-dusk' : 'text-neutral-700 hover:text-[#8a6d1a]',
-              )}
-            >
-              {tab === key ? (
-                <motion.span
-                  layoutId="adventure-tab"
-                  className="absolute inset-0 -z-0 rounded-full bg-[linear-gradient(90deg,var(--sunset),var(--desert-gold))]"
-                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                />
-              ) : null}
-              <span className="relative">{t(`tabs.${key}`)}</span>
-            </button>
-          ))}
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          {/* Both counts come from the data, never hard-coded. */}
+          <SectionHeading
+            id="adventures-title"
+            dark
+            kicker={t('kicker')}
+            title={t('title', { count: items.length, ways: PACKAGES.length })}
+          />
+          <button
+            type="button"
+            aria-expanded={all}
+            aria-controls="adventures-more"
+            onClick={() => setAll((v) => !v)}
+            className="inline-flex h-12 shrink-0 items-center gap-3 self-start rounded-[14px] border border-white/30 px-6 text-sm font-bold transition-colors hover:bg-white/10"
+          >
+            {all ? t('fewer') : t('seeAll', { count: items.length })}
+            <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </button>
         </div>
-        <p className="mt-4 text-center text-sm text-neutral-500" aria-live="polite">
-          {t('count', { count: items.length })}
-        </p>
-        <motion.ul
-          layout
-          className="mt-8 grid gap-6 [perspective:1400px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        <p className="mt-3.5 text-[15px] leading-[1.7] text-white/75 lg:hidden">{t('lead')}</p>
+        <ul
+          aria-label={t('chipsLabel')}
+          className="mt-7 grid grid-cols-2 gap-3 lg:mt-16 lg:auto-rows-[290px] lg:grid-cols-12 lg:gap-5"
         >
-          <AnimatePresence mode="popLayout">
-            {items.map((item, index) => (
-              <motion.li
-                key={item.key}
-                layout
-                initial={reduce ? false : { opacity: 0, y: 40, rotateX: -25 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                exit={reduce ? undefined : { opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.5, delay: reduce ? 0 : Math.min(index, 12) * 0.04 }}
-              >
-                <AdventureCard item={item} {...props} />
-              </motion.li>
+          {featured.map((entry, i) => (
+            <li key={entry.key} className={cn('contents')}>
+              {tile(entry, i, entry.key === 'duneBashing')}
+            </li>
+          ))}
+        </ul>
+        {all ? (
+          <ul
+            id="adventures-more"
+            className="mt-3 grid grid-cols-2 gap-3 lg:mt-5 lg:auto-rows-[290px] lg:grid-cols-4 lg:gap-5"
+          >
+            {rest.map((entry, i) => (
+              <li key={entry.key} className="contents">
+                {tile(entry, FEATURED.length + i, false)}
+              </li>
             ))}
-          </AnimatePresence>
-        </motion.ul>
+          </ul>
+        ) : (
+          <span id="adventures-more" hidden />
+        )}
       </div>
     </section>
   );

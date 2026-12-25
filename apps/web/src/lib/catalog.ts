@@ -1,8 +1,10 @@
 import { apiUrl } from './api-url';
+import { serverRenderHeaders } from './visitor-headers';
 import {
   cardVehicle,
   categoryBySlug,
   cityBySlug,
+  hasHotelPickup,
   productFromPrice,
   seedCategories,
   seedCities,
@@ -33,6 +35,8 @@ export interface Card {
   imageKey: string;
   confirmationType: SeedProduct['confirmationType'];
   freeCancellation: boolean;
+  /** From the catalog's pickup zones; absent only from an API older than this field. */
+  hotelPickup?: boolean;
   featuredGroup?: SeedProduct['featuredGroup'];
   vehicle?: CardVehicle | null;
   safari?: SafariCardInfo | null;
@@ -88,6 +92,7 @@ function cardFromSeed(product: SeedProduct): Card {
     imageKey: product.imageKey,
     confirmationType: product.confirmationType,
     freeCancellation: product.cancellation.kind === 'free_until_hours',
+    hotelPickup: hasHotelPickup(product.pickupZones),
     featuredGroup: product.featuredGroup,
     vehicle: cardVehicle(product.vehicle, product.variants, product.addons),
     safari: product.safari ?? null,
@@ -164,6 +169,7 @@ export function samplePosts() {
 export async function apiGet<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(apiUrl(path), {
+      headers: serverRenderHeaders(process.env.PROXY_SHARED_SECRET),
       next: { revalidate: 30 },
       signal: AbortSignal.timeout(2500),
     });

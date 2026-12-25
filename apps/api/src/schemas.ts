@@ -321,6 +321,12 @@ export class Order {
   currency: string;
   @Prop({ required: true })
   status: string;
+  /** Set while a cancel is refunding, so a second call cannot refund again. */
+  @Prop()
+  cancellingAt?: Date;
+  /** A newer checkout from the same cart replaced this one: a payment for it is refunded. */
+  @Prop()
+  supersededAt?: Date;
   @Prop({ type: [String], default: [] })
   paymentIds: string[];
   @Prop()
@@ -349,6 +355,9 @@ export class Payment {
   status: string;
   @Prop({ type: [String], default: [] })
   rawEventIds: string[];
+  /** Set before this payment's money is sent back as too late: from then on it cannot confirm. */
+  @Prop()
+  refundStartedAt?: Date;
 }
 export const PaymentSchema = SchemaFactory.createForClass(Payment);
 PaymentSchema.index({ providerRef: 1 });

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe Adventures Admin – Booking SA-48217, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#FFFAF3;color:#102A2C;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:hover{color:#B4531F}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #D2612C;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ad{display:flex;flex-wrap:wrap;align-items:stretch;background:#FFFAF3}
+.ad-side{flex:1 1 248px;max-width:100%;box-sizing:border-box;background:#102A2C;color:#E6F0EE;padding:22px 14px 24px;display:flex;flex-direction:column;gap:22px}
+.ad-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+.ad-grp{display:grid;gap:2px}
+.ad-gl{padding:0 12px 6px;font:700 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8FB0AE}
+.ad-nav{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;font:600 14px/1 'Plus Jakarta Sans',sans-serif;color:#C9DAD8}
+.ad-nav:hover{background:rgba(255,255,255,.06);color:#fff}
+.ad-nav svg{color:#8FB0AE;flex:none}
+.ad-nav.on{background:#FFFAF3;color:#102A2C}
+.ad-nav.on svg{color:#D2612C}
+.ad-nav b{margin-inline-start:auto;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#D2612C;color:#fff;font:700 11.5px/20px 'Plus Jakarta Sans',sans-serif;text-align:center}
+.ad-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 40px;background:#fff;border-bottom:1px solid #EFE5D6}
+.ad-search{flex:1 1 320px;max-width:520px;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:12px;background:#F7F2EA;color:#4C6264}
+.ad-search input{flex:1;min-width:0;border:0;background:none;font:500 14.5px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C}
+.ad-search input::placeholder{color:#5F7375}
+.ad-kbd{padding:4px 7px;border-radius:6px;background:#fff;box-shadow:0 0 0 1px #E2D9CB;font:700 11px/1 'Plus Jakarta Sans',sans-serif;color:#4C6264}
+.ad-ib{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;color:#102A2C;cursor:pointer}
+.ad-ib:hover{background:#F7F2EA}
+.ad-dot{position:absolute;top:9px;inset-inline-end:9px;width:9px;height:9px;border-radius:99px;background:#D2612C;box-shadow:0 0 0 2px #fff}
+.ad-av{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:99px;background:#F6DCCB;color:#7A2E0E;font:800 13.5px/1 'Plus Jakarta Sans',sans-serif}
+.ad-body{padding:32px 40px 56px;display:flex;flex-direction:column;gap:24px}
+.eb{font:700 12px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#B4531F}
+.h1{font:800 34px/1.15 'Plus Jakarta Sans',sans-serif;letter-spacing:-.025em;color:#102A2C}
+.h2{font:800 19px/1.3 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;color:#102A2C}
+.sm{font:500 13.5px/1.5 'Plus Jakarta Sans',sans-serif;color:#56696B}
+.card{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #EFE5D6,0 18px 36px -30px rgba(16,42,44,.45)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:12px;background:#D2612C;color:#fff;font:700 14px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap;cursor:pointer}
+.btn:hover{background:#B4531F;color:#fff}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #E2D9CB;color:#102A2C;font:700 14px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap;cursor:pointer}
+.btn2:hover{box-shadow:inset 0 0 0 1.5px #102A2C;color:#102A2C}
+.btnw{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:12px;background:#25D366;color:#0B3D22;font:700 14px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.btnw:hover{background:#1FBE5B;color:#0B3D22}
+.lk{display:inline-flex;min-height:44px;align-items:center;gap:4px;font:700 13.5px/1 'Plus Jakarta Sans',sans-serif;color:#B4531F}
+.st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font:700 12px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:99px;background:currentColor}
+.ok{background:#DDF7E7;color:#0B6B34}
+.pend{background:#FDF0D5;color:#7A4800}
+.bad{background:#FBE4E1;color:#9E2A1D}
+.done{background:#ECEFEE;color:#3D5557}
+.go{background:#E3EEFB;color:#1D4C86}
+.ch{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:#F1ECE4;font:700 11.5px/1 'Plus Jakarta Sans',sans-serif;color:#3D5557;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #E2D9CB;font:600 13.5px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C;white-space:nowrap;cursor:pointer}
+.pill span{font-weight:700;color:#6A7F80}
+.pill.on{background:#102A2C;box-shadow:none;color:#fff}
+.pill.on span{color:#F0B46E}
+.sel{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 14px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #E2D9CB;font:600 13.5px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C;white-space:nowrap;cursor:pointer}
+.sel svg{color:#6A7F80}
+.tw{overflow-x:auto;border-radius:16px}
+.t{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;overflow:clip;font:500 14px/1.4 'Plus Jakarta Sans',sans-serif;color:#102A2C}
+.t th,.t td{padding:13px 14px;text-align:start;vertical-align:middle;border-bottom:1px solid #F1EADF}
+.t thead th{background:#FBF7F1;font:700 12px/1.2 'Plus Jakarta Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#56696B;white-space:nowrap}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td,.t tbody tr:hover th{background:#FFFCF8}
+.t tbody th{font-weight:700}
+.mut{color:#56696B;font-weight:500;font-size:12.5px;display:block;margin-top:3px}
+.num{font-variant-numeric:tabular-nums}
+.lbl{display:block;font:700 13px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C;margin-bottom:8px}
+.in{display:block;width:100%;box-sizing:border-box;height:46px;padding:0 14px;border:1.5px solid #E2D9CB;border-radius:12px;background:#fff;font:500 14.5px/1 'Plus Jakarta Sans',sans-serif;color:#102A2C}
+textarea.in{height:104px;padding:12px 14px;line-height:1.55;resize:none}
+.tog{position:relative;display:inline-block;width:42px;height:24px;border-radius:99px;background:#DCD3C4;flex:none}
+.tog::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:#102A2C}.tog.on::after{inset-inline-start:21px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;font:500 14px/1.4 'Plus Jakarta Sans',sans-serif;color:#3D5557}
+.row b{color:#102A2C;font-weight:700;white-space:nowrap}
+.hr{height:1px;background:#F1EADF}
+.m{max-width:600px;margin:0 auto;background:#FFFAF3;min-height:100vh;display:flex;flex-direction:column}
+.mbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;height:60px;padding:0 8px;background:#102A2C;color:#fff}
+.mbar .ad-ib{color:#fff}.mbar .ad-ib:hover{background:rgba(255,255,255,.08)}
+.mbar .ad-dot{box-shadow:0 0 0 2px #102A2C}
+.mb{padding:18px 16px 28px;display:flex;flex-direction:column;gap:18px;flex:1}
+.tabs{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px 10px;background:#fff;border-top:1px solid #EFE5D6}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:52px;font:700 11px/1 'Plus Jakarta Sans',sans-serif;color:#56696B}
+.tabs a.on{color:#B4531F}
+.tabs b{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#D2612C;color:#fff;font:700 10.5px/18px 'Plus Jakarta Sans',sans-serif;text-align:center}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#F1ECE4}
+.seg a{flex:1;display:grid;place-items:center;height:40px;border-radius:10px;font:700 13.5px/1 'Plus Jakarta Sans',sans-serif;color:#4C6264}
+.seg a.on{background:#fff;color:#102A2C;box-shadow:0 1px 3px rgba(16,42,44,.15)}
+.kp{flex:none;display:flex;flex-direction:column;gap:6px;min-width:112px;padding:12px 14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #EFE5D6}
+.kp b{font:800 22px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em}
+.kp span{font:600 12px/1.2 'Plus Jakarta Sans',sans-serif;color:#56696B}
+.hsc{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}.hsc::-webkit-scrollbar{display:none}
+.pk{padding:14px;display:flex;flex-direction:column;gap:12px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1;height:44px;border-radius:12px;font:700 13.5px/1 'Plus Jakarta Sans',sans-serif}
+</style>
+</helmet>
+<div class="m"><header class="mbar"><a href="AdminBookings.dc.html" class="ad-ib" aria-label="Back to bookings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><span style="flex:1;min-width:0"><span style="display:block;font:800 16px/1 'Plus Jakarta Sans',sans-serif">SA-48217</span><span style="display:block;font:500 12px/1 'Plus Jakarta Sans',sans-serif;color:#A9C2C0;margin-top:4px">Booked today, 1:12 pm</span></span><button type="button" class="ad-ib" aria-label="Search"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></button><button type="button" class="ad-ib" aria-label="Notifications, 5 new"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span class="ad-dot"></span></button></header><main class="mb">
+<div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="st ok">Confirmed</span><span class="st ok">Paid</span><span class="ch">Website</span></div><h1 class="h1" style="font-size:28px;margin-top:12px">Sophie Martin</h1><p class="sm" style="margin-top:4px">Returning guest · 2 trips · 3 guests · AED 3,047</p></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><a href="#" class="ibtn" style="flex-direction:column;height:64px;gap:6px;background:#25D366;color:#0B3D22"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.6L4 20z"></path><path d="M9.2 9.3c.2 2.4 2.6 4.8 5.2 5.2l1-1.2-1.6-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-1.6z"></path></svg>WhatsApp</a><a href="#" class="ibtn" style="flex-direction:column;height:64px;gap:6px;background:#fff;box-shadow:inset 0 0 0 1.5px #E2D9CB;color:#102A2C"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h3.5l1.5 4-2 1.5a10 10 0 0 0 6 6l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.6 1.5A16 16 0 0 1 3.5 6.1 1.5 1.5 0 0 1 5 4.5z"></path></svg>Call</a><a href="#" class="ibtn" style="flex-direction:column;height:64px;gap:6px;background:#fff;box-shadow:inset 0 0 0 1.5px #E2D9CB;color:#102A2C"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"></rect><path d="M3.5 7l8.5 6 8.5-6"></path></svg>Voucher</a></div>
+<section class="card" style="padding:16px;display:grid;gap:10px" aria-label="Contact"><div class="row" style="font-size:13.5px"><span>Phone</span><b>+971 50 418 2276</b></div><div class="row" style="font-size:13.5px"><span>Email</span><b style="white-space:normal;text-align:end">sophie.martin@gmail.com</b></div><div class="row" style="font-size:13.5px"><span>Pickup hotel</span><b>JW Marriott Marquis</b></div></section>
+<h2 class="h2" style="font-size:17px;margin-top:4px">Trips</h2>
+<article class="card" style="overflow:hidden"><div style="position:relative"><img src="/_blob/d98ec299f2211314ff79a1dd285801b8" alt="" style="display:block;width:100%;height:132px;object-fit:cover"><span class="st ok" style="position:absolute;top:10px;inset-inline-start:10px;box-shadow:0 2px 8px rgba(0,0,0,.15)">Confirmed</span></div><div class="pk"><div><h3 class="h2" style="font-size:16.5px">Evening Safari</h3><p class="sm" style="font-size:12.5px;margin-top:2px">Premium · VIP majlis seats, served dinner</p></div><div style="display:grid;gap:7px;font:600 13.5px/1.3 'Plus Jakarta Sans',sans-serif;color:#3D5557"><span style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>Fri, 9 Jan 2027</span><span style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Pickup 2:30 pm, main lobby</span><span style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5V12l2-5h12l2 5v4.5M4 16.5h16M4 16.5V19M20 16.5V19M4 12h16"></path><circle cx="7.5" cy="14.2" r=".6"></circle><circle cx="16.5" cy="14.2" r=".6"></circle></svg>Driver not assigned yet · auto at 6 pm the day before</span></div><div style="padding:12px 14px;border-radius:12px;background:#FBF7F1;display:grid;gap:7px"><div class="row" style="font-size:13.5px"><span>2 adults × AED 199</span><b class="num">AED 398</b></div><div class="row" style="font-size:13.5px"><span>1 child, 8 × AED 109</span><b class="num">AED 109</b></div><div class="hr"></div><div class="row" style="font-size:13.5px"><span style="font-weight:700;color:#102A2C">Trip total</span><b class="num">AED 507</b></div></div><p style="display:flex;gap:6px;align-items:center;font:600 12.5px/1.4 'Plus Jakarta Sans',sans-serif;color:#0B6B34"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Free cancellation until Thu 8 Jan, 2:30 pm</p></div></article>
+<article class="card" style="overflow:hidden"><div style="position:relative"><img src="/_blob/5490cd4b33737556223c286b4606e0d0" alt="" style="display:block;width:100%;height:132px;object-fit:cover"><span class="st ok" style="position:absolute;top:10px;inset-inline-start:10px;box-shadow:0 2px 8px rgba(0,0,0,.15)">Confirmed</span></div><div class="pk"><div><h3 class="h2" style="font-size:16.5px">Hot Air Balloon + Safari Combo</h3><p class="sm" style="font-size:12.5px;margin-top:2px">Shared basket · falconry, gourmet breakfast</p></div><div style="display:grid;gap:7px;font:600 13.5px/1.3 'Plus Jakarta Sans',sans-serif;color:#3D5557"><span style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>Sun, 11 Jan 2027</span><span style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Pickup 4:30 am, main lobby</span><span style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5V12l2-5h12l2 5v4.5M4 16.5h16M4 16.5V19M20 16.5V19M4 12h16"></path><circle cx="7.5" cy="14.2" r=".6"></circle><circle cx="16.5" cy="14.2" r=".6"></circle></svg>Driver not assigned yet · auto at 6 pm the day before</span></div><div style="padding:12px 14px;border-radius:12px;background:#FBF7F1;display:grid;gap:7px"><div class="row" style="font-size:13.5px"><span>2 adults × AED 1,295</span><b class="num">AED 2,590</b></div><div class="hr"></div><div class="row" style="font-size:13.5px"><span style="font-weight:700;color:#102A2C">Trip total</span><b class="num">AED 2,590</b></div></div><p style="display:flex;gap:6px;align-items:center;font:600 12.5px/1.4 'Plus Jakarta Sans',sans-serif;color:#0B6B34"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Free cancellation until Thu 8 Jan, 4:30 am</p></div></article>
+<section class="card" style="padding:16px" aria-labelledby="mg-h"><h2 id="mg-h" class="h2" style="font-size:16.5px">Guests</h2><ul style="list-style:none;margin:10px 0 0;padding:0">
+<li style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #F1EADF"><span style="font:700 14px/1.3 'Plus Jakarta Sans',sans-serif">Sophie Martin<span class="mut">Adult · lead guest</span></span><span class="ch">Vegetarian</span></li>
+<li style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #F1EADF"><span style="font:700 14px/1.3 'Plus Jakarta Sans',sans-serif">Luc Martin<span class="mut">Adult</span></span></li>
+<li style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #F1EADF"><span style="font:700 14px/1.3 'Plus Jakarta Sans',sans-serif">Emma Martin<span class="mut">Child, 8 · Evening Safari only</span></span><span class="ch">Booster seat</span></li></ul></section>
+<section class="card" style="padding:16px;display:grid;gap:9px" aria-labelledby="mp-h"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="mp-h" class="h2" style="font-size:16.5px">Payment</h2><span class="st ok">Paid</span></div><div class="row" style="font-size:13.5px"><span>Trips</span><b class="num">AED 3,097</b></div><div class="row" style="font-size:13.5px"><span>Promo FIRSTTRIP</span><b class="num" style="color:#0B6B34">− AED 50</b></div><div class="hr"></div><div class="row"><span style="font-weight:800;color:#102A2C">Paid, Visa •••• 4242</span><b class="num" style="font-size:17px">AED 3,047</b></div><div class="row" style="font-size:13px"><span>VAT included</span><b class="num">AED 145.10</b></div><p style="margin-top:4px;display:flex;gap:8px;padding:10px 12px;border-radius:12px;background:#FDF0D5;font:600 12.5px/1.45 'Plus Jakarta Sans',sans-serif;color:#5C3600"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 15.5H3z"></path><path d="M12 10v4M12 17h.01"></path></svg><span>FIRSTTRIP used by a returning guest.</span></p></section>
+<section class="card" style="padding:16px" aria-labelledby="ma-h"><h2 id="ma-h" class="h2" style="font-size:16.5px">Latest activity</h2><ul style="list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px">
+<li style="display:flex;gap:10px"><span style="color:#B4531F;margin-top:1px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14v15H5z"></path><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"></path></svg></span><span class="sm" style="color:#102A2C"><b>Aisha:</b> booster seat for Emma added to trip 1.<span class="mut">1:31 pm</span></span></li>
+<li style="display:flex;gap:10px"><span style="color:#3D5557;margin-top:1px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.4 18.6L4 20z"></path><path d="M9.2 9.3c.2 2.4 2.6 4.8 5.2 5.2l1-1.2-1.6-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-1.6z"></path></svg></span><span class="sm" style="color:#102A2C">WhatsApp confirmation read<span class="mut">1:14 pm</span></span></li>
+<li style="display:flex;gap:10px"><span style="color:#3D5557;margin-top:1px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"></rect><path d="M3 10h18M7 15h3"></path></svg></span><span class="sm" style="color:#102A2C">Payment captured, AED 3,047<span class="mut">1:12 pm</span></span></li></ul><a href="#" class="lk" style="margin-top:14px">All activity and notes<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></section>
+</main>
+<div style="position:sticky;bottom:0;z-index:2;display:flex;gap:8px;padding:12px 16px 16px;background:#fff;border-top:1px solid #EFE5D6"><a href="#" class="btn2" style="flex:1;height:50px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>Change date</a><button type="button" class="btn2" style="height:50px;width:50px;padding:0" aria-label="More actions"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="1.2"></circle><circle cx="12" cy="12" r="1.2"></circle><circle cx="18.5" cy="12" r="1.2"></circle></svg></button></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2240}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

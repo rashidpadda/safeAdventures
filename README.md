@@ -31,6 +31,25 @@ pnpm test
 pnpm build
 ```
 
+Browser tests (Playwright, five viewports, English and Arabic):
+
+```bash
+pnpm --filter @safeadventures/web e2e:install   # once, or set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+pnpm --filter @safeadventures/web e2e           # without the API
+E2E_API=1 pnpm --filter @safeadventures/web e2e # also the @api tests (API on port 4000, THROTTLE_LIMIT=10000)
+```
+
+## Feature flags
+
+| Flag                                                     | Default | Effect                                                                                           |
+| -------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_CART_UPSELLS=true` (web, build time)        | off     | shows the cart upsell row                                                                        |
+| `NEXT_PUBLIC_TRADE_LOGIN_ENABLED=true` (web, build time) | off     | shows the Partner log in button, the Already a partner card and `/trade/login` (otherwise a 404) |
+| `ORDER_EMAIL_SENT` (`apps/web/src/content/desert.ts`)    | `false` | the order page promises an email only when `true`                                                |
+| `THROTTLE_LIMIT` (API)                                   | `180`   | requests per minute per client; `.env.example` raises it to `10000` for e2e and dev only         |
+
+The full list, with every placeholder and open owner question, is in [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+
 Click-through cases for every flow, including admin on `/admin`, are in [docs/TEST_CASES.md](docs/TEST_CASES.md).
 
 ## Assumptions

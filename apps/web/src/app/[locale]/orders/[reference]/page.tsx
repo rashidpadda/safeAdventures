@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { OrderView } from '@/components/account-panels';
+import { OrderView } from '@/components/order-view';
 
 export default async function Page({
   params,

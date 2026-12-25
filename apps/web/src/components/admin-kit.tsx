@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { photoSrc } from '@/lib/media';
 import { PHOTOS } from './experience-photo';
+import { authFetch } from '@/lib/session';
 
 /** Shared pieces of the admin console. */
 
@@ -14,9 +15,9 @@ export const area =
 export const emptyL = (): L => ({ en: '', ar: '' });
 
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const response = await fetch(`/v1${path}`, {
+  // authFetch renews an expired access cookie once and repeats the request.
+  const response = await authFetch(`/v1${path}`, {
     method,
-    credentials: 'include',
     headers: body === undefined ? undefined : { 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

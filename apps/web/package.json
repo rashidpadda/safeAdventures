@@ -6,9 +6,11 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start --port 3000",
-    "lint": "eslint src",
-    "typecheck": "tsc --noEmit --pretty false",
-    "test": "node --test \"src/**/*.test.ts\""
+    "lint": "pnpm --filter @safeadventures/shared build && eslint src",
+    "typecheck": "pnpm --filter @safeadventures/shared build && tsc --noEmit --pretty false",
+    "test": "pnpm --filter @safeadventures/shared build && node --test \"src/**/*.test.ts\"",
+    "e2e": "pnpm --filter @safeadventures/shared build && playwright test --trace off",
+    "e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
@@ -25,6 +27,7 @@
     "motion": "^15.0.2",
     "next": "^15.5.2",
     "next-intl": "^3.26.5",
+    "qrcode": "^1.5.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-hook-form": "^7.62.0",
@@ -32,8 +35,11 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "1.63.0",
     "@types/node": "^24.3.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
     "autoprefixer": "^10.4.21",
