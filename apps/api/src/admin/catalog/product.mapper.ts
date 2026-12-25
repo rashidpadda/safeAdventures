@@ -7,6 +7,7 @@ import {
   PRODUCT_TYPES,
   VARIANT_KINDS,
   type Product,
+  type Variant,
 } from '@safeadventures/shared';
 import { storedValue } from '../platform/stored-value';
 import type { StoredTour } from './product.repository';
@@ -70,7 +71,7 @@ function ruleOf(rule: StoredPriceRule, variant: StoredVariant): Rule {
   };
 }
 
-function variantOf(variant: StoredVariant): Product['variants'][number] {
+export function toVariantWithRules(variant: StoredVariant): Product['variants'][number] {
   const rules = variant.priceRules as StoredPriceRule[];
   return {
     id: String(variant._id),
@@ -94,6 +95,13 @@ function variantOf(variant: StoredVariant): Product['variants'][number] {
       })),
     priceRules: rules.filter((rule) => rule.priority > 0).map((rule) => ruleOf(rule, variant)),
   };
+}
+
+/** A package as its own routes answer: the rules have routes of their own. */
+export function toVariant(variant: StoredVariant): Variant {
+  const fields: Variant & { priceRules?: unknown } = toVariantWithRules(variant);
+  delete fields.priceRules;
+  return fields;
 }
 
 const vehicleOf = (vehicle: StoredTour['product']['vehicle']): Product['vehicle'] =>
@@ -154,7 +162,7 @@ export function toProduct({ product, variants, addons }: StoredTour): Product {
     imageKey: product.imageKey,
     currency: 'AED',
     fromPriceMinor: product.fromPriceMinor,
-    variants: variants.map(variantOf),
+    variants: variants.map(toVariantWithRules),
     addons: addons.map((addon) => ({
       id: String(addon._id),
       slug: addon.slug,

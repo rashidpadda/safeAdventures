@@ -5,14 +5,19 @@ import { ProductLifecycleService } from './product-lifecycle.service';
 import { ProductRepository } from './product.repository';
 import { ProductService } from './product.service';
 import { ProductsController } from './products.controller';
+import { VariantRepository } from './variant.repository';
+import { VariantService } from './variant.service';
+import { VariantsController } from './variants.controller';
 
 /** Registered in the app at the tours cut-over (B43); until then only specs load it. */
 @Module({
-  controllers: [ProductsController],
+  controllers: [ProductsController, VariantsController],
   providers: [
     ProductRepository,
     ProductService,
     ProductLifecycleService,
+    VariantRepository,
+    VariantService,
     InventoryHorizonRepository,
     InventoryHorizonService,
   ],
