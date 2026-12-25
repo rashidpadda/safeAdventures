@@ -11,12 +11,15 @@ import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'crypto';
 import type { Response } from 'express';
-import { Model } from 'mongoose';
+import { ClientSession, Model } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
 import { User } from '../schemas';
 import { RegisterDto, ResetDto, TravellerDto, UpdateMeDto } from './dto';
 import { AuthUser } from './auth.guard';
 import { isDuplicateKey } from '../admin/platform/api-exception.filter';
+import { DomainError } from '../admin/platform/domain-error';
+import { StaffRepository } from '../admin/platform/staff.repository';
+import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { BookingService } from '../commerce/booking.service';
 
 function hash(value: string): string {
@@ -38,6 +41,8 @@ export class AuthService {
     private readonly config: ConfigService,
     private readonly mail: MailService,
     private readonly booking: BookingService,
+    private readonly accounts: StaffRepository,
+    private readonly transactions: TransactionRunner,
   ) {}
 
   async register(dto: RegisterDto, res: Response, guestToken?: string) {
@@ -192,23 +197,43 @@ export class AuthService {
     await this.users.updateOne({ _id: userId }, { $pull: { wishlist: slug } });
   }
 
+  /** Anonymises the account. A staff member also gives up the role, unless the last owner. */
   async deleteMe(userId: string, res: Response) {
-    await this.users.updateOne(
-      { _id: userId },
-      {
-        $set: {
-          email: `deleted-${userId}@deleted.safeadventures.test`,
-          name: 'Deleted guest',
-          phone: '',
-          passwordHash: 'deleted',
-          savedTravellers: [],
-          wishlist: [],
-          refreshTokenHash: null,
+    await this.accounts.ensureTeamLock();
+    await this.transactions.run(async (session) => {
+      const account = await this.users.findById(userId).select('role').session(session).lean();
+      const isStaff = account?.role === 'admin';
+      if (isStaff) await this.leaveTeam(userId, session);
+      await this.users.updateOne(
+        { _id: userId },
+        {
+          $set: {
+            email: `deleted-${userId}@deleted.safeadventures.test`,
+            name: 'Deleted guest',
+            phone: '',
+            passwordHash: 'deleted',
+            savedTravellers: [],
+            wishlist: [],
+            refreshTokenHash: null,
+            // A reset link already mailed must not bring the account back.
+            resetTokenHash: null,
+            resetTokenExpiresAt: null,
+            ...(isStaff && { role: 'customer', isActive: false }),
+          },
+          ...(isStaff && { $unset: { staffRole: 1 } }),
         },
-      },
-    );
+        { session },
+      );
+    });
     this.clear(res);
     return { ok: true };
+  }
+
+  private async leaveTeam(userId: string, session: ClientSession) {
+    await this.accounts.lockTeam(session);
+    if (await this.accounts.isOnlyActiveOwner(userId, session)) {
+      throw new DomainError(409, 'LAST_OWNER');
+    }
   }
 
   private async issue(sub: string, role: string, email: string, res: Response) {

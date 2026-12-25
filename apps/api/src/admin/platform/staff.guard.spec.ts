@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
 import { Types, type Model } from 'mongoose';
 import type { AddressInfo } from 'net';
 import { startMemoryMongo, stopMemoryMongo } from '../../database/memory-mongo';
-import { User, UserSchema } from '../../schemas';
+import { SiteSetting, SiteSettingSchema, User, UserSchema } from '../../schemas';
 import { AdminController, AnyStaff, Can } from './admin-controller.decorator';
 import { StaffGuard, type StaffRequest } from './staff.guard';
 import { StaffRepository } from './staff.repository';
@@ -62,7 +62,10 @@ beforeAll(async () => {
     imports: [
       ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
       MongooseModule.forRoot(await startMemoryMongo()),
-      MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
+      MongooseModule.forFeature([
+        { name: User.name, schema: UserSchema },
+        { name: SiteSetting.name, schema: SiteSettingSchema },
+      ]),
       JwtModule.register({}),
     ],
     controllers: [ProbeController],
