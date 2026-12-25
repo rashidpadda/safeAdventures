@@ -3,7 +3,7 @@ export const toursStrings = {
   eyebrow: 'Catalogue',
   title: 'Tours and pricing',
   groupsLabel: 'Tour groups',
-  service: 'Service',
+  service: 'Filter by service',
   allServices: 'All services',
   groups: { safaris: 'Safaris', experiences: 'Experiences' },
   liveSummary: (safaris: number, experiences: number) =>

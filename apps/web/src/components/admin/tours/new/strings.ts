@@ -49,7 +49,7 @@ export const newTourStrings = {
     chauffeur: 'Chauffeur',
   },
   cities: { dubai: 'Dubai', 'abu-dhabi': 'Abu Dhabi', sharjah: 'Sharjah' },
-  confirmations: { instant: 'Confirmed at once', on_request: 'Confirmed on request' },
+  confirmations: { instant: 'Confirmed at once', on_request: 'Confirmed by staff' },
   cancellations: {
     free_until_hours: 'Free until a deadline',
     partial: 'Partial refund until a deadline',

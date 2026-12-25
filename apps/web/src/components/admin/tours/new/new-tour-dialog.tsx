@@ -28,8 +28,11 @@ export function NewTourDialog({ onClose }: { onClose: () => void }) {
     setErrors(Object.fromEntries(wrong.map((box) => [box, words.errors[box]])));
     if (!request) return refuse();
     const result = await run(async () => (await toursClient()).create(request));
-    if (result?.ok) router.push(`/admin/products/${result.data.id}`);
-    else if (result?.error === 'refused' && result.reason === 'slug_taken') {
+    if (result?.ok) {
+      // Beside the list this dialog's owner stays on screen through the navigation.
+      onClose();
+      router.push(`/admin/products/${result.data.id}`);
+    } else if (result?.error === 'refused' && result.reason === 'slug_taken') {
       setErrors({ slug: words.slugTaken });
       refuse();
     }
