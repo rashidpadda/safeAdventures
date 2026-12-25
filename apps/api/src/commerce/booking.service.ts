@@ -30,6 +30,7 @@ import { randomUUID } from 'crypto';
 import IORedis from 'ioredis';
 import { Connection, Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
+import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
 import { refundUpTo } from './stripe-refunds';
 import {
@@ -100,6 +101,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     private readonly mail: MailService,
     private readonly state: OrderStateRepository,
     private readonly latePayments: LatePaymentService,
+    private readonly horizon: InventoryHorizonService,
     @InjectModel(Cart.name) private readonly carts: Model<Cart>,
     @InjectModel(Product.name) private readonly products: Model<Product>,
     @InjectModel(Variant.name) private readonly variants: Model<Variant>,
@@ -782,10 +784,22 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /** A failed fill must not fail the request: the slot is read from what is stored either way. */
+  private async ensureHorizon(): Promise<void> {
+    try {
+      const horizonDays = this.config.getOrThrow<number>('BOOKING_HORIZON_DAYS');
+      await this.horizon.ensureCurrent(new Date(), horizonDays);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Inventory horizon fill failed: ${reason}`);
+    }
+  }
+
   private async priceSelection(
     selection: CartItem | SelectionDto,
     promo: Promo | null,
   ): Promise<PricedItem> {
+    await this.ensureHorizon();
     const item: CartItem = { id: 'id' in selection ? selection.id : 'quote', ...selection };
     const unavailable: Availability = { remaining: 0, bookable: false, reason: 'SOLD_OUT' };
     const empty = quotePrice({
