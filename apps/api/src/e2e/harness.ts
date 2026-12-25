@@ -1,9 +1,10 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { getOptionsToken } from '@nestjs/throttler';
-import cookieParser from 'cookie-parser';
 import type { AddressInfo } from 'net';
+import { configureApp } from '../configure-app';
 import { stopMemoryMongo } from '../database/memory-mongo';
 import { MailService } from '../notifications/mail.service';
 
@@ -65,12 +66,11 @@ export async function startApp(overrides: Record<string, string> = {}): Promise<
     .overrideProvider(getOptionsToken())
     .useValue([{ ttl: 60_000, limit: 100_000 }])
     .compile();
-  const app = moduleRef.createNestApplication({ rawBody: true, logger: false });
-  app.use(cookieParser());
-  app.setGlobalPrefix('v1');
-  app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: true }),
-  );
+  const app = moduleRef.createNestApplication<NestExpressApplication>({
+    rawBody: true,
+    logger: false,
+  });
+  configureApp(app);
   await app.listen(0, '127.0.0.1');
   const { port } = app.getHttpServer().address() as AddressInfo;
   return {
