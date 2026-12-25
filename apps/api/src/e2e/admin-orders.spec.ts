@@ -1,6 +1,6 @@
 /** B19: the bookings list. The module is registered here until its screens cut over (B29). */
 import { getModelToken } from '@nestjs/mongoose';
-import { orderListSchema } from '@safeadventures/shared';
+import { orderDetailSchema, orderListSchema } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
 import { User } from '../schemas';
 import { ADMIN, Client, TestApp, contact, nextWeekday, startApp } from './harness';
@@ -98,5 +98,48 @@ describe('GET /admin/orders', () => {
     await users.updateOne({ email: ADMIN.email }, { staffRole });
 
     expect((await admin.get('/admin/orders')).status).toBe(200);
+  });
+});
+
+describe('GET /admin/orders/:id', () => {
+  const detailOf = async () => {
+    const { items } = await listed();
+    return admin.get(`/admin/orders/${items[0].id}`);
+  };
+
+  it('answers one booking in the contract shape, with its lines and its customer', async () => {
+    const reply = await detailOf();
+
+    expect(reply.status).toBe(200);
+    const detail = orderDetailSchema.parse(reply.body);
+    expect(detail).toMatchObject({
+      reference,
+      contact: { email: 'list.guest@example.test' },
+      paymentState: 'due',
+      customer: { bookings: 1, spendMinor: 0 },
+    });
+    expect(detail.items).toHaveLength(2);
+    expect(detail.items[0].priceLines?.map((line) => line.label)).toEqual(['Vehicle']);
+    expect(detail.vouchers).toHaveLength(2);
+  });
+
+  it.each(['64b000000000000000000001', 'not-an-id'])('answers 404 for %s', async (id) => {
+    const reply = await admin.get(`/admin/orders/${id}`);
+
+    expect(reply.status).toBe(404);
+    expect(reply.body.code).toBe('NOT_FOUND');
+  });
+
+  it('is closed to the signed out and to customers, whether or not the booking exists', async () => {
+    const customer = new Client(t.base);
+    await customer.post('/auth/register', {
+      email: 'detail.customer@example.test',
+      password: 'Sturdy!Pass2027',
+      name: 'Test Customer',
+    });
+    const id = '64b000000000000000000001';
+
+    expect((await new Client(t.base).get(`/admin/orders/${id}`)).status).toBe(401);
+    expect((await customer.get(`/admin/orders/${id}`)).status).toBe(403);
   });
 });
