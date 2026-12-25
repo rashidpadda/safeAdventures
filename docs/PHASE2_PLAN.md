@@ -296,6 +296,8 @@ U acceptance: common acceptance C (section 3) against the mock, except API, audi
 
 ### Stage P: API, then switch to live
 
+The task list now lives in `docs/BACKEND_PLAN.md` section 10; the rulings below still apply.
+
 Each row is split into tasks of at most 3 files in the order spec → service → controller/module. The last task of each group flips the module to `live` in the registry and adds its `http` client; no screen file changes.
 
 | Task    | Content                                                                                                                                                                                                                                                                                                                                                                  |

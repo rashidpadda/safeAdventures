@@ -15,6 +15,8 @@ Scope: all new and changed code. Old code is brought up to standard only when a 
 | Data client                                              | `apps/web/src/lib/admin-api/`                       | contract, `authFetch`           | hold UI state                                |
 | API module                                               | `apps/api/src/admin/<domain>/`                      | contract, models                |                                              |
 
+For the admin API, `docs/BACKEND_STANDARDS.md` adds rules and wins where it differs (a repository is required).
+
 API flow is one direction: **controller** (HTTP, guard, validation) → **service** (business rules) → **model**, with a `*.repository.ts` only when a query is shared or longer than about 15 lines. No business logic in controllers or React components.
 
 ## 2. Contract first
