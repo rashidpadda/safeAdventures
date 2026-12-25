@@ -4,7 +4,6 @@ import {
   updatePriceRuleRequestSchema,
   type PriceRuleRecord,
   type Product,
-  type VersionRefusal,
 } from '@safeadventures/shared';
 import { failed, refused, succeeded, type ClientResult } from '../client-result.ts';
 import type { TourOptionsClient } from './client.ts';
