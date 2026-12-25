@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { usePathname } from '@/i18n/routing';
 import { moduleSource } from '@/lib/admin-api/registry';
 import { BottomBar } from './bottom-bar';
+import { currentItem } from './nav-items';
 import { menuButton, MobileNav } from './mobile-nav';
 import { Sidebar } from './sidebar';
 import { useStaff } from './staff-context';
@@ -23,6 +24,10 @@ export function AdminFrame({ children }: { children: ReactNode }) {
   const staff = useStaff();
   const pathname = usePathname();
   const savesToWebsite = WEBSITE_SCREENS.some((screen) => pathname.startsWith(screen));
+  const current = currentItem(staff.permissions, pathname);
+  // The phone's boards call the dashboard "Today".
+  const title =
+    current?.id === 'dashboard' ? shellStrings.today : current && shellStrings.items[current.id];
   return (
     <div dir="ltr" lang="en" className="flex min-h-screen bg-ivory text-ink">
       <a
@@ -35,7 +40,11 @@ export function AdminFrame({ children }: { children: ReactNode }) {
         <Sidebar staff={staff} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar staffName={staff.name} start={<MobileNav staff={staff} trigger={menuButton} />} />
+        <TopBar
+          staffName={staff.name}
+          title={title}
+          start={<MobileNav staff={staff} trigger={menuButton} />}
+        />
         {/* On phones, a focused control scrolls clear of the bottom bar. */}
         <main
           id="content"

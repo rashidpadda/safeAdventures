@@ -48,3 +48,29 @@ test.describe('on a wide screen', () => {
     await expect(page.getByRole('navigation', { name: 'Shortcuts' })).toHaveCount(0);
   });
 });
+
+test.describe('the phone title bar', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('names the screen on a dark bar, as on the mobile boards', async ({ page }) => {
+    await signInAsStaff(page);
+    for (const [path, title] of [
+      ['/admin', 'Today'],
+      ['/admin/calendar', 'Calendar'],
+      ['/admin/bookings/000000000000000000000001', 'Bookings'],
+    ] as const) {
+      await gotoLocale(page, path);
+      const bar = page.getByRole('banner');
+      await expect(bar.getByText(title, { exact: true })).toBeVisible();
+      // The browser may report the ink colour in either notation.
+      await expect(bar).toHaveCSS('background-color', /16, 42, 44|0\.0627\d* 0\.1647\d* 0\.1725/);
+    }
+  });
+});
+
+test('there is no title in the header where the sidebar names the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await signInAsStaff(page);
+  await gotoLocale(page, '/admin/calendar');
+  await expect(page.getByRole('banner').getByText('Calendar', { exact: true })).toBeHidden();
+});
