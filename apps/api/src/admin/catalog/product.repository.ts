@@ -103,6 +103,27 @@ export class ProductRepository {
     return updated.matchedCount === 1;
   }
 
+  async insertOptions(
+    variants: object[],
+    addons: object[],
+    session: ClientSession,
+  ): Promise<Stored<Variant>[]> {
+    const made = await this.variants.create(variants, { session, ordered: true });
+    if (addons.length > 0) await this.addons.create(addons, { session, ordered: true });
+    return made.map((variant) => variant.toObject() as unknown as Stored<Variant>);
+  }
+
+  /** The record stays: bookings name it. False when there was nothing to delete. */
+  async remove(productId: string, session: ClientSession): Promise<boolean> {
+    if (!isValidObjectId(productId)) return false;
+    const removed = await this.products.updateOne(
+      { _id: productId, deletedAt: null },
+      { $set: { deletedAt: new Date(), status: 'archived' } },
+      { session },
+    );
+    return removed.matchedCount === 1;
+  }
+
   /** Packages and extras of all these tours, in one query each. */
   private async withOptions(products: Stored<Product>[]): Promise<StoredTour[]> {
     const productId = { $in: products.map((product) => String(product._id)) };

@@ -7,6 +7,7 @@ import {
   dashboardSchema,
   tourReportSchema,
   manifestSchema,
+  deleteProductResponseSchema,
   productListSchema,
   productSchema,
   orderListSchema,
@@ -29,6 +30,8 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/catalog/products/:id': productSchema,
   'POST /admin/catalog/products': productSchema,
   'PATCH /admin/catalog/products/:id': productSchema,
+  'POST /admin/catalog/products/:id/duplicate': productSchema,
+  'DELETE /admin/catalog/products/:id': deleteProductResponseSchema,
   'GET /admin/orders': orderListSchema,
   // A file, not JSON.
   'GET /admin/orders/export.csv': z.string(),

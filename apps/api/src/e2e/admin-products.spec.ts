@@ -3,7 +3,7 @@ import { getModelToken } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
 import { productListSchema, productSchema, type StaffRole } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
-import { AuditLog, User } from '../schemas';
+import { AuditLog, Inventory, User } from '../schemas';
 import { ADMIN, Client, TestApp, startApp } from './harness';
 
 jest.setTimeout(120_000);
@@ -215,5 +215,63 @@ describe('PATCH /admin/catalog/products/:id', () => {
     const secret = process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret-change-me';
     finance.cookies.set('sa_access', t.app.get(JwtService).sign(claims, { secret }));
     expect((await change(tour.id, body, finance)).status).toBe(403);
+  });
+});
+
+describe('POST :id/duplicate and DELETE :id', () => {
+  const source = async () => (await list()).find((tour) => tour.addons.length > 0)!;
+  const copy = (id: string, browser = admin) =>
+    browser.post(`/admin/catalog/products/${id}/duplicate`);
+  const remove = (id: string, browser = admin) => browser.delete(`/admin/catalog/products/${id}`);
+  const audits = () => t.app.get<Model<AuditLog>>(getModelToken(AuditLog.name));
+  const departures = (variantId: string) =>
+    t.app.get<Model<Inventory>>(getModelToken(Inventory.name)).countDocuments({ variantId });
+
+  it('copies a tour hidden, with its own packages, extras, rule ids and departures', async () => {
+    const tour = await source();
+
+    const reply = await copy(tour.id);
+
+    expect(reply.status).toBe(201);
+    const made = productSchema.parse(reply.body);
+    expect(made).toMatchObject({ status: 'hidden', slug: `${tour.slug}-copy` });
+    expect(made.title.en).toBe(`${tour.title.en} (copy)`);
+    expect(made.variants.map((v) => v.prices)).toEqual(tour.variants.map((v) => v.prices));
+    expect(made.addons.map((a) => a.priceMinor)).toEqual(tour.addons.map((a) => a.priceMinor));
+    const ids = (p: typeof tour) =>
+      p.variants.flatMap((v) => [v.id, ...v.priceRules.map((rule) => rule.id)]);
+    expect(ids(made).filter((id) => ids(tour).includes(id))).toEqual([]);
+    expect(await departures(made.variants[0]!.id)).toBeGreaterThan(0);
+    expect(productSchema.parse((await copy(tour.id)).body).slug).toBe(`${tour.slug}-copy-2`);
+    expect(await audits().countDocuments({ action: 'product.duplicate', entityId: made.id })).toBe(
+      1,
+    );
+  });
+
+  it('deletes a tour from the admin and the storefront, keeping the record', async () => {
+    const made = productSchema.parse((await create({ slug: 'test-delete' })).body);
+
+    const reply = await remove(made.id);
+
+    expect(reply.body).toEqual({ ok: true });
+    expect((await admin.get(`/admin/catalog/products/${made.id}`)).status).toBe(404);
+    expect((await remove(made.id)).status).toBe(404);
+    expect((await create({ slug: 'test-delete' })).status).toBe(409);
+    expect(await audits().countDocuments({ action: 'product.delete', entityId: made.id })).toBe(1);
+  });
+
+  it('needs catalog.write and a tour that exists', async () => {
+    const tour = await source();
+    const user = await t.app
+      .get<Model<User>>(getModelToken(User.name))
+      .findOne({ email: 'finance@example.test' });
+    const finance = new Client(t.base);
+    const claims = { sub: user!.id, role: 'admin', email: user!.email };
+    const secret = process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret-change-me';
+    finance.cookies.set('sa_access', t.app.get(JwtService).sign(claims, { secret }));
+
+    expect((await copy(tour.id, finance)).status).toBe(403);
+    expect((await remove(tour.id, finance)).status).toBe(403);
+    expect((await copy('000000000000000000000000')).status).toBe(404);
   });
 });

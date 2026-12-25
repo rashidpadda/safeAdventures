@@ -1,4 +1,4 @@
-import { Body, Get, Param, Patch, Post, Req } from '@nestjs/common';
+import { Body, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import {
   createProductRequestSchema,
   updateProductRequestSchema,
@@ -9,11 +9,15 @@ import {
 import { AdminController, Can } from '../platform/admin-controller.decorator';
 import type { StaffRequest } from '../platform/staff.guard';
 import { ZodPipe } from '../platform/zod.pipe';
+import { ProductLifecycleService } from './product-lifecycle.service';
 import { ProductService } from './product.service';
 
 @AdminController('catalog/products')
 export class ProductsController {
-  constructor(private readonly products: ProductService) {}
+  constructor(
+    private readonly products: ProductService,
+    private readonly lifecycle: ProductLifecycleService,
+  ) {}
 
   @Get()
   @Can('catalog.write')
@@ -44,5 +48,17 @@ export class ProductsController {
     @Req() request: StaffRequest,
   ): Promise<Product> {
     return this.products.update(id, body, request.staff);
+  }
+
+  @Post(':id/duplicate')
+  @Can('catalog.write')
+  duplicate(@Param('id') id: string, @Req() request: StaffRequest): Promise<Product> {
+    return this.lifecycle.duplicate(id, request.staff);
+  }
+
+  @Delete(':id')
+  @Can('catalog.write')
+  remove(@Param('id') id: string, @Req() request: StaffRequest): Promise<{ ok: boolean }> {
+    return this.lifecycle.remove(id, request.staff);
   }
 }
