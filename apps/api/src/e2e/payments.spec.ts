@@ -1,6 +1,6 @@
 /** P1 (one cancel per order) and P1b (late payment). Real replica set, Stripe mocked. */
-import { getModelToken } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
+import type { Connection, Model } from 'mongoose';
 import { BookingService } from '../commerce/booking.service';
 import { Hold, Inventory, Order, Payment, Voucher } from '../schemas';
 import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
@@ -14,6 +14,9 @@ const mockStripe = {
   isRetrieveDown: false,
   shouldFailRefund: false,
   shouldLoseAnswer: false,
+  /** While set, the next refund call waits here: Stripe being slow. */
+  gate: null as Promise<void> | null,
+  refundCalls: 0,
   sessions: 0,
 };
 jest.mock('stripe', () => ({
@@ -43,7 +46,11 @@ jest.mock('stripe', () => ({
         params: { payment_intent: string; amount: number },
         options?: { idempotencyKey?: string },
       ) => {
+        mockStripe.refundCalls += 1;
         await new Promise((done) => setTimeout(done, 100));
+        const { gate } = mockStripe;
+        mockStripe.gate = null;
+        await gate;
         const key = options?.idempotencyKey;
         // Stripe saves the first answer under a key, a failure included.
         if (key && mockStripe.failedKeys.has(key)) throw new Error('Saved failure');
@@ -87,6 +94,8 @@ beforeEach(() => {
   mockStripe.isRetrieveDown = false;
   mockStripe.shouldFailRefund = false;
   mockStripe.shouldLoseAnswer = false;
+  mockStripe.gate = null;
+  mockStripe.refundCalls = 0;
   jest.restoreAllMocks();
 });
 
@@ -289,6 +298,95 @@ describe('P1b: late payment', () => {
     mockStripe.shouldFailRefund = false;
     expect(await pay(order)).toBe(200);
     expect(mockStripe.refunds).toHaveLength(1);
+  });
+});
+
+/** A seat comes free between a late payment's refund and Stripe sending the event again. */
+describe('S1: a payment being refunded can never confirm the booking', () => {
+  async function soldOut() {
+    const order = await newOrder();
+    await expire(order);
+    const capacity = await fill(order);
+    const freeSeats = () =>
+      model<Inventory>(Inventory.name).updateOne(order.seat, { booked: capacity - 2 });
+    return { order, freeSeats };
+  }
+
+  it('T17 not while Stripe is still working on the refund', async () => {
+    const { order, freeSeats } = await soldOut();
+    let release = () => {};
+    mockStripe.gate = new Promise<void>((resolve) => (release = resolve));
+    const first = pay(order);
+    while (mockStripe.refundCalls === 0) await new Promise((done) => setTimeout(done, 20));
+    await freeSeats();
+
+    await pay(order);
+    release();
+    await first;
+
+    expect(await stateOf(order)).toMatchObject({
+      order: 'failed',
+      payment: 'refunded',
+      vouchers: 0,
+    });
+    // Without a ledger both deliveries may ask Stripe, which itself refuses to return more than
+    // was charged.
+  });
+
+  it('T18 not after the refund was sent but never recorded', async () => {
+    const { order, freeSeats } = await soldOut();
+    mockStripe.shouldLoseAnswer = true;
+    expect(await pay(order)).toBe(500);
+    mockStripe.shouldLoseAnswer = false;
+    await freeSeats();
+
+    expect(await pay(order)).toBe(200);
+
+    expect(await stateOf(order)).toMatchObject({
+      order: 'failed',
+      payment: 'refunded',
+      vouchers: 0,
+    });
+    expect(mockStripe.refunds).toHaveLength(1);
+  });
+});
+
+describe('S1: confirming and refunding one payment at the same moment', () => {
+  it('T19 a confirmation that read the payment before the refund was decided gives way', async () => {
+    const order = await newOrder();
+    const connection = t.app.get<Connection>(getConnectionToken());
+    const startSession = connection.startSession.bind(connection);
+    jest.spyOn(connection, 'startSession').mockImplementationOnce(async () => {
+      await model<Payment>(Payment.name).updateOne(
+        { orderId: order.id },
+        { refundStartedAt: new Date() },
+      );
+      return startSession();
+    });
+
+    await pay(order);
+
+    expect(await stateOf(order)).toMatchObject({ order: 'pending_payment', vouchers: 0 });
+  });
+
+  it('T20 a refund decided just after another delivery confirmed is not made', async () => {
+    const order = await newOrder();
+    await expire(order);
+    const capacity = await fill(order);
+    const bookings = t.app.get(BookingService) as unknown as {
+      claimLateRefund(paymentId: string): Promise<boolean>;
+    };
+    const claim = bookings.claimLateRefund.bind(bookings);
+    jest.spyOn(bookings, 'claimLateRefund').mockImplementationOnce(async (paymentId) => {
+      await model<Inventory>(Inventory.name).updateOne(order.seat, { booked: capacity - 2 });
+      await pay(order);
+      return claim(paymentId);
+    });
+
+    await pay(order);
+
+    expect(await stateOf(order)).toMatchObject({ order: 'confirmed', payment: 'paid' });
+    expect(mockStripe.refunds).toHaveLength(0);
   });
 });
 

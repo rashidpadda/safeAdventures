@@ -623,6 +623,13 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const existing = await this.payments.findById(paymentId).lean();
     if (!existing || !APPLICABLE_PAYMENT_STATUSES.includes(existing.status)) return;
     if (existing.rawEventIds.includes(eventId)) return;
+    // A refund once decided is only ever retried. Cash is only promised: nothing to give back.
+    if (existing.refundStartedAt) {
+      if (paymentStatus === 'paid') {
+        await this.latePayments.refund(paymentId, providerRef, eventId);
+      }
+      return;
+    }
     const order = await this.orders.findById(existing.orderId);
     if (!order) return;
     const orderId = String(order._id);
@@ -639,6 +646,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             _id: paymentId,
             status: { $in: APPLICABLE_PAYMENT_STATUSES },
             rawEventIds: { $ne: eventId },
+            // Writes the same document as `claimLateRefund`, so only one of the two can win.
+            refundStartedAt: null,
           },
           { $set: { status: paymentStatus, providerRef }, $addToSet: { rawEventIds: eventId } },
           { session, new: true },
@@ -693,8 +702,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       await session.endSession();
     }
     // Cash is only promised, so there is nothing to give back.
-    if (isUnbookable && paymentStatus === 'paid')
+    // Outside the transaction: the intent is durable before any money moves.
+    if (isUnbookable && paymentStatus === 'paid' && (await this.claimLateRefund(paymentId))) {
       await this.latePayments.refund(paymentId, providerRef, eventId);
+    }
     if (!created) return;
     await this.carts.updateOne(
       { _id: order.cartId },
@@ -719,6 +730,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
           : 'Payment received. Awaiting confirmation.',
       preview: `safeAdventures ${order.reference}`,
     });
+  }
+
+  /** False when another delivery confirmed the booking with this payment first. */
+  private async claimLateRefund(paymentId: string): Promise<boolean> {
+    const open = { _id: paymentId, status: { $in: APPLICABLE_PAYMENT_STATUSES } };
+    const claimed = await this.payments.updateOne(
+      { ...open, refundStartedAt: null },
+      { $set: { refundStartedAt: new Date() } },
+    );
+    if (claimed.modifiedCount === 1) return true;
+    // Claimed by an earlier delivery: this one retries its refund.
+    return Boolean(await this.payments.exists({ ...open, refundStartedAt: { $ne: null } }));
   }
 
   /**
