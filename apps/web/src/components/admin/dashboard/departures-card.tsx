@@ -1,9 +1,14 @@
 'use client';
 
-import type { Dashboard } from '@safeadventures/shared';
+import { gulfDate, type Dashboard } from '@safeadventures/shared';
+import { useState } from 'react';
 import { Card } from '@/components/admin/ui/card';
 import { DataTable, type DataTableColumn } from '@/components/admin/ui/data-table';
 import { useMediaQuery } from '@/components/admin/ui/use-media-query';
+import { Button } from '@/components/ui/button';
+import { moduleSource } from '@/lib/admin-api/registry';
+import { ManifestDialog } from '../calendar/manifest-dialog';
+import { calendarStrings } from '../calendar/strings';
 import { dashboardStrings as words } from './strings';
 
 type Departure = Dashboard['departures'][number];
@@ -58,6 +63,10 @@ function Departures({ rows }: { rows: readonly Departure[] }) {
 }
 
 export function DeparturesCard({ rows }: { rows: readonly Departure[] }) {
+  const [isListing, setListing] = useState(false);
+  // The list is the calendar's: without its data there is nothing to open.
+  const source = moduleSource('calendar');
+  const hasGuestList = rows.length > 0 && (source === 'mock' || source === 'live');
   return (
     <Card title={words.departures}>
       {rows.length === 0 ? (
@@ -65,6 +74,14 @@ export function DeparturesCard({ rows }: { rows: readonly Departure[] }) {
       ) : (
         <Departures rows={rows} />
       )}
+      {hasGuestList ? (
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => setListing(true)}>
+          {calendarStrings.guestList}
+        </Button>
+      ) : null}
+      {isListing ? (
+        <ManifestDialog date={gulfDate(new Date())} onClose={() => setListing(false)} />
+      ) : null}
     </Card>
   );
 }

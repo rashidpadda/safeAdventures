@@ -127,3 +127,13 @@ test('an ended session goes to log in', async ({ page }) => {
   await page.goto('/en/admin');
   await expect(page).toHaveURL(/\/login\?next=%2Fadmin$/);
 });
+
+test('today’s departures open the guest list, for every width', async ({ page }) => {
+  await open(page);
+  const link = section(page, 'Today’s departures').getByRole('button', { name: 'Guest list' });
+  await link.click();
+  const dialog = page.getByRole('dialog', { name: /Guest list/ });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeFocused();
+});
