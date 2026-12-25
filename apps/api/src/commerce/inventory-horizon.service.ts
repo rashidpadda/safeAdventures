@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { gulfDate } from '@safeadventures/shared';
 import {
   InventoryHorizonRepository,
+  type HorizonFill,
   type NewSlot,
   type StockedVariant,
 } from './inventory-horizon.repository';
@@ -25,10 +26,32 @@ function slotsFor(variant: StockedVariant, dates: string[]): NewSlot[] {
   );
 }
 
+function covers(done: HorizonFill | null, wanted: HorizonFill): boolean {
+  return done?.day === wanted.day && done.horizonDays >= wanted.horizonDays;
+}
+
 /** Keeps every departure bookable for `horizonDays` ahead. */
 @Injectable()
 export class InventoryHorizonService {
+  /** The last fill this process knows is complete, so a warm instance needs no read. */
+  private known: HorizonFill | null = null;
+  /** Fills under way, by day and horizon, shared by concurrent callers. */
+  private readonly running = new Map<string, Promise<void>>();
+
   constructor(private readonly repository: InventoryHorizonRepository) {}
+
+  /** Fills at most once per Gulf day across instances, and again if the horizon is raised. */
+  ensureCurrent(now: Date, horizonDays: number): Promise<void> {
+    const wanted = { day: gulfDate(now), horizonDays };
+    if (covers(this.known, wanted)) return Promise.resolve();
+    const key = `${wanted.day}/${horizonDays}`;
+    let run = this.running.get(key);
+    if (!run) {
+      run = this.fillOnce(now, wanted).finally(() => this.running.delete(key));
+      this.running.set(key, run);
+    }
+    return run;
+  }
 
   /** Adds the missing days and returns how many rows were inserted. */
   async fill(now: Date, horizonDays: number): Promise<number> {
@@ -41,5 +64,17 @@ export class InventoryHorizonService {
       }
     }
     return added;
+  }
+
+  /** Recorded only after the fill succeeds, so a failed one is tried again. */
+  private async fillOnce(now: Date, wanted: HorizonFill): Promise<void> {
+    const stored = await this.repository.lastFill();
+    if (stored && covers(stored, wanted)) {
+      this.known = stored;
+      return;
+    }
+    await this.fill(now, wanted.horizonDays);
+    await this.repository.markFilled(wanted);
+    this.known = wanted;
   }
 }

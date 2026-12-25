@@ -6,6 +6,8 @@ import {
   InventorySchema,
   Product,
   ProductSchema,
+  SiteSetting,
+  SiteSettingSchema,
   Variant,
   VariantSchema,
 } from '../schemas';
@@ -21,6 +23,8 @@ let connection: Connection;
 let products: Model<Product>;
 let variants: Model<Variant>;
 let inventory: Model<Inventory>;
+let settings: Model<SiteSetting>;
+let repository: InventoryHorizonRepository;
 let service: InventoryHorizonService;
 
 beforeAll(async () => {
@@ -29,9 +33,9 @@ beforeAll(async () => {
   variants = connection.model<Variant>(Variant.name, VariantSchema);
   inventory = connection.model<Inventory>(Inventory.name, InventorySchema);
   await inventory.init(); // the unique index is what makes parallel runs safe
-  service = new InventoryHorizonService(
-    new InventoryHorizonRepository(products, variants, inventory),
-  );
+  settings = connection.model<SiteSetting>(SiteSetting.name, SiteSettingSchema);
+  await settings.init();
+  repository = new InventoryHorizonRepository(products, variants, inventory, settings);
 }, 120_000);
 
 afterAll(async () => {
@@ -40,7 +44,14 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([products.deleteMany(), variants.deleteMany(), inventory.deleteMany()]);
+  jest.restoreAllMocks();
+  await Promise.all([
+    products.deleteMany(),
+    variants.deleteMany(),
+    inventory.deleteMany(),
+    settings.deleteMany(),
+  ]);
+  service = new InventoryHorizonService(repository);
 });
 
 /** Inserted past validation: the fill reads only these fields. */
@@ -157,6 +168,85 @@ describe('inventory horizon fill', () => {
   });
 });
 
+describe('inventory horizon, once per Gulf day', () => {
+  const tomorrow = new Date(NOW.getTime() + 24 * 60 * 60 * 1000);
+  /** Another instance of the API: same database, no memory of earlier calls. */
+  const coldInstance = () => new InventoryHorizonService(repository);
+
+  it('fills and records the day and horizon', async () => {
+    await addTour();
+
+    await service.ensureCurrent(NOW, 3);
+
+    expect(await inventory.countDocuments()).toBe(6);
+    const mark = await settings.findOne({ key: 'inventoryHorizon' }).lean();
+    expect(mark?.data).toEqual({ day: DAYS[0], horizonDays: 3 });
+  });
+
+  it('costs a cold instance one read on a day already filled', async () => {
+    await addTour();
+    await service.ensureCurrent(NOW, 3);
+    const read = jest.spyOn(repository, 'lastFill');
+    const fill = jest.spyOn(repository, 'variantBatches');
+
+    await coldInstance().ensureCurrent(NOW, 3);
+
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(fill).not.toHaveBeenCalled();
+  });
+
+  it('costs a warm instance nothing on a day already filled', async () => {
+    await service.ensureCurrent(NOW, 3);
+    const read = jest.spyOn(repository, 'lastFill');
+
+    await service.ensureCurrent(NOW, 3);
+
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('fills again on the next Gulf day', async () => {
+    await addTour();
+    await service.ensureCurrent(NOW, 3);
+
+    await service.ensureCurrent(tomorrow, 3);
+
+    expect(await inventory.countDocuments()).toBe(8);
+  });
+
+  it('fills again the same day only when the horizon is raised', async () => {
+    await addTour();
+    await service.ensureCurrent(NOW, 3);
+    const fill = jest.spyOn(repository, 'variantBatches');
+
+    await coldInstance().ensureCurrent(NOW, 2);
+    expect(fill).not.toHaveBeenCalled();
+    await service.ensureCurrent(NOW, 5);
+
+    expect(await inventory.countDocuments()).toBe(10);
+  });
+
+  it('shares one run between concurrent callers', async () => {
+    await addTour();
+    const fill = jest.spyOn(repository, 'variantBatches');
+
+    await Promise.all([1, 2, 3].map(() => service.ensureCurrent(NOW, 3)));
+
+    expect(fill).toHaveBeenCalledTimes(1);
+  });
+
+  it('records nothing when the fill fails, so the next call tries again', async () => {
+    await addTour();
+    const failure = new Error('write failed');
+    jest.spyOn(repository, 'insertMissing').mockRejectedValueOnce(failure);
+
+    await expect(service.ensureCurrent(NOW, 3)).rejects.toBe(failure);
+    expect(await settings.countDocuments()).toBe(0);
+    await service.ensureCurrent(NOW, 3);
+
+    expect(await inventory.countDocuments()).toBe(6);
+  });
+});
+
 describe('inventory horizon insert errors', () => {
   const slot: NewSlot = {
     variantId: 'v',
@@ -167,7 +257,7 @@ describe('inventory horizon insert errors', () => {
   };
   const repositoryFailingWith = (error: unknown) => {
     const failing = { bulkWrite: () => Promise.reject(error) } as unknown as Model<Inventory>;
-    return new InventoryHorizonRepository(products, variants, failing);
+    return new InventoryHorizonRepository(products, variants, failing, settings);
   };
 
   const bulkError = (codes: number[], upsertedCount: number) =>
