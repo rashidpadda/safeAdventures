@@ -402,6 +402,7 @@ export class Voucher {
   pdfPath: string;
 }
 export const VoucherSchema = SchemaFactory.createForClass(Voucher);
+VoucherSchema.index({ orderId: 1 });
 
 @Schema({ timestamps: true })
 export class Promo {

@@ -12,6 +12,6 @@ import { TransactionRunner } from './transaction-runner';
 @Module({
   controllers: [MeController, AuditController],
   providers: [StaffRepository, TransactionRunner, AuditRepository, AuditService, AuditWriter],
-  exports: [StaffRepository, TransactionRunner, AuditWriter],
+  exports: [StaffRepository, TransactionRunner, AuditWriter, AuditRepository],
 })
 export class PlatformModule {}
