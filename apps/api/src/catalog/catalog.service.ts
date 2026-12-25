@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { cardVehicle, hasHotelPickup, remainingSeats, slotStart } from '@safeadventures/shared';
 import { Model } from 'mongoose';
 import { catalogFilter } from './catalog.filters';
+import { InventoryHorizonService } from '../commerce/inventory-horizon.service';
 import { AvailabilityQuery, ListProductsQuery } from './dto';
 import { Addon, Category, City, Hold, Inventory, Product, Variant } from '../schemas';
 
@@ -29,6 +31,8 @@ export class CatalogService {
     @InjectModel(City.name) private readonly cities: Model<City>,
     @InjectModel(Inventory.name) private readonly inventory: Model<Inventory>,
     @InjectModel(Hold.name) private readonly holds: Model<Hold>,
+    private readonly horizon: InventoryHorizonService,
+    private readonly config: ConfigService,
   ) {}
 
   listCategories() {
@@ -147,6 +151,8 @@ export class CatalogService {
   async availability(productId: string, query: AvailabilityQuery) {
     const product = await this.products.findById(productId).lean();
     if (!product) throw new NotFoundException('Product not found');
+    const horizonDays = this.config.getOrThrow<number>('BOOKING_HORIZON_DAYS');
+    await this.horizon.ensureCurrentOrLog(new Date(), horizonDays);
     const from = query.from ?? dubaiToday();
     const to = query.to && query.to >= from ? query.to : addDays(from, 21);
     const cappedTo = to > addDays(from, 45) ? addDays(from, 45) : to;
