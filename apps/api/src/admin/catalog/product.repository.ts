@@ -1,8 +1,8 @@
 /** Reads and writes of tours with their packages and extras. */
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { isValidObjectId, Model, Types } from 'mongoose';
-import { Addon, Product, Variant } from '../../schemas';
+import { ClientSession, isValidObjectId, Model, Types } from 'mongoose';
+import { Addon, Category, City, Product, Variant } from '../../schemas';
 
 type Stored<Row> = Row & { _id: Types.ObjectId; updatedAt: Date };
 
@@ -18,7 +18,40 @@ export class ProductRepository {
     @InjectModel(Product.name) private readonly products: Model<Product>,
     @InjectModel(Variant.name) private readonly variants: Model<Variant>,
     @InjectModel(Addon.name) private readonly addons: Model<Addon>,
+    @InjectModel(Category.name) private readonly categories: Model<Category>,
+    @InjectModel(City.name) private readonly cities: Model<City>,
   ) {}
+
+  /** The id of the service with this web address. */
+  async categoryId(slug: string, session: ClientSession): Promise<string | null> {
+    const found = await this.categories.findOne({ slug }).select('_id').session(session).lean();
+    return found ? String(found._id) : null;
+  }
+
+  async cityId(slug: string, session: ClientSession): Promise<string | null> {
+    const found = await this.cities.findOne({ slug }).select('_id').session(session).lean();
+    return found ? String(found._id) : null;
+  }
+
+  /** Deleted tours keep their web address: old links must not lead to another tour. */
+  async isSlugTaken(slug: string, session: ClientSession): Promise<boolean> {
+    return Boolean(await this.products.exists({ slug }).session(session));
+  }
+
+  async lastOrder(session: ClientSession): Promise<number> {
+    const last = await this.products
+      .findOne()
+      .sort({ order: -1 })
+      .select('order')
+      .session(session)
+      .lean();
+    return last?.order ?? 0;
+  }
+
+  async insert(product: Partial<Product>, session: ClientSession): Promise<string> {
+    const [created] = await this.products.create([product], { session });
+    return String(created!._id);
+  }
 
   /** Every tour not deleted: the catalogue is small, and the screen filters it itself. */
   async list(): Promise<StoredTour[]> {

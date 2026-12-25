@@ -5,7 +5,7 @@ import { Logger } from '@nestjs/common';
 import type { Model } from 'mongoose';
 import { toProduct } from '../admin/catalog/product.mapper';
 import { ProductRepository } from '../admin/catalog/product.repository';
-import { Addon, Product, Variant } from '../schemas';
+import { Addon, Category, City, Product, Variant } from '../schemas';
 import { TestApp, startApp } from './harness';
 
 jest.setTimeout(120_000);
@@ -20,6 +20,8 @@ beforeAll(async () => {
     model<Product>(Product.name),
     model<Variant>(Variant.name),
     model<Addon>(Addon.name),
+    model<Category>(Category.name),
+    model<City>(City.name),
   );
 });
 
