@@ -1,6 +1,8 @@
-import { Body, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import {
   createProductRequestSchema,
+  updateProductRequestSchema,
+  type UpdateProductRequest,
   type CreateProductRequest,
   type Product,
 } from '@safeadventures/shared';
@@ -32,5 +34,15 @@ export class ProductsController {
     @Req() request: StaffRequest,
   ): Promise<Product> {
     return this.products.create(body, request.staff);
+  }
+
+  @Patch(':id')
+  @Can('catalog.write')
+  update(
+    @Param('id') id: string,
+    @Body(new ZodPipe(updateProductRequestSchema)) body: UpdateProductRequest,
+    @Req() request: StaffRequest,
+  ): Promise<Product> {
+    return this.products.update(id, body, request.staff);
   }
 }

@@ -72,6 +72,37 @@ export class ProductRepository {
     return tour ?? null;
   }
 
+  /** The tour as stored, to merge a change with and to record beside it. */
+  current(productId: string, session: ClientSession) {
+    if (!isValidObjectId(productId)) return null;
+    return this.products.findOne({ _id: productId, deletedAt: null }).session(session).lean();
+  }
+
+  async categoryGroup(categoryId: string, session: ClientSession): Promise<string | null> {
+    const found = await this.categories
+      .findById(categoryId)
+      .select('group')
+      .session(session)
+      .lean();
+    return found?.group ?? null;
+  }
+
+  /** False when the tour was saved by someone else after `version` was read. */
+  async update(
+    productId: string,
+    version: Date,
+    changes: { set: Partial<Product>; unset: string[] },
+    session: ClientSession,
+  ): Promise<boolean> {
+    const unset = Object.fromEntries(changes.unset.map((field) => [field, 1]));
+    const updated = await this.products.updateOne(
+      { _id: productId, deletedAt: null, updatedAt: version },
+      { $set: changes.set, ...(changes.unset.length > 0 && { $unset: unset }) },
+      { session },
+    );
+    return updated.matchedCount === 1;
+  }
+
   /** Packages and extras of all these tours, in one query each. */
   private async withOptions(products: Stored<Product>[]): Promise<StoredTour[]> {
     const productId = { $in: products.map((product) => String(product._id)) };

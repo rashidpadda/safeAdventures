@@ -136,3 +136,84 @@ describe('POST /admin/catalog/products', () => {
     expect((await create({ slug: 'test-forbidden' }, finance)).status).toBe(403);
   });
 });
+
+describe('PATCH /admin/catalog/products/:id', () => {
+  const made = async (slug: string) => productSchema.parse((await create({ slug })).body);
+  const change = (id: string, body: object, browser = admin) =>
+    browser.patch(`/admin/catalog/products/${id}`, body);
+  const audits = () => t.app.get<Model<AuditLog>>(getModelToken(AuditLog.name));
+
+  it('saves only what was sent, gives a new version and records it', async () => {
+    const tour = await made('test-update');
+
+    const reply = await change(tour.id, {
+      title: { en: 'Renamed', ar: 'معاد' },
+      status: 'published',
+      featured: true,
+      updatedAt: tour.updatedAt,
+    });
+
+    expect(reply.status).toBe(200);
+    const saved = productSchema.parse(reply.body);
+    expect(saved).toMatchObject({ title: { en: 'Renamed' }, status: 'published', featured: true });
+    expect(saved.summary).toEqual(tour.summary);
+    expect(saved.updatedAt).not.toBe(tour.updatedAt);
+    expect((await new Client(t.base).get('/catalog/products/test-update')).status).toBe(200);
+    expect(await audits().countDocuments({ action: 'product.update', entityId: tour.id })).toBe(1);
+  });
+
+  it('refuses an older version with 409, overwriting and recording nothing', async () => {
+    const tour = await made('test-stale');
+    await change(tour.id, { durationMinutes: 90, updatedAt: tour.updatedAt });
+
+    const reply = await change(tour.id, { durationMinutes: 120, updatedAt: tour.updatedAt });
+
+    expect([reply.status, reply.body.code]).toEqual([409, 'VERSION_CONFLICT']);
+    const stored = (await admin.get(`/admin/catalog/products/${tour.id}`)).body;
+    expect(stored.durationMinutes).toBe(90);
+    expect(await audits().countDocuments({ action: 'product.update', entityId: tour.id })).toBe(1);
+  });
+
+  it('refuses a taken web address, an unknown service, a bad photo and an empty change', async () => {
+    const tour = await made('test-refusals');
+    const { updatedAt } = tour;
+
+    const taken = await change(tour.id, { slug: 'test-new-tour', updatedAt });
+    const unknown = await change(tour.id, { categorySlug: 'nothing', updatedAt });
+    const photo = await change(tour.id, { imageKey: 'nope', updatedAt });
+    const empty = await change(tour.id, { updatedAt });
+
+    expect([taken.status, taken.body.code]).toEqual([409, 'SLUG_TAKEN']);
+    expect([unknown.status, photo.status, empty.status]).toEqual([400, 400, 400]);
+    expect((await admin.get(`/admin/catalog/products/${tour.id}`)).body).toEqual(tour);
+  });
+
+  it('leaves the price of a tour on sale as it was', async () => {
+    const before = (await list()).find((tour) => tour.fromPriceMinor > 0)!;
+
+    const reply = await change(before.id, {
+      summary: { en: 'New words', ar: '' },
+      updatedAt: before.updatedAt,
+    });
+
+    expect(reply.body.fromPriceMinor).toBe(before.fromPriceMinor);
+    expect(reply.body.variants).toEqual(before.variants);
+  });
+
+  it('answers 404 for a tour that is not there, and needs catalog.write', async () => {
+    const tour = await made('test-guarded');
+    const body = { durationMinutes: 90, updatedAt: tour.updatedAt };
+
+    expect((await change('000000000000000000000000', body)).status).toBe(404);
+    // Made by an earlier case of this file.
+    const user = await t.app
+      .get<Model<User>>(getModelToken(User.name))
+      .findOne({ email: 'finance@example.test' });
+    expect(user).toBeTruthy();
+    const finance = new Client(t.base);
+    const claims = { sub: user!.id, role: 'admin', email: user!.email };
+    const secret = process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret-change-me';
+    finance.cookies.set('sa_access', t.app.get(JwtService).sign(claims, { secret }));
+    expect((await change(tour.id, body, finance)).status).toBe(403);
+  });
+});

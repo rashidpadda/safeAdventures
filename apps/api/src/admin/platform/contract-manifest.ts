@@ -28,6 +28,7 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/catalog/products': productListSchema,
   'GET /admin/catalog/products/:id': productSchema,
   'POST /admin/catalog/products': productSchema,
+  'PATCH /admin/catalog/products/:id': productSchema,
   'GET /admin/orders': orderListSchema,
   // A file, not JSON.
   'GET /admin/orders/export.csv': z.string(),
