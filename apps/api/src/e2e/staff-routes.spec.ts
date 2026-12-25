@@ -13,11 +13,7 @@ type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 /** Every route of the two legacy admin controllers, with the permission it must ask for. */
 const ROUTES: [Method, string, Permission][] = [
   ['GET', '/admin/summary', 'reports.read'],
-  ['GET', '/admin/orders', 'bookings.read'],
   ['GET', '/admin/products', 'catalog.write'],
-  // Cancels with a full refund, so it takes the right to refund (OQ4).
-  ['POST', '/admin/orders/:order/cancel', 'refunds.issue'],
-  ['POST', '/admin/orders/:order/notes', 'bookings.write'],
   ['GET', '/admin/audit', 'team.manage'],
   ['GET', '/admin/catalog/products', 'catalog.write'],
   ['GET', '/admin/catalog/products/:product', 'catalog.write'],

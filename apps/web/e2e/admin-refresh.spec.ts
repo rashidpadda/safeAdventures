@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mergeSiteSettings } from '@safeadventures/shared';
+import { oneBooking, paidBooking } from './booking-answers';
 import { gotoLocale } from './helpers';
 import { staffProfile } from './staff-profile';
 
@@ -55,20 +56,16 @@ const post = {
   publishedAt: '2026-01-01',
   relatedProductSlugs: [],
 };
-const order = {
-  id: 'o1',
-  reference: 'SA-10001',
-  email: 'guest01@example.test',
-  status: 'confirmed',
-  totalMinor: 12900,
-};
+const bookingPath = `/v1/admin/orders/${paidBooking.id}`;
 
 function answer(path: string) {
   if (path === '/v1/me') return profile;
   if (path === '/v1/admin/me') return staffProfile();
   if (path === '/v1/admin/summary')
     return { bookingsToday: 1, revenueTodayMinor: 12900, topProducts: [] };
-  if (path === '/v1/admin/orders') return [order];
+  if (path === '/v1/admin/orders') return oneBooking;
+  if (path === bookingPath) return paidBooking;
+  if (path === `${bookingPath}/cancel`) return { status: 'refunded', refundMinor: 100 };
   if (path === '/v1/admin/site') return mergeSiteSettings({});
   if (path === '/v1/admin/catalog/categories') return [category];
   if (path === '/v1/admin/catalog/products') return [product];
@@ -142,13 +139,15 @@ test('the journal saves after the access cookie expired', async ({ page }) => {
 
 test('cancel and refund reaches the API after the access cookie expired', async ({ page }) => {
   const session = await mockSession(page);
-  await gotoLocale(page, '/admin/bookings-classic');
-  const cancel = page.getByRole('button', { name: /cancel/i }).filter({ hasText: /refund/i });
-  await expect(cancel).toBeVisible();
+  await gotoLocale(page, `/admin/bookings/${paidBooking.id}`);
+  await page.getByRole('button', { name: 'Cancel booking and refund' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name: /Part of it/ }).check();
+  await dialog.getByLabel('Amount to refund, AED').fill('1');
+  await dialog.getByLabel('Reason').fill('Guest asked');
   session.isExpired = true;
-  await cancel.click();
-  await page.getByRole('button', { name: 'Yes, cancel booking' }).click();
-  await expect.poll(() => session.writes).toEqual(['POST /v1/admin/orders/o1/cancel']);
+  await dialog.getByRole('button', { name: 'Yes, cancel booking' }).click();
+  await expect.poll(() => session.writes).toEqual([`POST ${bookingPath}/cancel`]);
   expect(session.refreshes).toBe(1);
 });
 
@@ -160,7 +159,7 @@ test('the bookings screen loads with an expired access cookie', async ({ page })
     const isGate = /\/v1\/(admin\/)?me$/.test(response.url());
     if (isGate && session.refreshes === 0) session.isExpired = true;
   });
-  await gotoLocale(page, '/admin/bookings-classic');
-  await expect(page.getByText('SA-10001')).toBeVisible();
+  await gotoLocale(page, '/admin/bookings');
+  await expect(page.getByText(paidBooking.reference).first()).toBeVisible();
   expect(session.refreshes).toBe(1);
 });

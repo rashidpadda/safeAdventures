@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mergeSiteSettings } from '@safeadventures/shared';
 import { assertNoOverflow, gotoLocale } from './helpers';
+import { noBookings } from './booking-answers';
 import { staffProfile } from './staff-profile';
 
 /** The admin shell with a mocked API: every screen of the old console at its own address. */
@@ -36,12 +37,13 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
       });
     }
     if (path === '/v1/admin/site') return route.fulfill({ json: mergeSiteSettings({}) });
+    if (path === '/v1/admin/orders') return route.fulfill({ json: noBookings });
     return route.fulfill({ json: [] });
   });
 }
 
 const screens = [
-  { path: '/admin/bookings-classic', nav: 'Bookings', heading: /.+/ },
+  { path: '/admin/bookings', nav: 'Bookings', heading: 'Bookings' },
   { path: '/admin/products', nav: 'Products and prices', heading: 'Products and prices' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
@@ -84,7 +86,7 @@ for (const screen of screens) {
 test('/admin opens the bookings screen', async ({ page }) => {
   await mockApi(page, { status: 200, role: 'admin' });
   await gotoLocale(page, '/admin');
-  await expect(page).toHaveURL(/\/en\/admin\/bookings-classic$/);
+  await expect(page).toHaveURL(/\/en\/admin\/bookings$/);
 });
 
 test('a signed-out visitor is sent to log in, with the way back', async ({ page }) => {
@@ -202,20 +204,11 @@ test('home content fields stay inside their cards', async ({ page }) => {
   await expect(page.getByText('Website text tab')).toHaveCount(0);
 });
 
-test('without the mock flag /admin/bookings is still the old, working view', async ({ page }) => {
+test('a normal build shows the live bookings screen, with no sample data', async ({ page }) => {
   await mockApi(page, { status: 200, role: 'admin' });
   await gotoLocale(page, '/admin/bookings');
-  await expect(page.getByText('Bookings today')).toBeVisible();
-  await expect(page.getByText('Revenue today')).toBeVisible();
-  await expect(page.getByText('Sample data')).toHaveCount(0);
-  await expect(page.getByRole('tab')).toHaveCount(0);
-});
-
-test('without the mock flag a booking address says it is not available yet', async ({ page }) => {
-  await mockApi(page, { status: 200, role: 'admin' });
-  await gotoLocale(page, `/admin/bookings/${'0'.repeat(23)}1`);
-  await expect(page.getByText('Not available yet')).toBeVisible();
-  await expect(page.getByText('SA-TEST')).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: /All/ })).toBeVisible();
+  await expect(page.getByText(/sample data|SA-TEST/i)).toHaveCount(0);
 });
 
 /** Release safety (PHASE2_PLAN): a build without the mock flag is a working admin panel. */
@@ -260,7 +253,7 @@ test.describe('the phone bottom bar in a build without the flag', () => {
     await gotoLocale(page, '/admin/settings');
     const bar = page.getByRole('navigation', { name: 'Shortcuts' });
     await expect(bar.getByRole('link')).toHaveText(['Bookings']);
-    await expect(bar.getByRole('link')).toHaveAttribute('href', '/en/admin/bookings-classic');
+    await expect(bar.getByRole('link')).toHaveAttribute('href', '/en/admin/bookings');
     await expect(bar.getByRole('button', { name: 'More' })).toBeVisible();
   });
 });
@@ -285,28 +278,4 @@ test('a member switched off while the admin is open lands on log in, once', asyn
   await page.waitForTimeout(1500);
   expect(arrivals).toEqual(['/en/admin/products', '/en/login']);
   expect(calls.gate).toBeLessThanOrEqual(2);
-});
-
-test('staff without the revenue figures still get the bookings', async ({ page }) => {
-  await mockApi(page, { status: 200, role: 'admin' });
-  await page.route('**/v1/admin/summary', (route) => route.fulfill({ status: 403, json: {} }));
-  await page.route('**/v1/admin/orders', (route) =>
-    route.fulfill({
-      json: [
-        {
-          id: 'o1',
-          reference: 'SA-10001',
-          email: 'guest01@example.test',
-          status: 'confirmed',
-          totalMinor: 12900,
-        },
-      ],
-    }),
-  );
-
-  await gotoLocale(page, '/admin/bookings-classic');
-
-  await expect(page.getByText('SA-10001')).toBeVisible();
-  await expect(page.getByText('Revenue')).toHaveCount(0);
-  await expect(page.getByText('Log in with an admin account')).toHaveCount(0);
 });

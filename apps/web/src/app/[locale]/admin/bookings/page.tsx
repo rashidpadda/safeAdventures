@@ -1,6 +1,6 @@
 import { setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
-import { BookingsRoute } from '@/components/admin/bookings/bookings-route';
+import { BookingsScreen } from '@/components/admin/bookings/bookings-screen';
 
 export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -8,7 +8,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   // The filters are read from the address, which needs this boundary.
   return (
     <Suspense>
-      <BookingsRoute />
+      <BookingsScreen />
     </Suspense>
   );
 }

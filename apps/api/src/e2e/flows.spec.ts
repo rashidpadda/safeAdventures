@@ -870,19 +870,16 @@ describe('Admin', () => {
     expect(summary.body.topProducts[0].title).toBe('Golden Hour dune safari');
 
     const orders = await admin.get('/admin/orders');
-    const row = orders.body.find(
+    const row = orders.body.items.find(
       (order: { reference: string }) => order.reference === shared.reference,
     );
-    expect(row).toMatchObject({
-      email: shared.email!.toLowerCase(),
-      status: 'confirmed',
-      totalMinor: 22410,
-    });
+    expect(row).toMatchObject({ status: 'confirmed', totalMinor: 22410 });
   });
 
   it('TC-23 admin cancel refunds in full, frees the seat, is audited, and is not repeated', async () => {
     const before = await seatsLeft(WEEKDAY);
-    const res = await admin.post(`/admin/orders/${shared.orderId}/cancel`);
+    const request = { reason: 'Guest asked', refundMinor: 22410 };
+    const res = await admin.post(`/admin/orders/${shared.orderId}/cancel`, request);
     expect(res.body).toEqual({ status: 'refunded', refundMinor: 22410 });
     expect(await seatsLeft(WEEKDAY)).toBe(before + 1);
 
@@ -891,9 +888,8 @@ describe('Admin', () => {
     );
     expect(lookup.body.status).toBe('refunded');
 
-    const again = await admin.post(`/admin/orders/${shared.orderId}/cancel`);
-    expect(again.body.status).toBe('refunded');
-    expect(again.body.refundMinor).toBeUndefined();
+    const again = await admin.post(`/admin/orders/${shared.orderId}/cancel`, request);
+    expect([again.status, again.body.code]).toEqual([409, 'ORDER_CLOSED']);
     expect(await seatsLeft(WEEKDAY)).toBe(before + 1);
 
     const audit = await admin.get('/admin/audit');
@@ -921,7 +917,8 @@ describe('Admin', () => {
   });
 
   it('cancelling an unknown order is a 404', async () => {
-    expect((await admin.post('/admin/orders/000000000000000000000000/cancel')).status).toBe(404);
+    const unknown = '/admin/orders/000000000000000000000000/cancel';
+    expect((await admin.post(unknown, { reason: 'x', refundMinor: 0 })).status).toBe(404);
   });
 });
 

@@ -24,7 +24,13 @@ const refusal = (code: string) => JSON.stringify({ statusCode: 409, code, messag
 test('the list sends only the filters that are set', async () => {
   answers(500, '{}');
 
-  await client.list({ tab: 'upcoming', page: 2, q: 'Noor & co', productId: undefined, from: '' });
+  await client.list({
+    tab: 'upcoming',
+    page: 2,
+    q: 'Noor & co',
+    productId: undefined,
+    tripFrom: '',
+  });
 
   assert.equal(sent[0].url, '/v1/admin/orders?tab=upcoming&page=2&q=Noor+%26+co');
 });

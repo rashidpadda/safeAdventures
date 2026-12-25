@@ -4,7 +4,6 @@
  */
 import type { Permission } from '@safeadventures/shared';
 import {
-  bookingsPath,
   moduleSource,
   type AdminModule,
   type ModuleSource,
@@ -29,7 +28,7 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: 'operations',
-    items: [{ id: 'bookings', href: bookingsPath(), permission: 'bookings.read' }],
+    items: [{ id: 'bookings', href: '/admin/bookings', permission: 'bookings.read' }],
   },
   {
     id: 'catalogue',

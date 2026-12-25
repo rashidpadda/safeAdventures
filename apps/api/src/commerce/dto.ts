@@ -174,11 +174,3 @@ export class DevConfirmDto {
   @IsMongoId()
   paymentId: string;
 }
-
-export class NoteDto {
-  @ApiProperty()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(500)
-  text: string;
-}
