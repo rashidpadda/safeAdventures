@@ -14,34 +14,96 @@ function capturingLogger(lines: string[]) {
   );
 }
 
-/** Everything the request log writes for one request with these headers. */
-async function loggedFor(headers: Record<string, string>): Promise<string> {
+/**
+ * Everything the request log writes for one request: a line from inside the handler and the line
+ * for the finished response.
+ */
+async function loggedFor(
+  headers: Record<string, string>,
+  replyHeaders: Record<string, string> = {},
+  path = '/',
+): Promise<Record<string, any>[]> {
   const lines: string[] = [];
   const logger = capturingLogger(lines);
   const server = createServer((req, res) => {
     logger(req, res);
-    res.end();
+    for (const [name, value] of Object.entries(replyHeaders)) res.setHeader(name, value);
+    req.log.info({ req }, 'while handling');
+    res.end('ok');
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
-  await fetch(`http://127.0.0.1:${port}/`, { headers });
+  await fetch(`http://127.0.0.1:${port}${path}`, { headers });
   await new Promise<void>((resolve) => server.close(() => resolve()));
-  return lines.join('');
+  return lines.map((line) => JSON.parse(line));
 }
 
-describe('request log', () => {
-  it.each(['authorization', 'cookie', 'x-proxy-secret'])(
-    'never holds the %s header',
-    async (name) => {
-      const logged = await loggedFor({ [name]: 'value-that-must-not-be-logged' });
+const SECRET_VALUE = 'value-that-must-not-be-logged';
 
-      expect(logged).toContain(name);
-      expect(logged).not.toContain('value-that-must-not-be-logged');
+describe('request log', () => {
+  const allowed = {
+    'user-agent': 'spec-agent',
+    'content-type': 'text/plain',
+    'x-request-id': 'request-42',
+    'x-forwarded-for': '203.0.113.1',
+    'x-client-ip': '203.0.113.1',
+  };
+
+  it.each([
+    'authorization',
+    'cookie',
+    'x-proxy-secret',
+    'x-vercel-oidc-token',
+    'proxy-authorization',
+    'x-api-key',
+    'stripe-signature',
+    'referer',
+    'x-not-heard-of-yet',
+  ])('never holds the %s request header', async (name) => {
+    const lines = await loggedFor({ [name]: SECRET_VALUE });
+
+    expect(lines).toHaveLength(2);
+    expect(JSON.stringify(lines)).not.toContain(SECRET_VALUE);
+    for (const line of lines) expect(line.req.headers).not.toHaveProperty(name);
+  });
+
+  it.each(['set-cookie', 'authorization', 'x-api-key', 'x-not-heard-of-yet'])(
+    'never holds the %s response header',
+    async (name) => {
+      const lines = await loggedFor({}, { [name]: SECRET_VALUE });
+
+      expect(JSON.stringify(lines)).not.toContain(SECRET_VALUE);
     },
   );
 
-  it('keeps the id the request came with', async () => {
-    expect(await loggedFor({ 'x-request-id': 'request-42' })).toContain('"id":"request-42"');
+  it('keeps the request headers on the list, and the other request fields', async () => {
+    const [, finished] = await loggedFor(allowed, {}, '/tours?page=2');
+
+    expect(finished.req.headers).toEqual({ ...allowed, host: expect.any(String) });
+    expect(finished.req).toMatchObject({
+      id: 'request-42',
+      method: 'GET',
+      url: '/tours?page=2',
+      remoteAddress: '127.0.0.1',
+    });
+    expect(finished).toMatchObject({ responseTime: expect.any(Number) });
+  });
+
+  it('keeps the response headers on the list, and the status', async () => {
+    const reply = {
+      'content-type': 'text/plain',
+      'content-length': '2',
+      'x-ratelimit-limit': '180',
+      'x-ratelimit-remaining': '0',
+      'retry-after': '60',
+    };
+
+    const [, finished] = await loggedFor({ 'x-request-id': 'request-42' }, reply);
+
+    expect(finished.res).toEqual({
+      statusCode: 200,
+      headers: { ...reply, 'x-request-id': 'request-42' },
+    });
   });
 });
 
