@@ -159,6 +159,17 @@ describe('staff guard', () => {
     expect((await call('anyone', cookie)).status).toBe(403);
   });
 
+  it.each(['anyone', 'bookings'])(
+    'refuses a stored staff role nobody defined, on the %s route',
+    async (path) => {
+      const { user, cookie } = await signedIn();
+      // Past the schema, as a hand-edited record would be.
+      await users.collection.updateOne({ _id: user._id }, { $set: { staffRole: 'driver' } });
+
+      expect((await call(path, cookie)).status).toBe(403);
+    },
+  );
+
   it('refuses a route that names no permission, even to an owner', async () => {
     const { cookie } = await signedIn({ staffRole: 'owner' });
 

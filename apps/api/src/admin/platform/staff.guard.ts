@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { can, type Permission, type StaffRole } from '@safeadventures/shared';
+import { can, STAFF_ROLES, type Permission, type StaffRole } from '@safeadventures/shared';
 import type { Request } from 'express';
 import { readUser, type AuthUser } from '../../auth/auth.guard';
 import { StaffRepository } from './staff.repository';
@@ -63,7 +63,10 @@ export class StaffGuard implements CanActivate {
     if (!account || account.isActive === false) throw new UnauthorizedException();
     if (account.role !== 'admin') throw new ForbiddenException();
     const { email, name } = account;
-    // Admins from before staff roles are owners (OQ1).
-    return { id: session.sub, email, name, staffRole: account.staffRole ?? 'owner' };
+    // Admins from before staff roles are owners (OQ1). A role nobody defined is no role at all.
+    const stored: string = account.staffRole ?? 'owner';
+    const staffRole = STAFF_ROLES.find((role) => role === stored);
+    if (!staffRole) throw new ForbiddenException();
+    return { id: session.sub, email, name, staffRole };
   }
 }
