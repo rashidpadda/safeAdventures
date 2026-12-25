@@ -308,6 +308,18 @@ describe('inventory horizon, once per Gulf day', () => {
     expect(logged).toHaveBeenCalledWith(expect.stringContaining('database away'));
   });
 
+  it('finishes the other batches when one fails, and records nothing', async () => {
+    for (let tour = 0; tour < 120; tour += 1) await addTour();
+    const failure = new Error('write failed');
+    jest.spyOn(repository, 'insertMissing').mockRejectedValueOnce(failure);
+
+    // 2400 rows in three writes of at most 1000: only the first is lost.
+    await expect(service.ensureCurrent(NOW, 10)).rejects.toBe(failure);
+
+    expect(await inventory.countDocuments()).toBe(2400 - 1000);
+    expect(await settings.countDocuments()).toBe(0);
+  });
+
   it('records nothing when the fill fails, so the next call tries again', async () => {
     await addTour();
     const failure = new Error('write failed');
