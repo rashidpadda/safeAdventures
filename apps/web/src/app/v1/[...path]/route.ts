@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { apiUrl } from '@/lib/api-url';
+import { setVisitorHeaders } from '@/lib/visitor-headers';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +10,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   headers.delete('host');
   headers.delete('content-length');
   headers.delete('origin');
+  setVisitorHeaders(headers, process.env.PROXY_SHARED_SECRET);
   const target = `${apiUrl(`v1/${path.join('/')}`)}${request.nextUrl.search}`;
   const response = await fetch(target, {
     method: request.method,
