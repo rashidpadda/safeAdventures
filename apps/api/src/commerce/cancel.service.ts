@@ -206,12 +206,13 @@ export class CancelService {
       const sent = await this.refunds.returnedUnder(orderId, cancelKeys(orderId));
       // Read under the claim: no other refund can change it now.
       const returned = (await this.orders.findById(orderId).lean())?.refundedMinor ?? 0;
-      const remaining = order.totals.totalMinor - returned;
-      // An earlier attempt at this cancel that sent money is the refund: nothing more is sent.
-      const refundMinor = sent || (unpaid ? 0 : refundDue(remaining, items, Boolean(actor.admin)));
-      const status: 'cancelled' | 'refunded' =
-        returned + refundMinor > 0 ? 'refunded' : 'cancelled';
-      if (!sent) await this.refundPayment(orderId, refundMinor, actor);
+      // What the policy gives this cancel, counting what its earlier attempts already sent.
+      const remaining = order.totals.totalMinor - (returned - sent);
+      const due = unpaid ? 0 : refundDue(remaining, items, Boolean(actor.admin));
+      const extra = Math.max(0, due - sent);
+      const refundMinor = sent + extra;
+      const status: 'cancelled' | 'refunded' = returned + extra > 0 ? 'refunded' : 'cancelled';
+      await this.refundPayment(orderId, extra, actor, sent);
       await this.state.closeCancelled(orderId, status, items, {
         at: new Date().toISOString(),
         text: `Refund ${refundMinor}`,

@@ -219,6 +219,24 @@ describe('a cancel retried after the database failed', () => {
     expect(provider).toHaveBeenCalledTimes(1);
   });
 
+  it('tops a guest’s later cancel up to what the policy allows', async () => {
+    const { order, half } = await halfSent();
+    const stored = await model<Order>(Order.name).findById(order.id).lean();
+
+    const reply = await service().cancel(order.id, { email: stored!.email });
+
+    expect(reply).toEqual({ status: 'refunded', refundMinor: order.total });
+    expect(await stateOf(order)).toMatchObject({
+      status: 'refunded',
+      refunded: order.total,
+      ledger: [half, order.total - half],
+    });
+    expect(provider).toHaveBeenLastCalledWith(
+      expect.any(String),
+      expect.objectContaining({ amountMinor: order.total - half, recordedMinor: half }),
+    );
+  });
+
   it('does the same for the guest’s or admin’s own cancel', async () => {
     const order = await cardBooking();
     await expect(service().cancel(order.id, { admin: true })).rejects.toThrow('db down');
