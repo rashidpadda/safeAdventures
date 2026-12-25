@@ -180,22 +180,42 @@ describe('a cancel retried after the database failed', () => {
     return order;
   }
 
-  it('records what was sent, not what the retry asks for', async () => {
+  /** The first attempt asked for half; Stripe sent it and the database then refused. */
+  async function halfSent() {
     const order = await cardBooking();
     const half = order.total / 2;
     await expect(service().cancelByStaff(order.id, request(half), record)).rejects.toThrow(
       'db down',
     );
+    return { order, half };
+  }
+
+  it('sends only the difference up to what staff now ask', async () => {
+    const { order, half } = await halfSent();
 
     const outcome = await service().cancelByStaff(order.id, request(order.total), record);
 
-    expect(outcome).toEqual({ status: 'refunded', refundMinor: half });
+    expect(outcome).toEqual({ status: 'refunded', refundMinor: order.total });
     expect(await stateOf(order)).toMatchObject({
       status: 'refunded',
-      refunded: half,
+      refunded: order.total,
       booked: 0,
-      ledger: [half],
+      ledger: [half, order.total - half],
     });
+    expect(provider).toHaveBeenCalledTimes(2);
+    expect(provider).toHaveBeenLastCalledWith(
+      expect.any(String),
+      expect.objectContaining({ amountMinor: order.total - half, recordedMinor: half }),
+    );
+  });
+
+  it.each([1, 2])('sends nothing when staff now ask for 1/%i of what was sent', async (part) => {
+    const { order, half } = await halfSent();
+
+    const outcome = await service().cancelByStaff(order.id, request(half / part), record);
+
+    expect(outcome).toEqual({ status: 'refunded', refundMinor: half });
+    expect(await stateOf(order)).toMatchObject({ refunded: half, ledger: [half] });
     expect(provider).toHaveBeenCalledTimes(1);
   });
 

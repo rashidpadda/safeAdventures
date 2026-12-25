@@ -1,3 +1,4 @@
+import { cancelKey, cancelKeys } from './cancel-keys';
 import {
   ConflictException,
   ForbiddenException,
@@ -46,9 +47,6 @@ interface CancellableItem extends SeatRequest {
   start: string;
   lineTotalMinor: number;
 }
-
-const cancelKeys = (orderId: string) => `cancel:${orderId}:`;
-const cancelKey = (orderId: string, amountMinor: number) => `${cancelKeys(orderId)}${amountMinor}`;
 
 const isClosed = (status: string) => status === 'cancelled' || status === 'refunded';
 
@@ -162,22 +160,22 @@ export class CancelService {
     { reason, refundMinor, actorId }: StaffCancel,
     record: RecordCancel,
   ): Promise<CancelOutcome> {
-    // Money a failed earlier attempt already sent is this cancel's: it is recorded as sent, and
-    // this request's amount is not sent on top of it.
+    // What a failed earlier attempt really sent counts towards what staff ask for now: only the
+    // difference goes out, and nothing when more than that has already gone.
     const sent = await this.refunds.returnedUnder(orderId, cancelKeys(orderId));
     // Read under the claim: no other cancel can change the booking now.
     const order = (await this.orders.findById(orderId).lean())!;
     const returned = order.refundedMinor ?? 0;
-    if (!sent && refundMinor > (await this.refundableMinor(orderId, returned))) {
+    const extra = Math.max(0, refundMinor - sent);
+    if (extra > 0 && extra > (await this.refundableMinor(orderId, returned))) {
       throw new DomainError(409, 'REFUND_TOO_HIGH');
     }
-    const amountMinor = sent || refundMinor;
-    const total = sent ? returned : returned + refundMinor;
+    const amountMinor = sent + extra;
     const outcome: CancelOutcome = {
-      status: total > 0 ? 'refunded' : 'cancelled',
+      status: returned + extra > 0 ? 'refunded' : 'cancelled',
       refundMinor: amountMinor,
     };
-    if (!sent) await this.refundPayment(orderId, refundMinor, { userId: actorId });
+    await this.refundPayment(orderId, extra, { userId: actorId }, sent);
     const items = order.items as unknown as CancellableItem[];
     const note = { at: new Date().toISOString(), text: `Refund ${amountMinor}`, author: actorId };
     await this.state.closeCancelled(orderId, outcome.status, items, note, {
@@ -227,7 +225,12 @@ export class CancelService {
     }
   }
 
-  private async refundPayment(orderId: string, amountMinor: number, actor: Canceller) {
+  private async refundPayment(
+    orderId: string,
+    amountMinor: number,
+    actor: Canceller,
+    alreadySent = 0,
+  ) {
     if (amountMinor <= 0) return;
     const payment = await this.payments
       .findOne({ orderId, status: { $in: ['paid', 'partially_refunded'] } })
@@ -238,7 +241,7 @@ export class CancelService {
       paymentId: String(payment._id),
       amountMinor,
       // With the amount, so a retry repeats itself and a different sum is not mistaken for it.
-      idempotencyKey: cancelKey(orderId, amountMinor),
+      idempotencyKey: cancelKey(orderId, amountMinor, alreadySent),
       reason: 'Booking cancelled',
       actorId: actor.userId ?? 'guest',
     });
