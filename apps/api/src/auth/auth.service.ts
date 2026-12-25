@@ -73,7 +73,8 @@ export class AuthService {
     if (
       !user ||
       user.passwordHash === 'deleted' ||
-      !(await bcrypt.compare(password, user.passwordHash))
+      !(await bcrypt.compare(password, user.passwordHash)) ||
+      user.isActive === false
     ) {
       throw new UnauthorizedException('INVALID_LOGIN');
     }
@@ -93,7 +94,7 @@ export class AuthService {
       throw new UnauthorizedException();
     }
     const user = await this.users.findById(payload.sub);
-    if (!user || !user.refreshTokenHash || user.refreshTokenHash !== hash(token))
+    if (!user || user.isActive === false || user.refreshTokenHash !== hash(token))
       throw new UnauthorizedException();
     await this.issue(user.id, user.role, user.email, res);
     return { ok: true };

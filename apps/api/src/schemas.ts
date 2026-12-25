@@ -1,4 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import type { StaffRole } from '@safeadventures/shared';
 import { HydratedDocument } from 'mongoose';
 
 @Schema({ timestamps: true })
@@ -13,6 +14,12 @@ export class User {
   phone: string;
   @Prop({ required: true, default: 'customer' })
   role: string;
+  /** For `role: 'admin'` only. Admins stored without it are owners (OQ1). */
+  @Prop({ type: String })
+  staffRole?: StaffRole;
+  /** False switches the account off. Accounts stored without it are active. */
+  @Prop({ default: true })
+  isActive: boolean;
   @Prop({ default: 'en' })
   locale: string;
   @Prop({ default: 'AED' })
@@ -34,6 +41,7 @@ export class User {
 }
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
+UserSchema.index({ role: 1, isActive: 1 });
 
 @Schema({ timestamps: true })
 export class Category {
