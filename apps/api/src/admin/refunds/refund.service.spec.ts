@@ -284,7 +284,10 @@ describe('RefundService', () => {
     provider.mockRejectedValueOnce(new Error('timeout'));
     stripeHas.mockRejectedValueOnce(new Error('still down'));
 
-    await expect(service.refund(command(money))).rejects.toThrow('PROVIDER_FAILED');
+    await expect(service.refund(command(money))).rejects.toMatchObject({
+      code: 'PROVIDER_UNCONFIRMED',
+      status: 502,
+    });
 
     expect(await stateOf(money)).toMatchObject({ refunded: 0, ledger: ['pending'] });
   });

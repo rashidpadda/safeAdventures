@@ -29,8 +29,19 @@ export interface RefundCommand {
 
 /** The provider did not send the money. Nothing was recorded as returned. */
 export class ProviderFailedError extends DomainError {
-  constructor(override readonly cause: unknown) {
-    super(409, 'PROVIDER_FAILED');
+  constructor(
+    override readonly cause: unknown,
+    status = 409,
+    code = 'PROVIDER_FAILED',
+  ) {
+    super(status, code);
+  }
+}
+
+/** The provider cannot say whether it sent the money, so no caller may say nothing changed. */
+export class ProviderUnconfirmedError extends ProviderFailedError {
+  constructor(cause: unknown) {
+    super(cause, 502, 'PROVIDER_UNCONFIRMED');
   }
 }
 
@@ -154,7 +165,8 @@ export class RefundService {
       // The answer may be all that was lost. Unknown stays pending, to be settled later.
       const isSent = await isRefundSent(this.secretKey(), providerRef, refundId).catch(() => null);
       if (isSent) return;
-      if (isSent === false) await this.fail(refundId);
+      if (isSent === null) throw new ProviderUnconfirmedError(error);
+      await this.fail(refundId);
       throw new ProviderFailedError(error);
     }
   }
