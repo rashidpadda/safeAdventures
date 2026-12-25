@@ -123,7 +123,7 @@ Declared with the schema. "New field" ones come with their backfill.
 
 ## 10. Tasks
 
-**Status:** B1, B2 PASSED (in PR #1). Platform B3–B16 PASSED at 35dd9e9. Open S4 follow-ups: B16a below; `VERSION_CONFLICT` as a refusal reason belongs to B28 and B35; audit entry for self-deletion and its screen message belong to B44.
+**Status:** B1, B2 PASSED (in PR #1, with the S1 late-refund patch). Platform B3–B16a PASSED. Bookings B17–B29 PASSED at f691a2b. Dashboard B30–B33 FAILED on missing indexes; B31a (date money by `paidAt`) and B33a–c queued. Open: cash received for pay-on-arrival (owner).
 
 Each is one commit, at most 3 files, spec first. The Proof column says what proves it. A task that does not fit is split with the Tech Lead's agreement and recorded here. **Cut-over** tasks also run the full web e2e with `E2E_API=1`.
 
