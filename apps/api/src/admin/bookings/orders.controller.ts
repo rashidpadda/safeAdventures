@@ -6,6 +6,8 @@ import {
   orderListQuerySchema,
   orderNoteRequestSchema,
   pickupRequestSchema,
+  resendVoucherRequestSchema,
+  type ResendVoucherResponse,
   type PickupRequest,
   type PickupResponse,
   type OrderNoteRequest,
@@ -23,6 +25,7 @@ import { ZodPipe } from '../platform/zod.pipe';
 import { OrderCancelService } from './order-cancel.service';
 import { OrderChangesService } from './order-changes.service';
 import { OrderExportService } from './order-export.service';
+import { OrderVoucherService } from './order-voucher.service';
 import { OrderDetailService } from './order-detail.service';
 import { OrderListService } from './order-list.service';
 
@@ -34,6 +37,7 @@ export class OrdersController {
     private readonly cancellations: OrderCancelService,
     private readonly changes: OrderChangesService,
     private readonly exports: OrderExportService,
+    private readonly vouchers: OrderVoucherService,
   ) {}
 
   @Get()
@@ -92,5 +96,17 @@ export class OrdersController {
     @Req() request: StaffRequest,
   ): Promise<PickupResponse> {
     return this.changes.setPickup(id, body, request.staff);
+  }
+
+  /** Limited: each call sends an email to a guest. */
+  @Post(':id/voucher/resend')
+  @Can('bookings.write')
+  @StrictLimit(5)
+  resendVoucher(
+    @Param('id') id: string,
+    @Body(new ZodPipe(resendVoucherRequestSchema)) _body: unknown,
+    @Req() request: StaffRequest,
+  ): Promise<ResendVoucherResponse> {
+    return this.vouchers.resend(id, request.staff);
   }
 }

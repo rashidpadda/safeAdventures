@@ -6,6 +6,7 @@ import {
   orderDetailSchema,
   orderListSchema,
   pickupResponseSchema,
+  resendVoucherResponseSchema,
 } from '@safeadventures/shared';
 import { z } from 'zod';
 
@@ -23,4 +24,5 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'POST /admin/orders/:id/cancel': cancelOrderResponseSchema,
   'POST /admin/orders/:id/notes': orderNoteResponseSchema,
   'PATCH /admin/orders/:id/pickup': pickupResponseSchema,
+  'POST /admin/orders/:id/voucher/resend': resendVoucherResponseSchema,
 };
