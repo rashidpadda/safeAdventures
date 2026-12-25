@@ -1,7 +1,7 @@
 import mongoose, { Connection, Model, Types } from 'mongoose';
 import { startMemoryMongo, stopMemoryMongo } from '../../database/memory-mongo';
 import { AuditLog, AuditLogSchema } from '../../schemas';
-import { AuditRepository } from './audit.repository';
+import { AuditRepository, type AuditFilter } from './audit.repository';
 
 jest.setTimeout(120_000);
 
@@ -45,20 +45,45 @@ describe('AuditRepository', () => {
     expect(await logs.findOne().lean()).toMatchObject({ ...entry, createdAt: expect.any(Date) });
   });
 
-  it.each<[string, Record<string, unknown>]>([
-    ['the newest entries', {}],
+  const newestFirst = { createdAt: -1, _id: -1 } as const;
+  const window = { skip: 0, limit: 25 };
+
+  it.each<[string, AuditFilter]>([
+    ['everything', {}],
+    ['one kind of record', { entityType: 'order' }],
     ['one record’s history', { entityType: 'order', entityId: entry.entityId }],
     ['one person’s actions', { actorId: entry.actorId }],
   ])('reads %s through an index, without sorting in memory', async (_case, filter) => {
     await logs.create(entry);
 
-    const plan = await logs
-      .find(filter)
-      .sort(Object.keys(filter).length ? { createdAt: -1 } : { createdAt: -1, _id: -1 })
-      .explain('queryPlanner');
+    const plan = await logs.find(filter).sort(newestFirst).limit(25).explain('queryPlanner');
     const stages = JSON.stringify((plan as any).queryPlanner.winningPlan);
 
     expect(stages).toContain('IXSCAN');
     expect(stages).not.toMatch(/COLLSCAN|"SORT"/);
+  });
+
+  it('gives one page of the matching entries, newest first, and how many match', async () => {
+    for (const [at, action] of ['order.note', 'order.cancel', 'order.refund'].entries()) {
+      await logs.create({ ...entry, action, createdAt: new Date(2027, 0, at + 1) });
+    }
+    await logs.create({ ...entry, entityType: 'product', action: 'product.update' });
+
+    const found = await repository.list({ entityType: 'order' }, newestFirst, {
+      skip: 1,
+      limit: 1,
+    });
+
+    expect(found.total).toBe(3);
+    expect(found.rows.map((row) => row.action)).toEqual(['order.cancel']);
+  });
+
+  it('finds entries by part of the action, taken literally', async () => {
+    await logs.create([entry, { ...entry, action: 'product.update' }]);
+
+    const found = await repository.list({ q: 'UPDATE' }, newestFirst, window);
+
+    expect(found.rows.map((row) => row.action)).toEqual(['product.update']);
+    expect((await repository.list({ q: '.*' }, newestFirst, window)).total).toBe(0);
   });
 });
