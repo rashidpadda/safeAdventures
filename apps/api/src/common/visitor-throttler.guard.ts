@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { ExecutionContext, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import {
@@ -18,11 +18,21 @@ function isSameSecret(given: string, expected: string): boolean {
   return timingSafeEqual(digest(given), digest(expected));
 }
 
+/** Whether the request carries the secret only the web server holds. */
+function isFromWeb(headers: IncomingHttpHeaders, secret: string): boolean {
+  const given = headers['x-proxy-secret'];
+  return secret !== '' && typeof given === 'string' && isSameSecret(given, secret);
+}
+
+/** A page being rendered by the web server. Reads only: a write is always counted. */
+function isServerRender(method: string, headers: IncomingHttpHeaders, secret: string): boolean {
+  return method === 'GET' && headers['x-server-render'] === '1' && isFromWeb(headers, secret);
+}
+
 /** The address the web proxy says it is acting for, or null when it cannot be believed. */
 export function namedVisitor(headers: IncomingHttpHeaders, secret: string): string | null {
   const clientIp = headers['x-client-ip'];
-  const given = headers['x-proxy-secret'];
-  if (!secret || typeof given !== 'string' || !isSameSecret(given, secret)) return null;
+  if (!isFromWeb(headers, secret)) return null;
   return typeof clientIp === 'string' && isIP(clientIp) !== 0 ? clientIp : null;
 }
 
@@ -48,6 +58,12 @@ export class VisitorThrottlerGuard extends ThrottlerGuard {
         'PROXY_SHARED_SECRET is not set: all visitors behind the web proxy share one rate limit',
       );
     }
+  }
+
+  /** Server renders serve every visitor, so they are not counted as any one of them. */
+  protected override async shouldSkip(context: ExecutionContext): Promise<boolean> {
+    const { req } = this.getRequestResponse(context);
+    return isServerRender(req.method, req.headers, this.secret());
   }
 
   protected override getTracker(req: Record<string, any>): Promise<string> {

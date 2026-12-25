@@ -97,6 +97,39 @@ describe('rate limit behind the web proxy', () => {
   });
 });
 
+describe('server renders', () => {
+  const render = { 'x-proxy-secret': SECRET, 'x-server-render': '1' };
+
+  it('are not limited when the web server proves itself', async () => {
+    const url = await start();
+
+    expect(await statuses(url, render, LIMIT + 3)).toEqual(Array(LIMIT + 3).fill(200));
+  });
+
+  it.each([
+    ['without the secret', { 'x-server-render': '1' }],
+    ['with a wrong secret', { ...render, 'x-proxy-secret': 'proxy-secret-for-speck' }],
+    ['with the secret alone', { 'x-proxy-secret': SECRET }],
+    ['marked otherwise than "1"', { ...render, 'x-server-render': 'true' }],
+  ])('are limited as usual %s', async (_case, headers: Record<string, string>) => {
+    const url = await start();
+
+    expect(await statuses(url, headers)).toEqual(OVER);
+  });
+
+  it('cannot be claimed for a write', async () => {
+    const url = (await start()).replace('/health', '/pricing/quote');
+    const seen: number[] = [];
+
+    for (let sent = 0; sent <= LIMIT; sent += 1) {
+      seen.push((await fetch(url, { method: 'POST', headers: render })).status);
+    }
+
+    // What the handler makes of an empty body does not matter here, only when it is refused.
+    expect(seen.map((status) => status === 429)).toEqual([false, false, false, true]);
+  });
+});
+
 describe('the visitor a request names', () => {
   const headers = { 'x-client-ip': '203.0.113.1', 'x-proxy-secret': SECRET };
 
