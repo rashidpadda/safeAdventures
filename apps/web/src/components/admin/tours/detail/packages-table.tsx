@@ -33,7 +33,7 @@ export function PackagesTable({
               <th
                 key={header}
                 scope="col"
-                className="px-3 py-3 text-start text-xs font-bold uppercase tracking-wide text-ink-muted"
+                className="px-2 py-3 text-start text-xs font-bold uppercase tracking-wide text-ink-muted"
               >
                 {header}
               </th>

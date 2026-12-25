@@ -7,7 +7,9 @@ import type { PackageDrafts } from '../draft/use-package-drafts';
 import { PackageFields } from './package-fields';
 import { PriceInput, priceNote } from './price-input';
 
-const CELL = 'px-3 py-3 align-top';
+/** Tight, so seven columns fit the card beside the tour list. */
+const CELL = 'px-2 py-3 align-top';
+const BOX = 'h-11 w-[5.5rem] px-2.5 text-sm';
 const IN_ROW = new Set(['prices', 'capacity', 'isActive']);
 
 /** One price column: the box, or why there is none. */
@@ -35,7 +37,7 @@ function PriceCell({
       <PriceInput
         aria-label={words.pax[paxType]}
         aria-invalid={drafts.errors[variant.id]?.prices ? true : undefined}
-        className="h-11 w-24 text-sm"
+        className={BOX}
         paxType={paxType}
         form={form}
         disabled={!mayPrice}
@@ -63,7 +65,7 @@ function StockCells({ variant, drafts }: Omit<RowProps, 'mayPrice'>) {
           aria-invalid={drafts.errors[variant.id]?.capacity ? true : undefined}
           type="number"
           inputMode="numeric"
-          className="h-11 w-24 text-sm"
+          className={BOX}
           value={form.capacity}
           onChange={(event) => drafts.edit(variant, { capacity: event.target.value })}
         />
@@ -140,7 +142,8 @@ export function PackageRow({ variant, drafts, mayPrice, columns }: RowProps & { 
   return (
     <>
       <tr className="border-t border-line">
-        <th scope="row" className={`${CELL} text-start font-bold`}>
+        {/* A long name wraps, even inside a word, rather than pushing the table out. */}
+        <th scope="row" className={`${CELL} text-start font-bold [overflow-wrap:anywhere]`}>
           {variant.name.en}
           <span className="block text-xs font-medium text-ink-muted">
             {words.kinds[drafts.formFor(variant).kind]}

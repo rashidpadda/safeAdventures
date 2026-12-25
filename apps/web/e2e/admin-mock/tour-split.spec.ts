@@ -99,3 +99,34 @@ test('deleting the open tour opens another', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/admin/products/${idOf(9002)}$`));
   await expect(list(page).getByRole('listitem')).toHaveCount(2);
 });
+
+/** How far the price table reaches past the inside of its card. */
+const overhang = (table: Element) => {
+  const card = table.closest('section')!;
+  const inside =
+    card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight);
+  return Math.round(table.getBoundingClientRect().right - inside);
+};
+
+test('the price table stays inside its card at every table width', async ({ page }) => {
+  await open(page, 1440, `/admin/products/${EVENING}`);
+  await page.getByRole('tab', { name: 'Pricing' }).click();
+  const table = page.getByRole('table', { name: 'Packages', exact: true });
+  await expect(table).toBeVisible();
+  const longNames = () =>
+    table.locator('tbody th').evaluateAll((cells) => {
+      for (const cell of cells) cell.firstChild!.textContent = 'Premium sunset Internationalmajlis';
+    });
+  // Below 1280 the packages are cards, not a table.
+  for (const width of [1280, 1440, 1536, 1680]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(table).toBeVisible();
+    expect(await table.evaluate(overhang), `${width}`).toBeLessThanOrEqual(0);
+    // Five figures before the point still show whole in the narrowed box.
+    const price = table.getByRole('textbox', { name: 'Adult' }).first();
+    await price.fill('99999.00');
+    expect(await price.evaluate((box) => box.scrollWidth - box.clientWidth), `${width}`).toBe(0);
+    await longNames();
+    expect(await table.evaluate(overhang), `${width}, long name`).toBeLessThanOrEqual(0);
+  }
+});
