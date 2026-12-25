@@ -44,7 +44,7 @@ type Localized = { en: string; ar: string };
 type Body = Record<string, unknown>;
 type AdminRequest = Request & { user: AuthUser };
 
-const BADGES = ['bestseller', 'top_rated', 'free_cancellation'];
+const BADGES = ['bestseller', 'top_rated', 'free_cancellation', 'instant'];
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SLOT = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
