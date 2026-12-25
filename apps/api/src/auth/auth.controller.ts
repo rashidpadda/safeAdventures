@@ -25,6 +25,7 @@ import {
   UpdateMeDto,
   WishlistDto,
 } from './dto';
+import { StrictLimit } from '../common/strict-limit.decorator';
 import { AuthUser, JwtAuthGuard } from './auth.guard';
 
 @ApiTags('auth')
@@ -42,6 +43,7 @@ export class AuthController {
   }
 
   @Post('auth/login')
+  @StrictLimit(10)
   login(@Body() dto: LoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     return this.auth.login(dto.email, dto.password, res, req.cookies?.sa_guest);
   }
@@ -57,6 +59,7 @@ export class AuthController {
   }
 
   @Post('auth/forgot')
+  @StrictLimit(5)
   forgot(@Body() dto: ForgotDto) {
     return this.auth.forgot(dto.email);
   }

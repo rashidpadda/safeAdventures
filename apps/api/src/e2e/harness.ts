@@ -42,6 +42,8 @@ export async function startApp(overrides: Record<string, string> = {}): Promise<
     MONGO_MEMORY: 'true',
     REDIS_ENABLED: 'false',
     SEED_ON_BOOT: 'true',
+    // Also raises the strict limits, which are taken from it.
+    THROTTLE_LIMIT: '100000',
     PAYMENT_PROVIDER: 'dev',
     STRIPE_SECRET_KEY: '',
     STRIPE_WEBHOOK_SECRET: '',
