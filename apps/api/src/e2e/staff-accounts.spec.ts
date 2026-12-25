@@ -41,6 +41,19 @@ describe('a switched-off account', () => {
     expect((await browser.post('/auth/refresh')).status).toBe(401);
   });
 
+  it.each(['/me', '/me/wishlist'])(
+    'is signed out on %s at once, while its access cookie still lasts',
+    async (path) => {
+      const browser = new Client(t.base);
+      await browser.post('/auth/login', ADMIN);
+      expect((await browser.get(path)).status).toBe(200);
+      await setActive(false);
+
+      // The web renews a session when /me says 401; a 200 here would send it round in circles.
+      expect((await browser.get(path)).status).toBe(401);
+    },
+  );
+
   it('counts an account stored before the field existed as active', async () => {
     await users.collection.updateOne({ email: ADMIN.email }, { $unset: { isActive: 1 } });
 

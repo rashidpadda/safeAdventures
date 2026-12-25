@@ -151,7 +151,9 @@ export class AuthService {
 
   async me(userId: string) {
     const user = await this.users.findById(userId);
-    if (!user) throw new UnauthorizedException();
+    // A switched-off account is signed out at once. A 200 here would tell the web its session is
+    // fine while the admin refuses it, and it would go back and forth.
+    if (!user || user.isActive === false) throw new UnauthorizedException();
     return this.profile(user);
   }
 

@@ -264,3 +264,25 @@ test.describe('the phone bottom bar in a build without the flag', () => {
     await expect(bar.getByRole('button', { name: 'More' })).toBeVisible();
   });
 });
+
+test('a member switched off while the admin is open lands on log in, once', async ({ page }) => {
+  await mockApi(page, { status: 401 });
+  const calls = { gate: 0 };
+  const arrivals: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/v1/admin/me') calls.gate += 1;
+  });
+  page.on('framenavigated', (frame) => {
+    const path = new URL(frame.url()).pathname;
+    if (frame === page.mainFrame() && arrivals.at(-1) !== path) arrivals.push(path);
+  });
+  await page.addInitScript(() => localStorage.setItem('sa_session', '1'));
+
+  await gotoLocale(page, '/admin/products');
+
+  await expect(page).toHaveURL(/\/en\/login\?next=%2Fadmin%2Fproducts$/);
+  await expect(page.locator('main form input[type=password]')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(arrivals).toEqual(['/en/admin/products', '/en/login']);
+  expect(calls.gate).toBeLessThanOrEqual(2);
+});
