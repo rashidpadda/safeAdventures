@@ -19,7 +19,8 @@ const LARGER_BODIES = [
 
 const isJsonFor = (path: RegExp) => (request: IncomingMessage) =>
   path.test(request.url ?? '') &&
-  (request.headers['content-type'] ?? '').startsWith('application/json');
+  // Media types are case-insensitive.
+  (request.headers['content-type'] ?? '').toLowerCase().startsWith('application/json');
 
 /** Everything that shapes how a request is read and answered, for the app and for its specs. */
 export function configureApp(app: NestExpressApplication): void {

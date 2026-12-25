@@ -61,6 +61,19 @@ describe('app setup', () => {
     },
   );
 
+  it.each([
+    ['/admin/assets', 4_000_000],
+    ['/admin/posts', 900_000],
+  ])('reads a large body on %s however the content type is written', async (path, bytes) => {
+    const response = await fetch(`${t.base}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'Application/JSON; charset=UTF-8' },
+      body: JSON.stringify({ message: 'x'.repeat(bytes) }),
+    });
+
+    expect(response.status).toBe(401);
+  });
+
   it('reads a photo upload of several MB, and no more than 5', async () => {
     // Past the parser and stopped by the guard: no one is signed in.
     expect((await post('/admin/assets', 4_000_000)).status).toBe(401);
