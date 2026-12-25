@@ -211,6 +211,9 @@ export class Variant {
     daysOfWeek?: number[];
     priority: number;
   }[];
+  /** Off sale when false; rows from before this field are on sale. */
+  @Prop()
+  isActive?: boolean;
 }
 export const VariantSchema = SchemaFactory.createForClass(Variant);
 VariantSchema.index({ productId: 1, slug: 1 }, { unique: true });
@@ -229,6 +232,9 @@ export class Addon {
   perPax: boolean;
   @Prop({ required: true })
   maxQty: number;
+  /** Off sale when false; rows from before this field are on sale. */
+  @Prop()
+  isActive?: boolean;
 }
 export const AddonSchema = SchemaFactory.createForClass(Addon);
 
