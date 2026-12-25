@@ -1,11 +1,6 @@
 import { AUDIT_ENTITIES, type AuditEntry } from '@safeadventures/shared';
 import type { StoredAuditLog } from './audit.repository';
-
-function entityOf(stored: string): AuditEntry['entityType'] {
-  const known = AUDIT_ENTITIES.find((entity) => entity === stored);
-  if (!known) throw new Error(`Audit log holds an unknown entity type: ${stored}`);
-  return known;
-}
+import { storedValue } from './stored-value';
 
 export function toAuditEntry(row: StoredAuditLog, names: Map<string, string>): AuditEntry {
   const { _id, createdAt, actorId, action, entityType, entityId, meta } = row;
@@ -15,7 +10,7 @@ export function toAuditEntry(row: StoredAuditLog, names: Map<string, string>): A
     actorId,
     actorName: names.get(actorId) ?? 'Unknown',
     action,
-    entityType: entityOf(entityType),
+    entityType: storedValue(AUDIT_ENTITIES, entityType, 'audit entity type'),
     entityId,
     ...(meta && Object.keys(meta).length > 0 && { details: meta }),
   };
