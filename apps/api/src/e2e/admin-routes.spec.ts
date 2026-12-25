@@ -63,7 +63,8 @@ async function problemsWith(extra: Type[] = []) {
   // Modules not yet registered in the app are walked too.
   const { BookingsModule } = await import('../admin/bookings/bookings.module');
   const { DashboardModule } = await import('../admin/dashboard/dashboard.module');
-  const imports = [BookingsModule, DashboardModule, AppModule, ...extra];
+  const { ProductsModule } = await import('../admin/catalog/products.module');
+  const imports = [BookingsModule, DashboardModule, ProductsModule, AppModule, ...extra];
   const moduleRef = await Test.createTestingModule({ imports }).compile();
   app = moduleRef.createNestApplication({ logger: false });
   await app.init();
