@@ -24,6 +24,7 @@ import {
   User,
   Variant,
 } from '../schemas';
+import { identifiedRules } from '../catalog/price-rule-identity';
 
 function addDays(iso: string, days: number): string {
   const [year, month, day] = iso.split('-').map((part) => Number(part));
@@ -105,7 +106,9 @@ export class SeedService implements OnApplicationBootstrap {
         addons: undefined,
       });
       for (const variant of product.variants) {
-        const doc = await this.variants.create({ ...variant, productId: String(created._id) });
+        const priceRules = identifiedRules(variant.priceRules, new Date());
+        const fields = { ...variant, priceRules, productId: String(created._id) };
+        const doc = await this.variants.create(fields);
         await this.ensureInventory(doc);
       }
       if (product.addons.length) {

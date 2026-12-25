@@ -15,6 +15,7 @@ import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { CatalogController } from './catalog/catalog.controller';
 import { CatalogService } from './catalog/catalog.service';
+import { PriceRuleBackfillService } from './catalog/price-rule-backfill.service';
 import { requestLogOptions } from './common/request-log.options';
 import { VisitorThrottlerGuard } from './common/visitor-throttler.guard';
 import { BookingController } from './commerce/booking.controller';
@@ -77,6 +78,7 @@ import { SeedService } from './seed/seed.service';
   ],
   providers: [
     CatalogService,
+    PriceRuleBackfillService,
     BlogService,
     OrderBackfillRepository,
     OrderBackfillService,
