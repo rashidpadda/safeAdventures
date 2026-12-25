@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { OrderNoteRequest, OrderNoteResponse } from '@safeadventures/shared';
+import type {
+  OrderNoteRequest,
+  OrderNoteResponse,
+  PickupRequest,
+  PickupResponse,
+} from '@safeadventures/shared';
 import { AuditWriter } from '../platform/audit.writer';
 import { DomainError } from '../platform/domain-error';
 import type { StaffMember } from '../platform/staff.guard';
@@ -31,5 +36,30 @@ export class OrderChangesService {
       );
     });
     return { ok: true };
+  }
+
+  async setPickup(
+    orderId: string,
+    { pickup, requests, updatedAt }: PickupRequest,
+    staff: StaffMember,
+  ): Promise<PickupResponse> {
+    const after = { pickup, requests };
+    return this.transactions.run(async (session) => {
+      const before = await this.repository.pickupOf(orderId, session);
+      if (!before) throw new DomainError(404, 'NOT_FOUND');
+      const version = await this.repository.setPickup(orderId, after, new Date(updatedAt), session);
+      if (!version) throw new DomainError(409, 'VERSION_CONFLICT');
+      await this.audit.record(
+        {
+          actorId: staff.id,
+          action: 'order.pickup',
+          entity: 'order',
+          entityId: orderId,
+          details: { before, after },
+        },
+        session,
+      );
+      return { ...after, updatedAt: version.toISOString() };
+    });
   }
 }

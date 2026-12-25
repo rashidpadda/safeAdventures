@@ -1,8 +1,11 @@
-import { Body, Get, Param, Post, Query, Req } from '@nestjs/common';
+import { Body, Get, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import {
   cancelOrderRequestSchema,
   orderListQuerySchema,
   orderNoteRequestSchema,
+  pickupRequestSchema,
+  type PickupRequest,
+  type PickupResponse,
   type OrderNoteRequest,
   type OrderNoteResponse,
   type CancelOrderRequest,
@@ -60,5 +63,15 @@ export class OrdersController {
     @Req() request: StaffRequest,
   ): Promise<OrderNoteResponse> {
     return this.changes.addNote(id, body, request.staff);
+  }
+
+  @Patch(':id/pickup')
+  @Can('bookings.write')
+  setPickup(
+    @Param('id') id: string,
+    @Body(new ZodPipe(pickupRequestSchema)) body: PickupRequest,
+    @Req() request: StaffRequest,
+  ): Promise<PickupResponse> {
+    return this.changes.setPickup(id, body, request.staff);
   }
 }
