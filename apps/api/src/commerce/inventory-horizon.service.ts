@@ -61,6 +61,16 @@ export class InventoryHorizonService {
     return run;
   }
 
+  /** For requests: a failed fill is logged, and the caller reads what is stored. */
+  async ensureCurrentOrLog(now: Date, horizonDays: number): Promise<void> {
+    try {
+      await this.ensureCurrent(now, horizonDays);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Inventory horizon fill failed: ${reason}`);
+    }
+  }
+
   /** Adds the missing days and returns how many rows were inserted. */
   async fill(now: Date, horizonDays: number): Promise<number> {
     const dates = gulfDates(now, horizonDays);

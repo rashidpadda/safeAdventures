@@ -784,22 +784,12 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /** A failed fill must not fail the request: the slot is read from what is stored either way. */
-  private async ensureHorizon(): Promise<void> {
-    try {
-      const horizonDays = this.config.getOrThrow<number>('BOOKING_HORIZON_DAYS');
-      await this.horizon.ensureCurrent(new Date(), horizonDays);
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      this.logger.error(`Inventory horizon fill failed: ${reason}`);
-    }
-  }
-
   private async priceSelection(
     selection: CartItem | SelectionDto,
     promo: Promo | null,
   ): Promise<PricedItem> {
-    await this.ensureHorizon();
+    const horizonDays = this.config.getOrThrow<number>('BOOKING_HORIZON_DAYS');
+    await this.horizon.ensureCurrentOrLog(new Date(), horizonDays);
     const item: CartItem = { id: 'id' in selection ? selection.id : 'quote', ...selection };
     const unavailable: Availability = { remaining: 0, bookable: false, reason: 'SOLD_OUT' };
     const empty = quotePrice({
