@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { cardVehicle, hasHotelPickup, remainingSeats, slotStart } from '@safeadventures/shared';
-import { Model } from 'mongoose';
+import { isValidObjectId, Model } from 'mongoose';
 import { catalogFilter } from './catalog.filters';
 import { InventoryHorizonService } from '../commerce/inventory-horizon.service';
 import { AvailabilityQuery, ListProductsQuery } from './dto';
@@ -149,7 +149,9 @@ export class CatalogService {
   }
 
   async availability(productId: string, query: AvailabilityQuery) {
-    const product = await this.products.findById(productId).lean();
+    const product = isValidObjectId(productId)
+      ? await this.products.findById(productId).lean()
+      : null;
     if (!product) throw new NotFoundException('Product not found');
     const horizonDays = this.config.getOrThrow<number>('BOOKING_HORIZON_DAYS');
     await this.horizon.ensureCurrentOrLog(new Date(), horizonDays);

@@ -69,3 +69,12 @@ describe('error answers on the real app', () => {
     });
   });
 });
+
+describe('an id that is not one', () => {
+  it.each(['not-an-id', '123'])('answers 404 for the availability of "%s"', async (id) => {
+    const reply = await new Client(t.base).get(`/catalog/products/${id}/availability`);
+
+    expect(reply.status).toBe(404);
+    expect(reply.body.code).toBe('NOT_FOUND');
+  });
+});
