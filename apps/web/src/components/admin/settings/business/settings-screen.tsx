@@ -49,10 +49,13 @@ function Editor({ site }: { site: SiteDocument }) {
           {words.missing(missing.map((field) => words.labels[field]))}
         </p>
       ) : null}
-      <div ref={boxes}>
-        <SettingsCards draft={draft} />
+      {/* The board keeps the changes in a column of their own beside the form. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div ref={boxes} className="min-w-0">
+          <SettingsCards draft={draft} />
+        </div>
+        {history.state.status === 'ready' ? <HistoryCard changes={history.state.data} /> : null}
       </div>
-      {history.state.status === 'ready' ? <HistoryCard changes={history.state.data} /> : null}
       <SettingsBar draft={draft} />
     </>
   );

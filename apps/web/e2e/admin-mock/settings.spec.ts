@@ -91,3 +91,15 @@ test('a refused box is named in the bar and takes the focus', async ({ page }) =
   await expect(box(page, 'WhatsApp number')).toBeFocused();
   await expect(box(page, 'WhatsApp number')).toBeInViewport();
 });
+
+test.describe('at desktop width', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('the changes stand in a column beside the form, as on the board', async ({ page }) => {
+    await openSettings(page);
+    const company = await page.getByRole('heading', { name: 'Company' }).boundingBox();
+    const changes = await page.getByRole('heading', { name: 'Changes' }).boundingBox();
+    expect(company && changes && changes.x > company.x + 400).toBe(true);
+    expect(company && changes && Math.abs(changes.y - company.y) < 60).toBe(true);
+  });
+});
