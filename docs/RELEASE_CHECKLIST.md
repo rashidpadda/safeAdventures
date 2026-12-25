@@ -193,6 +193,7 @@ Update this table with the commit of each fix, and keep it until the fixes are i
 - Not tried against real Stripe (no test keys): do one test-mode payment, cancel and refund. The Redis queue was not tested either.
 - Owner to confirm: a payment made after the 15-minute hold expired is confirmed if seats are free and refunded if not (built as the default; no answer yet). A payment for a cancelled or replaced checkout is always refunded.
 - Owner to approve the new English "payment refunded" email.
+- Watch for a late-payment refund that keeps failing until Stripe stops redelivering (about 3 days): the money stays taken and nothing retries. Check payments that have `refundStartedAt` set and a status other than `refunded`.
 
 **Known after the fixes (S4, not blocking)**
 
