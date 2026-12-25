@@ -5,17 +5,18 @@ const MINUTE_MS = 60_000;
 const ORDINARY_LIMIT = 180;
 
 /**
- * A lower limit for a route worth abusing. It rises in step with `THROTTLE_LIMIT`, so a test run
- * that lifts the ordinary limit is not stopped at this one.
+ * The strict figure as it applies here. In production it is fixed; elsewhere it rises in step with
+ * `THROTTLE_LIMIT`, so a test run that lifts the ordinary limit is not stopped at this one.
  */
+export function strictLimit(perMinute: number, env: Record<string, string | undefined>): number {
+  if (env.NODE_ENV === 'production') return perMinute;
+  const ordinary = Number(env.THROTTLE_LIMIT ?? ORDINARY_LIMIT);
+  return Math.ceil((perMinute * ordinary) / ORDINARY_LIMIT);
+}
+
+/** A lower limit for a route worth abusing. */
 export const StrictLimit = (perMinute: number) =>
   Throttle({
-    default: {
-      ttl: MINUTE_MS,
-      // Read per request: the env is loaded after this module is.
-      limit: () => {
-        const ordinary = Number(process.env.THROTTLE_LIMIT ?? ORDINARY_LIMIT);
-        return Math.ceil((perMinute * ordinary) / ORDINARY_LIMIT);
-      },
-    },
+    // Read per request: the env is loaded after this module is.
+    default: { ttl: MINUTE_MS, limit: () => strictLimit(perMinute, process.env) },
   });
