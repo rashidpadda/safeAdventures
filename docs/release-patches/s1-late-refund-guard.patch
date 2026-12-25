@@ -1,0 +1,218 @@
+S1: a payment being refunded as too late could still confirm the booking.
+
+For claude/release-public-site-admin-ui at fe8dc9f, which has no refund ledger.
+The same fix as commit 689029e on claude/admin-backend-phase2.
+Apply with: git apply docs/release-patches/s1-late-refund-guard.patch
+
+diff --git a/apps/api/src/commerce/booking.service.ts b/apps/api/src/commerce/booking.service.ts
+index ea1c279..4864a64 100644
+--- a/apps/api/src/commerce/booking.service.ts
++++ b/apps/api/src/commerce/booking.service.ts
+@@ -623,6 +623,13 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
+     const existing = await this.payments.findById(paymentId).lean();
+     if (!existing || !APPLICABLE_PAYMENT_STATUSES.includes(existing.status)) return;
+     if (existing.rawEventIds.includes(eventId)) return;
++    // A refund once decided is only ever retried. Cash is only promised: nothing to give back.
++    if (existing.refundStartedAt) {
++      if (paymentStatus === 'paid') {
++        await this.latePayments.refund(paymentId, providerRef, eventId);
++      }
++      return;
++    }
+     const order = await this.orders.findById(existing.orderId);
+     if (!order) return;
+     const orderId = String(order._id);
+@@ -639,6 +646,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
+             _id: paymentId,
+             status: { $in: APPLICABLE_PAYMENT_STATUSES },
+             rawEventIds: { $ne: eventId },
++            // Writes the same document as `claimLateRefund`, so only one of the two can win.
++            refundStartedAt: null,
+           },
+           { $set: { status: paymentStatus, providerRef }, $addToSet: { rawEventIds: eventId } },
+           { session, new: true },
+@@ -693,8 +702,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
+       await session.endSession();
+     }
+     // Cash is only promised, so there is nothing to give back.
+-    if (isUnbookable && paymentStatus === 'paid')
++    // Outside the transaction: the intent is durable before any money moves.
++    if (isUnbookable && paymentStatus === 'paid' && (await this.claimLateRefund(paymentId))) {
+       await this.latePayments.refund(paymentId, providerRef, eventId);
++    }
+     if (!created) return;
+     await this.carts.updateOne(
+       { _id: order.cartId },
+@@ -721,6 +732,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
+     });
+   }
+ 
++  /** False when another delivery confirmed the booking with this payment first. */
++  private async claimLateRefund(paymentId: string): Promise<boolean> {
++    const open = { _id: paymentId, status: { $in: APPLICABLE_PAYMENT_STATUSES } };
++    const claimed = await this.payments.updateOne(
++      { ...open, refundStartedAt: null },
++      { $set: { refundStartedAt: new Date() } },
++    );
++    if (claimed.modifiedCount === 1) return true;
++    // Claimed by an earlier delivery: this one retries its refund.
++    return Boolean(await this.payments.exists({ ...open, refundStartedAt: { $ne: null } }));
++  }
++
+   /**
+    * Expires the Stripe pages of the orders a new checkout is about to replace, so they cannot be
+    * paid. Returns the orders that were paid already. Runs first: once an order is marked replaced,
+diff --git a/apps/api/src/e2e/payments.spec.ts b/apps/api/src/e2e/payments.spec.ts
+index 19055de..bd59297 100644
+--- a/apps/api/src/e2e/payments.spec.ts
++++ b/apps/api/src/e2e/payments.spec.ts
+@@ -1,6 +1,6 @@
+ /** P1 (one cancel per order) and P1b (late payment). Real replica set, Stripe mocked. */
+-import { getModelToken } from '@nestjs/mongoose';
+-import type { Model } from 'mongoose';
++import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
++import type { Connection, Model } from 'mongoose';
+ import { BookingService } from '../commerce/booking.service';
+ import { Hold, Inventory, Order, Payment, Voucher } from '../schemas';
+ import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
+@@ -14,6 +14,9 @@ const mockStripe = {
+   isRetrieveDown: false,
+   shouldFailRefund: false,
+   shouldLoseAnswer: false,
++  /** While set, the next refund call waits here: Stripe being slow. */
++  gate: null as Promise<void> | null,
++  refundCalls: 0,
+   sessions: 0,
+ };
+ jest.mock('stripe', () => ({
+@@ -43,7 +46,11 @@ jest.mock('stripe', () => ({
+         params: { payment_intent: string; amount: number },
+         options?: { idempotencyKey?: string },
+       ) => {
++        mockStripe.refundCalls += 1;
+         await new Promise((done) => setTimeout(done, 100));
++        const { gate } = mockStripe;
++        mockStripe.gate = null;
++        await gate;
+         const key = options?.idempotencyKey;
+         // Stripe saves the first answer under a key, a failure included.
+         if (key && mockStripe.failedKeys.has(key)) throw new Error('Saved failure');
+@@ -87,6 +94,8 @@ beforeEach(() => {
+   mockStripe.isRetrieveDown = false;
+   mockStripe.shouldFailRefund = false;
+   mockStripe.shouldLoseAnswer = false;
++  mockStripe.gate = null;
++  mockStripe.refundCalls = 0;
+   jest.restoreAllMocks();
+ });
+ 
+@@ -292,6 +301,95 @@ describe('P1b: late payment', () => {
+   });
+ });
+ 
++/** A seat comes free between a late payment's refund and Stripe sending the event again. */
++describe('S1: a payment being refunded can never confirm the booking', () => {
++  async function soldOut() {
++    const order = await newOrder();
++    await expire(order);
++    const capacity = await fill(order);
++    const freeSeats = () =>
++      model<Inventory>(Inventory.name).updateOne(order.seat, { booked: capacity - 2 });
++    return { order, freeSeats };
++  }
++
++  it('T17 not while Stripe is still working on the refund', async () => {
++    const { order, freeSeats } = await soldOut();
++    let release = () => {};
++    mockStripe.gate = new Promise<void>((resolve) => (release = resolve));
++    const first = pay(order);
++    while (mockStripe.refundCalls === 0) await new Promise((done) => setTimeout(done, 20));
++    await freeSeats();
++
++    await pay(order);
++    release();
++    await first;
++
++    expect(await stateOf(order)).toMatchObject({
++      order: 'failed',
++      payment: 'refunded',
++      vouchers: 0,
++    });
++    // Without a ledger both deliveries may ask Stripe, which itself refuses to return more than
++    // was charged.
++  });
++
++  it('T18 not after the refund was sent but never recorded', async () => {
++    const { order, freeSeats } = await soldOut();
++    mockStripe.shouldLoseAnswer = true;
++    expect(await pay(order)).toBe(500);
++    mockStripe.shouldLoseAnswer = false;
++    await freeSeats();
++
++    expect(await pay(order)).toBe(200);
++
++    expect(await stateOf(order)).toMatchObject({
++      order: 'failed',
++      payment: 'refunded',
++      vouchers: 0,
++    });
++    expect(mockStripe.refunds).toHaveLength(1);
++  });
++});
++
++describe('S1: confirming and refunding one payment at the same moment', () => {
++  it('T19 a confirmation that read the payment before the refund was decided gives way', async () => {
++    const order = await newOrder();
++    const connection = t.app.get<Connection>(getConnectionToken());
++    const startSession = connection.startSession.bind(connection);
++    jest.spyOn(connection, 'startSession').mockImplementationOnce(async () => {
++      await model<Payment>(Payment.name).updateOne(
++        { orderId: order.id },
++        { refundStartedAt: new Date() },
++      );
++      return startSession();
++    });
++
++    await pay(order);
++
++    expect(await stateOf(order)).toMatchObject({ order: 'pending_payment', vouchers: 0 });
++  });
++
++  it('T20 a refund decided just after another delivery confirmed is not made', async () => {
++    const order = await newOrder();
++    await expire(order);
++    const capacity = await fill(order);
++    const bookings = t.app.get(BookingService) as unknown as {
++      claimLateRefund(paymentId: string): Promise<boolean>;
++    };
++    const claim = bookings.claimLateRefund.bind(bookings);
++    jest.spyOn(bookings, 'claimLateRefund').mockImplementationOnce(async (paymentId) => {
++      await model<Inventory>(Inventory.name).updateOne(order.seat, { booked: capacity - 2 });
++      await pay(order);
++      return claim(paymentId);
++    });
++
++    await pay(order);
++
++    expect(await stateOf(order)).toMatchObject({ order: 'confirmed', payment: 'paid' });
++    expect(mockStripe.refunds).toHaveLength(0);
++  });
++});
++
+ describe('Refunds ask Stripe first', () => {
+   it('T10 a refund Stripe made but never answered is not sent twice', async () => {
+     const order = await newOrder();
+diff --git a/apps/api/src/schemas.ts b/apps/api/src/schemas.ts
+index 5f747bb..c270233 100644
+--- a/apps/api/src/schemas.ts
++++ b/apps/api/src/schemas.ts
+@@ -355,6 +355,9 @@ export class Payment {
+   status: string;
+   @Prop({ type: [String], default: [] })
+   rawEventIds: string[];
++  /** Set before this payment's money is sent back as too late: from then on it cannot confirm. */
++  @Prop()
++  refundStartedAt?: Date;
+ }
+ export const PaymentSchema = SchemaFactory.createForClass(Payment);
+ PaymentSchema.index({ providerRef: 1 });
