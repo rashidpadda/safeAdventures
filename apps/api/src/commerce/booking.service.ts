@@ -54,6 +54,7 @@ import { CancelService, type Canceller } from './cancel.service';
 import { presentOrder } from './order-presenter';
 import { priceLinesOf, type PriceLine } from './price-lines';
 import { bookingReference, voucherCode } from './reference';
+import { isOnSale, ON_SALE } from '../catalog/on-sale';
 import Stripe from 'stripe';
 
 interface CartItem {
@@ -758,6 +759,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       !product ||
       !variant ||
       variant.productId !== String(product._id) ||
+      !isOnSale(variant) ||
       product.status !== 'published'
     ) {
       return {
@@ -770,7 +772,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
         start: null,
       };
     }
-    const addons = await this.addons.find({ productId: String(product._id) }).lean();
+    const addons = await this.addons.find({ productId: String(product._id), ...ON_SALE }).lean();
     const quote = quotePrice({
       date: selection.date,
       pax: selection.pax,

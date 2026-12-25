@@ -7,6 +7,7 @@ import { catalogFilter } from './catalog.filters';
 import { InventoryHorizonService } from '../commerce/inventory-horizon.service';
 import { AvailabilityQuery, ListProductsQuery } from './dto';
 import { Addon, Category, City, Hold, Inventory, Product, Variant } from '../schemas';
+import { ON_SALE } from './on-sale';
 
 function idOf(doc: { _id: unknown }): string {
   return String(doc._id);
@@ -77,7 +78,10 @@ export class CatalogService {
     if (query.duration === 'full') filter.durationMinutes = { $gt: 300 };
     if (query.rating) filter.ratingAvg = { $gte: query.rating };
     if (query.kind) {
-      const matched = await this.variants.find({ kind: query.kind }).select('productId').lean();
+      const matched = await this.variants
+        .find({ kind: query.kind, ...ON_SALE })
+        .select('productId')
+        .lean();
       filter._id = { $in: matched.map((item) => item.productId) };
     }
     const sort: Record<string, 1 | -1> =
@@ -101,8 +105,8 @@ export class CatalogService {
     ]);
     const ids = rows.map((row) => idOf(row));
     const [variantRows, addonRows] = await Promise.all([
-      this.variants.find({ productId: { $in: ids } }).lean(),
-      this.addons.find({ productId: { $in: ids } }).lean(),
+      this.variants.find({ productId: { $in: ids }, ...ON_SALE }).lean(),
+      this.addons.find({ productId: { $in: ids }, ...ON_SALE }).lean(),
     ]);
     return {
       items: rows.map((row) => this.toCard(row, categories, cities, variantRows, addonRows)),
@@ -122,8 +126,8 @@ export class CatalogService {
     const [categories, cities, variants, addons, related] = await Promise.all([
       this.listCategories(),
       this.listCities(),
-      this.variants.find({ productId: idOf(product) }).lean(),
-      this.addons.find({ productId: idOf(product) }).lean(),
+      this.variants.find({ productId: idOf(product), ...ON_SALE }).lean(),
+      this.addons.find({ productId: idOf(product), ...ON_SALE }).lean(),
       this.products
         .find({
           categoryId: product.categoryId,
@@ -137,8 +141,8 @@ export class CatalogService {
     ]);
     const relatedIds = related.map((row) => idOf(row));
     const [relatedVariants, relatedAddons] = await Promise.all([
-      this.variants.find({ productId: { $in: relatedIds } }).lean(),
-      this.addons.find({ productId: { $in: relatedIds } }).lean(),
+      this.variants.find({ productId: { $in: relatedIds }, ...ON_SALE }).lean(),
+      this.addons.find({ productId: { $in: relatedIds }, ...ON_SALE }).lean(),
     ]);
     return {
       ...this.toDetail(product, categories, cities, variants, addons),
@@ -158,7 +162,7 @@ export class CatalogService {
     const from = query.from ?? dubaiToday();
     const to = query.to && query.to >= from ? query.to : addDays(from, 21);
     const cappedTo = to > addDays(from, 45) ? addDays(from, 45) : to;
-    const variants = await this.variants.find({ productId }).lean();
+    const variants = await this.variants.find({ productId, ...ON_SALE }).lean();
     const variantIds = variants.map((variant) => idOf(variant));
     const [rows, holdGroups] = await Promise.all([
       this.inventory
