@@ -7,8 +7,9 @@ import { InventoryHorizonService } from './inventory-horizon.service';
 const CHECK_EVERY_MS = 60 * 60 * 1000;
 
 /**
- * Fills the horizon on boot and then on a timer. Serverless instances cannot rely on the timer,
- * so quote and checkout also ask for a current horizon.
+ * Fills the horizon on a timer. Never during boot: it would run alongside the seed, find too few
+ * tours and still record the day as filled. A cold instance is covered by the request paths, which
+ * ask for a current horizon before they read a slot.
  */
 @Injectable()
 export class InventoryHorizonScheduler implements OnApplicationBootstrap, OnModuleDestroy {
@@ -20,9 +21,7 @@ export class InventoryHorizonScheduler implements OnApplicationBootstrap, OnModu
     private readonly config: ConfigService<Env, true>,
   ) {}
 
-  /** Not awaited: a slow fill must not delay the first request. */
   onApplicationBootstrap(): void {
-    void this.run();
     this.timer = setInterval(() => void this.run(), CHECK_EVERY_MS);
     this.timer.unref();
   }

@@ -1,28 +1,35 @@
 /**
  * B1d: a long-lived database keeps selling dates. A quote or checkout on a later day first brings
- * the inventory up to the horizon, because no timer can be relied on.
+ * the inventory up to the horizon, because no timer can be relied on. The app boots on an empty
+ * database with a horizon longer than the 60 days a seeded tour gets.
  */
 import { getModelToken } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
+import { InventoryHorizonScheduler } from '../commerce/inventory-horizon.scheduler';
 import { InventoryHorizonService } from '../commerce/inventory-horizon.service';
-import { Inventory } from '../schemas';
+import { Inventory, Variant } from '../schemas';
 import { Client, TestApp, addDays, contact, dubaiToday, startApp } from './harness';
 
 jest.setTimeout(120_000);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const HORIZON_DAYS = 60;
+const HORIZON_DAYS = 90;
+const HOUR_MS = 60 * 60 * 1000;
 
 let t: TestApp;
 let horizon: InventoryHorizonService;
 let inventory: Model<Inventory>;
 
+let intervals: jest.SpyInstance;
+
 beforeAll(async () => {
-  t = await startApp({ PAYMENT_PROVIDER: 'pay_on_arrival' });
+  intervals = jest.spyOn(global, 'setInterval');
+  t = await startApp({
+    PAYMENT_PROVIDER: 'pay_on_arrival',
+    BOOKING_HORIZON_DAYS: String(HORIZON_DAYS),
+  });
   horizon = t.app.get(InventoryHorizonService);
   inventory = t.app.get(getModelToken(Inventory.name));
-  // Lets the boot fill finish, so the clock is moved only afterwards.
-  await horizon.ensureCurrent(new Date(), HORIZON_DAYS);
 });
 
 afterAll(async () => {
@@ -64,6 +71,25 @@ async function selectionOn(date: string) {
 }
 
 describe('Booking horizon on the request paths', () => {
+  // First: it needs the database as boot left it, and `intervals` before any mock is restored.
+  it('arms the hourly timer and fills the whole horizon at the first quote after boot', async () => {
+    expect(t.app.get(InventoryHorizonScheduler)).toBeDefined();
+    expect(intervals).toHaveBeenCalledWith(expect.any(Function), HOUR_MS);
+
+    const quoted = await new Client(t.base).post(
+      '/pricing/quote',
+      await selectionOn(addDays(dubaiToday(), 75)),
+    );
+
+    expect(quoted.body.availability).toMatchObject({ bookable: true });
+    const variants: Model<Variant> = t.app.get(getModelToken(Variant.name));
+    const departures = (await variants.find().lean()).reduce(
+      (sum, row) => sum + row.slots.length,
+      0,
+    );
+    expect(await inventory.countDocuments()).toBe(departures * HORIZON_DAYS);
+  });
+
   it('quotes and checks out a date beyond the seeded window once the clock has moved on', async () => {
     const seededEnd = addDays(dubaiToday(), HORIZON_DAYS - 1);
     moveClockOn(10);
