@@ -12,6 +12,9 @@ export function loadDashboardClient(
   if (process.env.NEXT_PUBLIC_ADMIN_DATA === 'mock' && source === 'mock') {
     return import('./mock.ts').then((mock) => mock.createMockDashboardClient({ permissions }));
   }
-  // `live` gets the HTTP client with task P6.
+  if (source === 'live') {
+    return import('./http.ts').then((http) => http.createHttpDashboardClient());
+  }
+  // `legacy` and `unavailable` never need one.
   return null;
 }
