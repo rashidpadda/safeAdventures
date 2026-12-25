@@ -38,6 +38,21 @@ export class VariantRepository {
     return made!.toObject() as unknown as StoredPackage;
   }
 
+  find(productId: string, variantId: string, session: ClientSession) {
+    if (!isValidObjectId(variantId)) return null;
+    return this.variants
+      .findOne({ _id: variantId, productId })
+      .session(session)
+      .lean<StoredPackage>();
+  }
+
+  async update(variantId: string, set: object, session: ClientSession): Promise<StoredPackage> {
+    const updated = await this.variants
+      .findByIdAndUpdate(variantId, { $set: set }, { new: true, session })
+      .lean<StoredPackage>();
+    return updated!;
+  }
+
   onSaleOf(productId: string, session: ClientSession) {
     return this.variants
       .find({ productId, ...ON_SALE })

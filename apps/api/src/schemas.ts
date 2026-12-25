@@ -256,6 +256,9 @@ export class Inventory {
   cutoffMinutes: number;
   @Prop({ default: false })
   blocked: boolean;
+  /** Closed because the package no longer runs at this time; reopened if it does again. */
+  @Prop()
+  retired?: boolean;
 }
 export const InventorySchema = SchemaFactory.createForClass(Inventory);
 InventorySchema.index({ variantId: 1, date: 1, slot: 1 }, { unique: true });

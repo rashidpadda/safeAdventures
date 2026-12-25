@@ -1,6 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { can, mergePrices, type CreateVariantRequest, type Variant } from '@safeadventures/shared';
+import {
+  can,
+  gulfDate,
+  mergePrices,
+  type CreateVariantRequest,
+  type UpdateVariantRequest,
+  type Variant,
+} from '@safeadventures/shared';
 import type { ClientSession } from 'mongoose';
 import { InventoryHorizonService } from '../../commerce/inventory-horizon.service';
 import { AuditWriter } from '../platform/audit.writer';
@@ -8,7 +15,8 @@ import { DomainError } from '../platform/domain-error';
 import type { StaffMember } from '../platform/staff.guard';
 import { TransactionRunner } from '../platform/transaction-runner';
 import { toVariant } from './product.mapper';
-import { ageRulesFor, fromPriceOf, variantSlug } from './variant-rules';
+import { VariantStockRepository } from './variant-stock.repository';
+import { ageRulesFor, changedPackage, fromPriceOf, variantSlug } from './variant-rules';
 import { VariantRepository, type StoredPackage } from './variant.repository';
 
 @Injectable()
@@ -17,6 +25,7 @@ export class VariantService {
 
   constructor(
     private readonly repository: VariantRepository,
+    private readonly stock: VariantStockRepository,
     private readonly horizon: InventoryHorizonService,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditWriter,
@@ -35,6 +44,67 @@ export class VariantService {
     );
     await this.fill(made);
     return toVariant(made);
+  }
+
+  /** Changes a package on the version it was read at, with its coming departures. */
+  async update(
+    productId: string,
+    variantId: string,
+    request: UpdateVariantRequest,
+    staff: StaffMember,
+  ): Promise<Variant> {
+    if (request.prices && !can(staff.staffRole, 'pricing.write')) {
+      throw new DomainError(403, 'FORBIDDEN');
+    }
+    const saved = await this.transactions.run((session) =>
+      this.apply(productId, variantId, request, staff, session),
+    );
+    await this.fill(saved);
+    return toVariant(saved);
+  }
+
+  private async apply(
+    productId: string,
+    variantId: string,
+    { updatedAt, ...change }: UpdateVariantRequest,
+    staff: StaffMember,
+    session: ClientSession,
+  ): Promise<StoredPackage> {
+    const isThere = await this.repository.claimTour(productId, session);
+    const stored = isThere && (await this.repository.find(productId, variantId, session));
+    if (!stored) throw new DomainError(404, 'NOT_FOUND');
+    if (stored.updatedAt.getTime() !== Date.parse(updatedAt)) {
+      throw new DomainError(409, 'VERSION_CONFLICT');
+    }
+    const next = changedPackage(stored, change);
+    await this.syncStock(stored, next, session);
+    const saved = await this.repository.update(variantId, next, session);
+    await this.repriceTour(productId, session);
+    await this.audit.record(
+      {
+        actorId: staff.id,
+        action: 'product.variant.update',
+        entity: 'product',
+        entityId: productId,
+        details: { variantId, after: change },
+      },
+      session,
+    );
+    return saved;
+  }
+
+  private async syncStock(
+    stored: StoredPackage,
+    next: { slots: string[]; capacity: number; cutoffMinutes: number },
+    session: ClientSession,
+  ): Promise<void> {
+    const variantId = String(stored._id);
+    const today = gulfDate(new Date());
+    const capacities = { previous: stored.capacity, capacity: next.capacity };
+    if (await this.stock.isBelowTaken(variantId, today, capacities, session)) {
+      throw new DomainError(409, 'BELOW_TAKEN');
+    }
+    await this.stock.apply(variantId, today, { before: stored, after: next }, session);
   }
 
   private async insert(

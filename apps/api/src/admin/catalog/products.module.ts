@@ -5,6 +5,7 @@ import { ProductLifecycleService } from './product-lifecycle.service';
 import { ProductRepository } from './product.repository';
 import { ProductService } from './product.service';
 import { ProductsController } from './products.controller';
+import { VariantStockRepository } from './variant-stock.repository';
 import { VariantRepository } from './variant.repository';
 import { VariantService } from './variant.service';
 import { VariantsController } from './variants.controller';
@@ -17,6 +18,7 @@ import { VariantsController } from './variants.controller';
     ProductService,
     ProductLifecycleService,
     VariantRepository,
+    VariantStockRepository,
     VariantService,
     InventoryHorizonRepository,
     InventoryHorizonService,

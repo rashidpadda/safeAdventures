@@ -34,6 +34,7 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'POST /admin/catalog/products/:id/duplicate': productSchema,
   'DELETE /admin/catalog/products/:id': deleteProductResponseSchema,
   'POST /admin/catalog/products/:productId/variants': variantSchema,
+  'PATCH /admin/catalog/products/:productId/variants/:variantId': variantSchema,
   'GET /admin/orders': orderListSchema,
   // A file, not JSON.
   'GET /admin/orders/export.csv': z.string(),

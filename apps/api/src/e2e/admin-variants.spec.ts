@@ -146,3 +146,118 @@ describe('POST …/variants', () => {
     expect((await create({}, admin, '000000000000000000000000')).status).toBe(404);
   });
 });
+
+describe('PATCH …/variants/:variantId', () => {
+  const change = (variant: { id: string; updatedAt: string }, body: object, browser = admin) =>
+    browser.patch(`/admin/catalog/products/${tourId}/variants/${variant.id}`, {
+      updatedAt: variant.updatedAt,
+      ...body,
+    });
+  const rows = () => model<Inventory>(Inventory.name);
+  const day = (ahead: number) =>
+    new Date(Date.now() + 4 * 3_600_000 + ahead * 86_400_000).toISOString().slice(0, 10);
+
+  async function made(name: string) {
+    return variantSchema.parse((await create({ name: { en: name, ar: '' } })).body);
+  }
+
+  it('merges prices by guest type, gives a new version and records it', async () => {
+    const variant = await made('Merge');
+
+    const reply = await change(variant, { prices: [price('adult', 12000)], maxPax: 4 });
+
+    const saved = variantSchema.parse(reply.body);
+    expect(saved.prices).toEqual([price('adult', 12000), ...EVERY_GUEST.slice(1)]);
+    expect(saved).toMatchObject({ maxPax: 4, slots: variant.slots });
+    expect(saved.updatedAt).not.toBe(variant.updatedAt);
+    const audits = model<AuditLog>(AuditLog.name);
+    expect(await audits.countDocuments({ action: 'product.variant.update' })).toBeGreaterThan(0);
+  });
+
+  it('refuses an older version, and a package on sale without every price', async () => {
+    const variant = await made('Refused');
+    await change(variant, { cutoffMinutes: 90 });
+
+    const stale = await change(variant, { cutoffMinutes: 30 });
+    const fresh = (await tour()).variants.find((row) => row.id === variant.id)!;
+    await change(fresh, { allowChild: false });
+    const noChild = (await tour()).variants.find((row) => row.id === variant.id)!;
+    const unpriced = await change(noChild, { allowChild: true });
+
+    expect([stale.status, stale.body.code]).toEqual([409, 'VERSION_CONFLICT']);
+    expect([unpriced.status, unpriced.body.fields[0].path]).toEqual([400, 'prices']);
+  });
+
+  it('moves capacity on coming days, keeping a day set by hand', async () => {
+    const variant = await made('Capacity');
+    await rows().updateOne({ variantId: variant.id, date: day(3), slot: '09:00' }, { capacity: 7 });
+
+    await change(variant, { capacity: 30 });
+
+    const at = async (ahead: number) =>
+      (await rows().findOne({ variantId: variant.id, date: day(ahead), slot: '09:00' }))?.capacity;
+    expect([await at(2), await at(3)]).toEqual([30, 7]);
+  });
+
+  it('refuses a capacity under what is taken, changing nothing', async () => {
+    const variant = await made('Taken');
+    await rows().updateOne(
+      { variantId: variant.id, date: day(4), slot: '09:00' },
+      { booked: 5, held: 1 },
+    );
+
+    const reply = await change(variant, { capacity: 5 });
+
+    expect([reply.status, reply.body.code]).toEqual([409, 'BELOW_TAKEN']);
+    expect(await rows().countDocuments({ variantId: variant.id, capacity: 5 })).toBe(0);
+  });
+
+  it('closes a removed time, reopening only what it closed', async () => {
+    const variant = await made('Times');
+    const booked = { variantId: variant.id, date: day(5), slot: '15:00' };
+    const closed = { variantId: variant.id, date: day(6), slot: '09:00' };
+    await rows().updateOne(booked, { booked: 2 });
+    await rows().updateOne(closed, { blocked: true });
+
+    const first = variantSchema.parse((await change(variant, { slots: ['09:00'] })).body);
+
+    expect(await rows().countDocuments({ variantId: variant.id, slot: '15:00' })).toBe(1);
+    expect((await rows().findOne(booked))?.blocked).toBe(true);
+    await change(first, { slots: ['09:00', '15:00'] });
+    expect((await rows().findOne(booked))?.blocked).toBe(false);
+    expect((await rows().findOne(closed))?.blocked).toBe(true);
+    const later = { variantId: variant.id, date: day(7), slot: '15:00' };
+    expect(await rows().countDocuments(later)).toBe(1);
+  });
+
+  it('takes a package off sale and out of the "from" price', async () => {
+    const cheap = variantSchema.parse(
+      (
+        await create({
+          name: { en: 'Cheap', ar: '' },
+          prices: [price('adult', 100), ...EVERY_GUEST.slice(1)],
+        })
+      ).body,
+    );
+    expect((await tour()).fromPriceMinor).toBe(100);
+
+    await change(cheap, { isActive: false });
+
+    expect((await tour()).fromPriceMinor).toBeGreaterThan(100);
+  });
+
+  it('needs the permissions, and a package of that tour', async () => {
+    const variant = await made('Guarded');
+    const user = await model<User>(User.name).findOne({
+      email: 'reservations-variants@example.test',
+    });
+    const reservations = new Client(t.base);
+    const claims = { sub: user!.id, role: 'admin', email: user!.email };
+    const secret = process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret-change-me';
+    reservations.cookies.set('sa_access', t.app.get(JwtService).sign(claims, { secret }));
+    const unknown = { id: '000000000000000000000000', updatedAt: variant.updatedAt };
+
+    expect((await change(variant, { capacity: 9 }, reservations)).status).toBe(403);
+    expect((await change(unknown, { capacity: 9 })).status).toBe(404);
+  });
+});

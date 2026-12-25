@@ -1,6 +1,8 @@
-import { Body, Param, Post, Req } from '@nestjs/common';
+import { Body, Param, Patch, Post, Req } from '@nestjs/common';
 import {
   createVariantRequestSchema,
+  updateVariantRequestSchema,
+  type UpdateVariantRequest,
   type CreateVariantRequest,
   type Variant,
 } from '@safeadventures/shared';
@@ -22,5 +24,16 @@ export class VariantsController {
     @Req() request: StaffRequest,
   ): Promise<Variant> {
     return this.variants.create(productId, body, request.staff);
+  }
+
+  @Patch(':variantId')
+  @Can('catalog.write')
+  update(
+    @Param('productId') productId: string,
+    @Param('variantId') variantId: string,
+    @Body(new ZodPipe(updateVariantRequestSchema)) body: UpdateVariantRequest,
+    @Req() request: StaffRequest,
+  ): Promise<Variant> {
+    return this.variants.update(productId, variantId, body, request.staff);
   }
 }
