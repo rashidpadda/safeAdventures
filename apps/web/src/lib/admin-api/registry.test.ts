@@ -41,8 +41,9 @@ test('without the flag a module shows its old screen, or says it is not availabl
   assert.equal(moduleSource('calendar', false), 'unavailable');
 });
 
-test('bookings is live in a normal build', () => {
+test('bookings and the dashboard are live in a normal build', () => {
   assert.equal(moduleSource('bookings', false), 'live');
+  assert.equal(moduleSource('dashboard', false), 'live');
 });
 
 test('a mock build never reaches the API, live modules included', () => {

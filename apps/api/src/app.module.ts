@@ -7,6 +7,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AdminCatalogController } from './admin/admin-catalog.controller';
 import { AdminController } from './admin/admin.controller';
 import { BookingsModule } from './admin/bookings/bookings.module';
+import { DashboardModule } from './admin/dashboard/dashboard.module';
 import { RefundBackfillRepository } from './admin/refunds/refund-backfill.repository';
 import { RefundBackfillService } from './admin/refunds/refund-backfill.service';
 import { PlatformModule } from './admin/platform/platform.module';
@@ -62,6 +63,7 @@ import { SeedService } from './seed/seed.service';
     OrderActionsModule,
     NotificationsModule,
     BookingsModule,
+    DashboardModule,
   ],
   controllers: [
     HealthController,

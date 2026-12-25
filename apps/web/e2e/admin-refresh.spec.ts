@@ -61,8 +61,6 @@ const bookingPath = `/v1/admin/orders/${paidBooking.id}`;
 function answer(path: string) {
   if (path === '/v1/me') return profile;
   if (path === '/v1/admin/me') return staffProfile();
-  if (path === '/v1/admin/summary')
-    return { bookingsToday: 1, revenueTodayMinor: 12900, topProducts: [] };
   if (path === '/v1/admin/orders') return oneBooking;
   if (path === bookingPath) return paidBooking;
   if (path === `${bookingPath}/cancel`) return { status: 'refunded', refundMinor: 100 };

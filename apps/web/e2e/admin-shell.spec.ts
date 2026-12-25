@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { mergeSiteSettings } from '@safeadventures/shared';
 import { assertNoOverflow, gotoLocale } from './helpers';
-import { noBookings } from './booking-answers';
+import { noBookings, quietDay, quietReport } from './booking-answers';
 import { staffProfile } from './staff-profile';
 
 /** The admin shell with a mocked API: every screen of the old console at its own address. */
@@ -31,11 +31,8 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
       return route.fulfill({ status, json: status === 200 ? staffProfile() : {} });
     }
     if (path === '/v1/auth/refresh') return route.fulfill({ status: 401, json: {} });
-    if (path === '/v1/admin/summary') {
-      return route.fulfill({
-        json: { bookingsToday: 2, revenueTodayMinor: 25800, topProducts: [] },
-      });
-    }
+    if (path === '/v1/admin/dashboard') return route.fulfill({ json: quietDay });
+    if (path === '/v1/admin/reports/tours') return route.fulfill({ json: quietReport });
     if (path === '/v1/admin/site') return route.fulfill({ json: mergeSiteSettings({}) });
     if (path === '/v1/admin/orders') return route.fulfill({ json: noBookings });
     return route.fulfill({ json: [] });
@@ -43,6 +40,7 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
 }
 
 const screens = [
+  { path: '/admin', nav: 'Dashboard', heading: /Good (morning|afternoon|evening)/ },
   { path: '/admin/bookings', nav: 'Bookings', heading: 'Bookings' },
   { path: '/admin/products', nav: 'Products and prices', heading: 'Products and prices' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
@@ -83,10 +81,11 @@ for (const screen of screens) {
   });
 }
 
-test('/admin opens the bookings screen', async ({ page }) => {
+test('/admin is the dashboard', async ({ page }) => {
   await mockApi(page, { status: 200, role: 'admin' });
   await gotoLocale(page, '/admin');
-  await expect(page).toHaveURL(/\/en\/admin\/bookings$/);
+  await expect(page).toHaveURL(/\/en\/admin$/);
+  await expect(page.getByText('Revenue today')).toBeVisible();
 });
 
 test('a signed-out visitor is sent to log in, with the way back', async ({ page }) => {
@@ -248,12 +247,12 @@ test('nothing on a normal build talks about sample data', async ({ page }) => {
 test.describe('the phone bottom bar in a build without the flag', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('has no dead entry: Bookings and More only', async ({ page }) => {
+  test('has no dead entry: Today, Bookings and More', async ({ page }) => {
     await mockApi(page, { status: 200, role: 'admin' });
     await gotoLocale(page, '/admin/settings');
     const bar = page.getByRole('navigation', { name: 'Shortcuts' });
-    await expect(bar.getByRole('link')).toHaveText(['Bookings']);
-    await expect(bar.getByRole('link')).toHaveAttribute('href', '/en/admin/bookings');
+    await expect(bar.getByRole('link')).toHaveText(['Today', 'Bookings']);
+    await expect(bar.getByRole('link').last()).toHaveAttribute('href', '/en/admin/bookings');
     await expect(bar.getByRole('button', { name: 'More' })).toBeVisible();
   });
 });

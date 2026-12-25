@@ -12,7 +12,6 @@ type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 /** Every route of the two legacy admin controllers, with the permission it must ask for. */
 const ROUTES: [Method, string, Permission][] = [
-  ['GET', '/admin/summary', 'reports.read'],
   ['GET', '/admin/products', 'catalog.write'],
   ['GET', '/admin/audit', 'team.manage'],
   ['GET', '/admin/catalog/products', 'catalog.write'],

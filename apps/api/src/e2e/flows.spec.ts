@@ -16,6 +16,7 @@ import {
   nextWeekend,
   startApp,
 } from './harness';
+import { gulfDate } from '@safeadventures/shared';
 
 jest.setTimeout(120_000);
 
@@ -804,7 +805,7 @@ describe('Account', () => {
     const forged = client();
     forged.cookies.set('sa_access', 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4Iiwicm9sZSI6ImFkbWluIn0.bad');
     expect((await forged.get('/me')).status).toBe(401);
-    expect((await forged.get('/admin/summary')).status).toBe(401);
+    expect((await forged.get('/admin/dashboard?date=2030-01-01')).status).toBe(401);
   });
 
   it('refresh issues a new access cookie; logout clears both', async () => {
@@ -852,9 +853,9 @@ describe('Admin', () => {
   });
 
   it('TC-32 admin routes need a login (401) and the admin role (403)', async () => {
-    expect((await client().get('/admin/summary')).status).toBe(401);
+    expect((await client().get('/admin/dashboard?date=2030-01-01')).status).toBe(401);
     const customer = await login(shared.customerEmail!, 'NewGuest!2026');
-    expect((await customer.get('/admin/summary')).status).toBe(403);
+    expect((await customer.get('/admin/dashboard?date=2030-01-01')).status).toBe(403);
   });
 
   it('TC-21 a customer cannot list orders or cancel through admin', async () => {
@@ -864,10 +865,9 @@ describe('Admin', () => {
   });
 
   it('TC-22 admin sees today’s bookings, revenue and the guest order', async () => {
-    const summary = await admin.get('/admin/summary');
-    expect(summary.body.bookingsToday).toBeGreaterThanOrEqual(1);
-    expect(summary.body.revenueTodayMinor).toBeGreaterThanOrEqual(shared.total!);
-    expect(summary.body.topProducts[0].title).toBe('Golden Hour dune safari');
+    const day = await admin.get(`/admin/dashboard?date=${gulfDate(new Date())}`);
+    expect(day.body.newBookings).toBeGreaterThanOrEqual(1);
+    expect(day.body.revenueMinor).toBeGreaterThanOrEqual(shared.total!);
 
     const orders = await admin.get('/admin/orders');
     const row = orders.body.items.find(

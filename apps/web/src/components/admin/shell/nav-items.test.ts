@@ -7,6 +7,7 @@ const hrefs = (permissions: Parameters<typeof visibleNavGroups>[0]) =>
 
 test('an owner sees every screen that exists', () => {
   assert.deepEqual(hrefs(['bookings.read', 'catalog.write', 'content.write', 'settings.write']), [
+    '/admin',
     '/admin/bookings',
     '/admin/products',
     '/admin/content/categories',

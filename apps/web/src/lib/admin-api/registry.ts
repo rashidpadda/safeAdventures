@@ -21,7 +21,7 @@ export type AdminModule = (typeof ADMIN_MODULES)[number];
 export type ModuleSource = 'live' | 'mock' | 'legacy' | 'unavailable';
 
 /** A module is flipped to live by the last Phase 2 API task of its group. */
-const LIVE_MODULES: readonly AdminModule[] = ['bookings'];
+const LIVE_MODULES: readonly AdminModule[] = ['dashboard', 'bookings'];
 const MODULES_WITH_LEGACY_SCREEN: readonly AdminModule[] = ['tours', 'settings'];
 
 export const isMockDataEnabled = process.env.NEXT_PUBLIC_ADMIN_DATA === 'mock';
