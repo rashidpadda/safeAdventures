@@ -10,7 +10,9 @@ import {
 import { failed, succeeded } from '../client-result.ts';
 import { csvOf } from '../csv.ts';
 import { createMockServer, type MockOptions } from '../mock-server.ts';
+import { createOrderFixtures } from '../orders/fixtures.ts';
 import type { CustomersClient } from './client.ts';
+import { customerSummaryOf } from './figures.ts';
 import { createCustomerFixtures } from './fixtures.ts';
 
 const HEADER = [
@@ -54,7 +56,9 @@ const summaryOf = (person: CustomerDetail): Customer => ({
 });
 
 export function createMockCustomersClient(options: MockOptions = {}): CustomersClient {
-  const people = createCustomerFixtures(options.now?.());
+  const now = options.now?.() ?? new Date();
+  const people = createCustomerFixtures(now);
+  const orders = createOrderFixtures(now);
   const server = createMockServer(people, options);
 
   const matching = (segment: CustomerSegment, sort: CustomerSort, q?: string) => {
@@ -78,7 +82,8 @@ export function createMockCustomersClient(options: MockOptions = {}): CustomersC
         const { segment, sort, q, page, pageSize } = query.data;
         const found = matching(segment, sort, q);
         const items = found.slice((page - 1) * pageSize, page * pageSize).map(summaryOf);
-        return succeeded({ items, total: found.length, page, pageSize });
+        const summary = customerSummaryOf(server.visible(), orders, now);
+        return succeeded({ items, total: found.length, page, pageSize, summary });
       }),
     get: (customerId) =>
       server.answer(() => {
