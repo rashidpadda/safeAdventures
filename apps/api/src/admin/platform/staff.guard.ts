@@ -14,6 +14,8 @@ import { readUser, type AuthUser } from '../../auth/auth.guard';
 import { StaffRepository } from './staff.repository';
 
 export const PERMISSION_KEY = 'permission';
+/** For the few routes every staff member needs, whatever the role. */
+export const ANY_STAFF = 'any-staff';
 
 export interface StaffMember {
   id: string;
@@ -40,12 +42,14 @@ export class StaffGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<StaffRequest>();
     const member = await this.memberOf(request);
-    const permission = this.reflector.getAllAndOverride<Permission | undefined>(PERMISSION_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-    // Deny by default: a route that names no permission is open to no one.
-    if (!permission || !can(member.staffRole, permission)) throw new ForbiddenException();
+    const needed = this.reflector.getAllAndOverride<Permission | typeof ANY_STAFF | undefined>(
+      PERMISSION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+    // Deny by default: a route that names nothing is open to no one.
+    const isAllowed =
+      needed === ANY_STAFF || (needed !== undefined && can(member.staffRole, needed));
+    if (!isAllowed) throw new ForbiddenException();
     request.staff = member;
     request.user = { sub: member.id, email: member.email, role: 'admin' };
     return true;

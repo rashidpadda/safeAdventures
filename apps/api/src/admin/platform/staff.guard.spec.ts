@@ -9,7 +9,7 @@ import { Types, type Model } from 'mongoose';
 import type { AddressInfo } from 'net';
 import { startMemoryMongo, stopMemoryMongo } from '../../database/memory-mongo';
 import { User, UserSchema } from '../../schemas';
-import { AdminController, Can } from './admin-controller.decorator';
+import { AdminController, AnyStaff, Can } from './admin-controller.decorator';
 import { StaffGuard, type StaffRequest } from './staff.guard';
 import { StaffRepository } from './staff.repository';
 
@@ -36,6 +36,12 @@ class ProbeController {
   @Get('team')
   @Can('team.manage')
   team() {
+    return [];
+  }
+
+  @Get('anyone')
+  @AnyStaff()
+  anyone() {
     return [];
   }
 
@@ -136,6 +142,18 @@ describe('staff guard', () => {
     ['a token that is not one', 'sa_access=nonsense'],
   ])('answers 401 to %s', async (_case, cookie) => {
     expect((await call('bookings', cookie)).status).toBe(401);
+  });
+
+  it.each(STAFF_ROLES)('opens a route for any staff member to %s', async (staffRole) => {
+    const { cookie } = await signedIn({ staffRole });
+
+    expect((await call('anyone', cookie)).status).toBe(200);
+  });
+
+  it('keeps a customer out of a route for any staff member', async () => {
+    const { cookie } = await signedIn({ role: 'customer' });
+
+    expect((await call('anyone', cookie)).status).toBe(403);
   });
 
   it('refuses a route that names no permission, even to an owner', async () => {
