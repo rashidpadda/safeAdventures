@@ -28,9 +28,7 @@ export class OrderVoucherService {
       throw new DomainError(409, 'NO_VOUCHER');
     }
     const paymentStatus = order.paymentMode === 'pay_on_arrival' ? 'due' : 'paid';
-    // Checkout stores the order's address and the contact's as the same value.
-    const addressed = { ...order, email: order.contact.email };
-    const sent = await this.mail.sendBooking(bookingMail(addressed, vouchers, paymentStatus));
+    const sent = await this.mail.sendBooking(bookingMail(order, vouchers, paymentStatus));
     await this.record(orderId, sent, staff);
     return { sent };
   }

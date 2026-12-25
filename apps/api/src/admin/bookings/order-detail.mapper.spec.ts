@@ -19,6 +19,7 @@ function parts(overrides: Partial<OrderDetailParts['order']> = {}): OrderDetailP
     promoCode: 'DUNES10',
     pickup: 'Marina',
     requests: 'Child seat',
+    email: 'noor@example.test',
     contact: { name: 'Noor Test', email: 'noor@example.test', phone: '+971500000000' },
     travellers: [{ firstName: 'Noor', lastName: 'Test', lead: true }],
     items: [

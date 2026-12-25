@@ -36,6 +36,7 @@ export interface StoredOrder {
   promoCode?: string;
   pickup?: string;
   requests?: string;
+  email: string;
   contact: { name: string; email: string; phone: string };
   travellers?: { firstName: string; lastName: string; lead: boolean }[];
   items: StoredOrderItem[];
