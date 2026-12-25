@@ -24,8 +24,12 @@ export interface SentMail {
 export class CaptureMail extends MailService {
   readonly sent: SentMail[] = [];
 
+  /** Set false to stand for a mail server that cannot be reached. */
+  isDelivering = true;
+
   override async sendBooking(input: SentMail) {
     this.sent.push(input);
+    return this.isDelivering;
   }
 }
 

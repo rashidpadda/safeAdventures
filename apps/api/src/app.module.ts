@@ -31,7 +31,7 @@ import { SiteController } from './content/site.controller';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { ModelsModule } from './models.module';
-import { MailService } from './notifications/mail.service';
+import { NotificationsModule } from './notifications/notifications.module';
 import { SeedService } from './seed/seed.service';
 
 @Module({
@@ -59,6 +59,7 @@ import { SeedService } from './seed/seed.service';
     ModelsModule,
     PlatformModule,
     OrderActionsModule,
+    NotificationsModule,
   ],
   controllers: [
     HealthController,
@@ -73,7 +74,6 @@ import { SeedService } from './seed/seed.service';
   providers: [
     CatalogService,
     BlogService,
-    MailService,
     OrderBackfillRepository,
     OrderBackfillService,
     RefundBackfillRepository,

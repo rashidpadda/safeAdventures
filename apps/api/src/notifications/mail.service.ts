@@ -23,6 +23,7 @@ export class MailService {
 
   constructor(private readonly config: ConfigService) {}
 
+  /** False when the mail server could not take it and it was only written to the outbox. */
   async sendBooking(input: {
     to: string;
     name: string;
@@ -33,7 +34,7 @@ export class MailService {
     preview: string;
     /** Left out for a booking confirmation, which explains the voucher. */
     footer?: string;
-  }) {
+  }): Promise<boolean> {
     const html = await renderBookingEmail({
       ...input,
       footer:
@@ -52,6 +53,7 @@ export class MailService {
         subject: input.preview,
         html,
       });
+      return true;
     } catch (error) {
       const dir = join(process.cwd(), 'storage', 'outbox');
       await mkdir(dir, { recursive: true });
@@ -60,6 +62,7 @@ export class MailService {
       this.logger.warn(
         `SMTP unavailable. Wrote ${file}. ${error instanceof Error ? error.message : ''}`,
       );
+      return false;
     }
   }
 
