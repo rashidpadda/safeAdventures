@@ -114,10 +114,4 @@ export class AdminController {
     });
     return { ok: true };
   }
-
-  @Get('audit')
-  @Can('team.manage')
-  auditList() {
-    return this.audit.find().sort({ createdAt: -1 }).limit(50).lean();
-  }
 }

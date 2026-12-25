@@ -28,6 +28,16 @@ export class StaffRepository {
     @InjectModel(SiteSetting.name) private readonly settings: Model<SiteSetting>,
   ) {}
 
+  /** The display names of these accounts, in one query. */
+  async namesOf(userIds: string[]): Promise<Map<string, string>> {
+    const ids = [...new Set(userIds)].filter((id) => isValidObjectId(id));
+    const rows = await this.users
+      .find({ _id: { $in: ids } })
+      .select('name')
+      .lean();
+    return new Map(rows.map((row) => [String(row._id), row.name]));
+  }
+
   /** Call before the transaction: two transactions cannot both create the lock. */
   async ensureTeamLock(): Promise<void> {
     await this.settings.updateOne(

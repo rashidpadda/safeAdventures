@@ -898,7 +898,7 @@ describe('Admin', () => {
 
     const audit = await admin.get('/admin/audit');
     expect(
-      audit.body.filter(
+      audit.body.items.filter(
         (row: { action: string; entityId: string }) =>
           row.action === 'order.cancel' && row.entityId === shared.orderId,
       ).length,
