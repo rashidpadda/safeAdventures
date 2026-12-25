@@ -25,9 +25,8 @@ test('lists the safaris with their price, packages and whether they are live', a
   await expect(rows.first()).toContainText('Test Evening Safari');
   await expect(rows.first()).toContainText('From AED 129.00 · 2 packages');
   await expect(rows.first()).toContainText('Live');
-  // Each tour opens its own screen; there is no create form yet, so no button for one.
+  // Each tour opens its own screen.
   await expect(page.getByRole('tabpanel').getByRole('link')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: /new tour/i })).toHaveCount(0);
   await assertNoOverflow(page, '/admin/products');
   const results = await new AxeBuilder({ page }).analyze();
   expect(
@@ -98,4 +97,48 @@ test('an ended session goes to log in', async ({ page }) => {
   );
   await page.goto('/en/admin/products');
   await expect(page).toHaveURL(/\/login\?next=%2Fadmin%2Fproducts/);
+});
+
+test('a new tour asks for what it needs, then opens hidden', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'New tour' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New tour' });
+  await dialog.getByRole('button', { name: 'Create tour' }).click();
+  await expect(dialog.getByLabel('Name in English')).toBeFocused();
+  await expect(dialog.getByLabel('Name in English')).toHaveAttribute('aria-invalid', 'true');
+  await dialog.getByLabel('Name in English').fill('Test Evening Safari');
+  await expect(dialog.getByLabel('Web address')).toHaveValue('test-evening-safari');
+  await dialog.getByLabel('Service').selectOption('desert-safaris');
+  await dialog.getByLabel('Meeting point').fill('Hotel lobby');
+  await dialog.getByLabel('Latitude').fill('25.2');
+  await dialog.getByLabel('Longitude').fill('55.27');
+  await dialog.getByLabel('Length in minutes').fill('360');
+  await dialog.getByLabel('Photo').selectOption('dune-cars');
+  const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+  expect(results.violations.map((violation) => violation.id)).toEqual([]);
+
+  await dialog.getByRole('button', { name: 'Create tour' }).click();
+  await expect(dialog.getByText('Another tour already uses this web address.')).toBeVisible();
+  await expect(dialog.getByLabel('Web address')).toBeFocused();
+
+  await dialog.getByLabel('Web address').fill('test-sunrise-safari');
+  await dialog.getByLabel('Name in English').fill('Test Sunrise Safari');
+  await expect(dialog.getByLabel('Web address')).toHaveValue('test-sunrise-safari');
+  await dialog.getByRole('button', { name: 'Create tour' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Sunrise Safari');
+  await expect(page.getByText('Hidden', { exact: true }).first()).toBeVisible();
+  await assertNoOverflow(page, 'the new tour');
+});
+
+test('leaving a half-typed new tour asks first', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'New tour' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New tour' });
+  await dialog.getByLabel('Name in English').fill('Half typed');
+  page.once('dialog', (ask) => void ask.dismiss());
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  page.once('dialog', (ask) => void ask.accept());
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
 });
