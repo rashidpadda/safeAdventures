@@ -299,6 +299,15 @@ describe('inventory horizon, once per Gulf day', () => {
     expect(fill).toHaveBeenCalledTimes(1);
   });
 
+  it('logs a failed fill for a caller that must carry on', async () => {
+    const logged = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    jest.spyOn(repository, 'lastFill').mockRejectedValueOnce(new Error('database away'));
+
+    await expect(service.ensureCurrentOrLog(NOW, 3)).resolves.toBeUndefined();
+
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining('database away'));
+  });
+
   it('records nothing when the fill fails, so the next call tries again', async () => {
     await addTour();
     const failure = new Error('write failed');
