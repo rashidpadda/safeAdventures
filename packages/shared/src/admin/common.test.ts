@@ -26,6 +26,7 @@ test('a list query gets safe defaults and reads numbers from the address bar', (
 
 test('a list query refuses oversized pages, page zero and long searches', () => {
   for (const input of [
+    { page: 1001 },
     { pageSize: 101 },
     { page: 0 },
     { page: 1.5 },

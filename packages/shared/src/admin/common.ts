@@ -29,6 +29,7 @@ export const paxSchema = z
 
 export const PAGE_SIZE_DEFAULT = 25;
 export const PAGE_SIZE_MAX = 100;
+export const PAGE_MAX = 1000;
 
 /**
  * The rule of every change request (PATCH, and the day update): a field that is left out stays as
@@ -43,7 +44,8 @@ export function clearable<Field extends z.ZodTypeAny>(field: Field) {
 export const listQuerySchema = z
   .object({
     q: z.string().trim().max(100).optional(),
-    page: z.coerce.number().int().positive().default(1),
+    /** Capped so no request can skip without bound (ADR 2). */
+    page: z.coerce.number().int().positive().max(PAGE_MAX).default(1),
     pageSize: z.coerce.number().int().positive().max(PAGE_SIZE_MAX).default(PAGE_SIZE_DEFAULT),
     /** A field name; a leading "-" reverses the order. */
     sort: z
