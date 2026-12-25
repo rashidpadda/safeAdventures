@@ -71,16 +71,25 @@ export class InventoryHorizonService {
     }
   }
 
-  /** Adds the missing days and returns how many rows were inserted. */
+  /**
+   * Adds the missing days and returns how many rows were inserted. A failed write does not stop the
+   * others; the first failure is thrown once all have been tried.
+   */
   async fill(now: Date, horizonDays: number): Promise<number> {
     const dates = gulfDates(now, horizonDays);
     let added = 0;
+    const failures: unknown[] = [];
     for await (const variants of this.repository.variantBatches()) {
       const rows = this.usable(variants).flatMap((variant) => slotsFor(variant, dates));
       for (let start = 0; start < rows.length; start += WRITE_BATCH) {
-        added += await this.repository.insertMissing(rows.slice(start, start + WRITE_BATCH));
+        try {
+          added += await this.repository.insertMissing(rows.slice(start, start + WRITE_BATCH));
+        } catch (error) {
+          failures.push(error);
+        }
       }
     }
+    if (failures.length > 0) throw failures[0];
     return added;
   }
 
