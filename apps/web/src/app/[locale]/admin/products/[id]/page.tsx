@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { TourDetailRoute } from '@/components/admin/tours/detail/tour-detail-route';
+import { TourDetailScreen } from '@/components/admin/tours/detail/tour-detail-screen';
 
 export default async function Page({
   params,
@@ -8,5 +8,5 @@ export default async function Page({
 }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
-  return <TourDetailRoute productId={id} />;
+  return <TourDetailScreen productId={id} />;
 }

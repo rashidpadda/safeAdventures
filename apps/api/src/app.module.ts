@@ -6,6 +6,8 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AdminCatalogController } from './admin/admin-catalog.controller';
 import { AdminController } from './admin/admin.controller';
+import { AssetsModule } from './admin/catalog/assets.module';
+import { ProductsModule } from './admin/catalog/products.module';
 import { BookingsModule } from './admin/bookings/bookings.module';
 import { DashboardModule } from './admin/dashboard/dashboard.module';
 import { RefundBackfillRepository } from './admin/refunds/refund-backfill.repository';
@@ -20,9 +22,8 @@ import { requestLogOptions } from './common/request-log.options';
 import { VisitorThrottlerGuard } from './common/visitor-throttler.guard';
 import { BookingController } from './commerce/booking.controller';
 import { BookingService } from './commerce/booking.service';
-import { InventoryHorizonRepository } from './commerce/inventory-horizon.repository';
+import { InventoryHorizonModule } from './commerce/inventory-horizon.module';
 import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
-import { InventoryHorizonService } from './commerce/inventory-horizon.service';
 import { OrderActionsModule } from './commerce/order-actions.module';
 import { LatePaymentService } from './commerce/late-payment.service';
 import { OrderBackfillRepository } from './commerce/order-backfill.repository';
@@ -61,10 +62,13 @@ import { SeedService } from './seed/seed.service';
     DatabaseModule,
     ModelsModule,
     PlatformModule,
+    InventoryHorizonModule,
     OrderActionsModule,
     NotificationsModule,
     BookingsModule,
     DashboardModule,
+    ProductsModule,
+    AssetsModule,
   ],
   controllers: [
     HealthController,
@@ -86,8 +90,6 @@ import { SeedService } from './seed/seed.service';
     RefundBackfillService,
     LatePaymentService,
     BookingService,
-    InventoryHorizonRepository,
-    InventoryHorizonService,
     InventoryHorizonScheduler,
     AuthService,
     SeedService,

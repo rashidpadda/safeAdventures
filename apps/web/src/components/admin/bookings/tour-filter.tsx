@@ -4,7 +4,6 @@ import { useStaff } from '@/components/admin/shell/staff-context';
 import { useClientQuery } from '@/components/admin/ui/use-client-query';
 import { toursClient } from '@/components/admin/tours/tours-client';
 import { Button } from '@/components/ui/button';
-import { moduleSource } from '@/lib/admin-api/registry';
 import { bookingsStrings as words } from './strings';
 
 interface TourFilterProps {
@@ -49,12 +48,10 @@ function TourSelect(props: TourFilterProps) {
   );
 }
 
-/** Tour names come from the catalogue, so this needs a tours client and `catalog.write`. */
+/** Tour names come from the catalogue, so this needs `catalog.write`. */
 export function TourFilter(props: TourFilterProps) {
   const { permissions } = useStaff();
-  const source = moduleSource('tours');
-  const hasNames = source === 'mock' || source === 'live';
-  return hasNames && permissions.includes('catalog.write') ? (
+  return permissions.includes('catalog.write') ? (
     <TourSelect {...props} />
   ) : (
     <ClearTour {...props} />

@@ -36,14 +36,14 @@ test('only development may skip the check: any other environment is treated as a
 });
 
 test('without the flag a module shows its old screen, or says it is not available', () => {
-  assert.equal(moduleSource('tours', false), 'legacy');
   assert.equal(moduleSource('settings', false), 'legacy');
   assert.equal(moduleSource('calendar', false), 'unavailable');
 });
 
-test('bookings and the dashboard are live in a normal build', () => {
+test('bookings, the dashboard and tours are live in a normal build', () => {
   assert.equal(moduleSource('bookings', false), 'live');
   assert.equal(moduleSource('dashboard', false), 'live');
+  assert.equal(moduleSource('tours', false), 'live');
 });
 
 test('a mock build never reaches the API, live modules included', () => {

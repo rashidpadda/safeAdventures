@@ -42,7 +42,7 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
 const screens = [
   { path: '/admin', nav: 'Dashboard', heading: /Good (morning|afternoon|evening)/ },
   { path: '/admin/bookings', nav: 'Bookings', heading: 'Bookings' },
-  { path: '/admin/products', nav: 'Products and prices', heading: 'Products and prices' },
+  { path: '/admin/products', nav: 'Tours and pricing', heading: 'Tours and pricing' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
   { path: '/admin/content/website-text', nav: 'Website text', heading: /text/i },
@@ -99,7 +99,7 @@ test('a signed-in customer sees "No access" and no admin content', async ({ page
   await gotoLocale(page, '/admin/products');
   await expect(page.getByText('No access')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Admin' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Products and prices' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Tours and pricing' })).toHaveCount(0);
 });
 
 test('while the session is being checked neither the admin nor "No access" shows', async ({

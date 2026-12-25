@@ -14,11 +14,6 @@ type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 const ROUTES: [Method, string, Permission][] = [
   ['GET', '/admin/products', 'catalog.write'],
   ['GET', '/admin/audit', 'team.manage'],
-  ['GET', '/admin/catalog/products', 'catalog.write'],
-  ['GET', '/admin/catalog/products/:product', 'catalog.write'],
-  ['PATCH', '/admin/catalog/products/:product', 'catalog.write'],
-  ['POST', '/admin/catalog/products/:product/duplicate', 'catalog.write'],
-  ['DELETE', '/admin/catalog/products/:product', 'catalog.write'],
   ['GET', '/admin/catalog/categories', 'catalog.write'],
   ['PATCH', '/admin/catalog/categories/:category', 'catalog.write'],
   ['GET', '/admin/site', 'settings.write'],
@@ -27,7 +22,6 @@ const ROUTES: [Method, string, Permission][] = [
   ['POST', '/admin/posts', 'content.write'],
   ['PATCH', '/admin/posts/:post', 'content.write'],
   ['DELETE', '/admin/posts/:post', 'content.write'],
-  ['POST', '/admin/assets', 'catalog.write'],
 ];
 
 let t: TestApp;

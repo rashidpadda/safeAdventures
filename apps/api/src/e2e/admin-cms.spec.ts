@@ -23,6 +23,10 @@ async function editable(slug: string) {
   return list.body.find((row: { slug: string }) => row.slug === slug);
 }
 
+/** A change to a tour is made on the version last read. */
+const change = (tour: { id: string; updatedAt: string }, body: object) =>
+  admin.patch(`/admin/catalog/products/${tour.id}`, { updatedAt: tour.updatedAt, ...body });
+
 beforeAll(async () => {
   t = await startApp();
   admin = await login(ADMIN.email, ADMIN.password);
@@ -74,12 +78,17 @@ describe('Admin content management', () => {
     const buggy = await editable('buggy-1000cc-two-seat');
     const long = buggy.variants.find((row: { slug: string }) => row.slug === '120');
     const photo = buggy.addons.find((row: { slug: string }) => row.slug === 'photo');
-    const res = await admin.patch(`/admin/catalog/products/${buggy.id}`, {
-      title: { en: '1000cc buggy, two hours', ar: 'باغي ١٠٠٠ سي سي، ساعتان' },
-      variants: [{ id: long.id, prices: { vehicle: 155000 } }],
-      addons: [{ id: photo.id, name: photo.name, priceMinor: 9000 }],
+    const root = `/admin/catalog/products/${buggy.id}`;
+    const title = { en: '1000cc buggy, two hours', ar: 'باغي ١٠٠٠ سي سي، ساعتان' };
+    expect((await change(buggy, { title })).status).toBe(200);
+    const priced = await admin.patch(`${root}/variants/${long.id}`, {
+      updatedAt: long.updatedAt,
+      prices: [{ paxType: 'vehicle', amountMinor: 155000 }],
     });
-    expect(res.status).toBe(200);
+    expect(priced.status).toBe(200);
+    expect((await admin.patch(`${root}/addons/${photo.id}`, { priceMinor: 9000 })).status).toBe(
+      200,
+    );
 
     const list = await client().get('/catalog/products?category=desert-safaris&pageSize=60');
     const card = list.body.items.find(
@@ -106,24 +115,26 @@ describe('Admin content management', () => {
 
   it('TC-35 bad input is refused with a clear message', async () => {
     const buggy = await editable('buggy-1000cc-turbo');
-    const patch = (body: unknown) => admin.patch(`/admin/catalog/products/${buggy.id}`, body);
+    const [first] = buggy.variants;
+    const patch = (body: object) => change(buggy, body);
+    const patchPackage = (body: object) =>
+      admin.patch(`/admin/catalog/products/${buggy.id}/variants/${first.id}`, {
+        updatedAt: first.updatedAt,
+        ...body,
+      });
     expect((await patch({ title: { en: '', ar: 'x' } })).status).toBe(400);
     expect((await patch({ status: 'live' })).status).toBe(400);
     expect((await patch({ slug: 'Has Spaces' })).status).toBe(400);
-    expect((await patch({ slug: 'golden-hour-dune-safari' })).status).toBe(400);
-    expect(
-      (await patch({ variants: [{ id: buggy.variants[0].id, prices: { vehicle: -5 } }] })).status,
-    ).toBe(400);
-    expect((await patch({ variants: [{ id: buggy.variants[0].id, slots: ['8am'] }] })).status).toBe(
+    expect((await patch({ slug: 'golden-hour-dune-safari' })).status).toBe(409);
+    expect((await patchPackage({ prices: [{ paxType: 'vehicle', amountMinor: -5 }] })).status).toBe(
       400,
     );
+    expect((await patchPackage({ slots: ['8am'] })).status).toBe(400);
   });
 
   it('TC-36 hiding, duplicating and deleting products', async () => {
     const camel = await editable('sunset-camel-trek');
-    expect(
-      (await admin.patch(`/admin/catalog/products/${camel.id}`, { status: 'hidden' })).status,
-    ).toBe(200);
+    expect((await change(camel, { status: 'hidden' })).status).toBe(200);
     expect((await client().get('/catalog/products/sunset-camel-trek')).status).toBe(404);
 
     const copy = await admin.post(`/admin/catalog/products/${camel.id}/duplicate`);
@@ -132,7 +143,7 @@ describe('Admin content management', () => {
     expect(copy.body.slug).toBe('sunset-camel-trek-copy');
     expect(copy.body.variants).toHaveLength(camel.variants.length);
 
-    const published = await admin.patch(`/admin/catalog/products/${copy.body.id}`, {
+    const published = await change(copy.body, {
       status: 'published',
       slug: 'sunrise-camel-trek',
       title: { en: 'Sunrise camel trek', ar: 'رحلة الجمال عند الشروق' },
@@ -229,10 +240,7 @@ describe('Admin content management', () => {
     ).toBe(400);
 
     const quad = await editable('quad-bike-session');
-    expect(
-      (await admin.patch(`/admin/catalog/products/${quad.id}`, { imageKey: upload.body.url }))
-        .status,
-    ).toBe(200);
+    expect((await change(quad, { imageKey: upload.body.url })).status).toBe(200);
     const detail = await client().get('/catalog/products/quad-bike-session');
     expect(detail.body.imageKey).toBe(upload.body.url);
   });

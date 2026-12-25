@@ -6,7 +6,7 @@ import { useStaff } from '@/components/admin/shell/staff-context';
 import { SampleDataBanner } from '@/components/admin/ui/sample-data-banner';
 import { useMediaQuery } from '@/components/admin/ui/use-media-query';
 import { useRouter } from '@/i18n/routing';
-import { isMockDataEnabled, moduleSource } from '@/lib/admin-api/registry';
+import { isMockDataEnabled } from '@/lib/admin-api/registry';
 import { Catalogue } from './catalogue';
 import { groupOf } from './summary';
 import { TourPaneContext } from './tour-pane';
@@ -41,9 +41,7 @@ export function TourWorkspace({ children }: { children: ReactNode }) {
   const { permissions } = useStaff();
   const selectedId = useSelectedLayoutSegment() ?? undefined;
   const isWide = useMediaQuery(SPLIT_FROM);
-  const source = moduleSource('tours');
-  const isSplit =
-    isWide && (source === 'mock' || source === 'live') && permissions.includes('catalog.write');
+  const isSplit = isWide && permissions.includes('catalog.write');
   const [changes, setChanges] = useState(0);
   const listChanged = useCallback(() => setChanges((count) => count + 1), []);
   const pane = useMemo(() => ({ listChanged }), [listChanged]);

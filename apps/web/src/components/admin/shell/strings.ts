@@ -27,7 +27,6 @@ export const shellStrings = {
   items: {
     dashboard: 'Dashboard',
     bookings: 'Bookings',
-    products: 'Products and prices',
     tours: 'Tours and pricing',
     categories: 'Services',
     homeContent: 'Home page content',

@@ -1,4 +1,4 @@
-/** B36c: giving rules an id changes no price, and saving in the old editor keeps the id. */
+/** B36c, B38f: giving rules an id changes no price, and no two rules share one. */
 import { getModelToken } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { PriceRuleBackfillService } from '../catalog/price-rule-backfill.service';
@@ -69,23 +69,6 @@ describe('price rule ids', () => {
 
     expect((await ruled()).rule.id).toEqual(expect.any(String));
     expect(after.body).toEqual(before.body);
-  });
-
-  it('survive a price saved in the old editor', async () => {
-    const { variant, product } = await ruled();
-    const idsOf = async () => {
-      const stored = await variants().findById(variant._id).lean();
-      return (stored!.priceRules as Rule[]).map((row) => row.id);
-    };
-    const before = await idsOf();
-
-    const reply = await admin.patch(`/admin/catalog/products/${String(product._id)}`, {
-      variants: [{ id: String(variant._id), prices: { adult: 26000 } }],
-    });
-
-    expect(reply.status).toBe(200);
-    expect(before.some(Boolean)).toBe(true);
-    expect(await idsOf()).toEqual(before);
   });
 });
 

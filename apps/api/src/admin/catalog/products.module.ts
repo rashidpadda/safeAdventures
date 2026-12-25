@@ -2,8 +2,7 @@ import { Module } from '@nestjs/common';
 import { AddonRepository } from './addon.repository';
 import { AddonService } from './addon.service';
 import { AddonsController } from './addons.controller';
-import { InventoryHorizonRepository } from '../../commerce/inventory-horizon.repository';
-import { InventoryHorizonService } from '../../commerce/inventory-horizon.service';
+import { InventoryHorizonModule } from '../../commerce/inventory-horizon.module';
 import { PriceRuleRepository } from './price-rule.repository';
 import { PriceRuleService } from './price-rule.service';
 import { PriceRulesController } from './price-rules.controller';
@@ -17,8 +16,9 @@ import { VariantRepository } from './variant.repository';
 import { VariantService } from './variant.service';
 import { VariantsController } from './variants.controller';
 
-/** Registered in the app at the tours cut-over (B43); until then only specs load it. */
+/** Tours, their packages, extras and price rules. */
 @Module({
+  imports: [InventoryHorizonModule],
   controllers: [
     ServicesController,
     ProductsController,
@@ -37,8 +37,6 @@ import { VariantsController } from './variants.controller';
     AddonService,
     PriceRuleRepository,
     PriceRuleService,
-    InventoryHorizonRepository,
-    InventoryHorizonService,
   ],
 })
 export class ProductsModule {}

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mergeSiteSettings } from '@safeadventures/shared';
+import { tourDetailStrings } from '../src/components/admin/tours/detail/strings';
+import { createTourFixtures, SAMPLE_SERVICES } from '../src/lib/admin-api/tours/fixtures';
 import { oneBooking, paidBooking } from './booking-answers';
 import { gotoLocale } from './helpers';
 import { staffProfile } from './staff-profile';
@@ -23,29 +25,8 @@ const category = {
   description: text('Dunes'),
   order: 1,
 };
-const product = {
-  id: 'p1',
-  slug: 'test-safari',
-  type: 'experience',
-  categorySlug: 'desert-safaris',
-  status: 'published',
-  order: 1,
-  featured: false,
-  title: text('Test Safari'),
-  summary: text('Summary'),
-  description: text('Description'),
-  highlights: [],
-  inclusions: [],
-  exclusions: [],
-  importantInfo: [],
-  badges: [],
-  imageKey: 'dune-bashing',
-  durationMinutes: 360,
-  fromPriceMinor: 12900,
-  vehicle: null,
-  variants: [],
-  addons: [],
-};
+const tour = createTourFixtures()[0]!;
+const tourPath = `/v1/admin/catalog/products/${tour.id}`;
 const post = {
   _id: 'b1',
   slug: 'test-post',
@@ -66,7 +47,9 @@ function answer(path: string) {
   if (path === `${bookingPath}/cancel`) return { status: 'refunded', refundMinor: 100 };
   if (path === '/v1/admin/site') return mergeSiteSettings({});
   if (path === '/v1/admin/catalog/categories') return [category];
-  if (path === '/v1/admin/catalog/products') return [product];
+  if (path === '/v1/admin/catalog/products') return [tour];
+  if (path === tourPath) return tour;
+  if (path === '/v1/admin/catalog/services') return SAMPLE_SERVICES;
   if (path === '/v1/admin/posts') return [post];
   return {};
 }
@@ -115,13 +98,14 @@ for (const screen of saves) {
   });
 }
 
-test('the product editor saves after the access cookie expired', async ({ page }) => {
+test('a tour is changed after the access cookie expired', async ({ page }) => {
   const session = await mockSession(page);
-  await gotoLocale(page, '/admin/products');
-  await page.getByRole('button', { name: 'Edit' }).click();
+  await gotoLocale(page, `/admin/products/${tour.id}`);
+  const hide = page.getByRole('button', { name: tourDetailStrings.hide, exact: true });
+  await expect(hide).toBeVisible();
   session.isExpired = true;
-  await page.getByRole('button', { name: 'Save changes' }).first().click();
-  await expect.poll(() => session.writes).toEqual(['PATCH /v1/admin/catalog/products/p1']);
+  await hide.click();
+  await expect.poll(() => session.writes).toEqual([`PATCH ${tourPath}`]);
   expect(session.refreshes).toBe(1);
 });
 
