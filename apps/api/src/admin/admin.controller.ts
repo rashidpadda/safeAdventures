@@ -1,18 +1,17 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Get, Param, Post } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { Model } from 'mongoose';
 import { Req } from '@nestjs/common';
-import { Roles, RolesGuard, JwtAuthGuard, AuthUser } from '../auth/auth.guard';
+import type { AuthUser } from '../auth/auth.guard';
+import { AdminController as StaffOnly, Can } from './platform/admin-controller.decorator';
 import { BookingService } from '../commerce/booking.service';
 import { NoteDto } from '../commerce/dto';
 import { AuditLog, Order, Product } from '../schemas';
 
 @ApiTags('admin')
-@Controller('admin')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('admin')
+@StaffOnly()
 export class AdminController {
   constructor(
     private readonly booking: BookingService,
@@ -22,6 +21,7 @@ export class AdminController {
   ) {}
 
   @Get('summary')
+  @Can('reports.read')
   async summary() {
     const start = new Date(
       `${new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString().slice(0, 10)}T00:00:00+04:00`,
@@ -54,6 +54,7 @@ export class AdminController {
   }
 
   @Get('orders')
+  @Can('bookings.read')
   async ordersList() {
     const orders = await this.orders.find().sort({ createdAt: -1 }).limit(100).lean();
     return orders.map((order) => ({
@@ -68,6 +69,7 @@ export class AdminController {
   }
 
   @Get('products')
+  @Can('catalog.write')
   productsList() {
     return this.products
       .find()
@@ -76,7 +78,9 @@ export class AdminController {
       .lean();
   }
 
+  /** Refunds the whole amount, so it takes the right to refund (OQ4). */
   @Post('orders/:id/cancel')
+  @Can('refunds.issue')
   async cancel(@Param('id') id: string, @Req() req: Request & { user: AuthUser }) {
     const result = await this.booking.cancel(id, { userId: req.user.sub, admin: true });
     await this.audit.create({
@@ -90,6 +94,7 @@ export class AdminController {
   }
 
   @Post('orders/:id/notes')
+  @Can('bookings.write')
   async note(
     @Param('id') id: string,
     @Body() dto: NoteDto,
@@ -111,6 +116,7 @@ export class AdminController {
   }
 
   @Get('audit')
+  @Can('team.manage')
   auditList() {
     return this.audit.find().sort({ createdAt: -1 }).limit(50).lean();
   }

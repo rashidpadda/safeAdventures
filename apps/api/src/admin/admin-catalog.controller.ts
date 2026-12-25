@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  Controller,
   Delete,
   Get,
   NotFoundException,
@@ -9,7 +8,6 @@ import {
   Post,
   Put,
   Req,
-  UseGuards,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
@@ -27,7 +25,8 @@ import {
 } from '@safeadventures/shared';
 import type { Request } from 'express';
 import { isValidObjectId, Model } from 'mongoose';
-import { AuthUser, JwtAuthGuard, Roles, RolesGuard } from '../auth/auth.guard';
+import type { AuthUser } from '../auth/auth.guard';
+import { AdminController as StaffOnly, Can } from './platform/admin-controller.decorator';
 import {
   Addon,
   Asset,
@@ -236,9 +235,7 @@ function today(): string {
 
 /** Admin editing for products, prices, services, site settings, and photos. */
 @ApiTags('admin')
-@Controller('admin')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@Roles('admin')
+@StaffOnly()
 export class AdminCatalogController {
   constructor(
     private readonly seed: SeedService,
@@ -260,6 +257,7 @@ export class AdminCatalogController {
   // ---------- Products ----------
 
   @Get('catalog/products')
+  @Can('catalog.write')
   async listProducts() {
     const rows = await this.products.find({ deletedAt: null }).sort({ order: 1 }).lean();
     const ids = rows.map(idOf);
@@ -271,6 +269,7 @@ export class AdminCatalogController {
   }
 
   @Get('catalog/products/:id')
+  @Can('catalog.write')
   async getProduct(@Param('id') id: string) {
     const row = await this.findProduct(id);
     const [variants, addons] = await Promise.all([
@@ -281,6 +280,7 @@ export class AdminCatalogController {
   }
 
   @Patch('catalog/products/:id')
+  @Can('catalog.write')
   async updateProduct(@Param('id') id: string, @Req() req: AdminRequest) {
     // Validated field by field below; the global DTO pipe does not know these shapes.
     const body = (req.body ?? {}) as Body;
@@ -430,6 +430,7 @@ export class AdminCatalogController {
   }
 
   @Post('catalog/products/:id/duplicate')
+  @Can('catalog.write')
   async duplicate(@Param('id') id: string, @Req() req: AdminRequest) {
     const source = (await this.findProduct(id)).toObject();
     let slug = `${source.slug}-copy`;
@@ -470,6 +471,7 @@ export class AdminCatalogController {
   }
 
   @Delete('catalog/products/:id')
+  @Can('catalog.write')
   async remove(@Param('id') id: string, @Req() req: AdminRequest) {
     const product = await this.findProduct(id);
     product.deletedAt = new Date();
@@ -552,11 +554,13 @@ export class AdminCatalogController {
   // ---------- Services (categories) ----------
 
   @Get('catalog/categories')
+  @Can('catalog.write')
   listCategories() {
     return this.categories.find().sort({ order: 1 }).lean();
   }
 
   @Patch('catalog/categories/:id')
+  @Can('catalog.write')
   async updateCategory(@Param('id') id: string, @Req() req: AdminRequest) {
     // Validated field by field below; the global DTO pipe does not know these shapes.
     const body = (req.body ?? {}) as Body;
@@ -575,12 +579,14 @@ export class AdminCatalogController {
   // ---------- Site settings ----------
 
   @Get('site')
+  @Can('settings.write')
   async getSite(): Promise<SiteSettings> {
     const row = await this.settings.findOne({ key: 'site' }).lean();
     return mergeSiteSettings(row?.data as Partial<SiteSettings> | undefined);
   }
 
   @Put('site')
+  @Can('settings.write')
   async putSite(@Req() req: AdminRequest): Promise<SiteSettings> {
     // Validated field by field below; the global DTO pipe does not know these shapes.
     const body = (req.body ?? {}) as Body;
@@ -636,6 +642,7 @@ export class AdminCatalogController {
   // ---------- Journal ----------
 
   @Get('posts')
+  @Can('content.write')
   listPosts() {
     return this.posts.find().sort({ publishedAt: -1 }).lean();
   }
@@ -658,6 +665,7 @@ export class AdminCatalogController {
   }
 
   @Post('posts')
+  @Can('content.write')
   async createPost(@Req() req: AdminRequest) {
     const body = (req.body ?? {}) as Body;
     const slug = str(body.slug, 120);
@@ -669,6 +677,7 @@ export class AdminCatalogController {
   }
 
   @Patch('posts/:id')
+  @Can('content.write')
   async updatePost(@Param('id') id: string, @Req() req: AdminRequest) {
     if (!isValidObjectId(id)) throw new NotFoundException();
     const post = await this.posts.findByIdAndUpdate(
@@ -682,6 +691,7 @@ export class AdminCatalogController {
   }
 
   @Delete('posts/:id')
+  @Can('content.write')
   async deletePost(@Param('id') id: string, @Req() req: AdminRequest) {
     if (!isValidObjectId(id)) throw new NotFoundException();
     const result = await this.posts.deleteOne({ _id: id });
@@ -693,6 +703,7 @@ export class AdminCatalogController {
   // ---------- Photos ----------
 
   @Post('assets')
+  @Can('catalog.write')
   async upload(@Req() req: AdminRequest) {
     // Validated field by field below; the global DTO pipe does not know these shapes.
     const body = (req.body ?? {}) as Body;
