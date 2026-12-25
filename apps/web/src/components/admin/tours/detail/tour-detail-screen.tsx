@@ -17,6 +17,7 @@ import { SaveBar } from '../draft/save-bar';
 import { useLeaveWarning } from '@/components/admin/ui/use-leave-warning';
 import { useTourDraft } from '../draft/use-tour-draft';
 import { toursStrings } from '../strings';
+import { useTourPane } from '../tour-pane';
 import { toursClient } from '../tours-client';
 import { ArabicTab } from './arabic-tab';
 import { DetailsTab } from './details-tab';
@@ -34,6 +35,7 @@ const PANEL_ID = 'tour-part';
 
 function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
   const { permissions } = useStaff();
+  const pane = useTourPane();
   const services = useClientQuery('services', async () => (await toursClient()).listServices());
   const service =
     services.state.status === 'ready'
@@ -46,7 +48,8 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
   return (
     <>
       <PageHeader
-        eyebrow={toursStrings.eyebrow}
+        isSection={pane !== null}
+        eyebrow={pane ? undefined : toursStrings.eyebrow}
         title={tour.title.en}
         badges={
           <StatusPill
@@ -88,14 +91,19 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
 }
 
 function Loaded({ productId }: { productId: string }) {
+  const pane = useTourPane();
   const { state, isStale, reload, refresh } = useClientQuery(productId, async () =>
     (await toursClient()).get(productId),
   );
+  const changed = () => {
+    refresh();
+    pane?.listChanged();
+  };
   if (state.status === 'ready') {
     return (
       <>
         {isStale ? <StaleNotice onRefresh={refresh} /> : null}
-        <Tour key={state.data.id} tour={state.data} onChanged={refresh} />
+        <Tour key={state.data.id} tour={state.data} onChanged={changed} />
       </>
     );
   }
@@ -109,10 +117,10 @@ function Loaded({ productId }: { productId: string }) {
   return <StatePanel kind="error" onRetry={reload} />;
 }
 
-export function TourDetailScreen({ productId }: { productId: string }) {
-  const { permissions } = useStaff();
+/** Above a tour on its own page; beside the list, the list is the way back. */
+function PageTop() {
   return (
-    <div className="space-y-6">
+    <>
       {isMockDataEnabled ? <SampleDataBanner /> : null}
       <Link
         href="/admin/products"
@@ -121,6 +129,16 @@ export function TourDetailScreen({ productId }: { productId: string }) {
         <ChevronLeft className="h-4 w-4" aria-hidden />
         {words.back}
       </Link>
+    </>
+  );
+}
+
+export function TourDetailScreen({ productId }: { productId: string }) {
+  const { permissions } = useStaff();
+  const pane = useTourPane();
+  return (
+    <div className="space-y-6">
+      {pane ? null : <PageTop />}
       {permissions.includes('catalog.write') ? (
         <Loaded productId={productId} />
       ) : (
