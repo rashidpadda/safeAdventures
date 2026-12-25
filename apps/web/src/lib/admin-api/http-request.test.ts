@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { z } from 'zod';
-import { httpRequest } from './http-request.ts';
+import { httpRequest, httpText } from './http-request.ts';
 
 const schema = z.object({ name: z.string() }).strict();
 const realFetch = globalThis.fetch;
@@ -104,4 +104,23 @@ test('a stale version is a refusal the screen can name', async () => {
   const result = await httpRequest('/v1/admin/things', schema, { reasons: ['version_conflict'] });
 
   assert.deepEqual(result, { ok: false, error: 'refused', reason: 'version_conflict' });
+});
+
+test('a text answer keeps its byte order mark, which Excel needs', async () => {
+  answers(200, '\uFEFF"Name"\r\n');
+
+  assert.deepEqual(await httpText('/v1/admin/things/export.csv'), {
+    ok: true,
+    data: '\uFEFF"Name"\r\n',
+  });
+});
+
+test('a text answer that fails is reported like any other', async () => {
+  answers(422, refusal(422, 'EXPORT_TOO_LARGE'));
+
+  assert.deepEqual(await httpText('/v1/admin/things/export.csv'), {
+    ok: false,
+    error: 'refused',
+    reason: undefined,
+  });
 });

@@ -58,3 +58,16 @@ export async function httpRequest<Schema extends z.ZodTypeAny, Reason extends st
     return failed('unknown');
   }
 }
+
+/** A file the API answers with, such as a CSV export. */
+export async function httpText(path: string): Promise<ClientResult<string>> {
+  try {
+    const response = await authFetch(path);
+    if (!response.ok) return await failureOf<string, never>(response, []);
+    // `response.text()` would drop the byte order mark that Excel needs.
+    const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
+    return succeeded(decoder.decode(await response.arrayBuffer()));
+  } catch {
+    return failed('unknown');
+  }
+}
