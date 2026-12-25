@@ -1,6 +1,6 @@
 import type { CancellationPolicy } from './cancellation';
 import type { Localized } from './constants';
-import type { PriceRule } from './pricing';
+import type { PricedRule, PriceRule } from './pricing';
 import type { SeedVariant } from './catalog';
 
 /** Small builders shared by the catalog files. */
@@ -38,7 +38,7 @@ export function moneyRule(
   amountMinor: number,
   priority = 0,
   extra: Partial<PriceRule> = {},
-): PriceRule {
+): PricedRule {
   return { paxType, amountMinor, priority, ...extra };
 }
 

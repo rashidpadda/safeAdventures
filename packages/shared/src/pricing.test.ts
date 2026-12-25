@@ -139,3 +139,37 @@ describe('pricing', () => {
     assert.equal(quote.discountMinor, 0);
   });
 });
+
+describe('rule conditions the admin screens can set', () => {
+  const solo = { adult: 1, child: 0, infant: 0 };
+  const base = { paxType: 'adult' as const, amountMinor: 10_000, priority: 0 };
+  const unit = (rules: QuoteRequest['rules'], overrides: Partial<QuoteRequest> = {}) =>
+    quotePrice(request({ pax: solo, rules, ...overrides })).lines[0]?.unitMinor;
+  const rule = (fields: object) => ({ paxType: 'adult' as const, priority: 5, ...fields });
+
+  it('ignores a rule that is switched off', () => {
+    assert.equal(unit([base, rule({ amountMinor: 1, isActive: false })]), 10_000);
+    assert.equal(unit([base, rule({ amountMinor: 1, isActive: true })]), 1);
+  });
+
+  it('takes a percentage of the base price, to the nearest fils', () => {
+    assert.equal(unit([base, rule({ percent: 15 })]), 11_500);
+    assert.equal(unit([base, rule({ percent: -90 })]), 1_000);
+    assert.equal(unit([{ ...base, amountMinor: 335 }, rule({ percent: -10 })]), 302);
+  });
+
+  it('passes over a percentage with no base price to work from', () => {
+    const rules = [rule({ percent: 10 }), rule({ amountMinor: 700, priority: 1 })];
+    assert.equal(unit(rules), 700);
+    assert.equal(quotePrice(request({ pax: solo, rules: [rule({ percent: 10 })] })).ok, false);
+  });
+
+  it('gives an early-booking price only when booked that far ahead', () => {
+    const rules = [base, rule({ amountMinor: 8_000, leadDays: 7 })];
+    const travel = { date: '2026-12-20' };
+
+    assert.equal(unit(rules, { ...travel, bookedOn: '2026-12-13' }), 8_000);
+    assert.equal(unit(rules, { ...travel, bookedOn: '2026-12-14' }), 10_000);
+    assert.equal(unit(rules, travel), 10_000);
+  });
+});

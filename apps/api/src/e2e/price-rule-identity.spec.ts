@@ -88,3 +88,32 @@ describe('price rule ids', () => {
     expect(await idsOf()).toEqual(before);
   });
 });
+
+describe('rule conditions at checkout pricing', () => {
+  it('takes a percentage off only for those booking far enough ahead', async () => {
+    const { variant, product } = await ruled();
+    const early = { paxType: 'adult', percent: -50, leadDays: 20, priority: 99 };
+    await variants().collection.updateOne(
+      { _id: variant._id },
+      { $push: { priceRules: early as never } },
+    );
+    const adult = (
+      variant.priceRules as unknown as { paxType: string; priority: number; amountMinor: number }[]
+    ).find((row) => row.paxType === 'adult' && row.priority === 0)!.amountMinor;
+    const quoteOn = async (ahead: number) => {
+      const date = new Date(Date.now() + 4 * 3_600_000 + ahead * 86_400_000);
+      const reply = await new Client(t.base).post('/pricing/quote', {
+        productId: String(product._id),
+        variantId: String(variant._id),
+        date: date.toISOString().slice(0, 10),
+        slot: variant.slots[0],
+        pax: { adult: 1, child: 0, infant: 0 },
+        addons: [],
+      });
+      return reply.body.quote.subtotalMinor as number;
+    };
+
+    expect(await quoteOn(25)).toBe(Math.round(adult / 2));
+    expect(await quoteOn(10)).toBeGreaterThanOrEqual(adult);
+  });
+});

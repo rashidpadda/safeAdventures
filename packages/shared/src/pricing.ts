@@ -5,12 +5,21 @@ export type PricePaxType = PaxType | 'vehicle';
 
 export interface PriceRule {
   paxType: PricePaxType;
-  amountMinor: number;
+  /** A price, unless the rule is a `percent` change to the base price. */
+  amountMinor?: number;
+  percent?: number;
   validFrom?: string;
   validTo?: string;
   daysOfWeek?: number[];
+  /** Applies when booked at least this many days ahead. */
+  leadDays?: number;
+  /** Switched off when false; rules stored before this are on. */
+  isActive?: boolean;
   priority: number;
 }
+
+/** A rule with what it comes to. */
+export type PricedRule = PriceRule & { amountMinor: number };
 
 export interface AddonDef {
   id: string;
@@ -37,6 +46,8 @@ export interface QuoteRequest {
   rules: PriceRule[];
   addonsCatalog: AddonDef[];
   promo?: PromoDef | null;
+  /** The Gulf day of booking. Without it, no early-booking rule applies. */
+  bookedOn?: string;
 }
 
 export interface QuoteLine {
@@ -84,27 +95,49 @@ export function weekdayInDubai(isoDate: string): number | null {
   return parsed.getUTCDay();
 }
 
-function ruleMatches(rule: PriceRule, date: string, weekday: number): boolean {
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+/** When the trip is, and when it is being booked. */
+export interface PricingDay {
+  date: string;
+  weekday: number;
+  bookedOn?: string;
+}
+
+function ruleMatches(rule: PriceRule, { date, weekday, bookedOn }: PricingDay): boolean {
+  if (rule.isActive === false) return false;
   if (rule.validFrom && date < rule.validFrom) return false;
   if (rule.validTo && date > rule.validTo) return false;
   if (rule.daysOfWeek && rule.daysOfWeek.length > 0 && !rule.daysOfWeek.includes(weekday))
     return false;
+  if (rule.leadDays && !(bookedOn && daysBetween(bookedOn, date) >= rule.leadDays)) return false;
   return true;
+}
+
+/** What a rule comes to; null for a percentage with no base price to work from. */
+function priced(rule: PriceRule, base: PriceRule | undefined): PricedRule | null {
+  if (rule.amountMinor !== undefined) return { ...rule, amountMinor: rule.amountMinor };
+  if (rule.percent === undefined || base?.amountMinor === undefined) return null;
+  return { ...rule, amountMinor: Math.round((base.amountMinor * (100 + rule.percent)) / 100) };
 }
 
 export function pickPrice(
   rules: PriceRule[],
   paxType: PricePaxType,
-  date: string,
-  weekday: number,
-): PriceRule | undefined {
-  const matched = rules.filter(
-    (rule) => rule.paxType === paxType && ruleMatches(rule, date, weekday),
-  );
+  day: PricingDay,
+): PricedRule | undefined {
+  const own = rules.filter((rule) => rule.paxType === paxType);
+  const base = own.find((rule) => rule.priority === 0);
+  const matched = own.filter((rule) => ruleMatches(rule, day));
   matched.sort(
     (a, b) => b.priority - a.priority || (b.validFrom ?? '').localeCompare(a.validFrom ?? ''),
   );
-  return matched[0];
+  for (const rule of matched) {
+    const price = priced(rule, base);
+    if (price) return price;
+  }
+  return undefined;
 }
 
 function seats(pax: QuoteRequest['pax']): number {
@@ -132,8 +165,8 @@ export function quotePrice(input: QuoteRequest): QuoteResult {
   if (seatCount > input.maxPax) errors.push('MAX_PAX');
 
   if (weekday !== null && errors.length === 0) {
-    const vehicle =
-      input.kind !== 'shared' ? pickPrice(input.rules, 'vehicle', input.date, weekday) : undefined;
+    const day = { date: input.date, weekday, bookedOn: input.bookedOn };
+    const vehicle = input.kind !== 'shared' ? pickPrice(input.rules, 'vehicle', day) : undefined;
     if (vehicle) {
       lines.push({
         code: 'vehicle',
@@ -146,7 +179,7 @@ export function quotePrice(input: QuoteRequest): QuoteResult {
       for (const paxType of types) {
         const qty = input.pax[paxType];
         if (qty <= 0) continue;
-        const rule = pickPrice(input.rules, paxType, input.date, weekday);
+        const rule = pickPrice(input.rules, paxType, day);
         if (!rule) {
           errors.push('NO_PRICE');
           break;

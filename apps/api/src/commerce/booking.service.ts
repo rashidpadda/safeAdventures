@@ -21,6 +21,7 @@ import {
   type CancellationPolicy,
   type PriceRule,
   type QuoteResult,
+  gulfDate,
 } from '@safeadventures/shared';
 import { Queue, Worker } from 'bullmq';
 import { randomUUID } from 'crypto';
@@ -775,6 +776,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const addons = await this.addons.find({ productId: String(product._id), ...ON_SALE }).lean();
     const quote = quotePrice({
       date: selection.date,
+      bookedOn: gulfDate(new Date()),
       pax: selection.pax,
       addons: selection.addons,
       kind: variant.kind as 'shared' | 'private' | 'vip',

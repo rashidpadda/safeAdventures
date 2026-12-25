@@ -1,6 +1,6 @@
 import type { CancellationPolicy } from './cancellation';
 import type { Localized, ProductType } from './constants';
-import type { PriceRule } from './pricing';
+import type { PricedRule } from './pricing';
 import {
   L,
   bringDesert,
@@ -41,7 +41,7 @@ export interface SeedVariant {
   slots: string[];
   capacity: number;
   cutoffMinutes: number;
-  priceRules: PriceRule[];
+  priceRules: PricedRule[];
 }
 
 export interface SeedAddon {
