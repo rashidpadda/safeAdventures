@@ -5,6 +5,9 @@ const LEGACY_ADMIN = ['src/admin/admin.controller.ts', 'src/admin/admin-catalog.
 /** The one file outside a repository that opens a database session. */
 const SESSIONS = 'src/admin/platform/transaction-runner.ts';
 
+const DATABASE_PACKAGES = ['mongoose', 'mongodb', '@nestjs/mongoose'];
+const MONGO_MESSAGE = 'MongoDB access belongs in a *.repository.ts file.';
+
 module.exports = tseslint.config(
   { ignores: ['dist/**'] },
   ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['src/**/*.ts'] })),
@@ -33,11 +36,19 @@ module.exports = tseslint.config(
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
-          paths: ['mongoose', '@nestjs/mongoose'].map((name) => ({
+          paths: DATABASE_PACKAGES.map((name) => ({
             name,
-            message: 'MongoDB access belongs in a *.repository.ts file.',
+            message: MONGO_MESSAGE,
             allowTypeImports: true,
           })),
+        },
+      ],
+      // `import()` is not an import declaration, so the rule above does not see it.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: `ImportExpression[source.value=/^(${DATABASE_PACKAGES.join('|').replace('/', '\\/')})$/]`,
+          message: MONGO_MESSAGE,
         },
       ],
     },
