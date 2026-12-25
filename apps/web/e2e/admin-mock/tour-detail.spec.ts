@@ -2,16 +2,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { assertNoOverflow, gotoLocale } from '../helpers';
 import { signInAsStaff } from './admin-session';
+import { isBesideList, tourTitle } from './tour-title';
 
 /** One tour: show or hide, copy and delete, on sample data. */
 const EVENING = '000000000000000000002328';
-const title = (page: Page) => page.getByRole('heading', { level: 1 });
 
 async function openEvening(page: Page, role?: string) {
   await signInAsStaff(page, undefined, role);
   await gotoLocale(page, '/admin/products');
   await page.getByRole('link', { name: 'Test Evening Safari' }).click();
-  await expect(title(page)).toHaveText('Test Evening Safari');
+  await expect(tourTitle(page)).toHaveText('Test Evening Safari');
 }
 
 test('a tour opens from the list and passes axe', async ({ page }) => {
@@ -27,7 +27,7 @@ test('a tour opens from the list and passes axe', async ({ page }) => {
       .map((violation) => `${violation.id}: ${violation.nodes[0]?.target}`),
   ).toEqual([]);
   await page.getByRole('link', { name: 'Tours and pricing' }).first().click();
-  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: 'Safaris' })).toBeVisible();
 });
 
 test('hiding and showing changes what the website would show', async ({ page }) => {
@@ -42,7 +42,7 @@ test('hiding and showing changes what the website would show', async ({ page }) 
 test('a copy opens hidden under its own name', async ({ page }) => {
   await openEvening(page);
   await page.getByRole('button', { name: 'Copy tour' }).click();
-  await expect(title(page)).toHaveText('Test Evening Safari (copy)');
+  await expect(tourTitle(page)).toHaveText('Test Evening Safari (copy)');
   await expect(page.getByRole('button', { name: 'Show tour' })).toBeVisible();
   await expect(page).not.toHaveURL(new RegExp(EVENING));
 });
@@ -56,7 +56,9 @@ test('deleting asks first, and can be refused', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Delete tour' })).toBeFocused();
   await page.getByRole('button', { name: 'Delete tour' }).click();
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page).toHaveURL(/\/admin\/products$/);
+  // Beside the list another tour opens in its place.
+  const after = isBesideList(page) ? /\/admin\/products\/[0-9a-f]{24}$/ : /\/admin\/products$/;
+  await expect(page).toHaveURL(after);
   await expect(page.getByRole('tab', { name: 'Safaris 2' })).toBeVisible();
   await expect(page.getByText('Test Evening Safari')).toHaveCount(0);
 });

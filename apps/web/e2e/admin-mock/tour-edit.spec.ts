@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { assertNoOverflow, gotoLocale } from '../helpers';
 import { signInAsStaff } from './admin-session';
+import { tourTitle } from './tour-title';
 
 /** Editing a tour: the unsaved draft and its save bar, on sample data. */
 const name = (page: Page) => page.getByRole('textbox', { name: 'Name', exact: true });
@@ -38,7 +39,7 @@ test('saving keeps the change on the tour and in the list', async ({ page }) => 
   await name(page).fill('Test Sunset Safari  ');
   await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(saveBar(page)).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Sunset Safari');
+  await expect(tourTitle(page)).toHaveText('Test Sunset Safari');
   await expect(name(page)).toHaveValue('Test Sunset Safari');
   await page.getByRole('link', { name: 'Tours and pricing' }).first().click();
   await expect(page.getByRole('link', { name: 'Test Sunset Safari' })).toBeVisible();
@@ -49,7 +50,7 @@ test('a value that cannot be saved is explained and nothing is sent', async ({ p
   await name(page).fill('');
   await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Enter the name in English.')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Evening Safari');
+  await expect(tourTitle(page)).toHaveText('Test Evening Safari');
 });
 
 test('a save that fails says so and keeps what was typed', async ({ page }) => {
@@ -70,7 +71,7 @@ test('leaving with unsaved changes asks first', async ({ page }) => {
   await expect(name(page)).toHaveValue('Test Sunset Safari');
   page.once('dialog', (dialog) => void dialog.accept());
   await back.click();
-  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: 'Safaris' })).toBeVisible();
 });
 
 test.describe('at phone width', () => {
@@ -89,7 +90,9 @@ test.describe('at phone width', () => {
 
 test('booking terms are saved: service, confirmation and cancellation', async ({ page }) => {
   await openEvening(page);
-  await page.getByRole('combobox', { name: 'Service' }).selectOption({ label: 'City tours' });
+  await page
+    .getByRole('combobox', { name: 'Service', exact: true })
+    .selectOption({ label: 'City tours' });
   await page.getByRole('combobox', { name: 'Confirmation' }).selectOption('on_request');
   await page.getByRole('combobox', { name: 'Cancellation' }).selectOption('partial');
   await page.getByRole('spinbutton', { name: 'Hours before the start' }).fill('48');
@@ -99,7 +102,9 @@ test('booking terms are saved: service, confirmation and cancellation', async ({
   await page.getByRole('link', { name: 'Tours and pricing' }).first().click();
   await page.getByRole('link', { name: 'Test Evening Safari' }).click();
   await expect(page.getByRole('spinbutton', { name: 'Refund percent' })).toHaveValue('50');
-  await expect(page.getByRole('combobox', { name: 'Service' })).toHaveValue('city-tours');
+  await expect(page.getByRole('combobox', { name: 'Service', exact: true })).toHaveValue(
+    'city-tours',
+  );
 });
 
 test('a web address in use is refused with the reason', async ({ page }) => {
