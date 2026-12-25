@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { gotoLocale } from '../helpers';
 import { signInAsStaff } from './admin-session';
+import { tourTitle } from './tour-title';
 
 /** A save that worked, followed by a read that did not. */
 const setState = (page: Page, state: string) =>
@@ -15,7 +16,7 @@ test('the screen stays, says it may be out of date, and can read again', async (
   await setState(page, 'error');
   const notice = page.getByRole('alert').filter({ hasText: 'could not be refreshed' });
   await expect(notice).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Evening Safari');
+  await expect(tourTitle(page)).toHaveText('Test Evening Safari');
   await setState(page, 'normal');
   await notice.getByRole('button', { name: 'Refresh' }).click();
   await expect(notice).toHaveCount(0);

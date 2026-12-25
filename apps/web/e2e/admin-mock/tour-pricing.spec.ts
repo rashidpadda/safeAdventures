@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { assertNoOverflow, gotoLocale } from '../helpers';
 import { signInAsStaff } from './admin-session';
+import { tourTitle } from './tour-title';
 
 /** Packages and base prices of a tour, on sample data. */
 const saveBar = (page: Page) => page.getByRole('region', { name: 'Unsaved changes' });
@@ -75,7 +76,7 @@ test('bad values are explained, and nothing at all is sent', async ({ page }) =>
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Test Sunset Safari');
   await saveBar(page).getByRole('button', { name: 'Save' }).click();
   await expect(saveBar(page)).toContainText('Fix Package: Standard, Package: Private');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Evening Safari');
+  await expect(tourTitle(page)).toHaveText('Test Evening Safari');
 });
 
 test('a package is taken off sale, and discard restores', async ({ page }) => {

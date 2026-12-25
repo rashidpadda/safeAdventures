@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { assertNoOverflow, gotoLocale } from '../helpers';
 import { signInAsStaff } from './admin-session';
+import { isBesideList, tourTitle } from './tour-title';
 
 /** Tours and pricing: the list (U11), on sample data. */
 async function open(page: Page, state?: string, role?: string) {
@@ -40,7 +41,7 @@ test('the menu uses the screen’s name, and nothing claims to reach the website
   page,
 }) => {
   await open(page);
-  await expect(page.getByRole('tabpanel')).toBeVisible();
+  await expect(page.getByRole('tabpanel', { name: 'Safaris' })).toBeVisible();
   await expect(page.getByText(/show on the website/)).toHaveCount(0);
   if ((page.viewportSize()?.width ?? 0) < 1024) {
     await page.getByRole('button', { name: 'Open the menu' }).click();
@@ -53,7 +54,7 @@ test('the menu uses the screen’s name, and nothing claims to reach the website
 test('the other group holds the experiences, hidden ones included', async ({ page }) => {
   await open(page);
   await page.getByRole('tab', { name: 'Experiences 2' }).click();
-  const rows = page.getByRole('tabpanel').getByRole('listitem');
+  const rows = page.getByRole('tabpanel', { name: 'Experiences' }).getByRole('listitem');
   await expect(rows).toHaveCount(2);
   await expect(rows.filter({ hasText: 'Test Hidden City Tour' })).toContainText('Hidden');
   await expect(rows.filter({ hasText: 'Test Balloon Flight' })).toContainText('1 package');
@@ -61,13 +62,15 @@ test('the other group holds the experiences, hidden ones included', async ({ pag
 
 test('choosing a service narrows the groups and their counts', async ({ page }) => {
   await open(page);
-  await page.getByRole('combobox', { name: 'Service' }).selectOption({ label: 'City tours' });
+  await page
+    .getByRole('combobox', { name: 'Filter by service' })
+    .selectOption({ label: 'City tours' });
   await expect(page.getByRole('tab', { name: 'Safaris 0' })).toBeVisible();
   await expect(page.getByText('No tours in this group.')).toBeVisible();
   await page.getByRole('tab', { name: 'Experiences 1' }).click();
-  await expect(page.getByRole('tabpanel').getByRole('listitem')).toContainText(
-    'Test Hidden City Tour',
-  );
+  await expect(
+    page.getByRole('tabpanel', { name: 'Experiences' }).getByRole('listitem'),
+  ).toContainText('Test Hidden City Tour');
   await assertNoOverflow(page, '/admin/products');
 });
 
@@ -125,10 +128,12 @@ test('a new tour asks for what it needs, then opens hidden', async ({ page }) =>
   await dialog.getByLabel('Name in English').fill('Test Sunrise Safari');
   await expect(dialog.getByLabel('Web address')).toHaveValue('test-sunrise-safari');
   await dialog.getByRole('button', { name: 'Create tour' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Sunrise Safari');
+  await expect(tourTitle(page)).toHaveText('Test Sunrise Safari');
   await expect(page.getByText('Hidden', { exact: true }).first()).toBeVisible();
   await assertNoOverflow(page, 'the new tour');
-  await page.getByRole('main').getByRole('link', { name: 'Tours and pricing' }).click();
+  if (!isBesideList(page)) {
+    await page.getByRole('main').getByRole('link', { name: 'Tours and pricing' }).click();
+  }
   const row = page.getByRole('listitem').filter({ hasText: 'Test Sunrise Safari' });
   await expect(row).toContainText('No packages yet');
 });
