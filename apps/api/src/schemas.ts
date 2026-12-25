@@ -337,6 +337,9 @@ export class Order {
   /** A newer checkout from the same cart replaced this one: a payment for it is refunded. */
   @Prop()
   supersededAt?: Date;
+  /** Set when the hold ran out unpaid: the order is `failed`, but no payment failed. */
+  @Prop()
+  holdExpiredAt?: Date;
   @Prop({ type: [String], default: [] })
   paymentIds: string[];
   @Prop()

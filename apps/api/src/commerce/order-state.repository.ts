@@ -202,7 +202,7 @@ export class OrderStateRepository {
       if ((await this.holds.countDocuments({ orderId }).session(session)) === 0) {
         await this.orders.updateOne(
           { _id: orderId, status: 'pending_payment' },
-          { $set: { status: 'failed' } },
+          { $set: { status: 'failed', holdExpiredAt: new Date() } },
           { session },
         );
         await this.payments.updateOne(

@@ -9,7 +9,8 @@ import {
   type StaffRole,
 } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
-import { User } from '../schemas';
+import { BookingService } from '../commerce/booking.service';
+import { Hold, User } from '../schemas';
 import { ADMIN, Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
 jest.setTimeout(120_000);
@@ -151,5 +152,35 @@ describe('GET /admin/availability/:date/manifest', () => {
   it('needs bookings.read and a real date', async () => {
     expect((await new Client(t.base).get(path)).status).toBe(401);
     expect((await owner.get('/admin/availability/someday/manifest')).status).toBe(400);
+  });
+});
+
+describe('Needs attention and checkouts left unpaid', () => {
+  const sweep = () =>
+    (t.app.get(BookingService) as unknown as { sweepOnce(): Promise<void> }).sweepOnce();
+
+  it('leaves out a checkout that only ran out of time: nothing failed to pay', async () => {
+    const guest = new Client(t.base);
+    const tour = (await guest.get('/catalog/products/buggy-1000cc-two-seat')).body;
+    await guest.post('/cart/items', {
+      productId: tour.id,
+      variantId: tour.variants[0].id,
+      date: nextWeekday(6),
+      slot: '08:00',
+      pax: { adult: 1, child: 0, infant: 0 },
+      addons: [],
+    });
+    const started = await guest.post('/checkout/start', contact('lapsed@example.test'));
+    await t.app
+      .get<Model<Hold>>(getModelToken(Hold.name))
+      .updateMany({ orderId: started.body.orderId }, { expiresAt: new Date(0) });
+    await sweep();
+
+    const reply = await owner.get(`/admin/dashboard?date=${today}`);
+
+    const listed = dashboardSchema
+      .parse(reply.body)
+      .attention.flatMap((entry) => ('orderId' in entry ? [entry.orderId] : []));
+    expect(listed).not.toContain(started.body.orderId);
   });
 });

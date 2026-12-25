@@ -51,7 +51,7 @@ export interface DayData {
   orders: StoredDayOrder[];
   payments: StoredDayPayment[];
   refunds: { amountMinor: number; createdAt: Date }[];
-  /** Recently failed and upcoming without a pickup; replaced checkouts are neither. */
+  /** Failed payments and upcoming without a pickup; replaced or lapsed checkouts are neither. */
   attention: StoredDayOrder[];
   seats: Seats[];
   applicants: string[];
@@ -128,7 +128,7 @@ export class DashboardRepository {
     const lastWeek = { $gte: gulfDay(date, 6).$gte, $lt: gulfDay(date).$lt };
     const [failed, noPickup] = await Promise.all([
       this.orders
-        .find({ status: 'failed', createdAt: lastWeek, supersededAt: null })
+        .find({ status: 'failed', createdAt: lastWeek, supersededAt: null, holdExpiredAt: null })
         .sort({ createdAt: -1 })
         .limit(ATTENTION_LIMIT)
         .select(ORDER_FIELDS)
