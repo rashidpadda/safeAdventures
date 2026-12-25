@@ -10,12 +10,12 @@ export interface StoredRule {
   updatedAt?: Date;
 }
 
+export const newRuleId = () => String(new Types.ObjectId());
+
 export const needsIdentity = (rule: StoredRule) => rule.priority > 0 && !rule.id;
 
 export function identifiedRules<Rule extends StoredRule>(rules: readonly Rule[], at: Date): Rule[] {
   return rules.map((rule) =>
-    needsIdentity(rule)
-      ? { ...rule, id: String(new Types.ObjectId()), updatedAt: rule.updatedAt ?? at }
-      : rule,
+    needsIdentity(rule) ? { ...rule, id: newRuleId(), updatedAt: rule.updatedAt ?? at } : rule,
   );
 }

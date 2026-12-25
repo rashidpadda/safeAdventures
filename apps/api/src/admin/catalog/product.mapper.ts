@@ -10,6 +10,7 @@ import {
   type Variant,
 } from '@safeadventures/shared';
 import { storedValue } from '../platform/stored-value';
+import type { StoredPriceRule } from './price-rule.repository';
 import type { StoredTour } from './product.repository';
 
 const logger = new Logger('ProductMapper');
@@ -40,21 +41,10 @@ type StoredVariant = StoredTour['variants'][number];
 type StoredAddon = Omit<StoredTour['addons'][number], 'updatedAt'>;
 type Rule = Product['variants'][number]['priceRules'][number];
 
-interface StoredPriceRule {
-  id?: string;
-  updatedAt?: Date;
-  paxType: string;
-  amountMinor?: number;
-  percent?: number;
-  validFrom?: string;
-  validTo?: string;
-  daysOfWeek?: number[];
-  leadDays?: number;
-  priority: number;
-  isActive?: boolean;
-}
-
-function ruleOf(rule: StoredPriceRule, variant: StoredVariant): Rule {
+export function toPriceRule(
+  rule: StoredPriceRule,
+  variant: { _id: unknown; updatedAt: Date },
+): Rule {
   const { amountMinor, percent, validFrom, validTo, daysOfWeek, leadDays } = rule;
   return {
     id: rule.id ?? '',
@@ -94,7 +84,7 @@ export function toVariantWithRules(variant: StoredVariant): Product['variants'][
         paxType: storedValue(PRICE_PAX_TYPES, rule.paxType, 'guest type'),
         amountMinor: rule.amountMinor ?? 0,
       })),
-    priceRules: rules.filter((rule) => rule.priority > 0).map((rule) => ruleOf(rule, variant)),
+    priceRules: rules.filter((rule) => rule.priority > 0).map((rule) => toPriceRule(rule, variant)),
   };
 }
 

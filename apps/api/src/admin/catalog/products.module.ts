@@ -4,6 +4,9 @@ import { AddonService } from './addon.service';
 import { AddonsController } from './addons.controller';
 import { InventoryHorizonRepository } from '../../commerce/inventory-horizon.repository';
 import { InventoryHorizonService } from '../../commerce/inventory-horizon.service';
+import { PriceRuleRepository } from './price-rule.repository';
+import { PriceRuleService } from './price-rule.service';
+import { PriceRulesController } from './price-rules.controller';
 import { ProductLifecycleService } from './product-lifecycle.service';
 import { ProductRepository } from './product.repository';
 import { ProductService } from './product.service';
@@ -15,7 +18,7 @@ import { VariantsController } from './variants.controller';
 
 /** Registered in the app at the tours cut-over (B43); until then only specs load it. */
 @Module({
-  controllers: [ProductsController, VariantsController, AddonsController],
+  controllers: [ProductsController, VariantsController, AddonsController, PriceRulesController],
   providers: [
     ProductRepository,
     ProductService,
@@ -25,6 +28,8 @@ import { VariantsController } from './variants.controller';
     VariantService,
     AddonRepository,
     AddonService,
+    PriceRuleRepository,
+    PriceRuleService,
     InventoryHorizonRepository,
     InventoryHorizonService,
   ],
