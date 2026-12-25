@@ -27,7 +27,7 @@ Enforced by `apps/api/eslint.config.js` for `src/admin/**`: `max-lines` 250, `ma
 
 - Every body, query and route parameter is parsed by a schema from `packages/shared` with `ZodPipe(schema)`. No class-validator DTOs in admin code.
 - Every response is built by a mapper with the shared type as its return type. Never return a document or a `lean()` row. Never spread a stored object into a response.
-- Arrays and strings in every request schema have a maximum. Body limit: 100 kB, 5 MB only for the photo upload.
+- Arrays and strings in every request schema have a maximum. Body limit: 100 kB public, 1 MB under `/v1/admin`, 5 MB for the photo upload.
 - A contract change needs the Tech Lead, and updates schema, its test, mock and screen in the same group of commits.
 
 ## 3. Authorisation
