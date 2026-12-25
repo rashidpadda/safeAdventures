@@ -1,17 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, mongo, Types } from 'mongoose';
-import { Inventory, Product, Variant } from '../schemas';
+import { Inventory, Product, SiteSetting, Variant } from '../schemas';
 
 /** Tours read at a time; their packages come in one query. */
 const TOUR_BATCH = 100;
 const DUPLICATE_KEY = 11000;
+const LAST_FILL_KEY = 'inventoryHorizon';
 
 export interface StockedVariant {
   _id: Types.ObjectId;
   slots: string[];
   capacity: number;
   cutoffMinutes: number;
+}
+
+/** The last complete fill: the Gulf day it ran on and how far ahead it reached. */
+export interface HorizonFill {
+  day: string;
+  horizonDays: number;
 }
 
 export interface NewSlot {
@@ -36,7 +43,22 @@ export class InventoryHorizonRepository {
     @InjectModel(Product.name) private readonly products: Model<Product>,
     @InjectModel(Variant.name) private readonly variants: Model<Variant>,
     @InjectModel(Inventory.name) private readonly inventory: Model<Inventory>,
+    @InjectModel(SiteSetting.name) private readonly settings: Model<SiteSetting>,
   ) {}
+
+  async lastFill(): Promise<HorizonFill | null> {
+    const row = await this.settings.findOne({ key: LAST_FILL_KEY }).select('data').lean();
+    const { day, horizonDays } = row?.data ?? {};
+    return typeof day === 'string' && typeof horizonDays === 'number' ? { day, horizonDays } : null;
+  }
+
+  async markFilled(fill: HorizonFill): Promise<void> {
+    await this.settings.updateOne(
+      { key: LAST_FILL_KEY },
+      { $set: { data: fill } },
+      { upsert: true },
+    );
+  }
 
   /** The packages of every tour that is not deleted, hidden ones included. */
   async *variantBatches(): AsyncGenerator<StockedVariant[]> {
