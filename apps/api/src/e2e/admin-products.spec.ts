@@ -1,7 +1,12 @@
 /** B37: the tours of the admin, over HTTP. The module is registered here until B43. */
 import { getModelToken } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { productListSchema, productSchema, type StaffRole } from '@safeadventures/shared';
+import {
+  productListSchema,
+  productSchema,
+  serviceOptionListSchema,
+  type StaffRole,
+} from '@safeadventures/shared';
 import type { Model } from 'mongoose';
 import { AuditLog, Inventory, User } from '../schemas';
 import { ADMIN, Client, TestApp, startApp } from './harness';
@@ -273,5 +278,15 @@ describe('POST :id/duplicate and DELETE :id', () => {
     expect((await copy(tour.id, finance)).status).toBe(403);
     expect((await remove(tour.id, finance)).status).toBe(403);
     expect((await copy('000000000000000000000000')).status).toBe(404);
+  });
+});
+
+describe('GET /admin/catalog/services', () => {
+  it('lists each service by web address and name, for catalog.write', async () => {
+    const reply = await admin.get('/admin/catalog/services');
+
+    const services = serviceOptionListSchema.parse(reply.body);
+    expect(services.map((row) => row.slug)).toContain('desert-safaris');
+    expect((await new Client(t.base).get('/admin/catalog/services')).status).toBe(401);
   });
 });

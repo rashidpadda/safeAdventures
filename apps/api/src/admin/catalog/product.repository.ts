@@ -22,6 +22,11 @@ export class ProductRepository {
     @InjectModel(City.name) private readonly cities: Model<City>,
   ) {}
 
+  /** The services in menu order, for choosing and filtering. */
+  services() {
+    return this.categories.find().sort({ order: 1, _id: 1 }).select('slug name').lean();
+  }
+
   /** The id of the service with this web address. */
   async categoryId(slug: string, session: ClientSession): Promise<string | null> {
     const found = await this.categories.findOne({ slug }).select('_id').session(session).lean();

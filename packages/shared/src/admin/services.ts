@@ -1,6 +1,6 @@
 /**
  * The services (categories) tours belong to, for choosing and filtering: the slug and name of each,
- * from `GET /v1/admin/catalog/categories` (`catalog.write`).
+ * from `GET /v1/admin/catalog/services` (`catalog.write`).
  */
 import { z } from 'zod';
 import { localizedText, slugSchema } from './catalog-values';
