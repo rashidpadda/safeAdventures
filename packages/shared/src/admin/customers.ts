@@ -51,7 +51,23 @@ export const customerSchema = z
   })
   .strict();
 export type Customer = z.infer<typeof customerSchema>;
-export const customerListSchema = pageSchema(customerSchema);
+/**
+ * Figures over every customer, whatever the list is filtered to. New and returning count those who
+ * have booked. The average is money collected per booking made in the last 90 days, net of refunds;
+ * null when there is none.
+ */
+export const customerSummarySchema = z
+  .object({
+    customers: countSchema,
+    newThisMonth: countSchema,
+    returningPercent: z.number().int().min(0).max(100).nullable(),
+    averageSpendMinor: amountMinorSchema.nullable(),
+  })
+  .strict();
+export type CustomerSummary = z.infer<typeof customerSummarySchema>;
+export const customerListSchema = pageSchema(customerSchema).extend({
+  summary: customerSummarySchema,
+});
 
 export const customerDetailSchema = customerSchema.extend({
   orders: z.array(

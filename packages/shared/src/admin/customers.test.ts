@@ -23,8 +23,21 @@ const customer = {
   source: 'web',
 };
 
+const summary = {
+  customers: 1,
+  newThisMonth: 0,
+  returningPercent: 100,
+  averageSpendMinor: null,
+};
+
 test('customer list and detail are strict and their amounts whole', () => {
-  assertContract(customerListSchema, { items: [customer], total: 1, page: 1, pageSize: 25 });
+  assertContract(customerListSchema, {
+    items: [customer],
+    total: 1,
+    page: 1,
+    pageSize: 25,
+    summary,
+  });
   assertContract(customerDetailSchema, {
     ...customer,
     orders: [
@@ -35,7 +48,7 @@ test('customer list and detail are strict and their amounts whole', () => {
 
 test('a customer id is opaque: an email address is refused', () => {
   const row = { ...customer, id: customer.email };
-  const list = { items: [row], total: 1, page: 1, pageSize: 25 };
+  const list = { items: [row], total: 1, page: 1, pageSize: 25, summary };
   assert.equal(customerListSchema.safeParse(list).success, false);
 });
 
