@@ -1,9 +1,18 @@
 /** B14: no admin route ships without the staff guard, a permission and a response contract. */
-import { Controller, Get, Module, Post, type INestApplication, type Type } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Module,
+  Post,
+  UseGuards,
+  type INestApplication,
+  type Type,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { adminRouteProblems } from '../admin/platform/admin-routes';
 import { AdminController, Can } from '../admin/platform/admin-controller.decorator';
 import { RESPONSE_SCHEMAS } from '../admin/platform/contract-manifest';
+import { StaffGuard } from '../admin/platform/staff.guard';
 import { stopMemoryMongo } from '../database/memory-mongo';
 
 jest.setTimeout(120_000);
@@ -31,7 +40,18 @@ class ForgetfulController {
   }
 }
 
-@Module({ controllers: [UnguardedController, ForgetfulController] })
+/** The staff guard alone, without what `@AdminController` adds beside it. */
+@Controller('admin/half')
+@UseGuards(StaffGuard)
+class HalfGuardedController {
+  @Get()
+  @Can('bookings.read')
+  list() {
+    return [];
+  }
+}
+
+@Module({ controllers: [UnguardedController, ForgetfulController, HalfGuardedController] })
 class BrokenModule {}
 
 let app: INestApplication;
@@ -67,6 +87,9 @@ describe('admin routes', () => {
 
     expect(problems.sort()).toEqual([
       'GET /admin/forgetful: no response schema',
+      'GET /admin/half: no cross-site guard',
+      'GET /admin/half: no response schema',
+      'GET /admin/open: no cross-site guard',
       'GET /admin/open: no response schema',
       'GET /admin/open: no staff guard',
       'POST /admin/forgetful/save: no permission',

@@ -1,6 +1,7 @@
 import { RequestMethod, type INestApplication, type Type } from '@nestjs/common';
 import { GUARDS_METADATA, METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { ModulesContainer } from '@nestjs/core';
+import { CrossSiteGuard } from './cross-site.guard';
 import { PERMISSION_KEY, StaffGuard } from './staff.guard';
 
 /** Controllers from before the shared contracts. Each leaves this list at its module's cut-over. */
@@ -47,6 +48,7 @@ function problemsOf(route: AdminRoute, schemas: object): string[] {
   const needsSchema = !WITHOUT_CONTRACT.includes(controller.name);
   return [
     !guards.includes(StaffGuard) && `${name}: no staff guard`,
+    !guards.includes(CrossSiteGuard) && `${name}: no cross-site guard`,
     !permission && `${name}: no permission`,
     needsSchema && !Object.hasOwn(schemas, name) && `${name}: no response schema`,
   ].filter((problem): problem is string => Boolean(problem));
