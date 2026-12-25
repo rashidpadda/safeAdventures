@@ -4,21 +4,19 @@
  * failure throws, so Stripe sends the event again.
  */
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { formatMoney } from '@safeadventures/shared';
 import { Model } from 'mongoose';
+import { ProviderFailedError, RefundService } from '../admin/refunds/refund.service';
 import { MailService } from '../notifications/mail.service';
 import { Order, Payment } from '../schemas';
-import { APPLICABLE_PAYMENT_STATUSES } from './order-state.repository';
-import { refundUpTo } from './stripe-refunds';
 
 @Injectable()
 export class LatePaymentService {
   private readonly logger = new Logger(LatePaymentService.name);
 
   constructor(
-    private readonly config: ConfigService,
+    private readonly refunds: RefundService,
     private readonly mail: MailService,
     @InjectModel(Order.name) private readonly orders: Model<Order>,
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
@@ -27,17 +25,31 @@ export class LatePaymentService {
   async refund(paymentId: string, providerRef: string, eventId: string) {
     const payment = await this.payments.findById(paymentId).lean();
     if (!payment) return;
-    if (payment.provider === 'stripe' && providerRef.startsWith('pi_')) {
-      const key = this.config.get<string>('STRIPE_SECRET_KEY') ?? '';
-      await refundUpTo(key, providerRef, payment.amountMinor);
+    // Recorded only once the money has left: until then the event has to be accepted again.
+    const isSentNow = await this.sendBack(payment, paymentId, providerRef);
+    await this.payments.updateOne({ _id: paymentId }, { $addToSet: { rawEventIds: eventId } });
+    if (isSentNow) await this.tellGuest(payment.orderId, payment.amountMinor);
+  }
+
+  private async sendBack(
+    payment: { orderId: string; amountMinor: number },
+    paymentId: string,
+    providerRef: string,
+  ): Promise<boolean> {
+    try {
+      return await this.refunds.refund({
+        orderId: payment.orderId,
+        paymentId,
+        amountMinor: payment.amountMinor,
+        idempotencyKey: `late-${paymentId}`,
+        reason: 'Payment arrived after the booking closed',
+        actorId: 'system',
+        providerRef,
+      });
+    } catch (error) {
+      // A server error, as before: Stripe sends the event again.
+      throw error instanceof ProviderFailedError ? error.cause : error;
     }
-    // Recorded only now: until the refund succeeded the event has to be accepted again.
-    const recorded = await this.payments.updateOne(
-      { _id: paymentId, status: { $in: APPLICABLE_PAYMENT_STATUSES } },
-      { $set: { status: 'refunded', providerRef }, $addToSet: { rawEventIds: eventId } },
-    );
-    if (recorded.modifiedCount === 0) return;
-    await this.tellGuest(payment.orderId, payment.amountMinor);
   }
 
   private async tellGuest(orderId: string, amountMinor: number) {
@@ -47,12 +59,7 @@ export class LatePaymentService {
       text: `Late payment refunded ${amount}`,
       author: 'system',
     };
-    const order = await this.orders
-      .findByIdAndUpdate(orderId, {
-        $push: { notes: note },
-        $inc: { refundedMinor: amountMinor },
-      })
-      .lean();
+    const order = await this.orders.findByIdAndUpdate(orderId, { $push: { notes: note } }).lean();
     if (!order) return;
     try {
       await this.mail.sendBooking({

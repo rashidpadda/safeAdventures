@@ -296,6 +296,18 @@ describe('B23: cancel goes through the refund ledger', () => {
     expect((await stateOf(order)).payment).toBe('refunded');
   });
 
+  it('writes one entry for a late payment, however many events arrive', async () => {
+    const order = await newOrder();
+    await cancel(order);
+
+    await Promise.all([pay(order), send('payment_intent.succeeded', { id: order.intent })]);
+    await pay(order);
+
+    const { total, refunded } = await moneyOf(order);
+    expect(await ledgerOf(order)).toEqual([[total, 'succeeded']]);
+    expect(refunded).toBe(total);
+  });
+
   it('leaves a failed entry, and the money counted once after the retry', async () => {
     const order = await newOrder();
     await pay(order);
