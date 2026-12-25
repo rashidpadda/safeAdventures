@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { RefundBackfillService } from '../admin/refunds/refund-backfill.service';
 import {
   OrderBackfillRepository,
   type ReturnedPayment,
@@ -22,6 +23,7 @@ export class OrderBackfillService implements OnApplicationBootstrap {
   constructor(
     private readonly repository: OrderBackfillRepository,
     private readonly config: ConfigService,
+    private readonly ledger: RefundBackfillService,
   ) {}
 
   /** A failure must not stop the site: it is logged and tried again on the next boot. */
@@ -29,6 +31,9 @@ export class OrderBackfillService implements OnApplicationBootstrap {
     try {
       const filled = await this.run();
       if (filled > 0) this.logger.log(`Filled ${filled} older orders`);
+      // After the orders: both read the same history.
+      const entered = await this.ledger.run();
+      if (entered > 0) this.logger.log(`Entered ${entered} older refunds in the ledger`);
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       this.logger.error(`Order backfill failed: ${reason}`);

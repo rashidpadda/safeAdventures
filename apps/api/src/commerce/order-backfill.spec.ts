@@ -13,15 +13,18 @@ let connection: Connection;
 let orders: Model<Order>;
 let payments: Model<Payment>;
 let service: OrderBackfillService;
+const ledgerRun = jest.fn<Promise<number>, []>();
 
 beforeAll(async () => {
   connection = await mongoose.createConnection(await startMemoryMongo()).asPromise();
   orders = connection.model<Order>(Order.name, OrderSchema);
   payments = connection.model<Payment>(Payment.name, PaymentSchema);
   await orders.init();
-  service = new OrderBackfillService(new OrderBackfillRepository(orders, payments), {
-    getOrThrow: () => SECRET,
-  } as never);
+  service = new OrderBackfillService(
+    new OrderBackfillRepository(orders, payments),
+    { getOrThrow: () => SECRET } as never,
+    { run: ledgerRun } as never,
+  );
 });
 
 afterAll(async () => {
@@ -30,6 +33,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
+  ledgerRun.mockReset().mockResolvedValue(0);
   await Promise.all([orders.deleteMany(), payments.deleteMany()]);
 });
 
@@ -124,6 +128,19 @@ describe('order backfill', () => {
     await service.run();
 
     expect((await stored(id))?.refundedMinor).toBe(900);
+  });
+
+  it('at boot, fills the ledger only after the orders', async () => {
+    const id = await oldOrder({ payment: { status: 'refunded', amountMinor: 900 } });
+    let filledFirst = false;
+    ledgerRun.mockImplementation(async () => {
+      filledFirst = (await stored(id))?.firstTripDate !== undefined;
+      return 1;
+    });
+
+    await service.onApplicationBootstrap();
+
+    expect(filledFirst).toBe(true);
   });
 
   it('works through more orders than one batch holds', async () => {
