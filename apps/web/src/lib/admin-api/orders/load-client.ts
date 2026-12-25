@@ -6,6 +6,7 @@ import type { ModuleSource } from '../registry.ts';
 import type { OrdersClient } from './client.ts';
 
 let mockClient: Promise<OrdersClient> | null = null;
+let httpClient: Promise<OrdersClient> | null = null;
 
 export function loadOrdersClient(source: ModuleSource): Promise<OrdersClient> | null {
   // The variable is written out so that a build without the flag drops the sample data.
@@ -13,6 +14,10 @@ export function loadOrdersClient(source: ModuleSource): Promise<OrdersClient> | 
     mockClient ??= import('./mock.ts').then((mock) => mock.createMockOrdersClient());
     return mockClient;
   }
-  // `live` gets the HTTP client with task P5; `legacy` and `unavailable` never need one.
+  if (source === 'live') {
+    httpClient ??= import('./http.ts').then((http) => http.createHttpOrdersClient());
+    return httpClient;
+  }
+  // `legacy` and `unavailable` never need one.
   return null;
 }
