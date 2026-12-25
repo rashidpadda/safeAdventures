@@ -1,7 +1,7 @@
 /** B39: the packages of a tour, over HTTP. The module is registered here until B43. */
 import { getModelToken } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { productSchema, variantSchema, type StaffRole } from '@safeadventures/shared';
+import { addonSchema, productSchema, variantSchema, type StaffRole } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
 import { AuditLog, Inventory, User } from '../schemas';
 import { ADMIN, Client, TestApp, nextWeekday, startApp } from './harness';
@@ -259,5 +259,53 @@ describe('PATCH …/variants/:variantId', () => {
 
     expect((await change(variant, { capacity: 9 }, reservations)).status).toBe(403);
     expect((await change(unknown, { capacity: 9 })).status).toBe(404);
+  });
+});
+
+describe('extras of a tour', () => {
+  const extra = { name: { en: 'Quad Bike', ar: '' }, priceMinor: 15000, perPax: false, maxQty: 4 };
+  const path = () => `/admin/catalog/products/${tourId}/addons`;
+  const add = (changes: object = {}, browser = admin) =>
+    browser.post(path(), { ...extra, ...changes });
+
+  it('adds one, on sale, with its own web name, and records it', async () => {
+    const first = addonSchema.parse((await add()).body);
+    const second = addonSchema.parse((await add()).body);
+
+    expect([first.slug, second.slug]).toEqual(['quad-bike', 'quad-bike-2']);
+    expect(first).toMatchObject({ isActive: true, priceMinor: 15000 });
+    const audits = model<AuditLog>(AuditLog.name);
+    expect(await audits.countDocuments({ action: 'product.addon.create' })).toBeGreaterThan(0);
+  });
+
+  it('may be free, but never a negative price', async () => {
+    expect((await add({ priceMinor: 0 })).status).toBe(201);
+    expect((await add({ priceMinor: -1 })).status).toBe(400);
+  });
+
+  it('changes what was sent, and is switched off rather than deleted', async () => {
+    const made = addonSchema.parse((await add({ name: { en: 'Camel', ar: '' } })).body);
+
+    const reply = await admin.patch(`${path()}/${made.id}`, { priceMinor: 900, isActive: false });
+
+    expect(addonSchema.parse(reply.body)).toMatchObject({ priceMinor: 900, isActive: false });
+    expect(reply.body.name).toEqual(made.name);
+    expect((await tour()).addons.map((row) => row.id)).toContain(made.id);
+    const shop = await new Client(t.base).get(`/catalog/products/${newTour.slug}`);
+    expect(shop.body.addons.map((row: { id: string }) => row.id)).not.toContain(made.id);
+  });
+
+  it('needs the permissions, and an extra of that tour', async () => {
+    const user = await model<User>(User.name).findOne({
+      email: 'reservations-variants@example.test',
+    });
+    const reservations = new Client(t.base);
+    const claims = { sub: user!.id, role: 'admin', email: user!.email };
+    const secret = process.env.JWT_ACCESS_SECRET ?? 'dev-access-secret-change-me';
+    reservations.cookies.set('sa_access', t.app.get(JwtService).sign(claims, { secret }));
+    const unknown = `${path()}/000000000000000000000000`;
+
+    expect((await add({}, reservations)).status).toBe(403);
+    expect((await admin.patch(unknown, { priceMinor: 1 })).status).toBe(404);
   });
 });

@@ -37,6 +37,7 @@ function cancellationOf({ slug, cancellation }: StoredTour['product']): Product[
 }
 
 type StoredVariant = StoredTour['variants'][number];
+type StoredAddon = Omit<StoredTour['addons'][number], 'updatedAt'>;
 type Rule = Product['variants'][number]['priceRules'][number];
 
 interface StoredPriceRule {
@@ -104,6 +105,18 @@ export function toVariant(variant: StoredVariant): Variant {
   return fields;
 }
 
+export function toAddon(addon: StoredAddon): Product['addons'][number] {
+  return {
+    id: String(addon._id),
+    slug: addon.slug,
+    name: text(addon.name),
+    priceMinor: addon.priceMinor,
+    perPax: addon.perPax,
+    maxQty: addon.maxQty,
+    isActive: addon.isActive ?? true,
+  };
+}
+
 const vehicleOf = (vehicle: StoredTour['product']['vehicle']): Product['vehicle'] =>
   vehicle
     ? {
@@ -163,14 +176,6 @@ export function toProduct({ product, variants, addons }: StoredTour): Product {
     currency: 'AED',
     fromPriceMinor: product.fromPriceMinor,
     variants: variants.map(toVariantWithRules),
-    addons: addons.map((addon) => ({
-      id: String(addon._id),
-      slug: addon.slug,
-      name: text(addon.name),
-      priceMinor: addon.priceMinor,
-      perPax: addon.perPax,
-      maxQty: addon.maxQty,
-      isActive: addon.isActive ?? true,
-    })),
+    addons: addons.map(toAddon),
   };
 }

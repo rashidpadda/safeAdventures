@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { AddonRepository } from './addon.repository';
+import { AddonService } from './addon.service';
+import { AddonsController } from './addons.controller';
 import { InventoryHorizonRepository } from '../../commerce/inventory-horizon.repository';
 import { InventoryHorizonService } from '../../commerce/inventory-horizon.service';
 import { ProductLifecycleService } from './product-lifecycle.service';
@@ -12,7 +15,7 @@ import { VariantsController } from './variants.controller';
 
 /** Registered in the app at the tours cut-over (B43); until then only specs load it. */
 @Module({
-  controllers: [ProductsController, VariantsController],
+  controllers: [ProductsController, VariantsController, AddonsController],
   providers: [
     ProductRepository,
     ProductService,
@@ -20,6 +23,8 @@ import { VariantsController } from './variants.controller';
     VariantRepository,
     VariantStockRepository,
     VariantService,
+    AddonRepository,
+    AddonService,
     InventoryHorizonRepository,
     InventoryHorizonService,
   ],
