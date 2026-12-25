@@ -3,14 +3,18 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { StaffRole } from '@safeadventures/shared';
 import { ClientSession, isValidObjectId, Model } from 'mongoose';
 import { SiteSetting, User } from '../../schemas';
+import { INVITE_PENDING } from './invite-pending';
 
 const TEAM_LOCK_KEY = 'team';
-/** Owners who can still sign in. Admins stored without a staff role are owners (OQ1). */
+/**
+ * Owners who can sign in: not switched off, deleted, or still to accept their invitation. Admins
+ * stored without a staff role are owners (OQ1).
+ */
 const ACTIVE_OWNER = {
   role: 'admin',
   isActive: { $ne: false },
   staffRole: { $in: ['owner', null] },
-  passwordHash: { $ne: 'deleted' },
+  passwordHash: { $nin: ['deleted', INVITE_PENDING] },
 };
 
 export interface StaffAccount {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { InviteRequest, TeamMember } from '@safeadventures/shared';
+import type { InviteRequest, TeamMember, UpdateMemberRequest } from '@safeadventures/shared';
 import { randomBytes } from 'crypto';
 import { tokenHash } from '../../common/token-hash';
 import { MailService } from '../../notifications/mail.service';
@@ -9,8 +9,10 @@ import { AuditWriter } from '../platform/audit.writer';
 import { DomainError } from '../platform/domain-error';
 import { INVITE_PENDING } from '../platform/invite-pending';
 import type { StaffMember } from '../platform/staff.guard';
+import { StaffRepository } from '../platform/staff.repository';
 import { TransactionRunner } from '../platform/transaction-runner';
 import { inviteMail } from './invite-mail';
+import { memberChange } from './member-change';
 import { toTeamMember } from './team.mapper';
 import { TeamRepository } from './team.repository';
 
@@ -20,6 +22,7 @@ const INVITE_VALID_MS = 72 * 60 * 60 * 1000;
 export class TeamService {
   constructor(
     private readonly repository: TeamRepository,
+    private readonly accounts: StaffRepository,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditWriter,
     private readonly mail: MailService,
@@ -37,6 +40,41 @@ export class TeamService {
     const link = `${this.config.get<string>('WEB_ORIGIN')}/en/reset?token=${token}`;
     await this.mail.sendBooking(inviteMail(member, link));
     return member;
+  }
+
+  /**
+   * Owners are counted under the team lock, so two changes made at once cannot both pass and leave
+   * nobody in charge.
+   */
+  async update(
+    memberId: string,
+    request: UpdateMemberRequest,
+    staff: StaffMember,
+  ): Promise<TeamMember> {
+    if (memberId === staff.id) throw new DomainError(409, 'OWN_ACCOUNT');
+    await this.accounts.ensureTeamLock();
+    return this.transactions.run(async (session) => {
+      await this.accounts.lockTeam(session);
+      const stored = await this.repository.find(memberId, session);
+      if (!stored) throw new DomainError(404, 'NOT_FOUND');
+      const member = toTeamMember(stored);
+      const { next, before, losesOwner } = memberChange(member, request);
+      if (losesOwner && (await this.accounts.isOnlyActiveOwner(memberId, session))) {
+        throw new DomainError(409, 'LAST_OWNER');
+      }
+      await this.repository.update(memberId, request, session);
+      await this.audit.record(
+        {
+          actorId: staff.id,
+          action: 'team.update',
+          entity: 'user',
+          entityId: memberId,
+          details: { before, after: request },
+        },
+        session,
+      );
+      return next;
+    });
   }
 
   private async store(

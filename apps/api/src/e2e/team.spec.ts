@@ -101,3 +101,105 @@ describe('inviting', () => {
     expect(await users.countDocuments({ email: 'twice@example.test' })).toBe(1);
   });
 });
+
+const PASSWORD = 'Sturdy!Pass2027';
+
+/** A member who accepted the invitation and is signed in. */
+async function joined(email: string, staffRole: 'owner' | 'finance') {
+  const member = await invite(email, staffRole);
+  const browser = new Client(t.base);
+  await browser.post('/auth/reset', { token: mailedToken(), password: PASSWORD });
+  expect((await browser.post('/auth/login', { email, password: PASSWORD })).status).toBe(201);
+  const actor = { id: member.id, staffRole } as StaffMember;
+  return { ...member, browser, actor };
+}
+
+describe('changing a member', () => {
+  beforeEach(async () => {
+    await users.deleteMany({ email: { $ne: ADMIN.email }, role: 'admin' });
+  });
+
+  it('refuses a change of one’s own role or access', async () => {
+    await expect(team.update(owner.id, { staffRole: 'finance' }, owner)).rejects.toMatchObject({
+      code: 'OWN_ACCOUNT',
+    });
+    await expect(team.update(owner.id, { isActive: false }, owner)).rejects.toMatchObject({
+      code: 'OWN_ACCOUNT',
+    });
+  });
+
+  it('finds no member in a customer or an unknown id', async () => {
+    const guest = await users.findOne({ role: 'customer' }).lean();
+
+    for (const id of [String(guest!._id), '000000000000000000000000', 'nonsense']) {
+      await expect(team.update(id, { isActive: false }, owner)).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+      });
+    }
+  });
+
+  it('keeps one owner when two demote each other at once', async () => {
+    const second = await joined('second@example.test', 'owner');
+
+    const results = await Promise.allSettled([
+      team.update(second.id, { staffRole: 'finance' }, owner),
+      team.update(owner.id, { staffRole: 'finance' }, second.actor),
+    ]);
+
+    const refused = results.filter((result) => result.status === 'rejected');
+    expect(refused).toHaveLength(1);
+    expect(refused[0]).toMatchObject({ reason: { code: 'LAST_OWNER' } });
+    const owners = (await team.list()).filter((row) => row.staffRole === 'owner' && row.isActive);
+    expect(owners).toHaveLength(1);
+    await users.updateOne({ email: ADMIN.email }, { $unset: { staffRole: 1 } });
+  });
+
+  it('shuts a switched-off member out at once, and for good on the old session', async () => {
+    const member = await joined('leaver@example.test', 'finance');
+    expect((await member.browser.get('/admin/me')).status).toBe(200);
+
+    const off = await team.update(member.id, { isActive: false }, owner);
+    const refusedNow = await member.browser.get('/admin/me');
+    await team.update(member.id, { isActive: true }, owner);
+    const refreshed = await member.browser.post('/auth/refresh');
+
+    expect(off.isActive).toBe(false);
+    expect(refusedNow.status).toBe(401);
+    expect(refreshed.status).toBe(401);
+  });
+
+  it('ends the invitation link of a member switched off before accepting', async () => {
+    const member = await invite('withdrawn@example.test');
+    const token = mailedToken();
+
+    await team.update(member.id, { isActive: false }, owner);
+    const used = await new Client(t.base).post('/auth/reset', { token, password: PASSWORD });
+
+    expect(used.status).toBe(400);
+  });
+
+  it('records what changed, from what', async () => {
+    const member = await invite('moved@example.test');
+
+    await team.update(member.id, { staffRole: 'owner' }, owner);
+
+    const entry = await t.app
+      .get<Model<AuditLog>>(getModelToken(AuditLog.name))
+      .findOne({ action: 'team.update', entityId: member.id })
+      .lean();
+    expect(entry?.meta).toEqual({
+      before: { staffRole: 'finance' },
+      after: { staffRole: 'owner' },
+    });
+  });
+
+  it('does not count an owner who never accepted: the real one cannot leave', async () => {
+    await invite('pending-owner@example.test', 'owner');
+    const browser = new Client(t.base);
+    await browser.post('/auth/login', ADMIN);
+
+    const reply = await browser.delete('/me');
+
+    expect([reply.status, reply.body.code]).toEqual([409, 'LAST_OWNER']);
+  });
+});
