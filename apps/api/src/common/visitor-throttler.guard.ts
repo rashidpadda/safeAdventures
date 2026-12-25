@@ -85,7 +85,9 @@ export class VisitorThrottlerGuard extends ThrottlerGuard {
   private signedInAdmin(request: Request): string | null {
     if (!ADMIN_PATH.test(request.originalUrl ?? '')) return null;
     const secret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
-    return readUser(request, this.jwt, secret)?.sub ?? null;
+    const user = readUser(request, this.jwt, secret);
+    // Anyone can register customers; only staff accounts get an allowance of their own.
+    return user?.role === 'admin' ? user.sub : null;
   }
 
   private secret(): string {

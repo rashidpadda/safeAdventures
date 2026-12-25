@@ -137,8 +137,8 @@ describe('server renders', () => {
 
 describe('admin requests', () => {
   /** A signed access cookie, as the guard would see it. No route need exist: it is counted first. */
-  const staff = (sub: string, secret = ACCESS_SECRET) => ({
-    cookie: `sa_access=${new JwtService().sign({ sub }, { secret })}`,
+  const staff = (sub: string, secret = ACCESS_SECRET, role = 'admin') => ({
+    cookie: `sa_access=${new JwtService().sign({ sub, role }, { secret })}`,
   });
   const adminUrl = async () => (await start()).replace('/health', '/admin/me');
   const isRefused = (seen: number[]) => seen.map((status) => status === 429);
@@ -166,6 +166,15 @@ describe('admin requests', () => {
     await statuses(url, staff('member-one', 'some-other-secret'), LIMIT);
 
     expect(await statuses(url, staff('member-two', 'some-other-secret'), 1)).toEqual([429]);
+  });
+
+  it('from customers are counted by address, so more accounts buy nothing', async () => {
+    const url = await adminUrl();
+
+    await statuses(url, staff('customer-one', ACCESS_SECRET, 'customer'), LIMIT);
+
+    const second = staff('customer-two', ACCESS_SECRET, 'customer');
+    expect(await statuses(url, second, 1)).toEqual([429]);
   });
 
   it('do not give a signed-in caller a second allowance on public routes', async () => {
