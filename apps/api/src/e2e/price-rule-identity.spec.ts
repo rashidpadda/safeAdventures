@@ -89,6 +89,50 @@ describe('price rule ids', () => {
   });
 });
 
+describe('price rule ids are never shared', () => {
+  const idsOf = async (filter: object) => {
+    const rows = await variants().find(filter).sort({ _id: 1 }).lean();
+    return rows.flatMap((row) => (row.priceRules as Rule[]).flatMap((rule) => rule.id ?? []));
+  };
+
+  it('a duplicated tour names its rules afresh', async () => {
+    const { product } = await ruled();
+
+    const copy = await admin.post(`/admin/catalog/products/${String(product._id)}/duplicate`);
+
+    const original = await idsOf({ productId: String(product._id) });
+    const copied = await idsOf({ productId: copy.body.id });
+    expect(copied).toHaveLength(original.length);
+    expect(copied.filter((id) => original.includes(id))).toEqual([]);
+  });
+
+  it('the boot repair renames the later of two rules sharing an id', async () => {
+    const { variant, rule } = await ruled();
+    const [other] = await variants()
+      .find({ _id: { $gt: variant._id }, productId: { $ne: variant.productId } })
+      .sort({ _id: 1 })
+      .limit(1)
+      .lean();
+    // The same id twice in one package, and again in a later one.
+    await variants().collection.updateOne(
+      { _id: variant._id },
+      { $push: { priceRules: { ...rule, priority: 98 } as never } },
+    );
+    await variants().collection.updateOne(
+      { _id: other!._id },
+      { $push: { priceRules: { ...rule, priority: 97 } as never } },
+    );
+    const backfill = t.app.get(PriceRuleBackfillService);
+
+    expect(await backfill.run()).toBe(2);
+
+    const all = await idsOf({});
+    expect(new Set(all).size).toBe(all.length);
+    expect((await ruled()).rule.id).toBe(rule.id);
+    expect(await backfill.run()).toBe(0);
+  });
+});
+
 describe('rule conditions at checkout pricing', () => {
   it('takes a percentage off only for those booking far enough ahead', async () => {
     const { variant, product } = await ruled();

@@ -26,6 +26,7 @@ import {
 import type { Request } from 'express';
 import { isValidObjectId, Model } from 'mongoose';
 import type { AuthUser } from '../auth/auth.guard';
+import { copiedVariant } from './catalog/product-copy';
 import { AdminController as StaffOnly, Can } from './platform/admin-controller.decorator';
 import {
   Addon,
@@ -448,14 +449,7 @@ export class AdminCatalogController {
     });
     const newId = idOf(created);
     for (const variant of await this.variants.find({ productId: id }).lean()) {
-      const { _id: variantId, ...fields } = variant as typeof variant & { _id: unknown };
-      void variantId;
-      const doc = await this.variants.create({
-        ...fields,
-        createdAt: undefined,
-        updatedAt: undefined,
-        productId: newId,
-      });
+      const doc = await this.variants.create(copiedVariant(variant, newId, new Date()));
       await this.seed.ensureInventory(doc);
     }
     const addons = await this.addons.find({ productId: id }).lean();

@@ -2,9 +2,18 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Variant } from '../schemas';
-import { identifiedRules, type StoredRule } from './price-rule-identity';
+import { identifiedRules, unsharedRules, type StoredRule } from './price-rule-identity';
 
-/** Gives rules stored before the admin screens their id and version. Safe to repeat. */
+interface StoredPackage {
+  _id: unknown;
+  priceRules: StoredRule[];
+  updatedAt?: Date;
+}
+
+/**
+ * Gives rules stored before the admin screens their id and version, and renames ids that two rules
+ * share (copies made in the earlier editor). Safe to repeat.
+ */
 @Injectable()
 export class PriceRuleBackfillService implements OnApplicationBootstrap {
   private readonly logger = new Logger(PriceRuleBackfillService.name);
@@ -21,22 +30,58 @@ export class PriceRuleBackfillService implements OnApplicationBootstrap {
     }
   }
 
+  /** Returns how many packages were written. */
   async run(): Promise<number> {
+    return (await this.fillMissing()) + (await this.renameShared());
+  }
+
+  private async fillMissing(): Promise<number> {
     const unfilled = await this.variants
       .find({ priceRules: { $elemMatch: { priority: { $gt: 0 }, id: null } } })
       .select('priceRules updatedAt')
-      .lean<{ _id: unknown; priceRules: StoredRule[]; updatedAt?: Date }[]>();
+      .lean<StoredPackage[]>();
     let filled = 0;
-    for (const { _id, priceRules, updatedAt } of unfilled) {
-      const rules = identifiedRules(priceRules, updatedAt ?? new Date());
-      // Only if the rules are still as read: another instance may have filled them.
-      const result = await this.variants.updateOne(
-        { _id, priceRules },
-        { $set: { priceRules: rules } },
-        { timestamps: false },
-      );
-      filled += result.modifiedCount;
+    for (const stored of unfilled) {
+      const rules = identifiedRules(stored.priceRules, stored.updatedAt ?? new Date());
+      filled += await this.replaceRules(stored, rules);
     }
     return filled;
+  }
+
+  private async renameShared(): Promise<number> {
+    const shared = await this.variants.aggregate<{ _id: string; packages: unknown[] }>([
+      { $unwind: '$priceRules' },
+      { $match: { 'priceRules.id': { $type: 'string' } } },
+      { $group: { _id: '$priceRules.id', uses: { $sum: 1 }, packages: { $addToSet: '$_id' } } },
+      { $match: { uses: { $gt: 1 } } },
+    ]);
+    if (shared.length === 0) return 0;
+
+    // Oldest first, so the original keeps the id and its copies are renamed.
+    const holders = await this.variants
+      .find({ _id: { $in: shared.flatMap((row) => row.packages) } })
+      .sort({ _id: 1 })
+      .select('priceRules')
+      .lean<StoredPackage[]>();
+    const taken = new Set<string>();
+    const at = new Date();
+    let renamed = 0;
+    for (const stored of holders) {
+      const rules = unsharedRules(stored.priceRules, taken, at);
+      if (rules.some((rule, index) => rule !== stored.priceRules[index])) {
+        renamed += await this.replaceRules(stored, rules);
+      }
+    }
+    return renamed;
+  }
+
+  /** Writes only if the rules are still as read: another instance may have written them. */
+  private async replaceRules({ _id, priceRules }: StoredPackage, rules: StoredRule[]) {
+    const result = await this.variants.updateOne(
+      { _id, priceRules },
+      { $set: { priceRules: rules } },
+      { timestamps: false },
+    );
+    return result.modifiedCount;
   }
 }
