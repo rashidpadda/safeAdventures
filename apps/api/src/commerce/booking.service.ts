@@ -53,6 +53,7 @@ import {
 } from '../schemas';
 import { CheckoutDto, SelectionDto } from './dto';
 import { orderFactsOf } from './order-facts';
+import { priceLinesOf, type PriceLine } from './price-lines';
 import { bookingReference, voucherCode } from './reference';
 import Stripe from 'stripe';
 
@@ -74,6 +75,7 @@ interface StoredItem extends CartItem {
   imageKey: string;
   seatQty: number;
   lineTotalMinor: number;
+  priceLines: PriceLine[];
   confirmationType: string;
   cancellation: CancellationPolicy & { summary: { en: string; ar: string } };
   start: string;
@@ -85,6 +87,7 @@ interface PricedItem {
   availability: Availability;
   product: (Product & { _id: unknown }) | null;
   variant: (Variant & { _id: unknown }) | null;
+  addons: (Addon & { _id: unknown })[];
   start: Date | null;
 }
 
@@ -294,6 +297,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       imageKey: row.product!.imageKey,
       seatQty: inventoryUnits(row.variant!.kind as 'shared' | 'private' | 'vip', row.item.pax),
       lineTotalMinor: row.quote.subtotalMinor,
+      priceLines: priceLinesOf(row.quote.lines, row.addons),
       confirmationType: row.product!.confirmationType,
       cancellation: row.product!.cancellation as StoredItem['cancellation'],
       start: row.start!.toISOString(),
@@ -824,6 +828,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
         availability: unavailable,
         product: null,
         variant: null,
+        addons: [],
         start: null,
       };
     }
@@ -859,7 +864,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
           .lean()
       : null;
     if (!start || !slot) {
-      return { item, quote, availability: unavailable, product, variant, start };
+      return { item, quote, availability: unavailable, product, variant, addons, start };
     }
     const availability = remainingSeats(
       {
@@ -877,7 +882,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       new Date(),
       inventoryUnits(variant.kind as 'shared' | 'private' | 'vip', selection.pax),
     );
-    return { item, quote, availability, product, variant, start };
+    return { item, quote, availability, product, variant, addons, start };
   }
 
   private async presentCart(cart: Cart & { _id: unknown; items: CartItem[] }) {

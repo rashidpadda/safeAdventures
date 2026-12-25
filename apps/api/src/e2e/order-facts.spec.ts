@@ -54,4 +54,18 @@ describe('order facts written at checkout', () => {
     });
     expect(addDays(early, 0) < late).toBe(true);
   });
+
+  it('stores each line as it was priced, adding up to the line total', async () => {
+    const order = await checkOut('lines.guest@example.test', [nextWeekday(4)]);
+
+    const [item] = order?.items as {
+      lineTotalMinor: number;
+      priceLines: { label: string; totalMinor: number }[];
+    }[];
+
+    expect(item.priceLines.map((line) => line.label)).toEqual(['Vehicle']);
+    expect(item.priceLines.reduce((sum, line) => sum + line.totalMinor, 0)).toBe(
+      item.lineTotalMinor,
+    );
+  });
 });
