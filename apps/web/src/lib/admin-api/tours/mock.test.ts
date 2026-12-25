@@ -109,3 +109,24 @@ test('sample data cannot store a photo, and says so', async () => {
     reason: 'upload_unavailable',
   });
 });
+
+test('a tour without a priced package on sale cannot be shown, and stays hidden', async () => {
+  const client = make();
+  const created = dataOf(await client.create(request));
+  assert.deepEqual(await client.update(created.id, { status: 'published' }), {
+    ok: false,
+    error: 'refused',
+    reason: 'no_priced_package',
+  });
+  assert.equal(dataOf(await client.get(created.id)).status, 'hidden');
+});
+
+test('a tour whose only package is off sale cannot be shown', async () => {
+  const { client, first } = await withTours();
+  await client.update(first.id, { status: 'hidden' });
+  for (const variant of first.variants) {
+    await client.updateVariant(first.id, variant.id, { isActive: false });
+  }
+  const result = await client.update(first.id, { status: 'published' });
+  assert.equal(result.ok, false);
+});

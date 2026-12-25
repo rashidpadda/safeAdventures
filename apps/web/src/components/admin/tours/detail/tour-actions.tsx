@@ -11,6 +11,11 @@ import { toursClient } from '../tours-client';
 import { DeleteTourDialog } from './delete-tour-dialog';
 import { tourDetailStrings as words } from './strings';
 
+const REFUSALS: Partial<Record<string, string>> = {
+  version_conflict: kitStrings.versionConflict,
+  no_priced_package: words.noPricedPackage,
+};
+
 /** Show or hide, copy and delete. One change at a time; a failure is shown beside the buttons. */
 export function TourActions({
   tour,
@@ -25,7 +30,7 @@ export function TourActions({
   const router = useRouter();
   const { isBusy, error, run } = useClientAction();
   const [isDeleting, setDeleting] = useState(false);
-  const [isStale, setStale] = useState(false);
+  const [refusal, setRefusal] = useState<string>();
   const isLive = tour.status === 'published';
   const isBlocked = isBusy || isUnsaved;
 
@@ -37,7 +42,7 @@ export function TourActions({
       }),
     );
     const isOutdated = result?.ok === false && result.error === 'refused';
-    setStale(isOutdated && result.reason === 'version_conflict');
+    setRefusal(isOutdated ? result.reason : undefined);
     if (result?.ok || isOutdated) onChanged();
   }
 
@@ -67,7 +72,7 @@ export function TourActions({
       {isUnsaved ? <p className="w-full text-sm text-ink-muted">{words.saveFirst}</p> : null}
       {error ? (
         <p role="alert" className="w-full text-sm font-medium text-danger">
-          <ActionError error={error} message={isStale ? kitStrings.versionConflict : undefined} />
+          <ActionError error={error} message={refusal && REFUSALS[refusal]} />
         </p>
       ) : null}
     </div>

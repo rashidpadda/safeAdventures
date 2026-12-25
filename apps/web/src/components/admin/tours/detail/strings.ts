@@ -3,6 +3,7 @@ export const tourDetailStrings = {
   back: 'Tours and pricing',
   hide: 'Hide tour',
   show: 'Show tour',
+  noPricedPackage: 'Add a package with a price and put it on sale, then show this tour.',
   copy: 'Copy tour',
   delete: 'Delete tour',
   deleteTitle: (name: string) => `Delete ${name}?`,

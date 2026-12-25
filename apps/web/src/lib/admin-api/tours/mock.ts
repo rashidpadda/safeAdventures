@@ -101,6 +101,8 @@ export function tourRecords(store: TourStore): TourRecordsClient {
         if (server.isEditedElsewhere()) store.editElsewhere(productId);
         return server.onRow<Product, ProductRefusal>(productId, (tour) => {
           if (request.data.updatedAt !== tour.updatedAt) return { refused: 'version_conflict' };
+          const isPublishing = request.data.status === 'published' && tour.status !== 'published';
+          if (isPublishing && tour.fromPriceMinor === 0) return { refused: 'no_priced_package' };
           const updatedAt = nextVersion(tour.updatedAt);
           const changed = { ...tour, ...request.data, updatedAt };
           return { row: changed, data: copyOf(changed) };

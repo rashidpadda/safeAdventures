@@ -75,9 +75,12 @@ function variantOf(seed: Seed, name: string, position: number): Product['variant
 
 /** The same "from" price the storefront shows: the lowest base price of the packages. */
 export function fromPriceOf(variants: readonly Variant[]): number {
-  const bases = variants.map((variant) =>
-    variantBasePrice({ priceRules: variant.prices.map((price) => ({ ...price, priority: 0 })) }),
-  );
+  const bases = variants
+    .filter((variant) => variant.isActive)
+    .map((variant) =>
+      variantBasePrice({ priceRules: variant.prices.map((price) => ({ ...price, priority: 0 })) }),
+    )
+    .filter((amountMinor) => amountMinor > 0);
   return bases.length ? Math.min(...bases) : 0;
 }
 
