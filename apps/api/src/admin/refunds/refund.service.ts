@@ -58,6 +58,11 @@ export class RefundService {
     private readonly config: ConfigService,
   ) {}
 
+  /** Whether the refund asked for under this key has already been made. */
+  hasReturned(idempotencyKey: string): Promise<boolean> {
+    return this.repository.hasSucceeded(idempotencyKey);
+  }
+
   /** True when this call returned the money; false when an earlier one already had. */
   async refund(command: RefundCommand): Promise<boolean> {
     const payments = await this.repository.paymentsOf(command.orderId);

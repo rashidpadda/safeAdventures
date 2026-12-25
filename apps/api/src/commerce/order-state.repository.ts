@@ -15,12 +15,20 @@ export const OPEN_STATUSES = ['pending_payment', 'failed'];
 /** Payments that money can still be applied to. A refunded payment never comes back. */
 export const APPLICABLE_PAYMENT_STATUSES = ['requires_action', 'failed', 'cancelled'];
 
+/** What a caller adds to a closing: a reason, and writes that must succeed or fail with it. */
+export interface Closing {
+  cancelReason?: string;
+  alongside?: (session: ClientSession) => Promise<void>;
+}
+
 export interface SeatRequest {
   variantId: string;
   date: string;
   slot: string;
   seatQty: number;
 }
+
+const reasonOf = ({ cancelReason }: Closing) => (cancelReason ? { cancelReason } : {});
 
 @Injectable()
 export class OrderStateRepository {
@@ -76,14 +84,15 @@ export class OrderStateRepository {
   }
 
   /** Closes an order that has taken no money. False when it is no longer open. */
-  async closeUnpaid(orderId: string, status: string): Promise<boolean> {
+  async closeUnpaid(orderId: string, status: string, closing: Closing = {}): Promise<boolean> {
     return this.transactions.run(async (session) => {
       const closed = await this.orders.updateOne(
         { _id: orderId, status: { $in: OPEN_STATUSES } },
-        { $set: { status } },
+        { $set: { status, ...reasonOf(closing) } },
         { session },
       );
       if (closed.matchedCount === 0) return false;
+      await closing.alongside?.(session);
       await this.releaseHolds(orderId, session);
       await this.payments.updateMany(
         { orderId, status: { $in: APPLICABLE_PAYMENT_STATUSES } },
@@ -118,18 +127,20 @@ export class OrderStateRepository {
     status: 'cancelled' | 'refunded',
     items: SeatRequest[],
     note: { at: string; text: string; author: string },
+    closing: Closing = {},
   ) {
     await this.transactions.run(async (session) => {
       const closed = await this.orders.updateOne(
         { _id: orderId, status: { $in: ['paid', 'confirmed'] } },
         {
-          $set: { status },
+          $set: { status, ...reasonOf(closing) },
           $unset: { cancellingAt: 1 },
           $push: { notes: note },
         },
         { session },
       );
       if (closed.matchedCount === 0) return;
+      await closing.alongside?.(session);
       for (const item of items) {
         const { variantId, date, slot, seatQty } = item;
         await this.inventory.updateOne(

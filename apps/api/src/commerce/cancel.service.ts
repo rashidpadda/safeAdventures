@@ -5,12 +5,34 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { evaluateCancellation, type CancellationPolicy } from '@safeadventures/shared';
-import { Model } from 'mongoose';
+import {
+  evaluateCancellation,
+  PAYMENT_STATUSES,
+  refundableMinorOf,
+  type CancellationPolicy,
+} from '@safeadventures/shared';
+import { ClientSession, isValidObjectId, Model } from 'mongoose';
+import { DomainError } from '../admin/platform/domain-error';
+import { storedValue } from '../admin/platform/stored-value';
 import { ProviderFailedError, RefundService } from '../admin/refunds/refund.service';
 import { Order, Payment } from '../schemas';
 import { presentOrder } from './order-presenter';
 import { OPEN_STATUSES, OrderStateRepository, type SeatRequest } from './order-state.repository';
+
+export interface StaffCancel {
+  reason: string;
+  /** What to return, 0 to keep the money. */
+  refundMinor: number;
+  actorId: string;
+}
+
+export interface CancelOutcome {
+  status: 'cancelled' | 'refunded';
+  refundMinor: number;
+}
+
+/** Writes that must succeed or fail with the cancel: the audit entry. */
+export type RecordCancel = (session: ClientSession, outcome: CancelOutcome) => Promise<void>;
 
 export interface Canceller {
   userId?: string;
@@ -24,6 +46,8 @@ interface CancellableItem extends SeatRequest {
   start: string;
   lineTotalMinor: number;
 }
+
+const cancelKey = (orderId: string, amountMinor: number) => `cancel:${orderId}:${amountMinor}`;
 
 const isClosed = (status: string) => status === 'cancelled' || status === 'refunded';
 
@@ -92,6 +116,80 @@ export class CancelService {
     return this.closeClaimed(order, items, actor);
   }
 
+  /** Staff choose the amount. There is no change without its record. */
+  async cancelByStaff(
+    orderId: string,
+    request: StaffCancel,
+    record: RecordCancel,
+  ): Promise<CancelOutcome> {
+    const order = isValidObjectId(orderId) ? await this.orders.findById(orderId).lean() : null;
+    if (!order) throw new DomainError(404, 'NOT_FOUND');
+    if (OPEN_STATUSES.includes(order.status)) {
+      return this.closeOpenByStaff(orderId, request, record);
+    }
+    if (!['paid', 'confirmed'].includes(order.status)) throw new DomainError(409, 'ORDER_CLOSED');
+    if (!(await this.state.claimCancel(orderId))) {
+      throw new DomainError(409, 'CANCEL_IN_PROGRESS');
+    }
+    try {
+      return await this.closePaidByStaff(orderId, request, record);
+    } catch (error) {
+      await this.state.releaseCancel(orderId);
+      throw error;
+    }
+  }
+
+  private async closeOpenByStaff(
+    orderId: string,
+    { reason, refundMinor }: StaffCancel,
+    record: RecordCancel,
+  ): Promise<CancelOutcome> {
+    // Nothing has been taken, so there is nothing to give back.
+    if (refundMinor > 0) throw new DomainError(409, 'REFUND_TOO_HIGH');
+    const outcome: CancelOutcome = { status: 'cancelled', refundMinor: 0 };
+    const isClosedNow = await this.state.closeUnpaid(orderId, 'cancelled', {
+      cancelReason: reason,
+      alongside: (session) => record(session, outcome),
+    });
+    // A payment arrived between the read and here: the screen reloads and asks again.
+    if (!isClosedNow) throw new DomainError(409, 'ORDER_CLOSED');
+    return outcome;
+  }
+
+  private async closePaidByStaff(
+    orderId: string,
+    { reason, refundMinor, actorId }: StaffCancel,
+    record: RecordCancel,
+  ): Promise<CancelOutcome> {
+    // Read under the claim: no other cancel can change the booking now.
+    const order = (await this.orders.findById(orderId).lean())!;
+    const returned = order.refundedMinor ?? 0;
+    // Money a failed earlier attempt already sent is this cancel's, not money on top of it.
+    const isSent = await this.refunds.hasReturned(cancelKey(orderId, refundMinor));
+    if (!isSent && refundMinor > (await this.refundableMinor(orderId, returned))) {
+      throw new DomainError(409, 'REFUND_TOO_HIGH');
+    }
+    const total = isSent ? returned : returned + refundMinor;
+    const outcome: CancelOutcome = { status: total > 0 ? 'refunded' : 'cancelled', refundMinor };
+    if (!isSent) await this.refundPayment(orderId, refundMinor, { userId: actorId });
+    const items = order.items as unknown as CancellableItem[];
+    const note = { at: new Date().toISOString(), text: `Refund ${refundMinor}`, author: actorId };
+    await this.state.closeCancelled(orderId, outcome.status, items, note, {
+      cancelReason: reason,
+      alongside: (session) => record(session, outcome),
+    });
+    return outcome;
+  }
+
+  private async refundableMinor(orderId: string, refundedMinor: number): Promise<number> {
+    const rows = await this.payments.find({ orderId }).select('status amountMinor').lean();
+    const payments = rows.map(({ status, amountMinor }) => ({
+      status: storedValue(PAYMENT_STATUSES, status, 'payment status'),
+      amountMinor,
+    }));
+    return refundableMinorOf({ payments, refundedMinor });
+  }
+
   private async closeClaimed(
     order: { _id: unknown; paymentMode?: string; totals: Order['totals'] },
     items: CancellableItem[],
@@ -132,7 +230,7 @@ export class CancelService {
       paymentId: String(payment._id),
       amountMinor,
       // With the amount, so a retry repeats itself and a different sum is not mistaken for it.
-      idempotencyKey: `cancel:${orderId}:${amountMinor}`,
+      idempotencyKey: cancelKey(orderId, amountMinor),
       reason: 'Booking cancelled',
       actorId: actor.userId ?? 'guest',
     });

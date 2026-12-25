@@ -354,6 +354,9 @@ export class Order {
   /** Money given back, in fils. Every refund path adds to it. */
   @Prop({ default: 0 })
   refundedMinor: number;
+  /** Why staff cancelled it. */
+  @Prop()
+  cancelReason?: string;
   /** Written to by each refund reservation, so two of one order cannot both pass the cap. */
   @Prop()
   refundRevision?: number;

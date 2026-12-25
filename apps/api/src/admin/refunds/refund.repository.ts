@@ -68,6 +68,10 @@ export class RefundRepository {
     }
   }
 
+  async hasSucceeded(idempotencyKey: string): Promise<boolean> {
+    return Boolean(await this.refunds.exists({ idempotencyKey, status: 'succeeded' }));
+  }
+
   /** Every payment record of an order. */
   paymentsOf(orderId: string): Promise<RefundablePayment[]> {
     return this.payments
