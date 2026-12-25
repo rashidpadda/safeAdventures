@@ -1,6 +1,6 @@
 'use client';
 
-import { gulfDate, type Dashboard } from '@safeadventures/shared';
+import type { Dashboard } from '@safeadventures/shared';
 import { useState } from 'react';
 import { Card } from '@/components/admin/ui/card';
 import { DataTable, type DataTableColumn } from '@/components/admin/ui/data-table';
@@ -62,7 +62,14 @@ function Departures({ rows }: { rows: readonly Departure[] }) {
   );
 }
 
-export function DeparturesCard({ rows }: { rows: readonly Departure[] }) {
+export function DeparturesCard({
+  rows,
+  date,
+}: {
+  rows: readonly Departure[];
+  /** The day these departures are for, which the guest list must match. */
+  date: string;
+}) {
   const [isListing, setListing] = useState(false);
   // The list is the calendar's: without its data there is nothing to open.
   const source = moduleSource('calendar');
@@ -79,9 +86,7 @@ export function DeparturesCard({ rows }: { rows: readonly Departure[] }) {
           {calendarStrings.guestList}
         </Button>
       ) : null}
-      {isListing ? (
-        <ManifestDialog date={gulfDate(new Date())} onClose={() => setListing(false)} />
-      ) : null}
+      {isListing ? <ManifestDialog date={date} onClose={() => setListing(false)} /> : null}
     </Card>
   );
 }

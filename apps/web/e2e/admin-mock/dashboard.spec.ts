@@ -137,3 +137,14 @@ test('today’s departures open the guest list, for every width', async ({ page 
   await page.keyboard.press('Escape');
   await expect(link).toBeFocused();
 });
+
+test('the guest list is for the day on screen, even after midnight', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-03-14T19:00:00.000Z') });
+  await signInAsStaff(page);
+  await gotoLocale(page, '/admin');
+  await expect(page.getByRole('button', { name: 'Guest list' })).toBeVisible();
+  // 01:00 the next morning in the Gulf; the figures on screen are still yesterday's.
+  await page.clock.setSystemTime(new Date('2027-03-14T21:00:00.000Z'));
+  await page.getByRole('button', { name: 'Guest list' }).click();
+  await expect(page.getByRole('dialog')).toContainText('14 Mar');
+});

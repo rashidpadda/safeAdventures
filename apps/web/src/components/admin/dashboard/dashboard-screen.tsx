@@ -24,7 +24,7 @@ import { ToursCard } from './tours-card';
  */
 function Overview({ data, permissions }: { data: Dashboard; permissions: readonly Permission[] }) {
   const isPhone = useMediaQuery('(max-width: 639px)');
-  const departures = <DeparturesCard rows={data.departures} />;
+  const departures = <DeparturesCard rows={data.departures} date={data.date} />;
   const attention = <AttentionCard entries={data.attention} />;
   if (isPhone) {
     return (
