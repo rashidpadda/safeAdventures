@@ -12,16 +12,10 @@ export interface CancellableItem extends SeatRequest {
 const allowanceOf = (item: CancellableItem, now: Date) =>
   evaluateCancellation(item.cancellation, new Date(item.start), now, item.lineTotalMinor);
 
-/** Staff return all that is left; a guest, what the policy of each trip allows of it. */
-export function refundDue(
-  remainingMinor: number,
-  items: CancellableItem[],
-  isStaff: boolean,
-): number {
+/** What the policy of each trip allows of what is left. Staff choose their own amount. */
+export function refundDue(remainingMinor: number, items: CancellableItem[]): number {
   const now = new Date();
-  const allowed = isStaff
-    ? remainingMinor
-    : items.reduce((sum, item) => sum + allowanceOf(item, now).refundMinor, 0);
+  const allowed = items.reduce((sum, item) => sum + allowanceOf(item, now).refundMinor, 0);
   return Math.max(0, Math.min(remainingMinor, allowed));
 }
 

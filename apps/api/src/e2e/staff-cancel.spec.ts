@@ -260,11 +260,12 @@ describe('a cancel retried after the database failed', () => {
     expect(provider).toHaveBeenCalledTimes(1);
   });
 
-  it('does the same for the guest’s or admin’s own cancel', async () => {
+  it('does the same for the guest’s own cancel', async () => {
     const order = await cardBooking();
-    await expect(service().cancel(order.id, { admin: true })).rejects.toThrow('db down');
+    const { email } = (await model<Order>(Order.name).findById(order.id).lean())!;
+    await expect(service().cancel(order.id, { email })).rejects.toThrow('db down');
 
-    await service().cancel(order.id, { admin: true });
+    await service().cancel(order.id, { email });
 
     expect(await stateOf(order)).toMatchObject({
       status: 'refunded',

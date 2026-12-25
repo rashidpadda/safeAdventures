@@ -34,8 +34,6 @@ export type RecordCancel = (session: ClientSession, outcome: CancelOutcome) => P
 export interface Canceller {
   userId?: string;
   email?: string;
-  /** Staff: may cancel any booking, outside its policy, and returns all that is left. */
-  admin?: boolean;
 }
 
 const isClosed = (status: string) => status === 'cancelled' || status === 'refunded';
@@ -54,7 +52,6 @@ export class CancelService {
     let order = await this.orders.findById(orderId);
     if (!order) throw new NotFoundException();
     const owns =
-      actor.admin ||
       (actor.userId && order.userId === actor.userId) ||
       (actor.email && order.email === actor.email.toLowerCase());
     if (!owns) throw new ForbiddenException();
@@ -167,12 +164,12 @@ export class CancelService {
     try {
       const sent = await this.refunds.returnedUnder(orderId, cancelKeys(orderId));
       // Refused only now: money an earlier attempt sent is on the record either way.
-      if (!actor.admin) assertWithinPolicy(items);
+      assertWithinPolicy(items);
       // Read under the claim: no other refund can change it now.
       const returned = (await this.orders.findById(orderId).lean())?.refundedMinor ?? 0;
       // What the policy gives this cancel, counting what its earlier attempts already sent.
       const remaining = order.totals.totalMinor - (returned - sent);
-      const due = unpaid ? 0 : refundDue(remaining, items, Boolean(actor.admin));
+      const due = unpaid ? 0 : refundDue(remaining, items);
       const extra = Math.max(0, due - sent);
       const refundMinor = sent + extra;
       const status: 'cancelled' | 'refunded' = returned + extra > 0 ? 'refunded' : 'cancelled';
