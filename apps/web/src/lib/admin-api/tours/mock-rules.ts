@@ -8,6 +8,7 @@ import {
 import { failed, succeeded, type ClientResult } from '../client-result.ts';
 import type { TourOptionsClient } from './client.ts';
 import type { TourStore } from './mock-store.ts';
+import { nextVersion } from './next-version.ts';
 
 type RuleClient = Pick<
   TourOptionsClient,
@@ -17,12 +18,14 @@ type Package = Product['variants'][number];
 
 /** The stored rule after a change: `null` clears a field, a left-out field stays. */
 function changedRule(rule: PriceRuleRecord, change: object): PriceRuleRecord | null {
-  const { id, variantId, ...fields } = rule;
+  const { id, variantId, updatedAt, ...fields } = rule;
   const merged = Object.fromEntries(
     Object.entries({ ...fields, ...change }).filter(([, value]) => value !== null),
   );
   const result = createPriceRuleRequestSchema.safeParse(merged);
-  return result.success ? { ...result.data, id, variantId } : null;
+  return result.success
+    ? { ...result.data, id, variantId, updatedAt: nextVersion(updatedAt) }
+    : null;
 }
 
 export function priceRules({ server, nextId, copyOf }: TourStore): RuleClient {
@@ -50,7 +53,7 @@ export function priceRules({ server, nextId, copyOf }: TourStore): RuleClient {
         const request = createPriceRuleRequestSchema.safeParse(input);
         if (!request.success) return failed('refused');
         return onRules(variantId, (rules) => {
-          const rule = { ...request.data, id: nextId(), variantId };
+          const rule = { ...request.data, id: nextId(), variantId, updatedAt: nextVersion() };
           return { rules: [...rules, rule], data: rule };
         });
       }),

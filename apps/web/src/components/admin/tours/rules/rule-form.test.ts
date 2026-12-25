@@ -8,6 +8,7 @@ const shared = { id: '1'.repeat(24), prices: [{ paxType: 'adult' as const, amoun
 const stored: PriceRuleRecord = {
   id: '0'.repeat(24),
   variantId: '1'.repeat(24),
+  updatedAt: '2027-01-01T08:00:00.000Z',
   paxType: 'adult',
   amountMinor: 14900,
   validFrom: '2027-01-01',

@@ -3,7 +3,13 @@
  * price (priority 0) when all its conditions hold; the highest priority wins.
  */
 import { z } from 'zod';
-import { amountMinorSchema, clearable, isoDateSchema, objectIdSchema } from './common';
+import {
+  amountMinorSchema,
+  clearable,
+  isoDateSchema,
+  objectIdSchema,
+  timestampSchema,
+} from './common';
 
 export const PRICE_PAX_TYPES = ['adult', 'child', 'infant', 'vehicle'] as const;
 
@@ -86,7 +92,12 @@ export const updatePriceRuleRequestSchema = fields
   .refine(isPriceAllowed, freeProblem);
 export type UpdatePriceRuleRequest = z.infer<typeof updatePriceRuleRequestSchema>;
 
-export const priceRuleSchema = fields.extend({ id: objectIdSchema, variantId: objectIdSchema });
+export const priceRuleSchema = fields.extend({
+  id: objectIdSchema,
+  variantId: objectIdSchema,
+  /** The version a change is made on. */
+  updatedAt: timestampSchema,
+});
 export type PriceRuleRecord = z.infer<typeof priceRuleSchema>;
 /** `GET` */
 export const priceRuleListSchema = z.array(priceRuleSchema);

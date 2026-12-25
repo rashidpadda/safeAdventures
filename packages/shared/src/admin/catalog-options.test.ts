@@ -15,7 +15,7 @@ import {
 import { sampleAddon, sampleVariant } from './catalog-samples.test';
 import { assertContract } from './contract-checks.test';
 
-const { id, slug, isActive, ...newVariant } = sampleVariant;
+const { id, slug, isActive, updatedAt, ...newVariant } = sampleVariant;
 const newAddon = { name: sampleAddon.name, priceMinor: 6000, perPax: true, maxQty: 4 };
 
 test('packages and extras are strict', () => {

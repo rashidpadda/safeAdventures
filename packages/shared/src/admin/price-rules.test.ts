@@ -8,7 +8,7 @@ import {
   updatePriceRuleRequestSchema,
 } from './price-rules';
 
-const { id, variantId, ...rule } = sampleRule;
+const { id, variantId, updatedAt, ...rule } = sampleRule;
 const OPTIONAL = ['validFrom', 'validTo', 'daysOfWeek', 'leadDays', 'amountMinor'];
 
 test('price rules are strict', () => {

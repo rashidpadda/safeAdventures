@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { PRODUCT_TYPES } from '../constants';
 import { addonSchema, variantSchema } from './catalog-options';
 import { imageKeySchema, localizedText, slugSchema, textListSchema } from './catalog-values';
-import { amountMinorSchema, baseCurrencySchema, objectIdSchema } from './common';
+import { amountMinorSchema, baseCurrencySchema, objectIdSchema, timestampSchema } from './common';
 import { priceRuleSchema } from './price-rules';
 
 /** Why creating or changing a tour can be refused. */
@@ -114,6 +114,8 @@ export type UpdateProductRequest = z.infer<typeof updateProductRequestSchema>;
 
 export const productSchema = required.merge(optionalContent).extend({
   id: objectIdSchema,
+  /** The version a change is made on. */
+  updatedAt: timestampSchema,
   status: z.enum(PRODUCT_STATUSES),
   currency: baseCurrencySchema,
   fromPriceMinor: amountMinorSchema,

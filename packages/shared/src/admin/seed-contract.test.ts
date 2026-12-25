@@ -7,6 +7,7 @@ import { productSchema } from './catalog-product';
 import { promoSchema } from './promos';
 
 const ID = '64b000000000000000000001';
+const VERSION = '2027-01-01T10:00:00.000Z';
 
 function variantRow(variant: SeedVariant) {
   const { priceRules, ageRules, ...stored } = variant;
@@ -14,6 +15,7 @@ function variantRow(variant: SeedVariant) {
     ...stored,
     id: ID,
     isActive: true,
+    updatedAt: VERSION,
     prices: priceRules
       .filter((rule) => rule.priority === 0)
       .map(({ paxType, amountMinor }) => ({ paxType, amountMinor })),
@@ -26,6 +28,7 @@ function variantRow(variant: SeedVariant) {
         amountMinor: rule.amountMinor,
         priority: rule.priority,
         isActive: true,
+        updatedAt: VERSION,
         // Stored names go through as they are.
         ...(rule.validFrom ? { validFrom: rule.validFrom } : {}),
         ...(rule.validTo ? { validTo: rule.validTo } : {}),
@@ -49,6 +52,7 @@ function productRow(product: SeedProduct) {
   return {
     ...stored,
     id: ID,
+    updatedAt: VERSION,
     status: 'published',
     featured: Boolean(featuredGroup),
     currency: 'AED',

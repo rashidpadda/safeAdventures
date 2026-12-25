@@ -10,6 +10,7 @@ import type { MockOptions } from '../mock-server.ts';
 import type { TourRecordsClient } from './client.ts';
 import { SAMPLE_SERVICES } from './fixtures.ts';
 import { createTourStore, freeName, titled, type TourStore } from './mock-store.ts';
+import { nextVersion } from './next-version.ts';
 
 const slugTaken = () => refused('slug_taken' as const);
 
@@ -18,6 +19,7 @@ function newTour(request: CreateProductRequest, id: string, order: number): Prod
     ...request,
     id,
     order,
+    updatedAt: nextVersion(),
     status: 'hidden',
     featured: false,
     highlights: [],
@@ -48,12 +50,13 @@ function copiedTour(source: Product, { nextId, isSlugTaken, copyOf }: TourStore)
       id: nextId(),
       variantId: id,
     }));
-    return { ...variant, id, priceRules };
+    return { ...variant, id, priceRules, updatedAt: nextVersion() };
   });
   const { en, ar } = copy.title;
   return {
     ...copy,
     id: nextId(),
+    updatedAt: nextVersion(),
     slug,
     status: 'hidden',
     order: source.order + 1,
@@ -95,7 +98,8 @@ export function tourRecords(store: TourStore): TourRecordsClient {
         const { slug } = request.data;
         if (slug && isSlugTaken(slug, productId)) return slugTaken();
         return server.onRow<Product>(productId, (tour) => {
-          const changed = { ...tour, ...request.data };
+          const updatedAt = nextVersion(tour.updatedAt);
+          const changed = { ...tour, ...request.data, updatedAt };
           return { row: changed, data: copyOf(changed) };
         });
       }),

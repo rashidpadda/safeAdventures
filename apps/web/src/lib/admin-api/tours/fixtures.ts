@@ -43,10 +43,14 @@ const SEEDS: Seed[] = [
   },
 ];
 
+/** When every sample record was last changed, as far as anyone can tell. */
+const SAMPLE_VERSION = '2027-01-01T08:00:00.000Z';
+
 function variantOf(seed: Seed, name: string, position: number): Product['variants'][number] {
   const isPrivate = name === 'Private';
   const variant: Variant = {
     id: hex(seed.id * 10 + position),
+    updatedAt: SAMPLE_VERSION,
     slug: name.toLowerCase(),
     name: text(name),
     kind: isPrivate ? 'private' : 'shared',
@@ -86,6 +90,7 @@ function productOf(seed: Seed, position: number): Product {
   );
   return {
     id: hex(seed.id),
+    updatedAt: SAMPLE_VERSION,
     slug,
     type: seed.type ?? 'safari',
     status: seed.status ?? 'published',

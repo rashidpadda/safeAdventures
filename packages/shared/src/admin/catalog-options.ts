@@ -9,7 +9,7 @@
  * `ADULTS_ONLY_MINIMUM_AGE`).
  */
 import { z } from 'zod';
-import { amountMinorSchema, objectIdSchema, slotSchema } from './common';
+import { amountMinorSchema, objectIdSchema, slotSchema, timestampSchema } from './common';
 import { localizedText } from './catalog-values';
 import { PRICE_PAX_TYPES } from './price-rules';
 
@@ -129,6 +129,8 @@ export const variantSchema = variantFields.extend({
   id: objectIdSchema,
   slug: z.string(),
   isActive: z.boolean(),
+  /** The version a change is made on. */
+  updatedAt: timestampSchema,
 });
 export type Variant = z.infer<typeof variantSchema>;
 
