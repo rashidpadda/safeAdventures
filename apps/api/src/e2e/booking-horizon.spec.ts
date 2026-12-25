@@ -63,7 +63,7 @@ async function selectionOn(date: string) {
   };
 }
 
-describe('Booking horizon at quote and checkout', () => {
+describe('Booking horizon on the request paths', () => {
   it('quotes and checks out a date beyond the seeded window once the clock has moved on', async () => {
     const seededEnd = addDays(dubaiToday(), HORIZON_DAYS - 1);
     moveClockOn(10);
@@ -99,5 +99,33 @@ describe('Booking horizon at quote and checkout', () => {
     expect(ensured).toHaveBeenCalled();
     expect(quoted.status).toBe(201);
     expect(quoted.body.availability).toMatchObject({ bookable: true });
+  });
+
+  it('lists dates beyond the seeded window once the clock has moved on', async () => {
+    const seededEnd = addDays(dubaiToday(), HORIZON_DAYS - 1);
+    moveClockOn(20);
+    const item = await selectionOn(addDays(seededEnd, 15));
+    const row = { variantId: item.variantId, date: item.date, slot: item.slot };
+    expect(await inventory.exists(row)).toBeNull();
+
+    const listed = await new Client(t.base).get(
+      `/catalog/products/${item.productId}/availability?from=${item.date}&to=${item.date}`,
+    );
+
+    expect(JSON.stringify(listed.body)).toContain(item.date);
+    jest.useRealTimers();
+  });
+
+  it('lists what is stored when the fill fails', async () => {
+    jest.spyOn(horizon, 'ensureCurrent').mockRejectedValue(new Error('database away'));
+    const item = await selectionOn(addDays(dubaiToday(), 7));
+
+    const listed = await new Client(t.base).get(
+      `/catalog/products/${item.productId}/availability?from=${item.date}&to=${item.date}`,
+    );
+
+    expect(listed.status).toBe(200);
+    expect(JSON.stringify(listed.body)).toContain(item.date);
+    expect(horizon.ensureCurrent).toHaveBeenCalled();
   });
 });
