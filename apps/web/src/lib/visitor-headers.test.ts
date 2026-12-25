@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { setVisitorHeaders } from './visitor-headers.ts';
+import { serverRenderHeaders, setVisitorHeaders } from './visitor-headers.ts';
 
 const SECRET = 'proxy-secret-for-tests';
 
@@ -46,4 +46,26 @@ test('other headers pass through', () => {
   setVisitorHeaders(headers, SECRET);
 
   assert.equal(headers.get('cookie'), 'a=b');
+});
+
+test('a visitor cannot pass their request off as a server render', () => {
+  for (const secret of [SECRET, '']) {
+    const headers = new Headers({ 'X-Server-Render': '1', 'x-real-ip': '203.0.113.1' });
+
+    setVisitorHeaders(headers, secret);
+
+    assert.equal(headers.get('x-server-render'), null);
+  }
+});
+
+test('a server render proves itself with the secret', () => {
+  assert.deepEqual(serverRenderHeaders(SECRET), {
+    'x-proxy-secret': SECRET,
+    'x-server-render': '1',
+  });
+});
+
+test('without a secret a server render sends nothing extra', () => {
+  assert.deepEqual(serverRenderHeaders(undefined), {});
+  assert.deepEqual(serverRenderHeaders(''), {});
 });
