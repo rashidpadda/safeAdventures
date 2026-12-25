@@ -14,7 +14,7 @@ import { amountMinorSchema, baseCurrencySchema, objectIdSchema, timestampSchema 
 import { priceRuleSchema } from './price-rules';
 
 /** Why creating or changing a tour can be refused. */
-export const PRODUCT_REFUSALS = ['slug_taken'] as const;
+export const PRODUCT_REFUSALS = ['slug_taken', 'version_conflict'] as const;
 export type ProductRefusal = (typeof PRODUCT_REFUSALS)[number];
 
 export const PRODUCT_STATUSES = ['published', 'hidden'] as const;
@@ -109,7 +109,8 @@ export const updateProductRequestSchema = required
   .extend({ status: z.enum(PRODUCT_STATUSES) })
   .partial()
   .strict()
-  .refine((change) => Object.keys(change).length > 0, 'Nothing to change');
+  .extend({ updatedAt: timestampSchema })
+  .refine((change) => Object.keys(change).length > 1, 'Nothing to change');
 export type UpdateProductRequest = z.infer<typeof updateProductRequestSchema>;
 
 export const productSchema = required.merge(optionalContent).extend({

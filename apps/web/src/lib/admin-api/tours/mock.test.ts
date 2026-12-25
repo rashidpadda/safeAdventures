@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import { productSchema } from '@safeadventures/shared';
 import type { ClientResult } from '../client-result.ts';
 import type { CreateProductInput } from './client.ts';
-import { createMockTourRecords } from './mock.ts';
+import { asReadNow } from './as-read-now.ts';
+import { createMockToursClient } from './mock-options.ts';
 
-const make = () => createMockTourRecords({ delayMs: 0, scenario: () => 'normal' });
+const make = () => asReadNow(createMockToursClient({ delayMs: 0, scenario: () => 'normal' }));
 function dataOf<Data>(result: ClientResult<Data, string>): Data {
   assert.ok(result.ok, JSON.stringify(result));
   return result.data;

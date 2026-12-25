@@ -106,12 +106,13 @@ export function ruleChangeOf(rule: PriceRuleRecord, form: RuleForm) {
     ),
   );
   if (Object.keys(changed).length === 0) return null;
-  const result = updatePriceRuleRequestSchema.safeParse(changed);
+  const versioned = { ...changed, updatedAt: rule.updatedAt };
+  const result = updatePriceRuleRequestSchema.safeParse(versioned);
   // The dates are judged together, though only one may be in the request.
   const whole = newRuleOf(form);
   const errors = {
     ...errorsFrom(result.success ? [] : result.error.issues),
     ...whole.errors,
   };
-  return { request: changed as UpdatePriceRuleRequest, errors };
+  return { request: versioned as UpdatePriceRuleRequest, errors };
 }

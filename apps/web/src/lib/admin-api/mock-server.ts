@@ -44,5 +44,7 @@ export function createMockServer<Row extends { id: string }>(
   /** For data kept outside `rows`, which must honour the forced empty state too. */
   const isEmpty = () => scenario() === 'empty';
 
-  return { visible, isEmpty, answer, onRow };
+  const isEditedElsewhere = () => scenario() === 'changedElsewhere';
+
+  return { visible, isEmpty, isEditedElsewhere, answer, onRow };
 }

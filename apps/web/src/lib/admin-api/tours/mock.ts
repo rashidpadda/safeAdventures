@@ -4,6 +4,7 @@ import {
   updateProductRequestSchema,
   type CreateProductRequest,
   type Product,
+  type ProductRefusal,
 } from '@safeadventures/shared';
 import { failed, refused, succeeded } from '../client-result.ts';
 import type { MockOptions } from '../mock-server.ts';
@@ -97,7 +98,9 @@ export function tourRecords(store: TourStore): TourRecordsClient {
         if (!request.success) return failed('refused');
         const { slug } = request.data;
         if (slug && isSlugTaken(slug, productId)) return slugTaken();
-        return server.onRow<Product>(productId, (tour) => {
+        if (server.isEditedElsewhere()) store.editElsewhere(productId);
+        return server.onRow<Product, ProductRefusal>(productId, (tour) => {
+          if (request.data.updatedAt !== tour.updatedAt) return { refused: 'version_conflict' };
           const updatedAt = nextVersion(tour.updatedAt);
           const changed = { ...tour, ...request.data, updatedAt };
           return { row: changed, data: copyOf(changed) };

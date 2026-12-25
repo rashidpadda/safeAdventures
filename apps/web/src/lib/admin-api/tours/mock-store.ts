@@ -2,6 +2,7 @@
 import type { Product } from '@safeadventures/shared';
 import { createMockServer, type MockOptions } from '../mock-server.ts';
 import { createTourFixtures } from './fixtures.ts';
+import { nextVersion } from './next-version.ts';
 
 /** The contract's limits for a tour's web address and name. */
 const SLUG_LENGTH = 80;
@@ -36,7 +37,14 @@ export function createTourStore(options: MockOptions) {
   const find = (productId: string): Product | undefined =>
     server.visible().find((tour) => tour.id === productId);
   const server = createMockServer(tours, options);
-  return { tours, server, nextId, isSlugTaken, copyOf, find };
+  /** What a second editor would do: one more highlight, and a new version. */
+  const editElsewhere = (productId: string) => {
+    const tour = find(productId);
+    if (!tour) return;
+    tour.highlights = [...tour.highlights, { en: 'Added by someone else', ar: '' }];
+    tour.updatedAt = nextVersion(tour.updatedAt);
+  };
+  return { tours, server, nextId, isSlugTaken, copyOf, find, editElsewhere };
 }
 
 export type TourStore = ReturnType<typeof createTourStore>;

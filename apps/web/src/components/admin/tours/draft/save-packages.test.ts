@@ -7,7 +7,10 @@ import { savePackages, settledIds } from './save-packages.ts';
 const [tour] = createTourFixtures();
 const [first, second] = tour?.variants ?? [];
 assert.ok(tour && first && second);
-const changes = [first, second].map((variant) => ({ variant, request: { capacity: 9 } }));
+const changes = [first, second].map((variant) => ({
+  variant,
+  request: { capacity: 9, updatedAt: variant.updatedAt },
+}));
 
 test('a package that fails stays unsaved, and the others still go', async () => {
   const sent: string[] = [];

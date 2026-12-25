@@ -83,8 +83,9 @@ export const updatePriceRuleRequestSchema = fields
     validTo: clearable(isoDateSchema),
     daysOfWeek: clearable(daysOfWeekSchema),
     leadDays: clearable(leadDaysSchema),
+    updatedAt: timestampSchema,
   })
-  .refine((rule) => Object.keys(rule).length > 0, 'Nothing to change')
+  .refine((rule) => Object.keys(rule).some((key) => key !== 'updatedAt'), 'Nothing to change')
   .refine((rule) => !hasBoth(rule), 'Give a price or a percentage, not both')
   .refine(keepsOne, 'A rule needs a price or a percentage')
   .refine(isForwardRange, rangeProblem)

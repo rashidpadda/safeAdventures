@@ -25,6 +25,7 @@ test('only what changed is sent, with prices in fils', () => {
   const changed = { ...form, capacity: '35', prices: { ...form.prices, adult: '130.50' } };
   assert.deepEqual(packageChangeOf(shared, changed), {
     request: {
+      updatedAt: shared.updatedAt,
       capacity: 35,
       // Prices merge by guest type, so only the changed one goes.
       prices: [{ paxType: 'adult', amountMinor: 13050 }],
@@ -37,6 +38,7 @@ test('one guest limit goes alone, and is judged against the other', () => {
   const change = packageChangeOf(shared, { ...formOf(shared), minPax: '9' });
   assert.ok(change?.errors.maxPax);
   assert.deepEqual(packageChangeOf(shared, { ...formOf(shared), minPax: '2' })?.request, {
+    updatedAt: shared.updatedAt,
     minPax: 2,
   });
 });
@@ -104,7 +106,7 @@ test('a box that is not on screen is never sent or judged', () => {
   const form = formOf(shared);
   const hidden = { ...form, allowChild: false, prices: { ...form.prices, child: 'abc' } };
   assert.deepEqual(packageChangeOf(shared, hidden), {
-    request: { allowChild: false },
+    request: { allowChild: false, updatedAt: shared.updatedAt },
     errors: {},
   });
   assert.equal(packageChangeOf(shared, form, false), null);
@@ -118,6 +120,7 @@ test('only the fields the person changed are kept, so a later read is not undone
     prices: [{ paxType: 'adult' as const, amountMinor: 20000 }, ...shared.prices.slice(1)],
   };
   assert.deepEqual(packageChangeOf(elsewhere, mergedForm(elsewhere, edit))?.request, {
+    updatedAt: elsewhere.updatedAt,
     capacity: 35,
   });
   assert.deepEqual(withEdit(shared, edit, { capacity: String(shared.capacity) }), {});
@@ -153,7 +156,7 @@ test('the new package dialog sends no hidden box', () => {
 test('a package can be taken off sale with prices missing, and needs them to return', () => {
   const unpriced = { ...shared, prices: shared.prices.slice(0, 1) };
   assert.deepEqual(packageChangeOf(unpriced, { ...formOf(unpriced), isActive: false }), {
-    request: { isActive: false },
+    request: { isActive: false, updatedAt: unpriced.updatedAt },
     errors: {},
   });
   const off = { ...unpriced, isActive: false };
@@ -171,6 +174,7 @@ test('the Arabic name is sent with the English of the latest read', () => {
   const latest = { ...shared, name: { en: 'Renamed', ar: '' } };
   const form = mergedForm(latest, { nameAr: 'قياسي' });
   assert.deepEqual(packageChangeOf(latest, form)?.request, {
+    updatedAt: latest.updatedAt,
     name: { en: 'Renamed', ar: 'قياسي' },
   });
 });

@@ -86,3 +86,11 @@ export const sampleProduct = {
   variants: [{ ...sampleVariant, priceRules: [sampleRule] }],
   addons: [sampleAddon],
 };
+
+/** An update contract fed a version, so each case is judged on the change it is about. */
+export function versioned<Output>(schema: {
+  safeParse(value: unknown): { success: boolean; data?: Output };
+}) {
+  const at = '2027-01-01T10:00:00.000Z';
+  return { safeParse: (change: object) => schema.safeParse({ updatedAt: at, ...change }) };
+}

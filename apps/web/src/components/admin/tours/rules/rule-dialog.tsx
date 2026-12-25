@@ -56,6 +56,7 @@ export function RuleDialog({
   const [form, setForm] = useState(start);
   const [errors, setErrors] = useState<RuleErrors>({});
   const { isBusy, error, run } = useClientAction();
+  const [isStale, setStale] = useState(false);
   const { container, refuse } = useRefusedFocus<HTMLFormElement>();
 
   async function handleSubmit(event: FormEvent) {
@@ -63,8 +64,10 @@ export function RuleDialog({
     const { errors: found, send } = requestOf(rule, form);
     setErrors(found);
     if (!send) return Object.keys(found).length > 0 ? refuse() : onClose();
-    const result = await run(send);
+    const result = await run<unknown, string>(send);
     if (result?.ok) onSaved();
+    // The rule on screen is out of date: saving it again would only be refused again.
+    else setStale(result?.error === 'refused' && result.reason === 'version_conflict');
   }
 
   function dismiss() {
@@ -109,7 +112,7 @@ export function RuleDialog({
       </form>
       {error ? (
         <p role="alert" className="text-sm font-medium text-danger">
-          <ActionError error={error} />
+          <ActionError error={error} message={isStale ? words.stale : undefined} />
         </p>
       ) : null}
     </Dialog>

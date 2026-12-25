@@ -5,8 +5,10 @@ import {
   productListSchema,
   updateProductRequestSchema,
 } from './catalog-product';
-import { sampleCreate, sampleProduct } from './catalog-samples.test';
+import { sampleCreate, sampleProduct, versioned } from './catalog-samples.test';
 import { assertContract } from './contract-checks.test';
+
+const updateProduct = versioned(updateProductRequestSchema);
 
 test('the product as the admin reads it is strict', () => {
   assertContract(
@@ -37,24 +39,22 @@ test('the meeting point is on the map and can be corrected later', () => {
     { lat: 0, lng: 181 },
   ]) {
     const meetingPoint = { ...sampleCreate.meetingPoint, ...point };
-    assert.equal(updateProductRequestSchema.safeParse({ meetingPoint }).success, false);
+    assert.equal(updateProduct.safeParse({ meetingPoint }).success, false);
   }
-  assert.ok(
-    updateProductRequestSchema.safeParse({ meetingPoint: sampleCreate.meetingPoint }).success,
-  );
+  assert.ok(updateProduct.safeParse({ meetingPoint: sampleCreate.meetingPoint }).success);
 });
 
 test('an update changes something and never carries packages, extras or ratings', () => {
-  assert.ok(updateProductRequestSchema.safeParse({ status: 'published' }).success);
+  assert.ok(updateProduct.safeParse({ status: 'published' }).success);
   for (const change of [{}, { variants: [] }, { addons: [] }, { ratingAvg: 5 }]) {
-    assert.equal(updateProductRequestSchema.safeParse(change).success, false);
+    assert.equal(updateProduct.safeParse(change).success, false);
   }
 });
 
 test('a cancellation policy carries exactly the figures its kind needs', () => {
   const summary = { en: 'Policy', ar: '' };
   const accepts = (cancellation: object) =>
-    updateProductRequestSchema.safeParse({ cancellation: { summary, ...cancellation } }).success;
+    updateProduct.safeParse({ cancellation: { summary, ...cancellation } }).success;
   assert.equal(accepts({ kind: 'free_until_hours', hours: 24 }), true);
   assert.equal(accepts({ kind: 'free_until_hours', hours: 0 }), true);
   assert.equal(accepts({ kind: 'partial', hours: 24, percent: 50 }), true);
@@ -67,7 +67,7 @@ test('a cancellation policy carries exactly the figures its kind needs', () => {
 });
 
 test('a photo is a library name, an upload or an https link, and no other word', () => {
-  const accepts = (imageKey: string) => updateProductRequestSchema.safeParse({ imageKey }).success;
+  const accepts = (imageKey: string) => updateProduct.safeParse({ imageKey }).success;
   for (const key of ['camel', `/v1/assets/${'a'.repeat(24)}`, 'https://example.test/a.jpg']) {
     assert.equal(accepts(key), true, key);
   }
@@ -84,7 +84,7 @@ test('Arabic is never saved without its English', () => {
     { faqs: [{ q: { en: 'q', ar: '' }, a: orphan }] },
     { seoTitle: orphan },
   ]) {
-    assert.equal(updateProductRequestSchema.safeParse(change).success, false);
+    assert.equal(updateProduct.safeParse(change).success, false);
   }
-  assert.ok(updateProductRequestSchema.safeParse({ highlights: [{ en: 'x', ar: '' }] }).success);
+  assert.ok(updateProduct.safeParse({ highlights: [{ en: 'x', ar: '' }] }).success);
 });

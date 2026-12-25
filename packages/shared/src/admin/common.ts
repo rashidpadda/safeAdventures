@@ -17,6 +17,10 @@ export const isoDateSchema = z
 /** A moment in time, ISO 8601 with its offset. */
 export const timestampSchema = z.string().datetime({ offset: true });
 
+/** Why a change can be refused when someone else saved the record after it was read. */
+export const VERSION_REFUSALS = ['version_conflict'] as const;
+export type VersionRefusal = (typeof VERSION_REFUSALS)[number];
+
 export const amountMinorSchema = z.number().int().nonnegative().safe();
 /** Admin money is always the base currency: totals and charges are stored in AED. */
 export const baseCurrencySchema = z.literal(BASE_CURRENCY);

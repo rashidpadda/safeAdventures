@@ -12,8 +12,10 @@ import {
   updateVariantRequestSchema,
   variantSchema,
 } from './catalog-options';
-import { sampleAddon, sampleVariant } from './catalog-samples.test';
+import { sampleAddon, sampleVariant, versioned } from './catalog-samples.test';
 import { assertContract } from './contract-checks.test';
+
+const updateVariant = versioned(updateVariantRequestSchema);
 
 const { id, slug, isActive, updatedAt, ...newVariant } = sampleVariant;
 const newAddon = { name: sampleAddon.name, priceMinor: 6000, perPax: true, maxQty: 4 };
@@ -33,9 +35,9 @@ test('guest limits and times must make sense', () => {
 });
 
 test('deactivating is an update; an empty update is refused', () => {
-  assert.ok(updateVariantRequestSchema.safeParse({ isActive: false }).success);
+  assert.ok(updateVariant.safeParse({ isActive: false }).success);
   assert.ok(updateAddonRequestSchema.safeParse({ isActive: false }).success);
-  assert.equal(updateVariantRequestSchema.safeParse({}).success, false);
+  assert.equal(updateVariant.safeParse({}).success, false);
   assert.equal(updateAddonRequestSchema.safeParse({}).success, false);
 });
 
@@ -63,18 +65,18 @@ test('a package priced per vehicle needs only the vehicle price', () => {
 });
 
 test('the adult or vehicle price is above zero', () => {
-  const accepts = (...prices: object[]) => updateVariantRequestSchema.safeParse({ prices }).success;
+  const accepts = (...prices: object[]) => updateVariant.safeParse({ prices }).success;
   assert.equal(accepts(price('adult', 0)), false);
   assert.equal(accepts(price('vehicle', 0)), false);
   assert.equal(accepts(price('adult', 1), price('child', 0)), true);
 });
 
 test('a departure time is given once', () => {
-  assert.equal(updateVariantRequestSchema.safeParse({ slots: ['08:00', '08:00'] }).success, false);
+  assert.equal(updateVariant.safeParse({ slots: ['08:00', '08:00'] }).success, false);
 });
 
 test('a price change lists only the guest types that change', () => {
-  const accepts = (...prices: object[]) => updateVariantRequestSchema.safeParse({ prices }).success;
+  const accepts = (...prices: object[]) => updateVariant.safeParse({ prices }).success;
   assert.equal(accepts(price('child', 50)), true);
   assert.equal(accepts(price('adult', 0)), false);
 });

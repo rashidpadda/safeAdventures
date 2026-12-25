@@ -33,6 +33,8 @@ export const kitStrings = {
   },
   leave: 'You have unsaved changes. Leave and lose them?',
   openSignIn: 'Open the sign-in page',
+  /** A change refused because the record was saved by someone else first. */
+  versionConflict: 'Someone else changed this just now, so your change was not made. Try again.',
   actionErrors: {
     signedOut: 'Your session ended. Sign in in a new tab, then try again.',
     forbidden: 'Your role does not allow this.',

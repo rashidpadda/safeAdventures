@@ -125,10 +125,11 @@ export function packageChangeOf(variant: Variant, form: PackageForm, mayPrice = 
   const { request, prices, isBadPrice } = changedBoxes(variant, form, mayPrice);
   if (Object.keys(request).length === 0 && !isBadPrice) return null;
 
+  // Judged apart from the version, which every request carries.
+  const hasChange = Object.keys(request).length > 0;
+  request.updatedAt = variant.updatedAt;
   const result = updateVariantRequestSchema.safeParse(request);
-  const errors = errorsFrom(
-    result.success || !Object.keys(request).length ? [] : result.error.issues,
-  );
+  const errors = errorsFrom(result.success || !hasChange ? [] : result.error.issues);
   // The limits are only right beside each other, and one of them may not be in the request.
   const limitsChanged = 'minPax' in request || 'maxPax' in request;
   if (limitsChanged && numberOf(form.maxPax) < numberOf(form.minPax)) {

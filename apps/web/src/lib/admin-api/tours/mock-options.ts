@@ -9,8 +9,9 @@ import {
   type Addon,
   type Product,
   type Variant,
+  type VersionRefusal,
 } from '@safeadventures/shared';
-import { failed, succeeded, type ClientResult } from '../client-result.ts';
+import { failed, refused, succeeded, type ClientResult } from '../client-result.ts';
 import type { MockOptions } from '../mock-server.ts';
 import type { TourOptionsClient, ToursClient } from './client.ts';
 import { fromPriceOf } from './fixtures.ts';
@@ -38,8 +39,8 @@ function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient
   /** Keeps what `work` makes of the tour, with its "from" price worked out again. */
   function onTour<Data>(
     productId: string,
-    work: (tour: Product) => { row: Product; data: Data } | ClientResult<never>,
-  ): ClientResult<Data> {
+    work: (tour: Product) => { row: Product; data: Data } | ClientResult<never, VersionRefusal>,
+  ): ClientResult<Data, VersionRefusal> {
     const tour = server.visible().find((entry) => entry.id === productId);
     if (!tour) return failed('notFound');
     const result = work(tour);
@@ -71,6 +72,7 @@ function packagesAndExtras({ server, nextId, copyOf }: TourStore): OptionsClient
           const current = tour.variants.find((entry) => entry.id === variantId);
           if (!current) return failed('notFound');
           const { priceRules: rules, ...fields } = current;
+          if (request.data.updatedAt !== fields.updatedAt) return refused('version_conflict');
           const updatedAt = nextVersion(fields.updatedAt);
           const saved = { ...fields, ...request.data, updatedAt };
           if (saved.maxPax < saved.minPax) return failed('refused');

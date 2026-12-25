@@ -12,6 +12,8 @@ export const draftStrings = {
     `Someone else changed ${names.join(', ')}. Your change to that was not saved.`,
   discardTheirs: 'Discard my change to it',
   slugTaken: 'Another tour already uses that web address.',
+  stale:
+    'Someone else changed this just now, so it was not saved. Save again to check your change against the latest.',
   photoNotLoaded: 'This photo could not be loaded.',
   fields: {
     title: 'Name',

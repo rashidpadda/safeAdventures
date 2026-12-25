@@ -9,6 +9,8 @@ export const MOCK_SCENARIOS = [
   'error',
   'forbidden',
   'signedOut',
+  /** Someone else changes a record just before this person's change to it arrives. */
+  'changedElsewhere',
 ] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 

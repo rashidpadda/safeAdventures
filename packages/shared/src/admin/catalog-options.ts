@@ -60,7 +60,7 @@ const variantFields = z
 const isOrdered = (limits: { minPax?: number; maxPax?: number }) =>
   !limits.minPax || !limits.maxPax || limits.minPax <= limits.maxPax;
 const orderProblem = { message: 'The maximum is below the minimum', path: ['maxPax'] };
-const isChange = (change: object) => Object.keys(change).length > 0;
+const isChange = (change: object) => Object.keys(change).some((key) => key !== 'updatedAt');
 
 interface Guests {
   kind?: (typeof VARIANT_KINDS)[number];
@@ -119,7 +119,7 @@ export type CreateVariantRequest = z.infer<typeof createVariantRequestSchema>;
  */
 export const updateVariantRequestSchema = variantFields
   .partial()
-  .extend({ isActive: z.boolean().optional() })
+  .extend({ isActive: z.boolean().optional(), updatedAt: timestampSchema })
   .refine(isChange, 'Nothing to change')
   .refine(isOrdered, orderProblem);
 export type UpdateVariantRequest = z.infer<typeof updateVariantRequestSchema>;

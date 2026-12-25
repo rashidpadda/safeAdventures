@@ -13,7 +13,8 @@ const translated = [pair('Water', 'ماء'), pair('Lunch')];
 test('an untouched list is saved, with the other fields', () => {
   const plan = planSave({ highlights: translated, durationMinutes: 90 }, froms, read);
   assert.deepEqual(plan.conflicts, []);
-  assert.deepEqual(plan.request, { durationMinutes: 90, highlights: translated });
+  const { updatedAt } = read;
+  assert.deepEqual(plan.request, { durationMinutes: 90, highlights: translated, updatedAt });
 });
 
 test('a list someone else reordered, added to or removed from is not saved', () => {
@@ -26,7 +27,7 @@ test('a list someone else reordered, added to or removed from is not saved', () 
     const latest = { ...read, highlights: theirs };
     const plan = planSave({ highlights: translated, durationMinutes: 90 }, froms, latest);
     assert.deepEqual(plan.conflicts, ['highlights']);
-    assert.deepEqual(plan.request, { durationMinutes: 90 });
+    assert.deepEqual(plan.request, { durationMinutes: 90, updatedAt: latest.updatedAt });
     assert.deepEqual(plan.sent, ['durationMinutes']);
   }
 });

@@ -4,8 +4,9 @@ import {
   updatePriceRuleRequestSchema,
   type PriceRuleRecord,
   type Product,
+  type VersionRefusal,
 } from '@safeadventures/shared';
-import { failed, succeeded, type ClientResult } from '../client-result.ts';
+import { failed, refused, succeeded, type ClientResult } from '../client-result.ts';
 import type { TourOptionsClient } from './client.ts';
 import type { TourStore } from './mock-store.ts';
 import { nextVersion } from './next-version.ts';
@@ -30,12 +31,12 @@ function changedRule(rule: PriceRuleRecord, change: object): PriceRuleRecord | n
 
 export function priceRules({ server, nextId, copyOf }: TourStore): RuleClient {
   /** Runs `work` on the package's rules; the rules it returns are kept. */
-  function onRules<Data>(
+  function onRules<Data, Reason extends string = never>(
     variantId: string,
     work: (
       rules: Package['priceRules'],
-    ) => { rules: Package['priceRules']; data: Data } | ClientResult<never>,
-  ): ClientResult<Data> {
+    ) => { rules: Package['priceRules']; data: Data } | ClientResult<never, Reason>,
+  ): ClientResult<Data, Reason> {
     for (const tour of server.visible()) {
       const variant = tour.variants.find((entry) => entry.id === variantId);
       if (!variant) continue;
@@ -64,7 +65,9 @@ export function priceRules({ server, nextId, copyOf }: TourStore): RuleClient {
         return onRules(variantId, (rules) => {
           const current = rules.find((rule) => rule.id === ruleId);
           if (!current) return failed('notFound');
-          const next = changedRule(current, request.data);
+          const { updatedAt, ...change } = request.data;
+          if (updatedAt !== current.updatedAt) return refused('version_conflict');
+          const next = changedRule(current, change);
           if (!next) return failed('refused');
           return { rules: rules.map((rule) => (rule.id === ruleId ? next : rule)), data: next };
         });

@@ -3,6 +3,7 @@
 import { ActionError } from '@/components/admin/ui/action-error';
 import type { Product } from '@safeadventures/shared';
 import { useState } from 'react';
+import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/routing';
@@ -24,14 +25,20 @@ export function TourActions({
   const router = useRouter();
   const { isBusy, error, run } = useClientAction();
   const [isDeleting, setDeleting] = useState(false);
+  const [isStale, setStale] = useState(false);
   const isLive = tour.status === 'published';
   const isBlocked = isBusy || isUnsaved;
 
   async function toggle() {
     const result = await run(async () =>
-      (await toursClient()).update(tour.id, { status: isLive ? 'hidden' : 'published' }),
+      (await toursClient()).update(tour.id, {
+        status: isLive ? 'hidden' : 'published',
+        updatedAt: tour.updatedAt,
+      }),
     );
-    if (result?.ok) onChanged();
+    const isOutdated = result?.ok === false && result.error === 'refused';
+    setStale(isOutdated && result.reason === 'version_conflict');
+    if (result?.ok || isOutdated) onChanged();
   }
 
   async function copy() {
@@ -60,7 +67,7 @@ export function TourActions({
       {isUnsaved ? <p className="w-full text-sm text-ink-muted">{words.saveFirst}</p> : null}
       {error ? (
         <p role="alert" className="w-full text-sm font-medium text-danger">
-          <ActionError error={error} />
+          <ActionError error={error} message={isStale ? kitStrings.versionConflict : undefined} />
         </p>
       ) : null}
     </div>

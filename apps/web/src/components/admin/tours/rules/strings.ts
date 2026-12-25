@@ -5,6 +5,7 @@ export const ruleStrings = {
   none: 'No rules yet.',
   add: 'Add rule',
   addTitle: 'Add a price rule',
+  stale: 'Someone else changed this rule. Close this and open it again to see the latest.',
   editTitle: 'Edit the price rule',
   body: 'It is saved at once, apart from the other changes on this page.',
   save: 'Save rule',

@@ -43,7 +43,10 @@ export function planSave(edits: TourEdits, froms: TourFroms, latest: Product): S
   const wanted = Object.fromEntries(sent.map((field) => [field, edits[field]]));
   const changes = changesOf(latest, withoutBlankRows(rebasedEdits(wanted, froms, latest)));
   if (Object.keys(changes).length === 0) return { request: null, errors: {}, conflicts, sent };
-  const result = updateProductRequestSchema.safeParse(changes);
+  const result = updateProductRequestSchema.safeParse({
+    ...changes,
+    updatedAt: latest.updatedAt,
+  });
   if (!result.success) {
     return { request: null, errors: fieldErrorsOf(changes), conflicts, sent: [] };
   }

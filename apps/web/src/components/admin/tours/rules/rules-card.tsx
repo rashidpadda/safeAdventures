@@ -5,6 +5,7 @@ import type { PriceRuleRecord, Product } from '@safeadventures/shared';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/admin/ui/card';
+import { kitStrings } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { Button } from '@/components/ui/button';
 import { packageStrings } from '../draft/package-strings';
@@ -38,6 +39,7 @@ export function RulesCard({
   onChanged: () => void;
 }) {
   const [open, setOpen] = useState<Open>(null);
+  const [isStale, setStale] = useState(false);
   const { isBusy, error, run } = useClientAction();
   const rows = rowsOf(tour);
   const close = () => setOpen(null);
@@ -57,9 +59,14 @@ export function RulesCard({
 
   async function toggle(rule: PriceRuleRecord, isActive: boolean) {
     const result = await run(async () =>
-      (await toursClient()).updatePriceRule(rule.variantId, rule.id, { isActive }),
+      (await toursClient()).updatePriceRule(rule.variantId, rule.id, {
+        isActive,
+        updatedAt: rule.updatedAt,
+      }),
     );
-    if (result?.ok) onChanged();
+    const isOutdated = result?.ok === false && result.error === 'refused';
+    setStale(isOutdated && result.reason === 'version_conflict');
+    if (result?.ok || isOutdated) onChanged();
   }
 
   const actions = {
@@ -80,7 +87,7 @@ export function RulesCard({
         )}
         {error ? (
           <p role="alert" className="text-sm font-medium text-danger">
-            <ActionError error={error} />
+            <ActionError error={error} message={isStale ? kitStrings.versionConflict : undefined} />
           </p>
         ) : null}
         <div ref={addArea}>
