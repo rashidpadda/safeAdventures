@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcryptjs';
-import { createHash, randomBytes } from 'crypto';
+import { randomBytes } from 'crypto';
 import type { Response } from 'express';
 import { ClientSession, Model } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
@@ -18,13 +18,10 @@ import { RegisterDto, ResetDto, TravellerDto, UpdateMeDto } from './dto';
 import { AuthUser } from './auth.guard';
 import { isDuplicateKey } from '../admin/platform/api-exception.filter';
 import { DomainError } from '../admin/platform/domain-error';
+import { tokenHash } from '../common/token-hash';
 import { StaffRepository } from '../admin/platform/staff.repository';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { BookingService } from '../commerce/booking.service';
-
-function hash(value: string): string {
-  return createHash('sha256').update(value).digest('hex');
-}
 
 function assertPassword(password: string) {
   if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(password))
@@ -99,7 +96,7 @@ export class AuthService {
       throw new UnauthorizedException();
     }
     const user = await this.users.findById(payload.sub);
-    if (!user || user.isActive === false || user.refreshTokenHash !== hash(token))
+    if (!user || user.isActive === false || user.refreshTokenHash !== tokenHash(token))
       throw new UnauthorizedException();
     await this.issue(user.id, user.role, user.email, res);
     return { ok: true };
@@ -115,7 +112,7 @@ export class AuthService {
     const user = await this.users.findOne({ email: email.toLowerCase() });
     if (user && user.passwordHash !== 'deleted') {
       const token = randomBytes(24).toString('hex');
-      user.resetTokenHash = hash(token);
+      user.resetTokenHash = tokenHash(token);
       user.resetTokenExpiresAt = new Date(Date.now() + 60 * 60 * 1000);
       await user.save();
       const link = `${this.config.get<string>('WEB_ORIGIN')}/en/reset?token=${token}`;
@@ -137,7 +134,7 @@ export class AuthService {
   async reset(dto: ResetDto) {
     assertPassword(dto.password);
     const user = await this.users.findOne({
-      resetTokenHash: hash(dto.token),
+      resetTokenHash: tokenHash(dto.token),
       resetTokenExpiresAt: { $gt: new Date() },
     });
     if (!user) throw new BadRequestException('RESET_INVALID');
@@ -253,7 +250,7 @@ export class AuthService {
         expiresIn: '30d',
       },
     );
-    await this.users.updateOne({ _id: sub }, { $set: { refreshTokenHash: hash(refresh) } });
+    await this.users.updateOne({ _id: sub }, { $set: { refreshTokenHash: tokenHash(refresh) } });
     const secure = this.config.get<string>('NODE_ENV') === 'production';
     const base = { httpOnly: true, sameSite: 'lax' as const, secure, path: '/' };
     res.cookie('sa_access', access, { ...base, maxAge: 15 * 60 * 1000 });

@@ -38,6 +38,9 @@ export class User {
   resetTokenHash: string | null;
   @Prop({ type: Date, default: null })
   resetTokenExpiresAt: Date | null;
+  /** Set for staff added by invitation. */
+  @Prop({ type: Date })
+  invitedAt?: Date;
 }
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
