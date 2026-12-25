@@ -37,3 +37,11 @@ export function evaluateCancellation(
   }
   return { allowed: true, refundMinor: totalMinor, reason: 'FREE' };
 }
+
+/** The last moment a booked trip can be cancelled for free, or null when there is none. */
+export function freeCancellationUntil(policy: CancellationPolicy, start: Date): Date | null {
+  const { kind, hours } = policy;
+  if (kind !== 'free_until_hours' || !hours || hours <= 0) return null;
+  const until = new Date(start.getTime() - hours * 60 * 60 * 1000);
+  return Number.isNaN(until.getTime()) ? null : until;
+}
