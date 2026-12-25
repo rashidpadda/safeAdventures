@@ -253,6 +253,8 @@ export class Inventory {
 }
 export const InventorySchema = SchemaFactory.createForClass(Inventory);
 InventorySchema.index({ variantId: 1, date: 1, slot: 1 }, { unique: true });
+/** Reads across every package of a day or a range: reports, and later the calendar. */
+InventorySchema.index({ date: 1, variantId: 1 });
 
 @Schema({ timestamps: true })
 export class Hold {
@@ -499,6 +501,7 @@ export class PartnerApplication {
   status: string;
 }
 export const PartnerApplicationSchema = SchemaFactory.createForClass(PartnerApplication);
+PartnerApplicationSchema.index({ status: 1, createdAt: -1 });
 
 @Schema({ timestamps: true })
 export class AuditLog {
