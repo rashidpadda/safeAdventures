@@ -23,7 +23,12 @@ export const ADULTS_ONLY_MINIMUM_AGE = 16;
 export const VARIANT_KINDS = ['shared', 'private', 'vip'] as const;
 
 /** Why changing a package can be refused: saved meanwhile, or capacity under what is taken. */
-export const VARIANT_REFUSALS = ['version_conflict', 'below_taken'] as const;
+export const VARIANT_REFUSALS = [
+  'version_conflict',
+  'below_taken',
+  /** A published tour keeps at least one package on sale with a price. */
+  'no_priced_package',
+] as const;
 export type VariantRefusal = (typeof VARIANT_REFUSALS)[number];
 
 /** One price per guest type; only a child or an infant may be free. */

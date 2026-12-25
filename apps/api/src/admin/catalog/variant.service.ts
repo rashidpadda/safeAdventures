@@ -78,8 +78,15 @@ export class VariantService {
     }
     const next = changedPackage(stored, change);
     await this.syncStock(stored, next, session);
+    const wasPriced = (await this.fromPriceOfTour(productId, session)) > 0;
     const saved = await this.repository.update(variantId, next, session);
-    await this.repriceTour(productId, session);
+    const fromPriceMinor = await this.repriceTour(productId, session);
+    // Throwing rolls the whole change back.
+    if (wasPriced && fromPriceMinor === 0) {
+      if (await this.repository.isPublished(productId, session)) {
+        throw new DomainError(409, 'NO_PRICED_PACKAGE');
+      }
+    }
     await this.audit.record(
       {
         actorId: staff.id,
@@ -143,9 +150,14 @@ export class VariantService {
     return made;
   }
 
-  private async repriceTour(productId: string, session: ClientSession): Promise<void> {
-    const onSale = await this.repository.onSaleOf(productId, session);
-    await this.repository.setFromPrice(productId, fromPriceOf(onSale), session);
+  private async fromPriceOfTour(productId: string, session: ClientSession): Promise<number> {
+    return fromPriceOf(await this.repository.onSaleOf(productId, session));
+  }
+
+  private async repriceTour(productId: string, session: ClientSession): Promise<number> {
+    const fromPriceMinor = await this.fromPriceOfTour(productId, session);
+    await this.repository.setFromPrice(productId, fromPriceMinor, session);
+    return fromPriceMinor;
   }
 
   /** The change stands either way: a fill that fails is repeated by the daily one. */

@@ -205,6 +205,30 @@ describe('publishing a tour', () => {
     expect((await read(bare.id)).status).toBe('hidden');
   });
 
+  it('keeps its last priced package on sale until the tour is hidden', async () => {
+    const tour = await priced((await create({ slug: 'test-last-package' })).body);
+    await publish(tour);
+    const [only] = tour.variants;
+    const withdraw = async () => {
+      const [current] = (await read(tour.id)).variants;
+      return admin.patch(`/admin/catalog/products/${tour.id}/variants/${only!.id}`, {
+        isActive: false,
+        updatedAt: current!.updatedAt,
+      });
+    };
+
+    const refused = await withdraw();
+    const kept = await read(tour.id);
+    await admin.patch(`/admin/catalog/products/${tour.id}`, {
+      status: 'hidden',
+      updatedAt: kept.updatedAt,
+    });
+
+    expect([refused.status, refused.body.code]).toEqual([409, 'NO_PRICED_PACKAGE']);
+    expect(kept.variants[0]!.isActive).toBe(true);
+    expect((await withdraw()).status).toBe(200);
+  });
+
   it('is allowed once a package on sale has a price', async () => {
     const tour = await priced((await create({ slug: 'test-priced' })).body);
 

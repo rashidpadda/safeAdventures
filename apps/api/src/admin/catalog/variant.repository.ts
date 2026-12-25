@@ -28,6 +28,13 @@ export class VariantRepository {
     return claimed.matchedCount === 1;
   }
 
+  async isPublished(productId: string, session: ClientSession): Promise<boolean> {
+    const found = await this.products
+      .exists({ _id: productId, status: 'published' })
+      .session(session);
+    return found !== null;
+  }
+
   async slugsOf(productId: string, session: ClientSession): Promise<string[]> {
     const rows = await this.variants.find({ productId }).select('slug').session(session).lean();
     return rows.map((row) => row.slug);
