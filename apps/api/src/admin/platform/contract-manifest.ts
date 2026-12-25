@@ -1,0 +1,11 @@
+import { auditListSchema, meSchema } from '@safeadventures/shared';
+import type { z } from 'zod';
+
+/**
+ * What each admin route answers with, by method and path. A new route adds its line, and its HTTP
+ * spec parses the answer with that schema.
+ */
+export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
+  'GET /admin/me': meSchema,
+  'GET /admin/audit': auditListSchema,
+};
