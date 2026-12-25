@@ -390,6 +390,8 @@ export class Payment {
 }
 export const PaymentSchema = SchemaFactory.createForClass(Payment);
 PaymentSchema.index({ providerRef: 1 });
+PaymentSchema.index({ createdAt: -1, _id: -1 });
+PaymentSchema.index({ status: 1, createdAt: -1 });
 
 @Schema({ timestamps: true })
 export class Voucher {
