@@ -1,12 +1,17 @@
-import { Get, Param, Query } from '@nestjs/common';
+import { Body, Get, Param, Post, Query, Req } from '@nestjs/common';
 import {
+  cancelOrderRequestSchema,
   orderListQuerySchema,
+  type CancelOrderRequest,
+  type CancelOrderResponse,
   type OrderDetail,
   type OrderList,
   type OrderListQuery,
 } from '@safeadventures/shared';
 import { AdminController, Can } from '../platform/admin-controller.decorator';
+import type { StaffRequest } from '../platform/staff.guard';
 import { ZodPipe } from '../platform/zod.pipe';
+import { OrderCancelService } from './order-cancel.service';
 import { OrderDetailService } from './order-detail.service';
 import { OrderListService } from './order-list.service';
 
@@ -15,6 +20,7 @@ export class OrdersController {
   constructor(
     private readonly lists: OrderListService,
     private readonly details: OrderDetailService,
+    private readonly cancellations: OrderCancelService,
   ) {}
 
   @Get()
@@ -28,5 +34,16 @@ export class OrdersController {
   @Can('bookings.read')
   detail(@Param('id') id: string): Promise<OrderDetail> {
     return this.details.detail(id);
+  }
+
+  /** Money going back also needs `refunds.issue`; the service checks it against the amount. */
+  @Post(':id/cancel')
+  @Can('bookings.write')
+  cancel(
+    @Param('id') id: string,
+    @Body(new ZodPipe(cancelOrderRequestSchema)) body: CancelOrderRequest,
+    @Req() request: StaffRequest,
+  ): Promise<CancelOrderResponse> {
+    return this.cancellations.cancel(id, body, request.staff);
   }
 }

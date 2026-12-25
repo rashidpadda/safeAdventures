@@ -100,8 +100,7 @@ export function toOrderDetail(parts: OrderDetailParts): OrderDetail {
     items: order.items.map((item) => toItem(item, extras)),
     totals: { subtotalMinor, discountMinor, taxMinor, totalMinor },
     refundedMinor: order.refundedMinor ?? 0,
-    // Staff cancellations record a reason from task B25.
-    cancelReason: null,
+    cancelReason: order.cancelReason ?? null,
     payments: payments.map((payment) => ({
       id: String(payment._id),
       provider: storedValue(PAYMENT_PROVIDERS, payment.provider, 'payment provider'),

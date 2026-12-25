@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { OrderActionsModule } from '../../commerce/order-actions.module';
+import { OrderCancelService } from './order-cancel.service';
 import { OrderDetailRepository } from './order-detail.repository';
 import { OrderDetailService } from './order-detail.service';
 import { OrderListRepository } from './order-list.repository';
@@ -7,7 +9,14 @@ import { OrdersController } from './orders.controller';
 
 /** Registered in the app at the bookings cut-over (B29); until then only specs load it. */
 @Module({
+  imports: [OrderActionsModule],
   controllers: [OrdersController],
-  providers: [OrderListRepository, OrderListService, OrderDetailRepository, OrderDetailService],
+  providers: [
+    OrderListRepository,
+    OrderListService,
+    OrderDetailRepository,
+    OrderDetailService,
+    OrderCancelService,
+  ],
 })
 export class BookingsModule {}

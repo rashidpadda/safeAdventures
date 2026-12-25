@@ -42,6 +42,7 @@ export interface StoredOrder {
   refundedMinor?: number;
   notes?: { at: string; text: string; author: string }[];
   customerKey?: string;
+  cancelReason?: string;
 }
 
 export interface StoredPayment {

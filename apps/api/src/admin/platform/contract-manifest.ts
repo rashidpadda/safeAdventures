@@ -1,5 +1,6 @@
 import {
   auditListSchema,
+  cancelOrderResponseSchema,
   meSchema,
   orderDetailSchema,
   orderListSchema,
@@ -15,4 +16,5 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/audit': auditListSchema,
   'GET /admin/orders': orderListSchema,
   'GET /admin/orders/:id': orderDetailSchema,
+  'POST /admin/orders/:id/cancel': cancelOrderResponseSchema,
 };
