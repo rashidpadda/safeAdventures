@@ -34,7 +34,8 @@ function toDayOrder(order: StoredDayOrder, payments: StoredDayPayment[]): DayOrd
     payments: payments.map((payment) => ({
       status: storedValue(PAYMENT_STATUSES, payment.status, 'payment status'),
       amountMinor: payment.amountMinor,
-      createdAt: payment.createdAt.toISOString(),
+      // The shared rules date money by this field: when it arrived.
+      createdAt: (payment.paidAt ?? payment.createdAt).toISOString(),
     })),
   };
 }

@@ -593,7 +593,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
           // Writes the same document as `claimLateRefund`, so only one of the two can win.
           refundStartedAt: null,
         },
-        { $set: { status: paymentStatus, providerRef }, $addToSet: { rawEventIds: eventId } },
+        {
+          $set: {
+            status: paymentStatus,
+            providerRef,
+            // Cash due on the day has not arrived.
+            ...(paymentStatus === 'paid' && { paidAt: new Date() }),
+          },
+          $addToSet: { rawEventIds: eventId },
+        },
         { session, new: true },
       );
       if (!updated) return;
@@ -663,7 +671,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const open = { _id: paymentId, status: { $in: APPLICABLE_PAYMENT_STATUSES } };
     const claimed = await this.payments.updateOne(
       { ...open, refundStartedAt: null },
-      { $set: { refundStartedAt: new Date() } },
+      // A late payment is never marked paid, but this is when its money arrived.
+      { $set: { refundStartedAt: new Date(), paidAt: new Date() } },
     );
     if (claimed.modifiedCount === 1) return true;
     // Claimed by an earlier delivery: this one retries its refund.

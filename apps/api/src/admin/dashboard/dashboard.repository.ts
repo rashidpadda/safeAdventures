@@ -36,6 +36,7 @@ export interface StoredDayPayment {
   status: string;
   amountMinor: number;
   createdAt: Date;
+  paidAt?: Date;
 }
 
 export interface Seats {
@@ -61,6 +62,12 @@ function gulfDay(date: string, daysEarlier = 0) {
   const start = Date.parse(`${date}T00:00:00+04:00`) - daysEarlier * DAY_MS;
   return { $gte: new Date(start), $lt: new Date(start + DAY_MS) };
 }
+
+/** Money is dated by its arrival; by the checkout's start only where that was never written. */
+const paidDuring = (day: { $gte: Date; $lt: Date }) => [
+  { paidAt: day },
+  { paidAt: null, createdAt: day },
+];
 
 @Injectable()
 export class DashboardRepository {
@@ -90,7 +97,7 @@ export class DashboardRepository {
 
   private async ordersOf(date: string): Promise<StoredDayOrder[]> {
     const paidThen = await this.payments
-      .find({ $or: [{ createdAt: gulfDay(date) }, { createdAt: gulfDay(date, 7) }] })
+      .find({ $or: [...paidDuring(gulfDay(date)), ...paidDuring(gulfDay(date, 7))] })
       .select('orderId')
       .lean();
     return this.orders
@@ -113,7 +120,7 @@ export class DashboardRepository {
   private paymentsOf(orders: StoredDayOrder[]) {
     return this.payments
       .find({ orderId: { $in: orders.map((order) => String(order._id)) } })
-      .select('orderId status amountMinor createdAt')
+      .select('orderId status amountMinor createdAt paidAt')
       .lean<StoredDayPayment[]>();
   }
 

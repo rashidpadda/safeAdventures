@@ -393,11 +393,15 @@ export class Payment {
   /** Set before this payment's money is sent back as too late: from then on it cannot confirm. */
   @Prop()
   refundStartedAt?: Date;
+  /** When the money arrived, written once. Payments that never collected have none. */
+  @Prop()
+  paidAt?: Date;
 }
 export const PaymentSchema = SchemaFactory.createForClass(Payment);
 PaymentSchema.index({ providerRef: 1 });
 PaymentSchema.index({ createdAt: -1, _id: -1 });
 PaymentSchema.index({ status: 1, createdAt: -1 });
+PaymentSchema.index({ paidAt: -1 });
 
 @Schema({ timestamps: true })
 export class Voucher {

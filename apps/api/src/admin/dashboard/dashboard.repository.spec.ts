@@ -182,6 +182,31 @@ describe('dashboard figures', () => {
     });
   });
 
+  it('dates money by when it arrived, and by the checkout only where that is unknown', async () => {
+    const yesterday = gulf('2027-03-09', '23:50');
+    const arrivedToday = await order({ reference: 'SA-9', bookedAt: yesterday });
+    const arrivedYesterday = await order({ reference: 'SA-10', bookedAt: gulf(DAY, '00:05') });
+    await payments.collection.insertMany([
+      {
+        orderId: arrivedToday,
+        status: 'paid',
+        amountMinor: 250,
+        createdAt: yesterday,
+        paidAt: gulf(DAY, '00:02'),
+      },
+      {
+        orderId: arrivedYesterday,
+        status: 'paid',
+        amountMinor: 900,
+        createdAt: gulf(DAY, '00:05'),
+        paidAt: yesterday,
+      },
+    ]);
+    await order({ reference: 'SA-11', paid: ['paid', 40] });
+
+    expect(await figures()).toMatchObject({ revenueMinor: 290 });
+  });
+
   it('counts the day from Gulf midnight to Gulf midnight', async () => {
     await order({ reference: 'SA-6', bookedAt: gulf(DAY, '00:00'), paid: ['paid', 200] });
     await order({ reference: 'SA-7', bookedAt: gulf('2027-03-09', '23:59'), paid: ['paid', 300] });

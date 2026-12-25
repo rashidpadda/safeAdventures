@@ -502,6 +502,37 @@ describe('S1: confirming and refunding one payment at the same moment', () => {
   });
 });
 
+describe('B31a: when the money arrived', () => {
+  const paidAtOf = async (order: Booked) =>
+    (await model<Payment>(Payment.name).findOne({ orderId: order.id }).lean())?.paidAt;
+
+  it('is written with the payment, once, however often Stripe tells us', async () => {
+    const order = await newOrder();
+    expect(await paidAtOf(order)).toBeUndefined();
+
+    await pay(order);
+    const first = await paidAtOf(order);
+    await pay(order);
+    await send('payment_intent.succeeded', { id: order.intent });
+
+    expect(first).toBeInstanceOf(Date);
+    expect(await paidAtOf(order)).toEqual(first);
+  });
+
+  it('is the arrival of a late payment, kept when its refund is retried', async () => {
+    const order = await newOrder();
+    await cancel(order);
+    mockStripe.shouldFailRefund = true;
+    await pay(order);
+    const arrived = await paidAtOf(order);
+    mockStripe.shouldFailRefund = false;
+    await pay(order);
+
+    expect(arrived).toBeInstanceOf(Date);
+    expect(await paidAtOf(order)).toEqual(arrived);
+  });
+});
+
 describe('Refunds ask Stripe first', () => {
   it('T10 a refund Stripe made but never answered is not sent twice', async () => {
     const order = await newOrder();
