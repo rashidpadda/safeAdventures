@@ -471,6 +471,19 @@ export class Promo {
   validFrom?: string;
   @Prop()
   validTo?: string;
+  /** False pauses the code. Codes stored without it are on. */
+  @Prop({ default: true })
+  isActive: boolean;
+  /** Tours it is for, by web name; empty means every tour. */
+  @Prop({ type: [String], default: [] })
+  productSlugs: string[];
+  /** Null or absent: a guest may use it any number of times. */
+  @Prop({ type: Number, default: null })
+  perGuestLimit: number | null;
+  @Prop({ default: false })
+  isFirstBookingOnly: boolean;
+  @Prop({ default: 1 })
+  minPax: number;
 }
 export const PromoSchema = SchemaFactory.createForClass(Promo);
 
