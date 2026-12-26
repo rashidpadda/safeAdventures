@@ -12,7 +12,8 @@ export type StoredPromo = PromoRules & { code: string; type: 'percent' | 'fixed'
 
 /**
  * The uses of a code (D5). `usedCount` counts the uses taken: reserved by a checkout in progress
- * or spent. Every change is one conditional write, so the limit holds under parallel checkouts.
+ * or spent. Every change is one conditional write, so the limit holds under parallel checkouts, and
+ * none of them touches `updatedAt`: a use is not an edit.
  */
 @Injectable()
 export class PromoUseRepository {
@@ -39,7 +40,7 @@ export class PromoUseRepository {
     const result = await this.promos.updateOne(
       { code, $expr: { $lt: ['$usedCount', '$usageLimit'] } },
       { $inc: { usedCount: 1 } },
-      { session },
+      { session, timestamps: false },
     );
     return result.modifiedCount === 1;
   }
@@ -56,7 +57,7 @@ export class PromoUseRepository {
       await this.promos.updateOne(
         { code: order.promoCode, usedCount: { $gt: 0 } },
         { $inc: { usedCount: -1 } },
-        { session },
+        { session, timestamps: false },
       );
     }
   }
