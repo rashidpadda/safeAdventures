@@ -123,7 +123,7 @@ Declared with the schema. "New field" ones come with their backfill.
 
 ## 10. Tasks
 
-**Status:** B1, B2 PASSED (in PR #1, with the S1 late-refund patch). Platform B3–B16a PASSED. Bookings B17–B29 PASSED at f691a2b. Dashboard B30–B33c PASSED at f6b32a8. Tours in progress. Open: cash received for pay-on-arrival (owner).
+**Status:** B1, B2 PASSED (in PR #1, with the S1 and badge fixes). Platform, Bookings, Dashboard, Tours (B34–B43 and follow-ups) and Team (B44–B45) PASSED, latest at fbc6b79. Next: settings (B45a–d), calendar, promos, payments, customers and partners. Open for the owner: cash received for pay-on-arrival; inviting an existing customer as staff.
 
 Each is one commit, at most 3 files, spec first. The Proof column says what proves it. A task that does not fit is split with the Tech Lead's agreement and recorded here. **Cut-over** tasks also run the full web e2e with `E2E_API=1`.
 
