@@ -4,6 +4,8 @@ export interface SlotState {
   capacity: number;
   booked: number;
   activeHolds: number;
+  /** Kept back for partners; not sold online. Departures stored before it have none. */
+  partnerHold?: number;
   blocked: boolean;
   cutoffMinutes: number;
   start: Date;
@@ -28,7 +30,7 @@ export function remainingSeats(slot: SlotState, now: Date, requested: number): A
   if (slot.blocked) return { remaining: 0, bookable: false, reason: 'BLOCKED' };
   const cutoffAt = slot.start.getTime() - slot.cutoffMinutes * 60_000;
   if (now.getTime() > cutoffAt) return { remaining: 0, bookable: false, reason: 'CUTOFF' };
-  const remaining = slot.capacity - slot.booked - slot.activeHolds;
+  const remaining = slot.capacity - slot.booked - slot.activeHolds - (slot.partnerHold ?? 0);
   if (remaining <= 0) return { remaining: 0, bookable: false, reason: 'SOLD_OUT' };
   if (requested > remaining) return { remaining, bookable: false, reason: 'INSUFFICIENT' };
   return { remaining, bookable: true };

@@ -213,6 +213,7 @@ export class CatalogService {
                   {
                     capacity: row.capacity,
                     booked: row.booked,
+                    partnerHold: row.partnerHold,
                     activeHolds: held.get(`${variantId}|${date}|${row.slot}`) ?? 0,
                     blocked: row.blocked,
                     cutoffMinutes: row.cutoffMinutes,

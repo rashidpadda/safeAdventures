@@ -7,6 +7,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model } from 'mongoose';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { Hold, Inventory, Order, Payment } from '../schemas';
+import { FREE_SEATS } from './free-seats';
 
 /** A cancel that died without releasing its claim can be taken over after this long. */
 const CLAIM_MINUTES = 5;
@@ -177,9 +178,8 @@ export class OrderStateRepository {
         continue;
       }
       await this.recountHeld(variantId, date, slot, session);
-      const free = { $subtract: ['$capacity', { $add: ['$booked', '$held'] }] };
       const booked = await this.inventory.updateOne(
-        { ...where, blocked: false, $expr: { $gte: [free, seatQty] } },
+        { ...where, blocked: false, $expr: { $gte: [FREE_SEATS, seatQty] } },
         { $inc: { booked: seatQty } },
         { session },
       );

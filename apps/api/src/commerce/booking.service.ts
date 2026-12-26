@@ -31,6 +31,7 @@ import { Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
 import { DomainError } from '../admin/platform/domain-error';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
+import { FREE_SEATS } from './free-seats';
 import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
 import {
@@ -333,9 +334,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             date: row.date,
             slot: row.slot,
             blocked: false,
-            $expr: {
-              $gte: [{ $subtract: ['$capacity', { $add: ['$booked', '$held'] }] }, row.seatQty],
-            },
+            $expr: { $gte: [FREE_SEATS, row.seatQty] },
           },
           { $inc: { held: row.seatQty } },
           { session, new: true },
@@ -824,6 +823,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       {
         capacity: slot.capacity,
         booked: slot.booked,
+        partnerHold: slot.partnerHold,
         activeHolds: await this.state.activeQty(
           String(variant._id),
           selection.date,

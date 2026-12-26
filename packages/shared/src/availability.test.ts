@@ -65,3 +65,15 @@ describe('availability', () => {
     assert.equal(result.remaining, 3);
   });
 });
+
+describe('seats kept for partners', () => {
+  it('are not for sale online', () => {
+    const result = remainingSeats(
+      slot({ booked: 4, activeHolds: 2, partnerHold: 3 }),
+      new Date('2026-12-01T00:00:00.000Z'),
+      2,
+    );
+
+    assert.deepEqual(result, { remaining: 1, bookable: false, reason: 'INSUFFICIENT' });
+  });
+});
