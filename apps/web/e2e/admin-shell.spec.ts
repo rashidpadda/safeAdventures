@@ -49,6 +49,7 @@ const screens = [
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
   { path: '/admin/content/website-text', nav: 'Website text', heading: /text/i },
   { path: '/admin/content/journal', nav: 'Journal', heading: /journal/i },
+  { path: '/admin/payments', nav: 'Payments and refunds', heading: 'Payments and refunds' },
   { path: '/admin/settings', nav: 'Settings', heading: 'Business' },
   { path: '/admin/team', nav: 'Team and roles', heading: 'Team and roles' },
 ];

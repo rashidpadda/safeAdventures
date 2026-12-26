@@ -10,6 +10,9 @@ export function loadPaymentsClient(source: ModuleSource): Promise<PaymentsClient
     mockClient ??= import('./mock.ts').then((mock) => mock.createMockPaymentsClient());
     return mockClient;
   }
-  // `live` gets the HTTP client in stage P; `unavailable` never needs one.
+  if (source === 'live') {
+    return import('./http.ts').then((http) => http.createHttpPaymentsClient());
+  }
+  // `unavailable` never needs one.
   return null;
 }

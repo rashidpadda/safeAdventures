@@ -11,6 +11,7 @@ import { ProductsModule } from './admin/catalog/products.module';
 import { BookingsModule } from './admin/bookings/bookings.module';
 import { CalendarModule } from './admin/calendar/calendar.module';
 import { PromosModule } from './admin/promos/promos.module';
+import { PaymentsModule } from './admin/payments/payments.module';
 import { DashboardModule } from './admin/dashboard/dashboard.module';
 import { RefundBackfillRepository } from './admin/refunds/refund-backfill.repository';
 import { RefundBackfillService } from './admin/refunds/refund-backfill.service';
@@ -81,6 +82,7 @@ import { SeedService } from './seed/seed.service';
     SettingsModule,
     CalendarModule,
     PromosModule,
+    PaymentsModule,
   ],
   controllers: [
     HealthController,

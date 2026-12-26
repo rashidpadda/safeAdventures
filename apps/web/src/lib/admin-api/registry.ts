@@ -29,6 +29,7 @@ const LIVE_MODULES: readonly AdminModule[] = [
   'settings',
   'calendar',
   'promos',
+  'payments',
 ];
 
 export const isMockDataEnabled = process.env.NEXT_PUBLIC_ADMIN_DATA === 'mock';
