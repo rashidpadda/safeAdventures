@@ -5,7 +5,7 @@ import { Facebook, Instagram, MessageCircle, Music2, Youtube } from 'lucide-reac
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { PACKAGES } from '@/content/desert';
-import { businessValue } from '@/lib/placeholders';
+import { licenceDetailsOf } from '@/lib/placeholders';
 import { BrandLogo } from './brand-logo';
 import { CurrencySwitcher } from './currency-switcher';
 import { FooterAnchor, FooterColumn, FooterLink } from './footer-columns';
@@ -31,7 +31,8 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
   const settings = useSiteSettings();
   const address = locale === 'ar' ? settings.contact.address.ar : settings.contact.address.en;
   const socials = SOCIAL_NETWORKS.filter((key) => settings.social[key]);
-  // Only the licence details the owner has supplied; see BUSINESS_VALUES.
+  // Only the licence details the owner has filled in.
+  const details = licenceDetailsOf(settings.business, locale);
   const licence = (
     [
       ['dtcm', 'licenceDtcm'],
@@ -39,7 +40,7 @@ export function SiteFooter({ currency }: { categories?: unknown; currency: Curre
       ['address', 'licenceAddress'],
     ] as const
   ).flatMap(([key, message]) => {
-    const value = businessValue(key);
+    const value = details[key];
     return value ? [[key, message, value] as const] : [];
   });
 

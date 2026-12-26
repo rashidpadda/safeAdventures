@@ -383,6 +383,7 @@ export function CheckoutForm() {
   const t = useTranslations('checkout');
   const line = useTranslations('cart.line');
   const locale = useLocale();
+  const settings = useSiteSettings();
   const router = useRouter();
   const [cart, setCart] = useState<CartPayload | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -399,7 +400,7 @@ export function CheckoutForm() {
     others: [],
   });
   const [errors, setErrors] = useState<FieldError[]>([]);
-  const [error, setError] = useState<'failed' | 'released' | ''>('');
+  const [error, setError] = useState<'failed' | 'released' | 'paused' | ''>('');
   // Unknown until /v1/checkout/options answers; an unreachable answer keeps the old default.
   const [provider, setProvider] = useState<PaymentProvider | null>(null);
   const [busy, setBusy] = useState(false);
@@ -568,7 +569,8 @@ export function CheckoutForm() {
     const data = response ? await response.json().catch(() => ({})) : {};
     if (!response?.ok) {
       setBusy(false);
-      setError(response?.status === 409 ? 'released' : 'failed');
+      if (data.code === 'BOOKINGS_PAUSED') setError('paused');
+      else setError(response?.status === 409 ? 'released' : 'failed');
       return;
     }
     const email = encodeURIComponent(result.payload.contact.email);
@@ -705,7 +707,11 @@ export function CheckoutForm() {
 
             {error ? (
               <p role="alert" className="mt-4 text-sm font-medium text-danger">
-                {error === 'released' ? t('released') : t('failed')}{' '}
+                {error === 'paused'
+                  ? text(settings.business.bookingPause.message, locale) || t('paused')
+                  : error === 'released'
+                    ? t('released')
+                    : t('failed')}{' '}
                 <Link href="/cart" className="font-bold underline">
                   {t('backToCart')}
                 </Link>

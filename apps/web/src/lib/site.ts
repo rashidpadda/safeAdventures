@@ -1,11 +1,17 @@
-import { defaultSiteSettings, mergeSiteSettings, type SiteSettings } from '@safeadventures/shared';
+import {
+  defaultBusinessSettings,
+  defaultSiteSettings,
+  mergeSiteSettings,
+  type PublicSiteSettings,
+} from '@safeadventures/shared';
 import { apiGet } from './catalog';
 
 /** Site settings from the admin, with built-in defaults when the API is unreachable. */
-export async function getSiteSettings(): Promise<SiteSettings> {
-  const live = await apiGet<SiteSettings>('/v1/site/settings');
-  if (live) return mergeSiteSettings(live);
-  const fallback = defaultSiteSettings();
+export async function getSiteSettings(): Promise<PublicSiteSettings> {
+  const live = await apiGet<PublicSiteSettings>('/v1/site/settings');
+  const business = live?.business ?? defaultBusinessSettings();
+  if (live) return { ...mergeSiteSettings(live), business };
+  const fallback = { ...defaultSiteSettings(), business };
   const envNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
   if (envNumber) fallback.contact.whatsapp = envNumber;
   return fallback;

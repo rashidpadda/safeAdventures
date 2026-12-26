@@ -12,7 +12,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ComponentType } from 'react';
 import { WHY_US_SAFETY_CLAIMS, WHY_US_STATS, type SafetyIcon } from '@/content/pages/why-us';
 import { cn } from '@/lib/cn';
-import { businessValue, hasToken } from '@/lib/placeholders';
+import { hasToken } from '@/lib/placeholders';
 
 const ICONS: Record<SafetyIcon, ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
   lead: UserCheck,
@@ -41,13 +41,12 @@ function Heading({ id, kicker, title }: { id: string; kicker: string; title: str
  * "not for everyone" list come from one constant of unconfirmed claims, and each claim element
  * carries `data-placeholder` (Q32, plan section 9b "Verify before release").
  */
-export function WhyUsSafety() {
+export function WhyUsSafety({ dtcm }: { dtcm: string | null }) {
   const t = useTranslations('whyUs');
   const locale = useLocale();
   const pick = (value: { en: string; ar: string }) => (locale === 'ar' ? value.ar : value.en);
   const claims = WHY_US_SAFETY_CLAIMS;
   const stats = WHY_US_STATS.filter(({ value }) => !hasToken(value));
-  const dtcm = businessValue('dtcm');
   return (
     <>
       {stats.length ? (

@@ -14,7 +14,6 @@ import {
 import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/cn';
 import { photoSrc } from '@/lib/media';
-import { businessValue } from '@/lib/placeholders';
 import { WhatsAppLink } from './site-settings';
 import { WhyUsSafety } from './why-us-safety';
 import { Button } from './ui/button';
@@ -73,7 +72,10 @@ function HeroPhoto({ badge, mobile = false }: { badge: ReactNode; mobile?: boole
 export function WhyUsShell({
   topic,
   hasWhatsApp,
+  dtcm,
 }: {
+  /** The tourism licence number, or null while the owner has not filled it in. */
+  dtcm: string | null;
   topic: WhyUsTopic;
   /** False when no WhatsApp number is set: the WhatsApp buttons are then left out. */
   hasWhatsApp: boolean;
@@ -84,7 +86,6 @@ export function WhyUsShell({
   const isSafety = topic === 'safety';
   const pick = (value: { en: string; ar: string }) => (locale === 'ar' ? value.ar : value.en);
   const title = t(`tabs.${tabLabelKey(topic)}`);
-  const dtcm = businessValue('dtcm');
   const badge = (
     <>
       <p className="text-sm font-extrabold text-ink">{t('licensed')}</p>
@@ -206,7 +207,7 @@ export function WhyUsShell({
       </section>
 
       {isSafety ? (
-        <WhyUsSafety />
+        <WhyUsSafety dtcm={dtcm} />
       ) : (
         <section className="mx-auto max-w-[1320px] px-5 py-12 sm:px-10 lg:py-16">
           <p className="max-w-[75ch] text-lg leading-[1.75] text-ink">

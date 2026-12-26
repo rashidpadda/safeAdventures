@@ -391,6 +391,7 @@
     "hideSummary": "Hide order summary",
     "loading": "Loading your checkout…",
     "backToCart": "Back to your cart",
+    "paused": "We are not taking new bookings at the moment.",
     "released": "Some seats are no longer available.",
     "errorsTitle": "{count, plural, one {Please fix 1 thing} other {Please fix # things}}",
     "sections": {

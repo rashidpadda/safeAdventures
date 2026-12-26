@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { businessValue, hasToken, withoutTokenSentences } from './placeholders.ts';
+import { defaultBusinessSettings } from '@safeadventures/shared';
+import {
+  businessValue,
+  hasToken,
+  licenceDetailsOf,
+  withoutTokenSentences,
+} from './placeholders.ts';
 
 test('hasToken finds a token anywhere in a string, and nothing else', () => {
   assert.equal(hasToken('[RATING] ★'), true);
@@ -19,8 +25,23 @@ test('withoutTokenSentences keeps only the sentences with real content', () => {
 });
 
 test('businessValue gives a real value only', () => {
-  assert.equal(businessValue('trn'), null);
-  assert.equal(businessValue('trn', '  '), null);
-  assert.equal(businessValue('trn', '[TRN]'), null);
-  assert.equal(businessValue('trn', ' 100123 '), '100123');
+  assert.equal(businessValue(''), null);
+  assert.equal(businessValue('  '), null);
+  assert.equal(businessValue('[TRN]'), null);
+  assert.equal(businessValue(' 100123 '), '100123');
+});
+
+test('the licence details shown are those saved in the admin, in the page language', () => {
+  const business = {
+    ...defaultBusinessSettings(),
+    dtcmNo: 'TEST-DTCM',
+    registeredAddress: { en: 'Test Street', ar: 'شارع الاختبار' },
+  };
+
+  assert.deepEqual(licenceDetailsOf(business, 'en'), {
+    dtcm: 'TEST-DTCM',
+    trn: null,
+    address: 'Test Street',
+  });
+  assert.equal(licenceDetailsOf(business, 'ar').address, 'شارع الاختبار');
 });
