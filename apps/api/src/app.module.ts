@@ -13,6 +13,7 @@ import { DashboardModule } from './admin/dashboard/dashboard.module';
 import { RefundBackfillRepository } from './admin/refunds/refund-backfill.repository';
 import { RefundBackfillService } from './admin/refunds/refund-backfill.service';
 import { PlatformModule } from './admin/platform/platform.module';
+import { TeamModule } from './admin/team/team.module';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { CatalogController } from './catalog/catalog.controller';
@@ -69,6 +70,7 @@ import { SeedService } from './seed/seed.service';
     DashboardModule,
     ProductsModule,
     AssetsModule,
+    TeamModule,
   ],
   controllers: [
     HealthController,

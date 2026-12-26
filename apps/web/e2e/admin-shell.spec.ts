@@ -48,6 +48,7 @@ const screens = [
   { path: '/admin/content/website-text', nav: 'Website text', heading: /text/i },
   { path: '/admin/content/journal', nav: 'Journal', heading: /journal/i },
   { path: '/admin/settings', nav: 'Settings', heading: 'Site and sections' },
+  { path: '/admin/team', nav: 'Team and roles', heading: 'Team and roles' },
 ];
 
 for (const screen of screens) {
@@ -226,7 +227,7 @@ test('the menu lists only screens that exist, at the addresses they always had',
   expect(hrefs).toEqual(screens.map((screen) => `/en${screen.path}`));
 });
 
-for (const path of ['/admin/dashboard', '/admin/calendar', '/admin/customers', '/admin/team']) {
+for (const path of ['/admin/dashboard', '/admin/calendar', '/admin/customers']) {
   test(`${path} has no screen yet and says so`, async ({ page }) => {
     await mockApi(page, { status: 200, role: 'admin' });
     await gotoLocale(page, path);
