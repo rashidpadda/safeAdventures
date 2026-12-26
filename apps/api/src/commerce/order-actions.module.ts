@@ -10,6 +10,6 @@ import { OrderStateRepository } from './order-state.repository';
 @Module({
   imports: [ClosureModule, PromoModule, PromoModule],
   providers: [OrderStateRepository, RefundRepository, RefundService, CancelService],
-  exports: [OrderStateRepository, RefundService, CancelService],
+  exports: [OrderStateRepository, RefundRepository, RefundService, CancelService],
 })
 export class OrderActionsModule {}

@@ -33,6 +33,7 @@ import { InventoryHorizonModule } from './commerce/inventory-horizon.module';
 import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
 import { OrderActionsModule } from './commerce/order-actions.module';
 import { LatePaymentService } from './commerce/late-payment.service';
+import { PendingRefundScheduler } from './commerce/pending-refund.scheduler';
 import { OrderBackfillRepository } from './commerce/order-backfill.repository';
 import { OrderBackfillService } from './commerce/order-backfill.service';
 import { validateEnv } from './config/env';
@@ -105,6 +106,7 @@ import { SeedService } from './seed/seed.service';
     LatePaymentService,
     BookingService,
     InventoryHorizonScheduler,
+    PendingRefundScheduler,
     AuthService,
     SeedService,
     { provide: APP_GUARD, useClass: VisitorThrottlerGuard },

@@ -95,6 +95,16 @@ export class RefundRepository {
       .reduce((sum, row) => sum + row.amountMinor, 0);
   }
 
+  /** Orders with a refund left unsettled since before then. */
+  async ordersPendingSince(before: Date, limit: number): Promise<string[]> {
+    const rows = await this.refunds.aggregate<{ _id: string }>([
+      { $match: { status: 'pending', updatedAt: { $lt: before } } },
+      { $group: { _id: '$orderId' } },
+      { $limit: limit },
+    ]);
+    return rows.map((row) => row._id);
+  }
+
   /** The order's refunds that were asked for and not yet settled. */
   pendingOf(orderId: string): Promise<PendingRefund[]> {
     return this.refunds

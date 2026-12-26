@@ -293,6 +293,24 @@ describe('money Stripe took without saying so', () => {
     expect(detail).toMatchObject({ pendingRefundMinor: 300, refundedMinor: 0 });
   });
 
+  it('is recorded in the background, without anyone trying again', async () => {
+    const { order } = await lostRefund();
+    const { PendingRefundScheduler } = await import('../commerce/pending-refund.scheduler');
+    const scheduler = t.app.get(PendingRefundScheduler);
+
+    await scheduler.settleOnce();
+    const young = await entries(order.id);
+    await model<Refund>(Refund.name).collection.updateMany(
+      { orderId: order.id },
+      { $set: { updatedAt: new Date(Date.now() - 10 * 60_000) } },
+    );
+    await scheduler.settleOnce();
+
+    expect(young).toEqual([[300, 'pending']]);
+    expect(await entries(order.id)).toEqual([[300, 'succeeded']]);
+    expect([sentMinor(), (await stored(order.id)).refunded]).toEqual([300, 300]);
+  });
+
   it('is never sent again while Stripe cannot be asked', async () => {
     const { order } = await lostRefund();
     mockStripe.isListDown = true;

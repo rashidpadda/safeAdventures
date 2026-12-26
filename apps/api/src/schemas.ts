@@ -638,6 +638,8 @@ export const RefundSchema = SchemaFactory.createForClass(Refund);
 RefundSchema.index({ idempotencyKey: 1 }, { unique: true });
 RefundSchema.index({ orderId: 1, createdAt: -1 });
 RefundSchema.index({ paymentId: 1 });
+// The background settling of refunds left unanswered.
+RefundSchema.index({ status: 1, updatedAt: 1 });
 RefundSchema.index({ createdAt: -1, _id: -1 });
 
 /**
