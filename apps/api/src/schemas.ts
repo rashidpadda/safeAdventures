@@ -262,6 +262,18 @@ export class Inventory {
   /** Closed because the package no longer runs at this time; reopened if it does again. */
   @Prop()
   retired?: boolean;
+  /** Seats or vehicles kept back for partners; not sold online. */
+  @Prop({ default: 0 })
+  partnerHold: number;
+  /** Staff chose this capacity: a package change leaves it. */
+  @Prop()
+  capacitySet?: boolean;
+  /** Why the departure is closed. */
+  @Prop()
+  reason?: string;
+  /** For drivers and the office; guests never see it. */
+  @Prop()
+  note?: string;
 }
 export const InventorySchema = SchemaFactory.createForClass(Inventory);
 InventorySchema.index({ variantId: 1, date: 1, slot: 1 }, { unique: true });

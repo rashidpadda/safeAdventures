@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { addonSchema, productSchema, variantSchema, type StaffRole } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
 import { AuditLog, Inventory, User, Product } from '../schemas';
+import { InventoryHorizonService } from '../commerce/inventory-horizon.service';
 import { ADMIN, Client, TestApp, nextWeekday, startApp } from './harness';
 
 jest.setTimeout(120_000);
@@ -208,6 +209,75 @@ describe('PATCH …/variants/:variantId', () => {
 
     expect([reply.status, reply.body.code]).toEqual([409, 'BELOW_TAKEN']);
     expect(await rows().countDocuments({ variantId: variant.id, capacity: 5 })).toBe(0);
+  });
+
+  const rowOf = (variantId: string, ahead: number, slot = '15:00') =>
+    rows()
+      .findOne({ variantId, date: day(ahead), slot })
+      .lean();
+  const setByStaff = (variantId: string, ahead: number, slot: string, fields: object) =>
+    rows().updateOne({ variantId, date: day(ahead), slot }, { $set: fields });
+
+  it('never moves a capacity staff set, even one equal to the package’s', async () => {
+    const variant = await made('Pinned');
+    await setByStaff(variant.id, 3, '09:00', { capacity: variant.capacity, capacitySet: true });
+
+    await change(variant, { capacity: 30 });
+
+    expect((await rowOf(variant.id, 3, '09:00'))?.capacity).toBe(variant.capacity);
+    expect((await rowOf(variant.id, 2, '09:00'))?.capacity).toBe(30);
+  });
+
+  it('keeps what was set by hand on an empty time that is removed and added again', async () => {
+    const variant = await made('Removed');
+    await setByStaff(variant.id, 3, '15:00', { capacity: 4, capacitySet: true });
+    await setByStaff(variant.id, 4, '15:00', { partnerHold: 2 });
+    await setByStaff(variant.id, 5, '15:00', { note: 'Guide arrives late' });
+
+    const without = variantSchema.parse((await change(variant, { slots: ['09:00'] })).body);
+    const gone = await rowOf(variant.id, 2);
+    await change(without, { slots: ['09:00', '15:00'] });
+    await t.app.get(InventoryHorizonService).fill(new Date(), 10);
+
+    // An untouched empty departure is removed, and made again with the package's figures.
+    expect(gone).toBeNull();
+    expect((await rowOf(variant.id, 2))?.capacity).toBe(variant.capacity);
+    expect(await rowOf(variant.id, 3)).toMatchObject({ capacity: 4, blocked: false });
+    expect(await rowOf(variant.id, 4)).toMatchObject({ partnerHold: 2, blocked: false });
+    expect(await rowOf(variant.id, 5)).toMatchObject({ note: 'Guide arrives late' });
+  });
+
+  it('counts seats held for partners as taken', async () => {
+    const variant = await made('Partners');
+    await setByStaff(variant.id, 4, '09:00', { booked: 3, partnerHold: 3 });
+
+    const reply = await change(variant, { capacity: 5 });
+
+    expect([reply.status, reply.body.code]).toEqual([409, 'BELOW_TAKEN']);
+  });
+
+  it('sells nothing at a time the package no longer has, even if a departure is stored', async () => {
+    const variant = await made('Raced');
+    await change(variant, { slots: ['09:00'] });
+    // What a horizon fill that had read the package before the change could leave behind.
+    await rows().create({
+      variantId: variant.id,
+      date: day(3),
+      slot: '15:00',
+      capacity: 20,
+      cutoffMinutes: 60,
+    });
+
+    const reply = await new Client(t.base).post('/pricing/quote', {
+      productId: tourId,
+      variantId: variant.id,
+      date: day(3),
+      slot: '15:00',
+      pax: { adult: 1, child: 0, infant: 0 },
+      addons: [],
+    });
+
+    expect(reply.body.availability.bookable).toBe(false);
   });
 
   it('closes a removed time, reopening only what it closed', async () => {
