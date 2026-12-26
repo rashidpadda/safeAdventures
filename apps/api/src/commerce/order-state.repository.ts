@@ -9,6 +9,7 @@ import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { Hold, Inventory, Order, Payment } from '../schemas';
 import { ClosureRepository } from './closures/closure.repository';
 import { FREE_SEATS } from './free-seats';
+import { PromoUseRepository } from './promos/promo-use.repository';
 
 /** A cancel that died without releasing its claim can be taken over after this long. */
 const CLAIM_MINUTES = 5;
@@ -42,6 +43,7 @@ export class OrderStateRepository {
     @InjectModel(Order.name) private readonly orders: Model<Order>,
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
     private readonly closures: ClosureRepository,
+    private readonly promoUses: PromoUseRepository,
   ) {}
 
   /** Seats under unexpired holds. Expired holds count as free even before they are swept. */
@@ -80,6 +82,7 @@ export class OrderStateRepository {
     const older = await this.replaceableIds(cartId, session);
     const ids = older.filter((orderId) => !keep.includes(orderId));
     for (const orderId of ids) await this.releaseHolds(orderId, session);
+    await this.promoUses.release(ids, session);
     await this.orders.updateMany(
       { _id: { $in: ids } },
       { $set: { status: 'failed', supersededAt: new Date() } },
@@ -98,6 +101,7 @@ export class OrderStateRepository {
       if (closed.matchedCount === 0) return false;
       await closing.alongside?.(session);
       await this.releaseHolds(orderId, session);
+      await this.promoUses.release([orderId], session);
       await this.payments.updateMany(
         { orderId, status: { $in: APPLICABLE_PAYMENT_STATUSES } },
         { $set: { status: 'failed' } },
@@ -210,6 +214,7 @@ export class OrderStateRepository {
           { $set: { status: 'failed', holdExpiredAt: new Date() } },
           { session },
         );
+        await this.promoUses.release([orderId], session);
         await this.payments.updateOne(
           { orderId, status: 'requires_action' },
           { $set: { status: 'failed' } },

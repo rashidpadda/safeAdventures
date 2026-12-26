@@ -33,6 +33,7 @@ import { DomainError } from '../admin/platform/domain-error';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { ClosureRepository } from './closures/closure.repository';
 import { FREE_SEATS } from './free-seats';
+import { CheckoutPromo } from './promos/checkout-promo';
 import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
 import {
@@ -126,6 +127,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
     @InjectModel(Voucher.name) private readonly vouchers: Model<Voucher>,
     @InjectModel(Promo.name) private readonly promos: Model<Promo>,
+    private readonly checkoutPromo: CheckoutPromo,
   ) {}
 
   async onModuleInit() {
@@ -266,9 +268,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     await this.assertBookingsOpen();
     const cart = await this.requireCart(userId, guestToken);
     if (cart.items.length === 0) throw new BadRequestException('CART_EMPTY');
-    const promo = cart.promoCode
-      ? await this.promos.findOne({ code: cart.promoCode }).lean()
-      : null;
     const priced = await Promise.all(cart.items.map((item) => this.priceSelection(item, null)));
     if (
       priced.some(
@@ -282,18 +281,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       });
     }
     const subtotalMinor = priced.reduce((sum, row) => sum + row.quote.subtotalMinor, 0);
-    const discountMinor = discountFor(
-      subtotalMinor,
-      promo
-        ? {
-            type: promo.type as 'percent' | 'fixed',
-            value: promo.value,
-            minSpendMinor: promo.minSpendMinor,
-          }
-        : null,
-    );
-    const totalMinor = subtotalMinor - discountMinor;
-    const taxMinor = extractVatMinor(totalMinor);
+    // Set in the transaction, where the promo use is reserved.
+    let discountMinor = 0;
+    let taxMinor = 0;
+    let totalMinor = subtotalMinor;
+    const promoLines = priced.map((row) => ({
+      productSlug: row.product!.slug,
+      subtotalMinor: row.quote.subtotalMinor,
+      guests: row.item.pax.adult + row.item.pax.child,
+    }));
     const provider = this.providerName();
     const orderId = new Types.ObjectId();
     const paymentId = new Types.ObjectId();
@@ -359,6 +355,18 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
           { session },
         );
       }
+      const facts = orderFactsOf(
+        stored,
+        dto.contact.email,
+        this.config.getOrThrow<string>('CUSTOMER_ID_SECRET'),
+      );
+      const promo = await this.checkoutPromo.reserve(
+        { code: cart.promoCode, lines: promoLines, customerKey: facts.customerKey },
+        session,
+      );
+      discountMinor = promo.discountMinor;
+      totalMinor = subtotalMinor - discountMinor;
+      taxMinor = extractVatMinor(totalMinor);
       await this.orders.create(
         [
           {
@@ -368,11 +376,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             email: dto.contact.email.toLowerCase(),
             cartId: String(cart._id),
             items: stored,
-            ...orderFactsOf(
-              stored,
-              dto.contact.email,
-              this.config.getOrThrow<string>('CUSTOMER_ID_SECRET'),
-            ),
+            ...facts,
             contact: { ...dto.contact, email: dto.contact.email.toLowerCase() },
             travellers: [
               { ...dto.lead, lead: true },
@@ -385,7 +389,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
             status: 'pending_payment',
             paymentMode: provider === 'pay_on_arrival' ? 'pay_on_arrival' : 'online',
             paymentIds: [String(paymentId)],
-            promoCode: promo?.code,
+            ...(promo.code && { promoCode: promo.code, promoUse: 'held' }),
             source: 'web',
             notes: [],
           },
@@ -629,7 +633,14 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       isUnbookable =
         current.status === 'cancelled' ||
         Boolean(current.supersededAt) ||
-        (isOpen && !(await this.state.takeSeats(orderId, items, session)));
+        (isOpen &&
+          !(
+            (await this.state.takeSeats(orderId, items, session)) &&
+            (await this.checkoutPromo.confirm(
+              { id: orderId, promoCode: current.promoCode, promoUse: current.promoUse },
+              session,
+            ))
+          ));
       if (isUnbookable || !isOpen) {
         await session.abortTransaction();
         return;
@@ -642,13 +653,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
         { $set: { status: order.status } },
         { session },
       );
-      if (order.promoCode) {
-        await this.promos.updateOne(
-          { code: order.promoCode, $expr: { $lt: ['$usedCount', '$usageLimit'] } },
-          { $inc: { usedCount: 1 } },
-          { session },
-        );
-      }
       const already = await this.vouchers.countDocuments({ orderId }).session(session);
       if (already === 0) {
         await this.vouchers.create(

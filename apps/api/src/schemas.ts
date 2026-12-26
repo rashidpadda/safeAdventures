@@ -373,6 +373,9 @@ export class Order {
   paymentIds: string[];
   @Prop()
   promoCode?: string;
+  /** Whether this order has a use of its code reserved or spent, or gave it back. */
+  @Prop({ type: String })
+  promoUse?: 'held' | 'released';
   @Prop({ default: 'web' })
   source: string;
   @Prop({ type: [Object], default: [] })

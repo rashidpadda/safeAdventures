@@ -25,6 +25,7 @@ import { requestLogOptions } from './common/request-log.options';
 import { VisitorThrottlerGuard } from './common/visitor-throttler.guard';
 import { BookingController } from './commerce/booking.controller';
 import { ClosureModule } from './commerce/closures/closure.module';
+import { PromoModule } from './commerce/promos/promo.module';
 import { BookingService } from './commerce/booking.service';
 import { InventoryHorizonModule } from './commerce/inventory-horizon.module';
 import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
@@ -68,6 +69,7 @@ import { SeedService } from './seed/seed.service';
     PlatformModule,
     InventoryHorizonModule,
     ClosureModule,
+    PromoModule,
     OrderActionsModule,
     NotificationsModule,
     BookingsModule,
