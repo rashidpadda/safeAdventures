@@ -3,7 +3,7 @@ import { SettingsController } from './settings.controller';
 import { SettingsRepository } from './settings.repository';
 import { SettingsService } from './settings.service';
 
-/** Site and business settings. Registered in the app at the settings cut-over (B45b). */
+/** Site and business settings. */
 @Module({
   controllers: [SettingsController],
   providers: [SettingsRepository, SettingsService],

@@ -21,8 +21,7 @@ export type AdminModule = (typeof ADMIN_MODULES)[number];
 export type ModuleSource = 'live' | 'mock' | 'legacy' | 'unavailable';
 
 /** A module is flipped to live by the last Phase 2 API task of its group. */
-const LIVE_MODULES: readonly AdminModule[] = ['dashboard', 'bookings', 'tours', 'team'];
-const MODULES_WITH_LEGACY_SCREEN: readonly AdminModule[] = ['settings'];
+const LIVE_MODULES: readonly AdminModule[] = ['dashboard', 'bookings', 'tours', 'team', 'settings'];
 
 export const isMockDataEnabled = process.env.NEXT_PUBLIC_ADMIN_DATA === 'mock';
 
@@ -30,7 +29,7 @@ export function moduleSource(adminModule: AdminModule, isMock = isMockDataEnable
   // The mock build is for tests without an API; production builds refuse it (below).
   if (isMock) return 'mock';
   if (LIVE_MODULES.includes(adminModule)) return 'live';
-  return MODULES_WITH_LEGACY_SCREEN.includes(adminModule) ? 'legacy' : 'unavailable';
+  return 'unavailable';
 }
 
 /** Throws when a production build would ship sample data. Only e2e may opt in, never the live site. */

@@ -16,8 +16,6 @@ const ROUTES: [Method, string, Permission][] = [
   ['GET', '/admin/audit', 'team.manage'],
   ['GET', '/admin/catalog/categories', 'catalog.write'],
   ['PATCH', '/admin/catalog/categories/:category', 'catalog.write'],
-  ['GET', '/admin/site', 'settings.write'],
-  ['PUT', '/admin/site', 'settings.write'],
   ['GET', '/admin/posts', 'content.write'],
   ['POST', '/admin/posts', 'content.write'],
   ['PATCH', '/admin/posts/:post', 'content.write'],

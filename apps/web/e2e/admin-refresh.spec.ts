@@ -92,7 +92,7 @@ const saves = [
     button: 'Save service',
     write: 'PATCH /v1/admin/catalog/categories/c1',
   },
-  { path: '/admin/settings', button: 'Save site settings', write: 'PUT /v1/admin/site' },
+  { path: '/admin/settings/website', button: 'Save site settings', write: 'PUT /v1/admin/site' },
   { path: '/admin/content/home', button: 'Save home page', write: 'PUT /v1/admin/site' },
   { path: '/admin/content/website-text', button: 'Save text', write: 'PUT /v1/admin/site' },
 ];

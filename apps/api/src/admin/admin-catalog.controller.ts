@@ -1,14 +1,12 @@
-import { Delete, Get, NotFoundException, Param, Patch, Post, Put, Req } from '@nestjs/common';
+import { Delete, Get, NotFoundException, Param, Patch, Post, Req } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
-import { mergeSiteSettings, type SiteSettings } from '@safeadventures/shared';
 import type { Request } from 'express';
 import { isValidObjectId, Model } from 'mongoose';
 import type { AuthUser } from '../auth/auth.guard';
 import { bool, fail, int, loc, slugOrEmpty, str, type Body, SLUG } from './settings/input-fields';
-import { siteSettingsFrom } from './settings/site-input';
 import { AdminController as StaffOnly, Can } from './platform/admin-controller.decorator';
-import { AuditLog, BlogPost, Category, SiteSetting } from '../schemas';
+import { AuditLog, BlogPost, Category } from '../schemas';
 
 type AdminRequest = Request & { user: AuthUser };
 
@@ -16,13 +14,12 @@ function idOf(doc: { _id: unknown }): string {
   return String(doc._id);
 }
 
-/** Admin editing for services, site settings and journal articles. */
+/** Admin editing for services and journal articles. */
 @ApiTags('admin')
 @StaffOnly()
 export class AdminCatalogController {
   constructor(
     @InjectModel(Category.name) private readonly categories: Model<Category>,
-    @InjectModel(SiteSetting.name) private readonly settings: Model<SiteSetting>,
     @InjectModel(AuditLog.name) private readonly audit: Model<AuditLog>,
     @InjectModel(BlogPost.name) private readonly posts: Model<BlogPost>,
   ) {}
@@ -54,26 +51,6 @@ export class AdminCatalogController {
     await category.save();
     await this.log(req, 'category.update', 'category', id, { fields: Object.keys(body) });
     return category.toObject();
-  }
-
-  // ---------- Site settings ----------
-
-  @Get('site')
-  @Can('settings.write')
-  async getSite(): Promise<SiteSettings> {
-    const row = await this.settings.findOne({ key: 'site' }).lean();
-    return mergeSiteSettings(row?.data as Partial<SiteSettings> | undefined);
-  }
-
-  @Put('site')
-  @Can('settings.write')
-  async putSite(@Req() req: AdminRequest): Promise<SiteSettings> {
-    // Validated field by field below; the global DTO pipe does not know these shapes.
-    // Validated field by field; the global DTO pipe does not know these shapes.
-    const data = siteSettingsFrom((req.body ?? {}) as Body);
-    await this.settings.updateOne({ key: 'site' }, { $set: { data } }, { upsert: true });
-    await this.log(req, 'site.update', 'site', 'site');
-    return data;
   }
 
   // ---------- Journal ----------
