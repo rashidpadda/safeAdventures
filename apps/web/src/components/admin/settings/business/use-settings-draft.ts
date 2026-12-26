@@ -20,6 +20,8 @@ export function useSettingsDraft(loaded: SiteDocument, onSaved: () => void) {
   const [isAsking, setAsking] = useState(false);
   // Counts saves stopped by a wrong box, so the screen can move to it.
   const [refusals, setRefusals] = useState(0);
+  // Someone else saved between the read and the write of the last save.
+  const [isStale, setStale] = useState(false);
   const { isBusy, error, run, reset } = useClientAction();
   const base = formOf(saved);
 
@@ -46,13 +48,15 @@ export function useSettingsDraft(loaded: SiteDocument, onSaved: () => void) {
     setTyped({ edits: {}, froms: {} });
     setErrors({});
     setConflicts([]);
+    setStale(false);
     reset();
   }
 
   async function send() {
     setAsking(false);
     setConflicts([]);
-    await run(async () => {
+    setStale(false);
+    const result = await run(async () => {
       const client = await settingsClient();
       const read = await client.get();
       if (!read.ok) return read;
@@ -67,6 +71,7 @@ export function useSettingsDraft(loaded: SiteDocument, onSaved: () => void) {
       onSaved();
       return answer;
     });
+    setStale(result?.ok === false && result.error === 'refused');
   }
 
   const changed = Object.keys(typed.edits) as SettingsField[];
@@ -80,6 +85,7 @@ export function useSettingsDraft(loaded: SiteDocument, onSaved: () => void) {
     refusals,
     conflicts: conflicts.filter((field) => changed.includes(field)),
     error,
+    isStale,
     isBusy,
     isAsking,
     edit,

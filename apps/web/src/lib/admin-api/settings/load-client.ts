@@ -10,6 +10,9 @@ export function loadSettingsClient(source: ModuleSource): Promise<SettingsClient
     mockClient ??= import('./mock.ts').then((mock) => mock.createMockSettingsClient());
     return mockClient;
   }
-  // `live` gets the HTTP client in stage P; `unavailable` never needs one.
+  if (source === 'live') {
+    return import('./http.ts').then((http) => http.createHttpSettingsClient());
+  }
+  // `legacy` and `unavailable` never need one.
   return null;
 }

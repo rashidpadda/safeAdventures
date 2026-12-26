@@ -79,7 +79,7 @@ export function SettingsBar({ draft }: { draft: SettingsDraft }) {
       ) : null}
       {draft.error ? (
         <p role="alert" className="w-full text-sm font-medium text-amber">
-          <ActionError error={draft.error} />
+          <ActionError error={draft.error} message={draft.isStale ? words.stale : undefined} />
         </p>
       ) : null}
       <PauseDialog draft={draft} />

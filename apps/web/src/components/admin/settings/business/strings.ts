@@ -42,6 +42,8 @@ export const settingsStrings = {
   invalid: (names: readonly string[]) => `Check ${names.join(', ')}. Nothing was saved.`,
   summary: (names: readonly string[]) => `Unsaved: ${names.join(', ')}`,
   save: 'Save',
+  stale:
+    'Someone else saved just now, so this was not saved. Save again to check your change against the latest.',
   saving: 'Saving…',
   discard: 'Discard',
   changedByOther: (names: readonly string[]) =>

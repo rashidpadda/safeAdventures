@@ -44,3 +44,13 @@ test('a caller cannot change the stored document through what it was given', asy
   (await read(api)).contact.email = 'changed@example.test';
   assert.notEqual((await read(api)).contact.email, 'changed@example.test');
 });
+
+test('a save on an older version is refused, as the API refuses it', async () => {
+  const api = client();
+  const opened = await read(api);
+  assert.ok((await api.save(opened)).ok);
+
+  const stale = await api.save(opened);
+
+  assert.deepEqual(stale, { ok: false, error: 'refused', reason: 'version_conflict' });
+});
