@@ -529,13 +529,16 @@ export function CheckoutForm() {
     title: text(item.title ?? undefined, locale),
     when: `${day(item.date)} · ${clock(item.slot)}`,
   }));
-  const summaryTrips = cart.items.map((item) => ({
-    id: item.id,
-    title: text(item.title ?? undefined, locale),
-    image: item.imageKey,
-    meta: `${day(item.date)} · ${guests(item)}`,
-    totalMinor: item.quote.subtotalMinor,
-  }));
+  // A trip with no price is left out of the totals, so it is not listed beside them at zero.
+  const summaryTrips = cart.items
+    .filter((item) => item.quote.ok)
+    .map((item) => ({
+      id: item.id,
+      title: text(item.title ?? undefined, locale),
+      image: item.imageKey,
+      meta: `${day(item.date)} · ${guests(item)}`,
+      totalMinor: item.quote.subtotalMinor,
+    }));
   const fieldMessages: FieldErrors = Object.fromEntries(
     errors.map((e) => [e.field, t(`errors.${e.code}`)]),
   );

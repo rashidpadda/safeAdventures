@@ -30,3 +30,8 @@ test('an upload is a name and a data URL, answered with where to find it', () =>
   );
   assert.ok(uploadResponseSchema.safeParse({ id: '1'.repeat(24), url: '/v1/assets/1' }).success);
 });
+
+test('a long file name is cut to 120 characters, not refused', () => {
+  const result = uploadRequestSchema.safeParse({ name: 'a'.repeat(300), dataUrl: 'data:,' });
+  assert.equal(result.success && result.data.name.length, 120);
+});

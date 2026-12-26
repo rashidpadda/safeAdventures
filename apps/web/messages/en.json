@@ -314,6 +314,7 @@
       "freeUntil": "Free cancellation until {time}, {date}",
       "edit": "Edit",
       "remove": "Remove",
+      "extraGone": "An extra you chose is no longer offered, so this trip is left out of the total. Remove it and add the trip again.",
       "unavailable": "This trip is no longer available and is excluded from the total."
     },
     "summary": {

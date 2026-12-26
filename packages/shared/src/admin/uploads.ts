@@ -19,7 +19,14 @@ export function uploadProblemOf(file: { type: string; size: number }): 'type' | 
 
 /** The file as a data URL; the API reads what it really is from its bytes. */
 export const uploadRequestSchema = z
-  .object({ name: z.string().trim().max(120), dataUrl: z.string().max(6_000_000) })
+  .object({
+    /** Only a label, so a long one is cut rather than refused. */
+    name: z
+      .string()
+      .trim()
+      .transform((name) => name.slice(0, 120)),
+    dataUrl: z.string().max(6_000_000),
+  })
   .strict();
 export type UploadRequest = z.infer<typeof uploadRequestSchema>;
 export const uploadResponseSchema = z

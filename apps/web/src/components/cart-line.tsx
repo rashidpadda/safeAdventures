@@ -21,6 +21,7 @@ export interface CartLineItem {
   productSlug: string | null;
   quote: {
     ok: boolean;
+    errors?: string[];
     subtotalMinor: number;
     lines?: { code: string; qty: number; unitMinor: number; totalMinor: number }[];
   };
@@ -173,7 +174,7 @@ export function CartLine({
           </ul>
         ) : (
           <p role="alert" className="mt-3.5 text-sm font-medium text-danger">
-            {t('unavailable')}
+            {t(item.quote.errors?.includes('ADDON_UNKNOWN') ? 'extraGone' : 'unavailable')}
           </p>
         )}
 

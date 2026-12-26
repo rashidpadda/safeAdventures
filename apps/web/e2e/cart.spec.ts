@@ -184,6 +184,30 @@ for (const locale of locales) {
       await expect.poll(() => refreshed).toBe(true);
     });
 
+    test('a switched-off extra is named, and its trip is not listed at zero', async ({ page }) => {
+      const payload = cartPayload(null);
+      const [first, second] = payload.items;
+      const stale = {
+        ...second!,
+        quote: { ok: false, errors: ['ADDON_UNKNOWN'], subtotalMinor: 0, lines: [] },
+      };
+      await page
+        .context()
+        .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
+      await page.route('**/v1/cart', (route) =>
+        route.fulfill({ json: { ...payload, items: [first, stale] } }),
+      );
+      await page.route('**/v1/catalog/products/*', (route) =>
+        route.fulfill({ json: { addons: [] } }),
+      );
+      await gotoLocale(page, '/cart', locale);
+
+      await expect(page.locator('main article').nth(1).getByRole('alert')).toContainText(
+        /extra you chose|إضافة اخترتموها/,
+      );
+      await expect(page.getByRole('main')).not.toContainText(/(AED|د\.إ\.?)\s*0\.00|٠٫٠٠/);
+    });
+
     test('an unreachable cart API shows a message with Try again, not an empty page', async ({
       page,
     }) => {
