@@ -203,3 +203,59 @@ describe('changing a member', () => {
     expect([reply.status, reply.body.code]).toEqual([409, 'LAST_OWNER']);
   });
 });
+
+describe('the team routes', () => {
+  const invitation = { email: 'Over.HTTP@example.test', name: 'Test Member', staffRole: 'finance' };
+  const signedInOwner = async () => {
+    const browser = new Client(t.base);
+    await browser.post('/auth/login', ADMIN);
+    return browser;
+  };
+
+  beforeAll(async () => {
+    await users.deleteMany({ email: { $ne: ADMIN.email }, role: 'admin' });
+  });
+
+  it('list, invite and change, each answering with the contract', async () => {
+    const browser = await signedInOwner();
+
+    const invited = await browser.post('/admin/team/invite', invitation);
+    const changed = await browser.patch(`/admin/team/${invited.body.id}`, { isActive: false });
+    const listed = await browser.get('/admin/team');
+
+    expect([invited.status, changed.status, listed.status]).toEqual([201, 200, 200]);
+    expect(teamMemberSchema.parse(invited.body).email).toBe('over.http@example.test');
+    expect(teamMemberSchema.parse(changed.body).isActive).toBe(false);
+    expect(teamListSchema.parse(listed.body)).toHaveLength(2);
+  });
+
+  it('refuses what the contract does, changing nothing', async () => {
+    const browser = await signedInOwner();
+    const before = await users.countDocuments();
+
+    const bad = await browser.post('/admin/team/invite', { ...invitation, staffRole: 'king' });
+    const extra = await browser.patch(`/admin/team/${owner.id}`, { passwordHash: 'x' });
+    const own = await browser.patch(`/admin/team/${owner.id}`, { isActive: false });
+
+    expect([bad.status, extra.status]).toEqual([400, 400]);
+    expect([own.status, own.body.code]).toEqual([409, 'OWN_ACCOUNT']);
+    expect(await users.countDocuments()).toBe(before);
+  });
+
+  it('are closed to every role but the owner, and to guests', async () => {
+    const member = await joined('money@example.test', 'finance');
+    const before = await users.countDocuments();
+
+    for (const [browser, status] of [
+      [member.browser, 403],
+      [new Client(t.base), 401],
+    ] as const) {
+      expect((await browser.get('/admin/team')).status).toBe(status);
+      expect((await browser.post('/admin/team/invite', invitation)).status).toBe(status);
+      expect((await browser.patch(`/admin/team/${owner.id}`, { isActive: false })).status).toBe(
+        status,
+      );
+    }
+    expect(await users.countDocuments()).toBe(before);
+  });
+});

@@ -1,5 +1,7 @@
 import {
   auditListSchema,
+  teamListSchema,
+  teamMemberSchema,
   cancelOrderResponseSchema,
   meSchema,
   orderNoteResponseSchema,
@@ -30,6 +32,9 @@ import { z } from 'zod';
 export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/me': meSchema,
   'GET /admin/audit': auditListSchema,
+  'GET /admin/team': teamListSchema,
+  'POST /admin/team/invite': teamMemberSchema,
+  'PATCH /admin/team/:memberId': teamMemberSchema,
   'GET /admin/dashboard': dashboardSchema,
   'GET /admin/reports/tours': tourReportSchema,
   'GET /admin/availability/:date/manifest': manifestSchema,
