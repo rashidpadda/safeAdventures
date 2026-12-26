@@ -13,7 +13,16 @@ interface Sent {
   status: string;
   metadata: { ledgerId: string };
 }
-const mockStripe = { refunds: [] as Sent[], isDown: false, sessions: 0, events: 0 };
+const mockStripe = {
+  refunds: [] as Sent[],
+  isDown: false,
+  /** Stripe takes the money and the answer is lost on the way back. */
+  isAnswerLost: false,
+  isListDown: false,
+  onList: null as null | (() => Promise<unknown>),
+  sessions: 0,
+  events: 0,
+};
 jest.mock('stripe', () => ({
   __esModule: true,
   default: class {
@@ -24,13 +33,17 @@ jest.mock('stripe', () => ({
       },
     };
     refunds = {
-      list: async ({ payment_intent }: { payment_intent: string }) => ({
-        data: mockStripe.refunds.filter((entry) => entry.payment_intent === payment_intent),
-      }),
+      list: async ({ payment_intent }: { payment_intent: string }) => {
+        if (mockStripe.isListDown) throw new Error('Stripe is unavailable');
+        await mockStripe.onList?.();
+        const data = mockStripe.refunds.filter((entry) => entry.payment_intent === payment_intent);
+        return { data, has_more: false };
+      },
       create: async (params: Omit<Sent, 'status'>) => {
         await new Promise((done) => setTimeout(done, 50));
         if (mockStripe.isDown) throw new Error('Stripe is unavailable');
         mockStripe.refunds.push({ ...params, status: 'succeeded' });
+        if (mockStripe.isAnswerLost) throw new Error('Connection reset');
         return { id: 're_test' };
       },
     };
@@ -60,16 +73,19 @@ afterAll(async () => {
 beforeEach(() => {
   mockStripe.refunds.length = 0;
   mockStripe.isDown = false;
+  mockStripe.isAnswerLost = false;
+  mockStripe.isListDown = false;
+  mockStripe.onList = null;
 });
 
-let weeks = 0;
+let orders_made = 0;
 /** A checked-out order on a day of its own, not yet paid. */
 async function newOrder() {
-  weeks += 1;
+  orders_made += 1;
   const guest = new Client(t.base);
   const tour = (await guest.get('/catalog/products/buggy-1000cc-two-seat')).body;
   const date = new Date(`${nextWeekday(2)}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + 7 * weeks);
+  date.setUTCDate(date.getUTCDate() + orders_made);
   await guest.post('/cart/items', {
     productId: tour.id,
     variantId: tour.variants[0].id,
@@ -78,7 +94,7 @@ async function newOrder() {
     pax: { adult: 2, child: 0, infant: 0 },
     addons: [],
   });
-  const email = `refund${weeks}@example.test`;
+  const email = `refund${orders_made}@example.test`;
   const start = await guest.post('/checkout/start', contact(email));
   expect(start.status).toBe(201);
   const id = start.body.orderId as string;
@@ -231,5 +247,88 @@ describe('POST /admin/orders/:id/refunds', () => {
     expect((await refund(order.id, ask(0))).status).toBe(400);
     expect((await refund(order.id, ask(100, { reason: '' }))).status).toBe(400);
     expect(sentMinor()).toBe(0);
+  });
+});
+
+describe('money Stripe took without saying so', () => {
+  /** AED 3.00 leaves Stripe; neither the answer nor the list comes back. */
+  async function lostRefund() {
+    const order = await paidOrder();
+    const body = ask(300);
+    mockStripe.isAnswerLost = true;
+    mockStripe.onList = async () => {
+      // The list works until the money has gone.
+      if (mockStripe.refunds.length > 0) throw new Error('Stripe is unavailable');
+    };
+    const reply = await refund(order.id, body);
+    expect([reply.status, reply.body.code]).toEqual([502, 'PROVIDER_UNCONFIRMED']);
+    mockStripe.isAnswerLost = false;
+    mockStripe.onList = null;
+    return { order, body };
+  }
+  const entries = async (orderId: string) =>
+    (await model<Refund>(Refund.name).find({ orderId }).sort({ _id: 1 }).lean()).map((row) => [
+      row.amountMinor,
+      row.status,
+    ]);
+
+  it('is never sent again while Stripe cannot be asked', async () => {
+    const { order } = await lostRefund();
+    mockStripe.isListDown = true;
+
+    const again = await refund(order.id, ask(300));
+
+    expect([again.status, again.body.code]).toEqual([502, 'PROVIDER_UNCONFIRMED']);
+    expect(sentMinor()).toBe(300);
+    expect(await entries(order.id)).toEqual([[300, 'pending']]);
+  });
+
+  it('is recorded before anything else is sent, and the new request is put back to staff', async () => {
+    const { order } = await lostRefund();
+
+    const other = await refund(order.id, ask(300));
+
+    expect([other.status, other.body.code]).toEqual([409, 'REFUND_RECONCILED']);
+    expect(sentMinor()).toBe(300);
+    expect(await stored(order.id)).toMatchObject({ refunded: 300 });
+    expect((await refund(order.id, ask(300))).status).toBe(201);
+    expect([sentMinor(), (await stored(order.id)).refunded]).toEqual([600, 600]);
+  });
+
+  it('answers the same request with what happened, sending nothing', async () => {
+    const { order, body } = await lostRefund();
+
+    const again = await refund(order.id, body);
+
+    expect(again.status).toBe(201);
+    expect(again.body.refundedMinor).toBe(300);
+    expect(sentMinor()).toBe(300);
+  });
+
+  it('stops a cancel that would send it again', async () => {
+    const { order } = await lostRefund();
+    mockStripe.isListDown = true;
+
+    const cancelled = await new Client(t.base).post(`/orders/${order.id}/cancel`, {
+      email: order.email,
+    });
+
+    expect(cancelled.status).toBeGreaterThanOrEqual(500);
+    expect(sentMinor()).toBe(300);
+    mockStripe.isListDown = false;
+    await new Client(t.base).post(`/orders/${order.id}/cancel`, { email: order.email });
+    expect([sentMinor(), (await stored(order.id)).refunded]).toEqual([order.total, order.total]);
+  });
+
+  it('is not sent by a request whose claim was taken over', async () => {
+    const order = await paidOrder();
+    mockStripe.onList = () =>
+      model<Order>(Order.name).updateOne({ _id: order.id }, { cancellingAt: new Date(1) });
+
+    const reply = await refund(order.id, ask(300));
+
+    expect([reply.status, reply.body.code]).toEqual([409, 'CANCEL_IN_PROGRESS']);
+    expect(sentMinor()).toBe(0);
+    expect(await entries(order.id)).toEqual([[300, 'failed']]);
   });
 });

@@ -79,6 +79,11 @@ export class RefundRepository {
     }
   }
 
+  /** Whether the money claim taken then is still on the order. */
+  async holdsClaim(orderId: string, claimedAt: Date): Promise<boolean> {
+    return (await this.orders.exists({ _id: orderId, cancellingAt: claimedAt })) !== null;
+  }
+
   /** What an order has had back under the keys starting with this. */
   async succeededUnder(orderId: string, keyPrefix: string): Promise<number> {
     const rows = await this.refunds

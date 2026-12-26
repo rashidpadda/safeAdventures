@@ -112,31 +112,32 @@ export class OrderStateRepository {
   }
 
   /** One cancel at a time per paid order. False when another call holds it or it is closed. */
-  async claimCancel(orderId: string): Promise<boolean> {
-    const stale = new Date(Date.now() - CLAIM_MINUTES * 60 * 1000);
-    const claimed = await this.orders.updateOne(
-      {
-        _id: orderId,
-        status: { $in: ['paid', 'confirmed'] },
-        $or: [{ cancellingAt: null }, { cancellingAt: { $lt: stale } }],
-      },
-      { $set: { cancellingAt: new Date() } },
-    );
-    return claimed.modifiedCount === 1;
+  /** When the claim was taken, which also says whose it is; null when someone else has it. */
+  claimCancel(orderId: string): Promise<Date | null> {
+    return this.claim(orderId, { status: { $in: ['paid', 'confirmed'] } });
   }
 
-  /** The same claim for giving part of the money back, whatever the booking's state. */
-  async claimMoney(orderId: string): Promise<boolean> {
-    const stale = new Date(Date.now() - CLAIM_MINUTES * 60 * 1000);
-    const claimed = await this.orders.updateOne(
-      { _id: orderId, $or: [{ cancellingAt: null }, { cancellingAt: { $lt: stale } }] },
-      { $set: { cancellingAt: new Date() } },
-    );
-    return claimed.modifiedCount === 1;
+  /** The same claim for moving money of a booking, whatever its state. */
+  claimMoney(orderId: string): Promise<Date | null> {
+    return this.claim(orderId, {});
   }
 
-  async releaseCancel(orderId: string) {
-    await this.orders.updateOne({ _id: orderId }, { $unset: { cancellingAt: 1 } });
+  /** Only the holder's own: a claim taken over is not this request's to give up. */
+  async releaseCancel(orderId: string, claimedAt: Date) {
+    await this.orders.updateOne(
+      { _id: orderId, cancellingAt: claimedAt },
+      { $unset: { cancellingAt: 1 } },
+    );
+  }
+
+  private async claim(orderId: string, where: object): Promise<Date | null> {
+    const claimedAt = new Date();
+    const stale = new Date(claimedAt.getTime() - CLAIM_MINUTES * 60 * 1000);
+    const claimed = await this.orders.updateOne(
+      { _id: orderId, ...where, $or: [{ cancellingAt: null }, { cancellingAt: { $lt: stale } }] },
+      { $set: { cancellingAt: claimedAt } },
+    );
+    return claimed.modifiedCount === 1 ? claimedAt : null;
   }
 
   /** Gives back the booked seats and closes a claimed order. */

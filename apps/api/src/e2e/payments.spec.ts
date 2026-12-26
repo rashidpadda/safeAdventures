@@ -270,7 +270,9 @@ describe('B23: cancel goes through the refund ledger', () => {
 
   async function refundPart(order: Booked, amountMinor: number) {
     const payment = await model<Payment>(Payment.name).findOne({ orderId: order.id }).lean();
+    const claimedAt = await t.app.get(OrderStateRepository).claimMoney(order.id);
     await t.app.get(RefundService).refund({
+      claimedAt: claimedAt!,
       orderId: order.id,
       paymentId: String(payment!._id),
       amountMinor,
@@ -278,6 +280,7 @@ describe('B23: cancel goes through the refund ledger', () => {
       reason: 'Short drive',
       actorId: 'staff-1',
     });
+    await t.app.get(OrderStateRepository).releaseCancel(order.id, claimedAt!);
   }
 
   it('writes one entry for a cancel', async () => {

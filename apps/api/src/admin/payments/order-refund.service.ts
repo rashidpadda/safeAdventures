@@ -21,11 +21,12 @@ export class OrderRefundService {
       throw new DomainError(404, 'NOT_FOUND');
     }
     // One money operation at a time: a cancel and a refund never run together.
-    if (!(await this.state.claimMoney(orderId))) throw new DomainError(409, 'CANCEL_IN_PROGRESS');
+    const claimedAt = await this.state.claimMoney(orderId);
+    if (!claimedAt) throw new DomainError(409, 'CANCEL_IN_PROGRESS');
     try {
-      return await this.send(orderId, request, staff);
+      return await this.send(orderId, request, staff, claimedAt);
     } finally {
-      await this.state.releaseCancel(orderId);
+      await this.state.releaseCancel(orderId, claimedAt);
     }
   }
 
@@ -33,7 +34,9 @@ export class OrderRefundService {
     orderId: string,
     { amountMinor, reason, idempotencyKey }: RefundRequest,
     staff: StaffMember,
+    claimedAt: Date,
   ): Promise<RefundResponse> {
+    await this.assertNothingUnseen(orderId, idempotencyKey);
     const paymentId = await this.paymentFor(orderId, idempotencyKey);
     await this.refunds.refund({
       orderId,
@@ -42,12 +45,24 @@ export class OrderRefundService {
       idempotencyKey,
       reason,
       actorId: staff.id,
+      claimedAt,
     });
     const status = await this.repository.statusOf(paymentId);
     return {
       refundedMinor: (await this.repository.refundedMinor(orderId)) ?? 0,
       paymentState: storedValue(PAYMENT_STATUSES, status, 'payment status'),
     };
+  }
+
+  /**
+   * Money found to have gone already, under another request: staff chose this amount without
+   * seeing it, so they are asked to look again.
+   */
+  private async assertNothingUnseen(orderId: string, idempotencyKey: string): Promise<void> {
+    const found = await this.refunds.reconcile(orderId);
+    if (found.some((key) => key !== idempotencyKey)) {
+      throw new DomainError(409, 'REFUND_RECONCILED');
+    }
   }
 
   /** A repeated request goes where it went; a new one to a payment with money still in it. */

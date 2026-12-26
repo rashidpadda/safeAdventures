@@ -18,6 +18,7 @@ import { RefundRepository } from './refund.repository';
 import { RefundService, type RefundCommand } from './refund.service';
 
 jest.mock('../../commerce/stripe-refunds', () => ({
+  ...jest.requireActual('../../commerce/stripe-refunds'),
   sendRefund: jest.fn(),
   isRefundSent: jest.fn(),
 }));
@@ -65,7 +66,12 @@ beforeEach(async () => {
 async function paid(fields: Record<string, unknown> = {}) {
   const orderId = new Types.ObjectId();
   const paymentId = new Types.ObjectId();
-  await orders.collection.insertOne({ _id: orderId, reference: `SA-${orderId}`, refundedMinor: 0 });
+  await orders.collection.insertOne({
+    _id: orderId,
+    reference: `SA-${orderId}`,
+    refundedMinor: 0,
+    cancellingAt: CLAIMED,
+  });
   await payments.collection.insertOne({
     _id: paymentId,
     orderId: String(orderId),
@@ -78,6 +84,9 @@ async function paid(fields: Record<string, unknown> = {}) {
   return { orderId: String(orderId), paymentId: String(paymentId) };
 }
 
+/** The money claim every order here is under, as a caller would have taken it. */
+const CLAIMED = new Date();
+
 let serial = 0;
 const command = (
   money: { orderId: string; paymentId: string },
@@ -88,6 +97,7 @@ const command = (
   idempotencyKey: `key-${(serial += 1)}`,
   reason: 'Weather',
   actorId: 'staff-1',
+  claimedAt: CLAIMED,
   ...fields,
 });
 
@@ -96,6 +106,13 @@ const stateOf = async ({ orderId, paymentId }: { orderId: string; paymentId: str
   payment: (await payments.findById(paymentId).lean())?.status,
   ledger: (await refunds.find({ orderId }).sort({ createdAt: 1 }).lean()).map((row) => row.status),
 });
+
+/** The provider is asked to send, and then this happens. */
+const failsSending = (error: Error) =>
+  provider.mockImplementationOnce(async (_key, outgoing) => {
+    await outgoing.mayStart();
+    throw error;
+  });
 
 describe('RefundService', () => {
   it('returns part of a payment: ledger, order, payment and audit agree', async () => {
@@ -159,7 +176,7 @@ describe('RefundService', () => {
     const money = await paid();
     const attempt = command(money);
     const failure = new Error('card network down');
-    provider.mockRejectedValueOnce(failure);
+    failsSending(failure);
 
     await expect(service.refund(attempt)).rejects.toMatchObject({
       code: 'PROVIDER_FAILED',
@@ -258,20 +275,32 @@ describe('RefundService', () => {
     });
   });
 
-  it('leaves a young pending refund alone, and still counts it', async () => {
+  it('settles a young pending refund too: the claim means nobody else is sending it', async () => {
     const money = await paid();
     await abandoned(money, 0);
+    stripeHas.mockResolvedValue(true);
 
     await expect(service.refund(command(money, { amountMinor: 600 }))).rejects.toThrow(
       'OVER_REFUNDABLE',
     );
 
-    expect(stripeHas).not.toHaveBeenCalled();
+    expect((await stateOf(money)).ledger).toEqual(['succeeded']);
+  });
+
+  it('sends nothing while a pending refund cannot be checked', async () => {
+    const money = await paid();
+    await abandoned(money, 0);
+    stripeHas.mockRejectedValueOnce(new Error('still down'));
+
+    await expect(service.refund(command(money))).rejects.toThrow('PROVIDER_UNCONFIRMED');
+
+    expect(provider).not.toHaveBeenCalled();
+    expect((await stateOf(money)).ledger).toEqual(['pending']);
   });
 
   it('records a refund whose answer was lost but which the provider has', async () => {
     const money = await paid();
-    provider.mockRejectedValueOnce(new Error('timeout'));
+    failsSending(new Error('timeout'));
     stripeHas.mockResolvedValue(true);
 
     expect(await service.refund(command(money))).toBe(true);
@@ -281,7 +310,7 @@ describe('RefundService', () => {
 
   it('keeps the entry pending when the provider cannot say whether it sent', async () => {
     const money = await paid();
-    provider.mockRejectedValueOnce(new Error('timeout'));
+    failsSending(new Error('timeout'));
     stripeHas.mockRejectedValueOnce(new Error('still down'));
 
     await expect(service.refund(command(money))).rejects.toMatchObject({

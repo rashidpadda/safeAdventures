@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { paidMinorOf, PAYMENT_STATUSES } from '@safeadventures/shared';
-import { isRefundSent, sendRefund } from '../../commerce/stripe-refunds';
+import { isRefundSent, sendRefund, SendNotAllowedError } from '../../commerce/stripe-refunds';
 import { AuditWriter } from '../platform/audit.writer';
 import { DomainError } from '../platform/domain-error';
 import { storedValue } from '../platform/stored-value';
 import { TransactionRunner } from '../platform/transaction-runner';
 import {
-  ABANDONED_AFTER_MS,
   RefundRepository,
   type PendingRefund,
   type RefundablePayment,
@@ -25,7 +24,12 @@ export interface RefundCommand {
   actorId: string;
   /** The provider's payment reference, when the caller knows it before it is stored. */
   providerRef?: string;
+  /** When the caller took the order's money claim: nothing is sent without it. */
+  claimedAt: Date;
 }
+
+/** No send starts later than this into a claim, so it is over before the claim can be taken. */
+const SEND_WINDOW_MS = 2 * 60_000;
 
 /** The provider did not send the money. Nothing was recorded as returned. */
 export class ProviderFailedError extends DomainError {
@@ -50,9 +54,6 @@ const REFUSALS: Record<Exclude<Reservation['kind'], 'reserved' | 'already_succee
   key_reused: 'IDEMPOTENCY_KEY_REUSED',
   over_cap: 'OVER_REFUNDABLE',
 };
-
-const isStale = (entry: PendingRefund) =>
-  Date.now() - entry.updatedAt.getTime() >= ABANDONED_AFTER_MS;
 
 /** Money taken for the order, counting the payment being returned even if not yet recorded. */
 function takenMinor(payments: RefundablePayment[], target: RefundablePayment): number {
@@ -79,20 +80,39 @@ export class RefundService {
   ) {}
 
   /**
-   * What earlier attempts under these keys really returned. The caller must be the only one able
-   * to use them, so anything still pending under them is abandoned, however young.
+   * What earlier attempts under these keys really returned. The caller holds the money claim, so
+   * whatever is still pending has to be settled, not waited for.
    */
   async returnedUnder(orderId: string, keyPrefix: string): Promise<number> {
-    await this.settleAbandoned(orderId, (entry) => entry.idempotencyKey.startsWith(keyPrefix));
+    await this.reconcile(orderId);
     return this.repository.succeededUnder(orderId, keyPrefix);
   }
 
-  /** True when this call returned the money; false when an earlier one already had. */
+  /**
+   * Settles everything the order has pending from what the provider really did: sent is recorded,
+   * unsent is failed. Answers with the keys of what was found sent. When the provider cannot be
+   * asked, nothing may go out (PROVIDER_UNCONFIRMED). Only for the holder of the money claim.
+   */
+  async reconcile(orderId: string, known?: RefundCommand): Promise<string[]> {
+    const pending = await this.repository.pendingOf(orderId);
+    if (pending.length === 0) return [];
+    const payments = await this.repository.paymentsOf(orderId);
+    const found: string[] = [];
+    for (const entry of pending) {
+      const payment = payments.find((row) => String(row._id) === entry.paymentId);
+      const isKnown = known?.paymentId === entry.paymentId && known.providerRef;
+      const providerRef = isKnown ? known.providerRef! : (payment?.providerRef ?? '');
+      if (payment && (await this.settleOne(entry, payment.provider, providerRef))) {
+        found.push(entry.idempotencyKey);
+      }
+    }
+    return found;
+  }
+
+  /** True when this call returned or recorded the money; false when an earlier one already had. */
   async refund(command: RefundCommand): Promise<boolean> {
-    await this.settleAbandoned(
-      command.orderId,
-      (entry) => entry.idempotencyKey !== command.idempotencyKey && isStale(entry),
-    );
+    const found = await this.reconcile(command.orderId, command);
+    if (found.includes(command.idempotencyKey)) return true;
     const payments = await this.repository.paymentsOf(command.orderId);
     const payment = payments.find((row) => String(row._id) === command.paymentId);
     if (!payment) throw new DomainError(404, 'NOT_FOUND');
@@ -107,52 +127,50 @@ export class RefundService {
     return this.record(command, providerRef, reservation.refundId);
   }
 
-  /**
-   * Settles what a request that died left pending, from what the provider really did: sent is
-   * recorded, unsent is failed. Otherwise it would hold its amount for ever.
-   */
-  private async settleAbandoned(
-    orderId: string,
-    isAbandoned: (entry: PendingRefund) => boolean,
-  ): Promise<void> {
-    const abandoned = (await this.repository.pendingOf(orderId)).filter(isAbandoned);
-    if (abandoned.length === 0) return;
-    const payments = await this.repository.paymentsOf(orderId);
-    for (const entry of abandoned) {
-      const payment = payments.find((row) => String(row._id) === entry.paymentId);
-      if (payment) await this.settleOne(entry, payment);
-    }
-  }
-
-  private async settleOne(entry: PendingRefund, payment: RefundablePayment): Promise<void> {
+  private async settleOne(
+    entry: PendingRefund,
+    provider: string,
+    providerRef: string,
+  ): Promise<boolean> {
     const refundId = String(entry._id);
-    const isStripe = payment.provider === 'stripe';
+    const isStripe = provider === 'stripe';
     // Without the payment reference the provider cannot be asked: the same key has to finish it.
-    if (isStripe && !payment.providerRef.startsWith('pi_')) return;
+    if (isStripe && !providerRef.startsWith('pi_')) {
+      throw new ProviderUnconfirmedError(new Error(`No payment reference for refund ${refundId}`));
+    }
     const isSent =
       isStripe &&
-      (await isRefundSent(this.secretKey(), payment.providerRef, refundId).catch((error) => {
-        throw new ProviderFailedError(error);
+      (await isRefundSent(this.secretKey(), providerRef, refundId).catch((error) => {
+        throw new ProviderUnconfirmedError(error);
       }));
-    if (isSent) {
-      await this.record(entry, payment.providerRef, refundId);
-      return;
+    if (!isSent) {
+      await this.fail(refundId);
+      return false;
     }
-    await this.fail(refundId);
+    // Recorded under the caller's claim; `claimedAt` plays no part in it.
+    await this.record({ ...entry, claimedAt: new Date(0) }, providerRef, refundId);
+    return true;
   }
 
   private async send(
     payment: RefundablePayment,
     providerRef: string,
-    { orderId, paymentId, amountMinor }: RefundCommand,
+    { orderId, paymentId, amountMinor, claimedAt }: RefundCommand,
     refundId: string,
   ): Promise<void> {
     // Test and pay-on-the-day payments never reached a provider.
     if (payment.provider !== 'stripe') return;
+    if (!providerRef.startsWith('pi_')) {
+      await this.fail(refundId);
+      const missing = new Error(`Payment ${paymentId} has no Stripe payment reference`);
+      throw new ProviderFailedError(missing);
+    }
+    let isAsked = false;
+    const mayStart = async () =>
+      (isAsked =
+        Date.now() - claimedAt.getTime() < SEND_WINDOW_MS &&
+        (await this.repository.holdsClaim(orderId, claimedAt)));
     try {
-      if (!providerRef.startsWith('pi_')) {
-        throw new Error(`Payment ${paymentId} has no Stripe payment reference`);
-      }
       const pending = await this.repository.pendingOf(orderId);
       await sendRefund(this.secretKey(), {
         paymentIntent: providerRef,
@@ -160,8 +178,18 @@ export class RefundService {
         amountMinor,
         recordedMinor: await this.repository.returnedTo(paymentId),
         pendingIds: pending.map((entry) => String(entry._id)).filter((id) => id !== refundId),
+        mayStart,
       });
     } catch (error) {
+      if (error instanceof SendNotAllowedError) {
+        await this.fail(refundId);
+        throw new DomainError(409, 'CANCEL_IN_PROGRESS');
+      }
+      // Stopped before Stripe was asked to send: certainly nothing went.
+      if (!isAsked) {
+        await this.fail(refundId);
+        throw new ProviderUnconfirmedError(error);
+      }
       // The answer may be all that was lost. Unknown stays pending, to be settled later.
       const isSent = await isRefundSent(this.secretKey(), providerRef, refundId).catch(() => null);
       if (isSent) return;

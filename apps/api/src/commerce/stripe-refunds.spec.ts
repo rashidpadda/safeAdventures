@@ -19,6 +19,7 @@ const outgoing = (fields: Partial<OutgoingRefund> = {}): OutgoingRefund => ({
   amountMinor: 300,
   recordedMinor: 0,
   pendingIds: [],
+  mayStart: async () => true,
   ...fields,
 });
 const createdAmounts = () => create.mock.calls.map(([request]) => request.amount);

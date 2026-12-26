@@ -66,12 +66,13 @@ export class CancelService {
     }
     if (isClosed(order.status)) return presentOrder(order.toObject(), []);
     const items = order.items as unknown as CancellableItem[];
-    if (!(await this.state.claimCancel(orderId))) {
+    const claimedAt = await this.state.claimCancel(orderId);
+    if (!claimedAt) {
       const fresh = await this.orders.findById(orderId).lean();
       if (fresh && isClosed(fresh.status)) return presentOrder(fresh, []);
       throw new ConflictException('CANCEL_IN_PROGRESS');
     }
-    return this.closeClaimed(order, items, actor);
+    return this.closeClaimed(order, items, actor, claimedAt);
   }
 
   /** Staff choose the amount. There is no change without its record. */
@@ -86,13 +87,12 @@ export class CancelService {
       return this.closeOpenByStaff(orderId, request, record);
     }
     if (!['paid', 'confirmed'].includes(order.status)) throw new DomainError(409, 'ORDER_CLOSED');
-    if (!(await this.state.claimCancel(orderId))) {
-      throw new DomainError(409, 'CANCEL_IN_PROGRESS');
-    }
+    const claimedAt = await this.state.claimCancel(orderId);
+    if (!claimedAt) throw new DomainError(409, 'CANCEL_IN_PROGRESS');
     try {
-      return await this.closePaidByStaff(orderId, request, record);
+      return await this.closePaidByStaff(orderId, request, record, claimedAt);
     } catch (error) {
-      await this.state.releaseCancel(orderId);
+      await this.state.releaseCancel(orderId, claimedAt);
       throw error;
     }
   }
@@ -118,7 +118,13 @@ export class CancelService {
     orderId: string,
     { reason, refundMinor, actorId }: StaffCancel,
     record: RecordCancel,
+    claimedAt: Date,
   ): Promise<CancelOutcome> {
+    // Money found to have gone under another request: staff did not see it when they chose.
+    const found = await this.refunds.reconcile(orderId);
+    if (found.some((key) => !key.startsWith(cancelKeys(orderId)))) {
+      throw new DomainError(409, 'REFUND_RECONCILED');
+    }
     // What a failed earlier attempt really sent counts towards what staff ask for now: only the
     // difference goes out, and nothing when more than that has already gone.
     const sent = await this.refunds.returnedUnder(orderId, cancelKeys(orderId));
@@ -134,7 +140,7 @@ export class CancelService {
       status: returned + extra > 0 ? 'refunded' : 'cancelled',
       refundMinor: amountMinor,
     };
-    await this.refundPayment(orderId, extra, { userId: actorId }, sent);
+    await this.refundPayment(orderId, extra, { userId: actorId }, claimedAt, sent);
     const items = order.items as unknown as CancellableItem[];
     const note = { at: new Date().toISOString(), text: `Refund ${amountMinor}`, author: actorId };
     await this.state.closeCancelled(orderId, outcome.status, items, note, {
@@ -157,6 +163,7 @@ export class CancelService {
     order: { _id: unknown; paymentMode?: string; totals: Order['totals'] },
     items: CancellableItem[],
     actor: Canceller,
+    claimedAt: Date,
   ) {
     const orderId = String(order._id);
     // Pay-on-the-day bookings have taken no money, so there is nothing to refund.
@@ -173,7 +180,7 @@ export class CancelService {
       const extra = Math.max(0, due - sent);
       const refundMinor = sent + extra;
       const status: 'cancelled' | 'refunded' = returned + extra > 0 ? 'refunded' : 'cancelled';
-      await this.refundPayment(orderId, extra, actor, sent);
+      await this.refundPayment(orderId, extra, actor, claimedAt, sent);
       await this.state.closeCancelled(orderId, status, items, {
         at: new Date().toISOString(),
         text: `Refund ${refundMinor}`,
@@ -181,7 +188,7 @@ export class CancelService {
       });
       return { status, refundMinor };
     } catch (error) {
-      await this.state.releaseCancel(orderId);
+      await this.state.releaseCancel(orderId, claimedAt);
       // The guest is answered as before: a provider fault is a server error to them.
       throw error instanceof ProviderFailedError ? error.cause : error;
     }
@@ -191,6 +198,7 @@ export class CancelService {
     orderId: string,
     amountMinor: number,
     actor: Canceller,
+    claimedAt: Date,
     alreadySent = 0,
   ) {
     if (amountMinor <= 0) return;
@@ -206,6 +214,7 @@ export class CancelService {
       idempotencyKey: cancelKey(orderId, amountMinor, alreadySent),
       reason: 'Booking cancelled',
       actorId: actor.userId ?? 'guest',
+      claimedAt,
     });
   }
 }

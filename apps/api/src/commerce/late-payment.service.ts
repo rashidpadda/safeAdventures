@@ -9,6 +9,7 @@ import { formatMoney } from '@safeadventures/shared';
 import { Model } from 'mongoose';
 import { ProviderFailedError, RefundService } from '../admin/refunds/refund.service';
 import { MailService } from '../notifications/mail.service';
+import { OrderStateRepository } from './order-state.repository';
 import { Order, Payment } from '../schemas';
 
 @Injectable()
@@ -17,6 +18,7 @@ export class LatePaymentService {
 
   constructor(
     private readonly refunds: RefundService,
+    private readonly state: OrderStateRepository,
     private readonly mail: MailService,
     @InjectModel(Order.name) private readonly orders: Model<Order>,
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
@@ -36,8 +38,12 @@ export class LatePaymentService {
     paymentId: string,
     providerRef: string,
   ): Promise<boolean> {
+    // Two deliveries of one payment must not both be sending: the second is sent again later.
+    const claimedAt = await this.state.claimMoney(payment.orderId);
+    if (!claimedAt) throw new Error(`Refund of order ${payment.orderId} is already in progress`);
     try {
       return await this.refunds.refund({
+        claimedAt,
         orderId: payment.orderId,
         paymentId,
         amountMinor: payment.amountMinor,
@@ -49,6 +55,8 @@ export class LatePaymentService {
     } catch (error) {
       // A server error, as before: Stripe sends the event again.
       throw error instanceof ProviderFailedError ? error.cause : error;
+    } finally {
+      await this.state.releaseCancel(payment.orderId, claimedAt);
     }
   }
 
