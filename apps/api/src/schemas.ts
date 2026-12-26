@@ -551,9 +551,17 @@ export class PartnerApplication {
   message: string;
   @Prop({ default: 'pending' })
   status: string;
+  /** Set by a staff decision. */
+  @Prop({ type: Date })
+  decidedAt?: Date;
+  @Prop({ type: String })
+  decidedBy?: string;
+  @Prop({ type: String })
+  note?: string;
 }
 export const PartnerApplicationSchema = SchemaFactory.createForClass(PartnerApplication);
 PartnerApplicationSchema.index({ status: 1, createdAt: -1 });
+PartnerApplicationSchema.index({ createdAt: -1, _id: -1 });
 
 @Schema({ timestamps: true })
 export class AuditLog {
