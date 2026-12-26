@@ -5,9 +5,6 @@ import { Model, Types, type PipelineStage } from 'mongoose';
 import { Order, Payment, User } from '../../schemas';
 import { bookedOrders, chosenStages, keptMoney, peopleStages } from './customer.pipeline';
 
-/** More bookings than one guest makes; keeps the read bounded. */
-const PERSON_ORDERS = 500;
-
 export interface StoredPerson {
   _id: string;
   name: string;
@@ -65,11 +62,11 @@ export class CustomerRepository {
     return found ?? null;
   }
 
+  /** All of them: one person's bookings, and a short list would be read as complete. */
   ordersOf(key: string): Promise<PersonOrder[]> {
     return this.orders
       .find(bookedOrders({ customerKey: key }).$match)
       .sort({ createdAt: -1 })
-      .limit(PERSON_ORDERS)
       .select('reference createdAt status totals.totalMinor')
       .lean<PersonOrder[]>();
   }

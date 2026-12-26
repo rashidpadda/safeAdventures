@@ -4,8 +4,6 @@ import type { PriceLine } from '../../commerce/price-lines';
 import { isValidObjectId, Model, Types } from 'mongoose';
 import { Addon, Order, Payment, Refund, Voucher } from '../../schemas';
 
-/** More bookings than one guest makes; keeps the read bounded. */
-const CUSTOMER_ORDERS = 500;
 /** A checkout that failed or is still waiting never became a booking. */
 const BOOKED = ['paid', 'confirmed', 'cancelled', 'refunded', 'partially_refunded'];
 
@@ -96,7 +94,6 @@ export class OrderDetailRepository {
     const orders = await this.orders
       .find({ customerKey, status: { $in: BOOKED } })
       .sort({ createdAt: -1 })
-      .limit(CUSTOMER_ORDERS)
       .select('createdAt refundedMinor')
       .lean<{ _id: Types.ObjectId; createdAt: Date; refundedMinor?: number }[]>();
     const payments = await this.payments

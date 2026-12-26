@@ -21,6 +21,8 @@ interface Sent {
 const mockStripe = {
   refunds: [] as Sent[],
   isDown: false,
+  /** No answer, and nothing on Stripe's list yet: it may still be working on it. */
+  isTimingOut: false,
   /** Stripe takes the money and the answer is lost on the way back. */
   isAnswerLost: false,
   isListDown: false,
@@ -46,7 +48,9 @@ jest.mock('stripe', () => ({
       },
       create: async (params: Omit<Sent, 'status'>) => {
         await new Promise((done) => setTimeout(done, 50));
-        if (mockStripe.isDown) throw new Error('Stripe is unavailable');
+        // A clean refusal: Stripe answered, and nothing was done.
+        if (mockStripe.isDown) throw Object.assign(new Error('Refused'), { statusCode: 400 });
+        if (mockStripe.isTimingOut) throw new Error('Request timed out');
         mockStripe.refunds.push({ ...params, status: 'succeeded' });
         if (mockStripe.isAnswerLost) throw new Error('Connection reset');
         return { id: 're_test' };
@@ -81,6 +85,7 @@ afterAll(async () => {
 beforeEach(() => {
   mockStripe.refunds.length = 0;
   mockStripe.isDown = false;
+  mockStripe.isTimingOut = false;
   mockStripe.isAnswerLost = false;
   mockStripe.isListDown = false;
   mockStripe.onList = null;
@@ -369,5 +374,44 @@ describe('money Stripe took without saying so', () => {
     expect([reply.status, reply.body.code]).toEqual([409, 'CANCEL_IN_PROGRESS']);
     expect(sentMinor()).toBe(0);
     expect(await entries(order.id)).toEqual([[300, 'failed']]);
+  });
+});
+
+describe('a refund Stripe neither confirmed nor listed', () => {
+  const statuses = async (orderId: string) =>
+    (await model<Refund>(Refund.name).find({ orderId }).sort({ _id: 1 }).lean()).map(
+      (row) => row.status,
+    );
+  const age = (orderId: string) =>
+    model<Refund>(Refund.name).collection.updateMany(
+      { orderId },
+      { $set: { updatedAt: new Date(Date.now() - 3 * 60_000) } },
+    );
+
+  it('is written off only after Stripe has had time, and nothing is sent until then', async () => {
+    const order = await paidOrder();
+    const body = ask(300);
+    mockStripe.isTimingOut = true;
+    const first = await refund(order.id, body);
+    mockStripe.isTimingOut = false;
+
+    const soon = await refund(order.id, ask(300));
+
+    expect([first.status, first.body.code]).toEqual([502, 'PROVIDER_UNCONFIRMED']);
+    expect([soon.status, soon.body.code]).toEqual([502, 'PROVIDER_UNCONFIRMED']);
+    expect([sentMinor(), await statuses(order.id)]).toEqual([0, ['pending']]);
+    await age(order.id);
+    expect((await refund(order.id, body)).status).toBe(201);
+    expect([sentMinor(), await statuses(order.id)]).toEqual([300, ['succeeded']]);
+  });
+
+  it('is written off at once when Stripe plainly refused it', async () => {
+    const order = await paidOrder();
+    mockStripe.isDown = true;
+
+    const reply = await refund(order.id, ask(300));
+
+    expect([reply.status, reply.body.code]).toEqual([409, 'PROVIDER_FAILED']);
+    expect(await statuses(order.id)).toEqual(['failed']);
   });
 });

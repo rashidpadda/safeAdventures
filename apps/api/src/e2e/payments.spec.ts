@@ -58,7 +58,8 @@ jest.mock('stripe', () => ({
         if (key && mockStripe.failedKeys.has(key)) throw new Error('Saved failure');
         if (mockStripe.shouldFailRefund) {
           if (key) mockStripe.failedKeys.add(key);
-          throw new Error('Stripe is unavailable');
+          // A plain refusal: Stripe answered, and nothing was done.
+          throw Object.assign(new Error('Stripe refused'), { statusCode: 400 });
         }
         if (!key || !mockStripe.refunds.some((refund) => refund.key === key)) {
           const { payment_intent: intent, amount } = params;
@@ -543,6 +544,11 @@ describe('Refunds ask Stripe first', () => {
     mockStripe.shouldLoseAnswer = true;
     expect((await cancel(order)).status).toBe(500);
     mockStripe.shouldLoseAnswer = false;
+    // Past the settle delay: an unlisted refund is only then taken as not sent.
+    await model<Refund>(Refund.name).collection.updateMany(
+      { orderId: order.id },
+      { $set: { updatedAt: new Date(Date.now() - 3 * 60_000) } },
+    );
     expect((await cancel(order)).status).toBe(201);
     expect(mockStripe.refunds).toHaveLength(1);
     expect((await stateOf(order)).order).toBe('refunded');

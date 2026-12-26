@@ -27,14 +27,19 @@ export function CsvExportButton({
   fileName: string;
   load: () => Promise<ClientResult<string>>;
 }) {
-  const [outcome, setOutcome] = useState<'busy' | 'done' | 'failed' | 'signedOut' | null>(null);
+  const [outcome, setOutcome] = useState<
+    'busy' | 'done' | 'failed' | 'tooLarge' | 'signedOut' | null
+  >(null);
   useSignInRedirect(outcome === 'signedOut');
 
   async function handleExport() {
     setOutcome('busy');
     const result = await load();
     if (result.ok) save(result.data, fileName);
-    setOutcome(result.ok ? 'done' : result.error === 'signedOut' ? 'signedOut' : 'failed');
+    if (result.ok) return setOutcome('done');
+    // The screen's filters are always well formed, so a refusal here is the row limit.
+    if (result.error === 'refused') return setOutcome('tooLarge');
+    setOutcome(result.error === 'signedOut' ? 'signedOut' : 'failed');
   }
 
   return (
@@ -51,6 +56,7 @@ export function CsvExportButton({
       <p role="status" className="text-xs text-ink-muted">
         {outcome === 'done' ? words.done(isMockDataEnabled) : null}
         {outcome === 'failed' ? words.failed : null}
+        {outcome === 'tooLarge' ? words.tooLarge : null}
       </p>
     </div>
   );

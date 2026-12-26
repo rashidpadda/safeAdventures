@@ -27,6 +27,7 @@ export const kitStrings = {
   csv: {
     export: 'Export CSV',
     exporting: 'Preparing…',
+    tooLarge: 'Too many rows to export at once. Narrow the filters and try again.',
     failed: 'The export could not be made. Try again.',
     done: (isSample: boolean) =>
       isSample ? 'The file was made from sample data.' : 'The file was downloaded.',

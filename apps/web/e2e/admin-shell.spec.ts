@@ -282,3 +282,23 @@ test('a member switched off while the admin is open lands on log in, once', asyn
   expect(arrivals).toEqual(['/en/admin/products', '/en/login']);
   expect(calls.gate).toBeLessThanOrEqual(2);
 });
+
+test('an export too large to make says what to do', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await page.route('**/v1/admin/payments**', (route) =>
+    route.request().url().includes('export.csv')
+      ? route.fulfill({ status: 422, json: { statusCode: 422, code: 'EXPORT_TOO_LARGE' } })
+      : route.fulfill({
+          json: {
+            items: [],
+            total: 0,
+            page: 1,
+            pageSize: 25,
+            totals: { collectedMinor: 0, refundedMinor: 0, dueMinor: 0 },
+          },
+        }),
+  );
+  await gotoLocale(page, '/admin/payments');
+  await page.getByRole('button', { name: /Export/ }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Narrow the filters' })).toBeVisible();
+});

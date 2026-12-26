@@ -84,6 +84,10 @@ export class RefundRepository {
     return (await this.orders.exists({ _id: orderId, cancellingAt: claimedAt })) !== null;
   }
 
+  async markSending(refundId: string): Promise<void> {
+    await this.refunds.updateOne({ _id: refundId }, { $set: { updatedAt: new Date() } });
+  }
+
   /** What an order has had back under the keys starting with this. */
   async succeededUnder(orderId: string, keyPrefix: string): Promise<number> {
     const rows = await this.refunds

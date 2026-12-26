@@ -194,6 +194,7 @@ Update this table with the commit of each fix, and keep it until the fixes are i
 - Owner to confirm: a payment made after the 15-minute hold expired is confirmed if seats are free and refunded if not (built as the default; no answer yet). A payment for a cancelled or replaced checkout is always refunded.
 - Owner to approve the new English "payment refunded" email.
 - Watch for a late-payment refund that keeps failing until Stripe stops redelivering (about 3 days): the money stays taken and nothing retries. Check payments that have `refundStartedAt` set and a status other than `refunded`.
+- Watch refunds left `pending` in the refund ledger. Two rare cases are not closed: (a) a server process frozen for minutes between its last check and the refund leaving; (b) a refund Stripe processes more than 2 minutes after our call timed out, once it has been written off. After go-live, compare Stripe's refunds with the ledger.
 
 **Known after the fixes (S4, not blocking)**
 

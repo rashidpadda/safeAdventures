@@ -28,23 +28,20 @@ export class PaymentListService {
   ) {}
 
   async list(query: PaymentListQuery): Promise<PaymentList> {
-    const filters = await this.filtersOf(query);
-    const { rows, total, totals } = await this.repository.page(filters, pageWindow(query));
+    const { rows, total, totals } = await this.repository.page(
+      moneyFilters(query),
+      pageWindow(query),
+      query.q,
+    );
     return { ...pageOf(await this.rowsOf(rows), total, query), totals };
   }
 
   async export(query: PaymentExportQuery, staff: StaffMember) {
-    const filters = await this.filtersOf(query);
-    const found = await this.repository.matching(filters, MAX_ROWS + 1);
+    const found = await this.repository.matching(moneyFilters(query), MAX_ROWS + 1, query.q);
     if (found.length > MAX_ROWS) throw new DomainError(422, 'EXPORT_TOO_LARGE');
     await this.record(query, found.length, staff);
     const csv = paymentsCsv(await this.rowsOf(found));
     return { filename: `payments-${gulfDate(new Date())}.csv`, csv };
-  }
-
-  private async filtersOf(query: PaymentExportQuery) {
-    const orderIds = query.q ? await this.repository.orderIdsMatching(query.q) : undefined;
-    return moneyFilters(query, orderIds);
   }
 
   private async rowsOf(rows: MoneyRow[]): Promise<PaymentRow[]> {

@@ -6,8 +6,6 @@ import { Order, Payment, Refund } from '../../schemas';
 import { containing, startingWith } from '../platform/pagination';
 import type { MoneyFilters } from './payment-list.query';
 
-/** As far as a search by name or reference reaches. */
-const SEARCH_LIMIT = 500;
 const TAKEN = ['paid', 'partially_refunded', 'refunded'];
 
 /** A payment or a refund, in one shape. */
@@ -68,12 +66,12 @@ export class PaymentListRepository {
   ) {}
 
   /** One page, newest first, with the count and sums of everything that matches. */
-  async page(filters: MoneyFilters, window: { skip: number; limit: number }) {
+  async page(filters: MoneyFilters, window: { skip: number; limit: number }, q?: string) {
     const [found] = await this.payments.aggregate<{
       rows: MoneyRow[];
       sums: (PaymentList['totals'] & { total: number })[];
     }>([
-      ...this.merged(filters),
+      ...this.merged(filters, q),
       {
         $facet: {
           rows: [
@@ -100,25 +98,12 @@ export class PaymentListRepository {
   }
 
   /** Everything that matches, newest first, up to `limit`. */
-  matching(filters: MoneyFilters, limit: number): Promise<MoneyRow[]> {
+  matching(filters: MoneyFilters, limit: number, q?: string): Promise<MoneyRow[]> {
     return this.payments.aggregate<MoneyRow>([
-      ...this.merged(filters),
+      ...this.merged(filters, q),
       { $sort: { when: -1, _id: -1 } },
       { $limit: limit },
     ]);
-  }
-
-  /** Bookings whose reference starts with the text, or whose guest's name holds it. */
-  async orderIdsMatching(q: string): Promise<string[]> {
-    const rows = await this.orders
-      .find({
-        $or: [{ reference: startingWith(q.toUpperCase()) }, { 'contact.name': containing(q) }],
-      })
-      .sort({ createdAt: -1, _id: -1 })
-      .limit(SEARCH_LIMIT)
-      .select('_id')
-      .lean();
-    return rows.map((row) => String(row._id));
   }
 
   ordersOf(orderIds: string[]): Promise<OrderOfMoney[]> {
@@ -153,7 +138,32 @@ export class PaymentListRepository {
     return new Map(rows.map((row) => [row._id, row.amountMinor]));
   }
 
-  private merged({ payments, refunds }: MoneyFilters): PipelineStage[] {
+  /**
+   * Only the money of bookings whose reference starts with the text, or whose guest's name holds
+   * it. Done inside the query, so every match is counted however many there are.
+   */
+  private searched(q: string): PipelineStage[] {
+    const orderKey = { $convert: { input: '$orderId', to: 'objectId', onError: null } };
+    const match = [
+      { 'order.reference': startingWith(q.toUpperCase()) },
+      { 'order.contact.name': containing(q) },
+    ];
+    return [
+      { $addFields: { orderKey } },
+      {
+        $lookup: {
+          from: this.orders.collection.name,
+          localField: 'orderKey',
+          foreignField: '_id',
+          as: 'order',
+        },
+      },
+      { $match: { $or: match } },
+      { $project: { orderKey: 0, order: 0 } },
+    ];
+  }
+
+  private merged({ payments, refunds }: MoneyFilters, q?: string): PipelineStage[] {
     return [
       payments ? { $match: payments } : NOTHING,
       { $project: paymentShape },
@@ -163,6 +173,7 @@ export class PaymentListRepository {
           pipeline: [refunds ? { $match: refunds } : NOTHING, { $project: refundShape }],
         },
       },
+      ...(q ? this.searched(q) : []),
     ] as PipelineStage[];
   }
 }

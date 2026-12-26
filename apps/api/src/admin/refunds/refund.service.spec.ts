@@ -175,7 +175,7 @@ describe('RefundService', () => {
   it('changes nothing but the ledger when the provider fails, and can be tried again', async () => {
     const money = await paid();
     const attempt = command(money);
-    const failure = new Error('card network down');
+    const failure = Object.assign(new Error('card declined'), { statusCode: 402 });
     failsSending(failure);
 
     await expect(service.refund(attempt)).rejects.toMatchObject({

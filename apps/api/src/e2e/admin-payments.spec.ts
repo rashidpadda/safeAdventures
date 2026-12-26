@@ -170,3 +170,36 @@ describe('GET /admin/payments/export.csv', () => {
     expect(JSON.stringify(entry!.meta)).not.toContain('card');
   });
 });
+
+describe('a search that matches many bookings', () => {
+  const MANY = 700;
+
+  beforeAll(async () => {
+    const rows = Array.from({ length: MANY }, (_, index) => ({
+      _id: new Types.ObjectId(),
+      reference: `SA-BULK${String(index).padStart(4, '0')}`,
+      contact: { name: 'Bulk Guest' },
+      status: 'confirmed',
+      createdAt: day(1),
+    }));
+    await model<Order>(Order.name).collection.insertMany(rows);
+    await model<Payment>(Payment.name).collection.insertMany(
+      rows.map((row) => ({
+        orderId: String(row._id),
+        provider: 'stripe',
+        providerRef: `bulk_${row.reference}`,
+        status: 'paid',
+        amountMinor: 100,
+        createdAt: day(1),
+      })),
+    );
+  });
+
+  it('totals and exports every one of them', async () => {
+    const found = await list('?q=bulk guest&pageSize=10');
+    const csv = await admin.get('/admin/payments/export.csv?q=SA-BULK');
+
+    expect([found.total, found.totals.collectedMinor]).toEqual([MANY, MANY * 100]);
+    expect(csv.raw.toString('utf8').trim().split('\r\n')).toHaveLength(MANY + 1);
+  });
+});

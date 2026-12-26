@@ -23,18 +23,16 @@ export interface MoneyFilters {
 
 /**
  * Money is dated by its arrival; by the checkout's start only where that was never written. Only
- * refunds that went out are listed, and they count as `refunded`. `orderIds` narrows both.
+ * refunds that went out are listed, and they count as `refunded`.
  */
-export function moneyFilters(query: PaymentExportQuery, orderIds?: string[]): MoneyFilters {
+export function moneyFilters(query: PaymentExportQuery): MoneyFilters {
   const { type, status, from, to } = query;
   const day = during(from, to);
-  const own = orderIds && { orderId: { $in: orderIds } };
   const payments: Filter = {
-    ...own,
     ...(status && { status }),
     ...(day && { $or: [{ paidAt: day }, { paidAt: null, createdAt: day }] }),
   };
-  const refunds: Filter = { ...own, status: 'succeeded', ...(day && { createdAt: day }) };
+  const refunds: Filter = { status: 'succeeded', ...(day && { createdAt: day }) };
   return {
     payments: type === 'refund' ? null : payments,
     refunds: type === 'payment' || (status && status !== 'refunded') ? null : refunds,

@@ -31,6 +31,15 @@ export interface RefundCommand {
 /** No send starts later than this into a claim, so it is over before the claim can be taken. */
 const SEND_WINDOW_MS = 2 * 60_000;
 
+/** Longer than a call to Stripe may take: until then "not listed" does not mean "not sent". */
+const SETTLE_DELAY_MS = 2 * 60_000;
+
+/** Stripe answered and did nothing. A conflict (409) may be the same request still running. */
+function isCleanRefusal(error: unknown): boolean {
+  const status = (error as { statusCode?: number }).statusCode;
+  return status !== undefined && status >= 400 && status < 500 && status !== 409;
+}
+
 /** The provider did not send the money. Nothing was recorded as returned. */
 export class ProviderFailedError extends DomainError {
   constructor(
@@ -144,6 +153,9 @@ export class RefundService {
         throw new ProviderUnconfirmedError(error);
       }));
     if (!isSent) {
+      if (isStripe && Date.now() - entry.updatedAt.getTime() < SETTLE_DELAY_MS) {
+        throw new ProviderUnconfirmedError(new Error(`Refund ${refundId} may still arrive`));
+      }
       await this.fail(refundId);
       return false;
     }
@@ -166,10 +178,14 @@ export class RefundService {
       throw new ProviderFailedError(missing);
     }
     let isAsked = false;
-    const mayStart = async () =>
-      (isAsked =
+    const mayStart = async () => {
+      isAsked =
         Date.now() - claimedAt.getTime() < SEND_WINDOW_MS &&
-        (await this.repository.holdsClaim(orderId, claimedAt)));
+        (await this.repository.holdsClaim(orderId, claimedAt));
+      // The settle delay counts from the moment the money is asked to move.
+      if (isAsked) await this.repository.markSending(refundId);
+      return isAsked;
+    };
     try {
       const pending = await this.repository.pendingOf(orderId);
       await sendRefund(this.secretKey(), {
@@ -190,12 +206,13 @@ export class RefundService {
         await this.fail(refundId);
         throw new ProviderUnconfirmedError(error);
       }
+      if (isCleanRefusal(error)) {
+        await this.fail(refundId);
+        throw new ProviderFailedError(error);
+      }
       // The answer may be all that was lost. Unknown stays pending, to be settled later.
-      const isSent = await isRefundSent(this.secretKey(), providerRef, refundId).catch(() => null);
-      if (isSent) return;
-      if (isSent === null) throw new ProviderUnconfirmedError(error);
-      await this.fail(refundId);
-      throw new ProviderFailedError(error);
+      const isSent = await isRefundSent(this.secretKey(), providerRef, refundId).catch(() => false);
+      if (!isSent) throw new ProviderUnconfirmedError(error);
     }
   }
 
