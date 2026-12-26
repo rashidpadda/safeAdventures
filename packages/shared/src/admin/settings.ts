@@ -24,6 +24,9 @@ export const businessSettingsSchema = z
   .strict();
 export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
 
+/** What `GET /v1/site/settings` answers to anyone. */
+export type PublicSiteSettings = SiteSettings & { business: BusinessSettings };
+
 /** What the site has until the owner fills these in. */
 export function defaultBusinessSettings(): BusinessSettings {
   const blank = () => ({ en: '', ar: '' });

@@ -18,6 +18,7 @@ import {
   remainingSeats,
   slotStart,
   type Availability,
+  type BusinessSettings,
   type CancellationPolicy,
   type PriceRule,
   type QuoteResult,
@@ -28,6 +29,7 @@ import { randomUUID } from 'crypto';
 import IORedis from 'ioredis';
 import { Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
+import { DomainError } from '../admin/platform/domain-error';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
@@ -45,6 +47,7 @@ import {
   Payment,
   Product,
   Promo,
+  SiteSetting,
   Variant,
   Voucher,
 } from '../schemas';
@@ -113,6 +116,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     @InjectModel(Product.name) private readonly products: Model<Product>,
     @InjectModel(Variant.name) private readonly variants: Model<Variant>,
     @InjectModel(Addon.name) private readonly addons: Model<Addon>,
+    @InjectModel(SiteSetting.name) private readonly settings: Model<SiteSetting>,
     @InjectModel(Inventory.name) private readonly inventory: Model<Inventory>,
     @InjectModel(Hold.name) private readonly holds: Model<Hold>,
     @InjectModel(Order.name) private readonly orders: Model<Order>,
@@ -248,7 +252,15 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     await guest.deleteOne();
   }
 
+  /** The owner can stop new bookings; carts and quotes still work. */
+  private async assertBookingsOpen(): Promise<void> {
+    const site = await this.settings.findOne({ key: 'site' }).select('business').lean();
+    const business = site?.business as BusinessSettings | undefined;
+    if (business?.bookingPause.isPaused) throw new DomainError(409, 'BOOKINGS_PAUSED');
+  }
+
   async checkout(userId: string | undefined, guestToken: string | undefined, dto: CheckoutDto) {
+    await this.assertBookingsOpen();
     const cart = await this.requireCart(userId, guestToken);
     if (cart.items.length === 0) throw new BadRequestException('CART_EMPTY');
     const promo = cart.promoCode

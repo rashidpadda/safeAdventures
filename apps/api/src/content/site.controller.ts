@@ -1,7 +1,13 @@
 import { Controller, Get, NotFoundException, Param, Res } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ApiTags } from '@nestjs/swagger';
-import { mergeSiteSettings, type SiteSettings } from '@safeadventures/shared';
+import {
+  defaultBusinessSettings,
+  mergeSiteSettings,
+  type BusinessSettings,
+  type PublicSiteSettings,
+  type SiteSettings,
+} from '@safeadventures/shared';
 import type { Response } from 'express';
 import { isValidObjectId, Model } from 'mongoose';
 import { Asset, SiteSetting } from '../schemas';
@@ -14,11 +20,15 @@ export class SiteController {
     @InjectModel(Asset.name) private readonly assets: Model<Asset>,
   ) {}
 
-  /** Contact details, announcement, hero text, and which home sections are on. */
+  /** Contact details, announcement, hero text, business details, and which home sections are on. */
   @Get('site/settings')
-  async siteSettings(): Promise<SiteSettings> {
+  async siteSettings(): Promise<PublicSiteSettings> {
     const row = await this.settings.findOne({ key: 'site' }).lean();
-    return mergeSiteSettings(row?.data as Partial<SiteSettings> | undefined);
+    return {
+      ...mergeSiteSettings(row?.data as Partial<SiteSettings> | undefined),
+      // Licence details and the booking pause are shown to guests.
+      business: (row?.business as BusinessSettings | undefined) ?? defaultBusinessSettings(),
+    };
   }
 
   /** A photo uploaded in the admin. Ids never change, so the response can be cached for good. */

@@ -62,15 +62,6 @@ describe('GET and PUT /admin/site', () => {
     expect((await read()).business).toEqual(filled);
   });
 
-  it('never shows the business settings to the public', async () => {
-    await saveBusiness();
-
-    const shown = await new Client(t.base).get('/site/settings');
-
-    expect(JSON.stringify(shown.body)).not.toContain('TEST-LIC-1');
-    expect(shown.body.business).toBeUndefined();
-  });
-
   it('keeps licence and pause when an earlier form saves without them', async () => {
     await saveBusiness();
 
