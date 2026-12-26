@@ -10,6 +10,9 @@ export function loadTeamClient(source: ModuleSource): Promise<TeamClient> | null
     mockClient ??= import('./mock.ts').then((mock) => mock.createMockTeamClient());
     return mockClient;
   }
-  // `live` gets the HTTP client in stage P; `unavailable` never needs one.
+  if (source === 'live') {
+    return import('./http.ts').then((http) => http.createHttpTeamClient());
+  }
+  // `legacy` and `unavailable` never need one.
   return null;
 }

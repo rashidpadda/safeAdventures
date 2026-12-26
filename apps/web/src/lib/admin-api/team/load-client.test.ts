@@ -6,10 +6,15 @@ test('only a mocked module in a flagged build has a client here, and it is kept'
   delete process.env.NEXT_PUBLIC_ADMIN_DATA;
   assert.equal(loadTeamClient('mock'), null);
   process.env.NEXT_PUBLIC_ADMIN_DATA = 'mock';
-  for (const source of ['legacy', 'unavailable', 'live'] as const) {
+  for (const source of ['legacy', 'unavailable'] as const) {
     assert.equal(loadTeamClient(source), null, source);
   }
   const first = loadTeamClient('mock');
   assert.ok(await first);
   assert.equal(loadTeamClient('mock'), first);
+});
+
+test('a live module gets the API client, whatever the flag', async () => {
+  delete process.env.NEXT_PUBLIC_ADMIN_DATA;
+  assert.ok(await loadTeamClient('live'));
 });
