@@ -2,7 +2,7 @@
 export const settingsStrings = {
   eyebrow: 'Settings',
   title: 'Business',
-  description: 'Shown on vouchers, tax invoices and the website footer.',
+  description: 'Business details for the website, and the online booking switch.',
   company: 'Company',
   contact: 'Contact shown to guests',
   booking: 'Online booking',
@@ -23,8 +23,12 @@ export const settingsStrings = {
     messageAr: 'Message to guests in Arabic',
   },
   hints: {
-    dtcmNo: 'Printed on every voucher.',
-    taxRegistrationNo: 'Needed on tax invoices.',
+    legalName: 'Stored. Not shown anywhere yet.',
+    licenceNo: 'Stored. Not shown anywhere yet.',
+    dtcmNo: 'Shown in the website footer and on the safety page.',
+    taxRegistrationNo: 'Shown in the website footer.',
+    addressEn: 'Shown in the footer of the English website.',
+    addressAr: 'Shown in the footer of the Arabic website.',
     whatsapp: 'Digits only, with the country code.',
     isPaused: 'For sandstorm days. WhatsApp bookings still work.',
   },
@@ -33,7 +37,7 @@ export const settingsStrings = {
     whatsapp: 'Enter 8 to 15 digits, with the country code and nothing else.',
   },
   missing: (names: readonly string[]) =>
-    `${names.length} ${names.length === 1 ? 'detail is' : 'details are'} still missing: ${names.join(', ')}. Vouchers show placeholders until then.`,
+    `${names.length} ${names.length === 1 ? 'detail is' : 'details are'} still missing: ${names.join(', ')}.`,
   changes: 'Changes',
   noChanges: 'No changes yet.',
   changed: (name: string) => `${name} changed the settings`,
