@@ -2,6 +2,7 @@ import { Body, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import {
   inviteRequestSchema,
   updateMemberRequestSchema,
+  type InvitedMember,
   type InviteRequest,
   type TeamMember,
   type UpdateMemberRequest,
@@ -29,7 +30,7 @@ export class TeamController {
   invite(
     @Body(new ZodPipe(inviteRequestSchema)) body: InviteRequest,
     @Req() request: StaffRequest,
-  ): Promise<TeamMember> {
+  ): Promise<InvitedMember> {
     return this.team.invite(body, request.staff);
   }
 

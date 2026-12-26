@@ -14,7 +14,14 @@ import { teamClient } from './team-client';
 
 const BOXES = ['name', 'email'] as const;
 
-export function InviteDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+export function InviteDialog({
+  onClose,
+  onSaved,
+}: {
+  onClose: () => void;
+  /** The name of the person whose invitation mail did not go out, or null when it did. */
+  onSaved: (unsentTo: string | null) => void;
+}) {
   const [form, setForm] = useState<{ name: string; email: string; staffRole: StaffRole }>({
     name: '',
     email: '',
@@ -32,7 +39,7 @@ export function InviteDialog({ onClose, onSaved }: { onClose: () => void; onSave
     if (!parsed.success) return refuse();
     setRefusal(null);
     const result = await run(async () => (await teamClient()).invite(parsed.data));
-    if (result?.ok) onSaved();
+    if (result?.ok) onSaved(result.data.isMailSent ? null : result.data.name);
     else if (result?.error === 'refused' && result.reason) {
       setRefusal(words.refusals[result.reason]);
     }

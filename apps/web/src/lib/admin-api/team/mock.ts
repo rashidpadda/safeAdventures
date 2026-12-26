@@ -40,7 +40,8 @@ export function createMockTeamClient({
           invitedAt: now().toISOString(),
         };
         team.push(added);
-        return succeeded(structuredClone(added));
+        // Sample data sends nothing, so there is no failure to report.
+        return succeeded({ ...structuredClone(added), isMailSent: true });
       }),
     update: (memberId, input) =>
       server.answer(() => {

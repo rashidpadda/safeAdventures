@@ -1,6 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { InviteRequest, TeamMember, UpdateMemberRequest } from '@safeadventures/shared';
+import type {
+  InvitedMember,
+  InviteRequest,
+  TeamMember,
+  UpdateMemberRequest,
+} from '@safeadventures/shared';
 import { randomBytes } from 'crypto';
 import { tokenHash } from '../../common/token-hash';
 import { MailService } from '../../notifications/mail.service';
@@ -20,6 +25,8 @@ const INVITE_VALID_MS = 72 * 60 * 60 * 1000;
 
 @Injectable()
 export class TeamService {
+  private readonly logger = new Logger(TeamService.name);
+
   constructor(
     private readonly repository: TeamRepository,
     private readonly accounts: StaffRepository,
@@ -34,12 +41,21 @@ export class TeamService {
   }
 
   /** The member is stored first; the mail follows, so a refused invitation sends nothing. */
-  async invite(request: InviteRequest, staff: StaffMember): Promise<TeamMember> {
+  async invite(request: InviteRequest, staff: StaffMember): Promise<InvitedMember> {
     const token = randomBytes(24).toString('hex');
     const member = await this.store(request, token, staff);
     const link = `${this.config.get<string>('WEB_ORIGIN')}/en/reset?token=${token}`;
-    await this.mail.sendBooking(inviteMail(member, link));
-    return member;
+    return { ...member, isMailSent: await this.send(member, link) };
+  }
+
+  /** The member stays whether or not the mail goes: the inviter is told and can act. */
+  private async send(member: TeamMember, link: string): Promise<boolean> {
+    try {
+      return await this.mail.sendBooking(inviteMail(member, link));
+    } catch (error) {
+      this.logger.error(error instanceof Error ? error.message : 'Invitation mail failed');
+      return false;
+    }
   }
 
   /**

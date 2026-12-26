@@ -70,3 +70,12 @@ test('a role changes and a member is switched off', async () => {
     error: 'notFound',
   });
 });
+
+test('an invitation says whether its mail went out', async () => {
+  const result = await client().invite({
+    email: 'mail@example.test',
+    name: 'Test Member',
+    staffRole: 'finance',
+  });
+  assert.equal(result.ok && result.data.isMailSent, true);
+});

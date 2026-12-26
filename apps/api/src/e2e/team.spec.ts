@@ -1,6 +1,6 @@
 /** B44: the staff team's rules. The controller comes with the cut-over (B45). */
 import { getModelToken } from '@nestjs/mongoose';
-import { teamListSchema, teamMemberSchema } from '@safeadventures/shared';
+import { invitedMemberSchema, teamListSchema, teamMemberSchema } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
 import type { StaffMember } from '../admin/platform/staff.guard';
 import type { TeamService } from '../admin/team/team.service';
@@ -52,7 +52,7 @@ describe('inviting', () => {
   it('adds a pending member who sets a password from a link valid 72 hours', async () => {
     const before = Date.now();
 
-    const member = teamMemberSchema.parse(await invite('new@example.test'));
+    const member = invitedMemberSchema.parse(await invite('new@example.test'));
     const stored = await users.findById(member.id).lean();
     const browser = new Client(t.base);
     const early = await browser.post('/auth/login', {
@@ -87,6 +87,16 @@ describe('inviting', () => {
 
     expect(entry).toMatchObject({ actorId: owner.id, meta: { staffRole: 'finance' } });
     expect(JSON.stringify(entry)).not.toContain(mailedToken());
+  });
+
+  it('keeps the member and says so when the mail could not be sent', async () => {
+    t.mail.isDelivering = false;
+    const unsent = await invite('unsent@example.test');
+    t.mail.isDelivering = true;
+    const sent = await invite('sent@example.test');
+
+    expect([unsent.isMailSent, sent.isMailSent]).toEqual([false, true]);
+    expect(await users.countDocuments({ email: 'unsent@example.test' })).toBe(1);
   });
 
   it('refuses an email already in use, by one account or two requests at once', async () => {
@@ -224,7 +234,7 @@ describe('the team routes', () => {
     const listed = await browser.get('/admin/team');
 
     expect([invited.status, changed.status, listed.status]).toEqual([201, 200, 200]);
-    expect(teamMemberSchema.parse(invited.body).email).toBe('over.http@example.test');
+    expect(invitedMemberSchema.parse(invited.body).email).toBe('over.http@example.test');
     expect(teamMemberSchema.parse(changed.body).isActive).toBe(false);
     expect(teamListSchema.parse(listed.body)).toHaveLength(2);
   });

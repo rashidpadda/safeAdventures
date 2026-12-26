@@ -21,10 +21,13 @@ export const teamMemberSchema = z
   })
   .strict();
 export type TeamMember = z.infer<typeof teamMemberSchema>;
+/** `POST …/invite` answers with the new member and whether the mail to them went out. */
+export const invitedMemberSchema = teamMemberSchema.extend({ isMailSent: z.boolean() });
+export type InvitedMember = z.infer<typeof invitedMemberSchema>;
 /** `GET` */
 export const teamListSchema = z.array(teamMemberSchema);
 
-/** `POST …/invite`; answers with the new member, who sets a password from an emailed link. */
+/** `POST …/invite`; the new member sets a password from an emailed link. */
 export const inviteRequestSchema = z
   .object({
     email: z.string().trim().toLowerCase().email().max(120),

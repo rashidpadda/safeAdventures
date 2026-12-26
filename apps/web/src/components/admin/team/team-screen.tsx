@@ -24,6 +24,7 @@ function Team() {
   );
   const [isInviting, setInviting] = useState(false);
   const [change, setChange] = useState<MemberChange | null>(null);
+  const [unsentTo, setUnsentTo] = useState<string | null>(null);
 
   function saved() {
     setInviting(false);
@@ -41,6 +42,14 @@ function Team() {
   return (
     <>
       {isStale ? <StaleNotice onRefresh={refresh} /> : null}
+      {unsentTo ? (
+        <p
+          role="alert"
+          className="rounded-xl bg-status-warning-bg px-4 py-3 text-sm font-semibold text-status-warning-text"
+        >
+          {words.mailFailed(unsentTo)}
+        </p>
+      ) : null}
       <Button size="sm" onClick={() => setInviting(true)}>
         <Plus className="h-4 w-4" aria-hidden />
         {words.invite}
@@ -57,7 +66,15 @@ function Team() {
           }}
         />
       )}
-      {isInviting ? <InviteDialog onClose={() => setInviting(false)} onSaved={saved} /> : null}
+      {isInviting ? (
+        <InviteDialog
+          onClose={() => setInviting(false)}
+          onSaved={(name) => {
+            setUnsentTo(name);
+            saved();
+          }}
+        />
+      ) : null}
       {change ? (
         <MemberDialog change={change} onClose={() => setChange(null)} onSaved={saved} />
       ) : null}
