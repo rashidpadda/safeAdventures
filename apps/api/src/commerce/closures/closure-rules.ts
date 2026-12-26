@@ -24,3 +24,12 @@ export function closedDatesOf(records: readonly ClosureRecord[]): Map<string, Cl
       .map(([date, { reason }]) => [date, reason ? { reason } : {}]),
   );
 }
+
+/** For many tours at once: whether a tour is closed on a date, its own record winning. */
+export function closedCheck(records: readonly ClosureRecord[]) {
+  const byTour = new Map(
+    records.map((record) => [`${record.productId ?? ''}|${record.date}`, record.isClosed]),
+  );
+  return (productId: string, date: string): boolean =>
+    byTour.get(`${productId}|${date}`) ?? byTour.get(`|${date}`) ?? false;
+}

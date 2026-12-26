@@ -31,6 +31,14 @@ export class ClosureRepository {
     return closedDatesOf(records);
   }
 
+  /** Every record between two dates, for reports over all tours. */
+  records({ from, to }: { from: string; to: string }): Promise<ClosureRecord[]> {
+    return this.closures
+      .find({ date: { $gte: from, $lte: to } })
+      .select('productId date isClosed reason')
+      .lean<ClosureRecord[]>();
+  }
+
   async closureOn(
     productId: string,
     date: string,

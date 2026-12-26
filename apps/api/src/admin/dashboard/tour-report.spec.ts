@@ -2,7 +2,10 @@
 import { tourReportSchema } from '@safeadventures/shared';
 import mongoose, { Connection, Model, Types } from 'mongoose';
 import { startMemoryMongo, stopMemoryMongo } from '../../database/memory-mongo';
+import { ClosureRepository } from '../../commerce/closures/closure.repository';
 import {
+  Closure,
+  ClosureSchema,
   Inventory,
   InventorySchema,
   Order,
@@ -28,6 +31,7 @@ let orders: Model<Order>;
 let payments: Model<Payment>;
 let inventory: Model<Inventory>;
 let variants: Model<Variant>;
+let closures: Model<Closure>;
 let service: TourReportService;
 
 beforeAll(async () => {
@@ -37,7 +41,16 @@ beforeAll(async () => {
   inventory = connection.model<Inventory>(Inventory.name, InventorySchema);
   variants = connection.model<Variant>(Variant.name, VariantSchema);
   await Promise.all([orders.init(), payments.init(), inventory.init()]);
-  service = new TourReportService(new TourReportRepository(orders, payments, inventory, variants));
+  closures = connection.model<Closure>(Closure.name, ClosureSchema);
+  service = new TourReportService(
+    new TourReportRepository(
+      orders,
+      payments,
+      inventory,
+      variants,
+      new ClosureRepository(closures),
+    ),
+  );
 });
 
 afterAll(async () => {
@@ -93,6 +106,20 @@ describe('tour report', () => {
     await seats(VEHICLES, 10, 1);
     await seats(VEHICLES, 99, 0, true);
     await seats(SEATS, 20, 4);
+    // A day closed to the buggy offers nothing, though its departure is stored.
+    await inventory.create({
+      variantId: String(VEHICLES),
+      date: '2027-03-09',
+      slot: '08:00',
+      capacity: 50,
+      booked: 0,
+      cutoffMinutes: 60,
+    });
+    await closures.create([
+      { productId: null, date: '2027-03-09', isClosed: true },
+      // The safari opened that day again: its own record wins.
+      { productId: SAFARI, date: '2027-03-09', isClosed: false },
+    ]);
 
     const report = tourReportSchema.parse(await service.report(RANGE));
 

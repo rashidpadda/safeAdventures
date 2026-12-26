@@ -1,6 +1,7 @@
 /** B33a: no dashboard query reads a whole collection. The real methods run under the profiler. */
 import mongoose, { Connection, Types } from 'mongoose';
 import { startMemoryMongo, stopMemoryMongo } from '../../database/memory-mongo';
+import { ClosureRepository } from '../../commerce/closures/closure.repository';
 import {
   Inventory,
   InventorySchema,
@@ -14,6 +15,8 @@ import {
   RefundSchema,
   Variant,
   VariantSchema,
+  Closure,
+  ClosureSchema,
 } from '../../schemas';
 import { DashboardRepository } from './dashboard.repository';
 import { ManifestRepository } from './manifest.repository';
@@ -68,11 +71,19 @@ async function seed() {
 
 it('every dashboard, manifest and report query uses an index', async () => {
   const { orders, payments, refunds, inventory, applications, variants } = await seed();
+  const closures = connection.model<Closure>(Closure.name, ClosureSchema);
+  await closures.init();
   await connection.db!.command({ profile: 2 });
 
   await new DashboardRepository(orders, payments, refunds, inventory, applications).day(DAY);
   await new ManifestRepository(orders).ordersOn(DAY);
-  const reports = new TourReportRepository(orders, payments, inventory, variants);
+  const reports = new TourReportRepository(
+    orders,
+    payments,
+    inventory,
+    variants,
+    new ClosureRepository(closures),
+  );
   await reports.orderRows({ from: DAY, to: DAY }, 10);
   await reports.seats({ from: DAY, to: DAY });
 
