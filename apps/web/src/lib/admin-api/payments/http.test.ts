@@ -59,6 +59,7 @@ test('money that may still be moving is unknown, never refused', async () => {
     [409, 'REFUND_IN_PROGRESS'],
     [409, 'CANCEL_IN_PROGRESS'],
     [502, 'PROVIDER_UNCONFIRMED'],
+    [409, 'REFUND_RECONCILED'],
   ] as const) {
     assert.deepEqual(await failing(status, code), { ok: false, error: 'unknown' }, code);
   }

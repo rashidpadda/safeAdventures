@@ -17,7 +17,12 @@ const TONES: Record<PaymentRow['status'], StatusTone> = {
 };
 
 export const PaymentStatus = ({ row }: { row: PaymentRow }) => (
-  <StatusPill tone={TONES[row.status]} label={words.statuses[row.status]} />
+  <span className="inline-flex flex-col items-end gap-1 xl:items-start">
+    <StatusPill tone={TONES[row.status]} label={words.statuses[row.status]} />
+    {row.pendingRefundMinor > 0 ? (
+      <StatusPill tone="warning" label={words.pendingRow(money(row.pendingRefundMinor))} />
+    ) : null}
+  </span>
 );
 
 export const amountText = (row: PaymentRow) =>

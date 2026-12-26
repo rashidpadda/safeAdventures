@@ -21,8 +21,15 @@ const statusOf = (status: string) => storedValue(PAYMENT_STATUSES, status, 'paym
 /** Rows with their booking's words, and what can still be refunded on it. */
 export function toPaymentRows(
   rows: readonly MoneyRow[],
-  orders: readonly OrderOfMoney[],
-  payments: readonly OrderPayment[],
+  {
+    orders,
+    payments,
+    pending,
+  }: {
+    orders: readonly OrderOfMoney[];
+    payments: readonly OrderPayment[];
+    pending: ReadonlyMap<string, number>;
+  },
 ): PaymentRow[] {
   const orderOf = new Map(orders.map((order) => [String(order._id), order]));
   const providerOf = new Map(payments.map((entry) => [String(entry._id), entry.provider]));
@@ -34,7 +41,8 @@ export function toPaymentRows(
     const own = payments
       .filter((entry) => entry.orderId === row.orderId)
       .map((entry) => ({ status: statusOf(entry.status), amountMinor: entry.amountMinor }));
-    return refundableMinorOf({ payments: own, refundedMinor });
+    const pendingRefundMinor = pending.get(row.orderId) ?? 0;
+    return refundableMinorOf({ payments: own, refundedMinor, pendingRefundMinor });
   };
 
   return rows.map((row) => {
@@ -55,6 +63,7 @@ export function toPaymentRows(
       amountMinor: row.amountMinor,
       status: statusOf(row.status),
       refundableMinor: refundable(row, order?.refundedMinor ?? 0),
+      pendingRefundMinor: row.type === 'payment' ? (pending.get(row.orderId) ?? 0) : 0,
     };
   });
 }

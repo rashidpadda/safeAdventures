@@ -54,6 +54,9 @@ export const paymentStrings = {
   unknown: 'We could not confirm the refund. Reload the payments and check before trying again.',
   unread: 'The payments could not be read. Nothing can be sent until they are.',
   notRecorded: 'No refund was recorded. Sending it again is safe.',
+  pending: (amount: string) =>
+    `A refund of ${amount} is waiting for the payment provider to confirm it. Do not send it again.`,
+  pendingRow: (amount: string) => `Refund of ${amount} pending confirmation`,
   recorded: (left: string) => `A refund was recorded. ${left} is left to refund.`,
   close: 'Close',
   reload: 'Reload payments',

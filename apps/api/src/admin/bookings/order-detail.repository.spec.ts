@@ -7,6 +7,8 @@ import {
   OrderSchema,
   Payment,
   PaymentSchema,
+  Refund,
+  RefundSchema,
   Voucher,
   VoucherSchema,
 } from '../../schemas';
@@ -28,7 +30,8 @@ beforeAll(async () => {
   vouchers = connection.model<Voucher>(Voucher.name, VoucherSchema);
   addons = connection.model<Addon>(Addon.name, AddonSchema);
   await Promise.all([orders.init(), payments.init(), vouchers.init()]);
-  repository = new OrderDetailRepository(orders, payments, vouchers, addons);
+  const refunds = connection.model<Refund>(Refund.name, RefundSchema);
+  repository = new OrderDetailRepository(orders, payments, vouchers, addons, refunds);
 });
 
 afterAll(async () => {

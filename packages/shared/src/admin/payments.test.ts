@@ -24,6 +24,7 @@ const list = {
       amountMinor: 12900,
       status: 'refunded',
       refundableMinor: 0,
+      pendingRefundMinor: 0,
     },
   ],
   total: 1,

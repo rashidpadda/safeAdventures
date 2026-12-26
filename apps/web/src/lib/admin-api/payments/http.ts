@@ -13,7 +13,7 @@ function queryOf(filters: object): string {
 }
 
 /** Another request holds the booking's money: it may yet move, so nothing is known. */
-const UNSETTLED = ['refund_in_progress', 'cancel_in_progress'];
+const UNSETTLED = ['refund_in_progress', 'cancel_in_progress', 'refund_reconciled'];
 
 export const createHttpPaymentsClient = (): PaymentsClient => ({
   list: (query) => httpRequest(`${PAYMENTS}${queryOf(query)}`, paymentListSchema),

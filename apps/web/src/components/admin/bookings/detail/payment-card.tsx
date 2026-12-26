@@ -52,6 +52,13 @@ function linesOf(order: OrderDetail): Line[] {
   if (order.refundedMinor > 0) {
     lines.push({ key: 'refunded', label: words.refunded, value: money(order.refundedMinor) });
   }
+  if (order.pendingRefundMinor > 0) {
+    lines.push({
+      key: 'pending',
+      label: words.refundPending,
+      value: money(order.pendingRefundMinor),
+    });
+  }
   // Offered only while the booking is still open to a cancellation.
   if (cancelActionFor(order.status)) {
     lines.push({

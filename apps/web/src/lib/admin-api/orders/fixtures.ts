@@ -121,6 +121,7 @@ function orderOf(seed: Seed, index: number, now: Date): OrderDetail {
       totalMinor,
     },
     refundedMinor: status === 'refunded' ? totalMinor : 0,
+    pendingRefundMinor: 0,
     cancelReason: status === 'cancelled' || status === 'refunded' ? 'Sample reason' : null,
     payments: [
       {

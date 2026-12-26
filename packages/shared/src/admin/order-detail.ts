@@ -83,6 +83,7 @@ export const orderDetailSchema = z
       .strict(),
     /** Money already returned; what can still be refunded is the amount paid minus this. */
     refundedMinor: amountMinorSchema,
+    pendingRefundMinor: amountMinorSchema,
     cancelReason: z.string().nullable(),
     payments: z.array(
       z

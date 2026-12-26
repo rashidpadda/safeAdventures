@@ -24,6 +24,7 @@ export interface OrderDetailParts {
     rows: { createdAt: Date; actorId: string; action: string }[];
     names: Map<string, string>;
   };
+  pendingRefundMinor: number;
   customer: {
     orders: { createdAt: Date; refundedMinor?: number }[];
     payments: { status: string; amountMinor: number }[];
@@ -101,6 +102,7 @@ export function toOrderDetail(parts: OrderDetailParts): OrderDetail {
     items: order.items.map((item) => toItem(item, extras)),
     totals: { subtotalMinor, discountMinor, taxMinor, totalMinor },
     refundedMinor: order.refundedMinor ?? 0,
+    pendingRefundMinor: parts.pendingRefundMinor,
     cancelReason: order.cancelReason ?? null,
     payments: payments.map((payment) => ({
       id: String(payment._id),

@@ -52,6 +52,7 @@ export const detailStrings = {
   total: 'Total',
   vat: 'VAT included',
   paid: 'Paid',
+  refundPending: 'Refund pending confirmation',
   refunded: 'Refunded',
   refundable: 'Can still be refunded',
   providers: {

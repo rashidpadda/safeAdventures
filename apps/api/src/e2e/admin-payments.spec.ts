@@ -111,7 +111,9 @@ describe('GET /admin/payments', () => {
   it('says what can still be refunded: only money taken, less what went back', async () => {
     const { items } = await list();
 
-    expect(items.map((row) => row.refundableMinor)).toEqual([0, 0, 0, 8500]);
+    // 20.00 went back and 9.98 is still with the provider.
+    expect(items.map((row) => row.refundableMinor)).toEqual([0, 0, 0, 7502]);
+    expect(items.map((row) => row.pendingRefundMinor)).toEqual([0, 0, 0, 998]);
     expect(items[0]).toMatchObject({ guestName: 'Card Guest', provider: 'stripe' });
   });
 

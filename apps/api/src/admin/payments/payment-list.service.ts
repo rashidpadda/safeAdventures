@@ -49,11 +49,12 @@ export class PaymentListService {
 
   private async rowsOf(rows: MoneyRow[]): Promise<PaymentRow[]> {
     const orderIds = [...new Set(rows.map((row) => row.orderId))];
-    const [orders, payments] = await Promise.all([
+    const [orders, payments, pending] = await Promise.all([
       this.repository.ordersOf(orderIds),
       this.repository.paymentsOf(orderIds),
+      this.repository.pendingRefunds(orderIds),
     ]);
-    return toPaymentRows(rows, orders, payments);
+    return toPaymentRows(rows, { orders, payments, pending });
   }
 
   /** The search text is left out: it is usually a guest's name. */

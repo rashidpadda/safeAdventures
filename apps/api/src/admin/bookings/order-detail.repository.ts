@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { PriceLine } from '../../commerce/price-lines';
 import { isValidObjectId, Model, Types } from 'mongoose';
-import { Addon, Order, Payment, Voucher } from '../../schemas';
+import { Addon, Order, Payment, Refund, Voucher } from '../../schemas';
 
 /** More bookings than one guest makes; keeps the read bounded. */
 const CUSTOMER_ORDERS = 500;
@@ -62,6 +62,7 @@ export class OrderDetailRepository {
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
     @InjectModel(Voucher.name) private readonly vouchers: Model<Voucher>,
     @InjectModel(Addon.name) private readonly addons: Model<Addon>,
+    @InjectModel(Refund.name) private readonly refunds: Model<Refund>,
   ) {}
 
   async order(orderId: string): Promise<StoredOrder | null> {
@@ -73,7 +74,7 @@ export class OrderDetailRepository {
   async related(order: StoredOrder) {
     const orderId = String(order._id);
     const extraIds = order.items.flatMap((item) => (item.addons ?? []).map((addon) => addon.id));
-    const [payments, vouchers, addons] = await Promise.all([
+    const [payments, vouchers, addons, pending] = await Promise.all([
       this.payments
         .find({ orderId })
         .sort({ createdAt: 1, _id: 1 })
@@ -84,8 +85,10 @@ export class OrderDetailRepository {
         .find({ _id: { $in: extraIds.filter((id) => isValidObjectId(id)) } })
         .select('name')
         .lean(),
+      this.refunds.find({ orderId, status: 'pending' }).select('amountMinor').lean(),
     ]);
-    return { payments, vouchers, addons };
+    const pendingRefundMinor = pending.reduce((sum, entry) => sum + entry.amountMinor, 0);
+    return { payments, vouchers, addons, pendingRefundMinor };
   }
 
   /** The bookings made with one email, and the payments made for them. */

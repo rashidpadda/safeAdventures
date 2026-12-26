@@ -58,8 +58,11 @@ export function paidMinorOf(payments: readonly Payment[]): number {
 export function refundableMinorOf(order: {
   payments: readonly Payment[];
   refundedMinor: number;
+  /** Asked of the provider and not yet confirmed: it may have gone, so it is not offered again. */
+  pendingRefundMinor?: number;
 }): number {
-  return Math.max(0, paidMinorOf(order.payments) - order.refundedMinor);
+  const committed = order.refundedMinor + (order.pendingRefundMinor ?? 0);
+  return Math.max(0, paidMinorOf(order.payments) - committed);
 }
 
 type Pax = { adult: number; child: number; infant: number };

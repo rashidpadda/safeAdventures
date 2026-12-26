@@ -61,6 +61,12 @@ test('paid is the money that was taken; refundable is what has not gone back', (
   assert.equal(refundableMinorOf({ payments, refundedMinor: 900 }), 0);
 });
 
+test('money on its way back and not yet confirmed cannot be refunded again', () => {
+  const payments = [{ status: 'paid', amountMinor: 500 }] as const;
+  assert.equal(refundableMinorOf({ payments, refundedMinor: 100, pendingRefundMinor: 300 }), 100);
+  assert.equal(refundableMinorOf({ payments, refundedMinor: 100, pendingRefundMinor: 900 }), 0);
+});
+
 test('money that is only due or was cancelled was never taken', () => {
   for (const status of ['requires_action', 'due', 'failed', 'cancelled'] as const) {
     assert.equal(paidMinorOf([{ status, amountMinor: 500 }]), 0, status);

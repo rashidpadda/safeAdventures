@@ -38,6 +38,7 @@ const sample = {
   ],
   totals: { subtotalMinor: 38700, discountMinor: 0, taxMinor: 1843, totalMinor: 38700 },
   refundedMinor: 0,
+  pendingRefundMinor: 0,
   cancelReason: null,
   payments: [{ id: ID, provider: 'stripe', status: 'paid', amountMinor: 38700, createdAt: at }],
   vouchers: [{ code: 'V-TEST', itemId: 'item-1' }],

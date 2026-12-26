@@ -8,6 +8,7 @@ import { paymentsClient } from './payments-client';
 import {
   keyFor,
   refundOf,
+  reloadedOutcome,
   type RefundBoxes,
   type RefundErrors,
   type RefundKeys,
@@ -45,6 +46,8 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
   }
 
   const [isUnread, setUnread] = useState(false);
+  // A refund is with the provider: nothing more is sent from this dialog.
+  const [isAwaiting, setAwaiting] = useState(false);
   const [isReading, setReading] = useState(false);
   async function readAgain() {
     setReading(true);
@@ -55,12 +58,18 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
     setUnread(!fresh);
     if (!fresh) return;
     reset();
-    if (fresh.refundableMinor === row.refundableMinor) return setNote(words.notRecorded);
+    const outcome = reloadedOutcome(row, fresh);
+    if (outcome === 'none') return setNote(words.notRecorded);
     keys.delete(row.orderId);
     setRow(fresh);
     setBoxes((current) => ({ ...current, amount: '' }));
     setAsking(false);
-    setNote(words.recorded(money(fresh.refundableMinor)));
+    setAwaiting(outcome === 'pending');
+    setNote(
+      outcome === 'pending'
+        ? words.pending(money(fresh.pendingRefundMinor))
+        : words.recorded(money(fresh.refundableMinor)),
+    );
   }
 
   return {
@@ -74,6 +83,7 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
     /** No answer came: whether money moved is not known. */
     isUnknown: error === 'unknown',
     isUnread,
+    isAwaiting,
     isBusy: isBusy || isReading,
     change(patch: Partial<RefundBoxes>) {
       setBoxes((current) => ({ ...current, ...patch }));

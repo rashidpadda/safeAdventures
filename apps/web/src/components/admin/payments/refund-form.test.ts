@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { keyFor, refundOf } from './refund-form.ts';
+import { keyFor, reloadedOutcome, refundOf } from './refund-form.ts';
 
 test('a refund needs an amount within what is left, and a reason', () => {
   assert.deepEqual(refundOf({ amount: '10.50', reason: ' Late ' }, 5000), {
@@ -25,4 +25,18 @@ test('the same refund keeps its key; any change makes a new one', () => {
   assert.equal(keyFor(keys, 'order-2', refund, make), 'key-4');
   // Less is left than when the key was made: a refund was recorded, so this is another one.
   assert.equal(keyFor(keys, 'order-2', { ...refund, refundableMinor: 400 }, make), 'key-5');
+});
+
+test('after no answer, a pending refund is never read as "nothing was recorded"', () => {
+  const shown = { refundableMinor: 500, pendingRefundMinor: 0 };
+  assert.equal(reloadedOutcome(shown, { refundableMinor: 500, pendingRefundMinor: 0 }), 'none');
+  assert.equal(reloadedOutcome(shown, { refundableMinor: 200, pendingRefundMinor: 0 }), 'recorded');
+  assert.equal(
+    reloadedOutcome(shown, { refundableMinor: 200, pendingRefundMinor: 300 }),
+    'pending',
+  );
+  assert.equal(
+    reloadedOutcome(shown, { refundableMinor: 500, pendingRefundMinor: 100 }),
+    'pending',
+  );
 });

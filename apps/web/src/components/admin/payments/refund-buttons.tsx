@@ -21,7 +21,7 @@ export function RefundButtons({ state, onClose }: { state: RefundState; onClose:
       </Button>
     );
   }
-  if (row.refundableMinor === 0) {
+  if (row.refundableMinor === 0 || state.isAwaiting) {
     return (
       <Button key="close" variant="dark" onClick={onClose}>
         {words.close}

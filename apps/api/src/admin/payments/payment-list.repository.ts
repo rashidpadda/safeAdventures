@@ -144,6 +144,15 @@ export class PaymentListRepository {
       >();
   }
 
+  /** What each order has asked back and not had confirmed. */
+  async pendingRefunds(orderIds: string[]): Promise<Map<string, number>> {
+    const rows = await this.refunds.aggregate<{ _id: string; amountMinor: number }>([
+      { $match: { orderId: { $in: orderIds }, status: 'pending' } },
+      { $group: { _id: '$orderId', amountMinor: { $sum: '$amountMinor' } } },
+    ]);
+    return new Map(rows.map((row) => [row._id, row.amountMinor]));
+  }
+
   private merged({ payments, refunds }: MoneyFilters): PipelineStage[] {
     return [
       payments ? { $match: payments } : NOTHING,

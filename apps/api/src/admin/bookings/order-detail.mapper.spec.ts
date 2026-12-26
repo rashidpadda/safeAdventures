@@ -56,6 +56,7 @@ function parts(overrides: Partial<OrderDetailParts['order']> = {}): OrderDetailP
     ],
     vouchers: [{ code: 'V-1', orderItemId: 'item-1' }],
     addons: [{ _id: EXTRA, name: { en: 'Quad bike' } }],
+    pendingRefundMinor: 0,
     history: {
       rows: [{ createdAt: new Date('2027-01-07T00:00:00Z'), actorId: 'a', action: 'order.note' }],
       names: new Map([['a', 'Test Staff']]),

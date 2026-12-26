@@ -48,3 +48,14 @@ export function keyFor(
   keys.set(orderId, { ...refund, key });
   return key;
 }
+
+type Left = { refundableMinor: number; pendingRefundMinor: number };
+
+/**
+ * What a fresh read says about a refund that got no answer. While any is unconfirmed, nothing may
+ * be said about it not being recorded or about trying again.
+ */
+export function reloadedOutcome(shown: Left, fresh: Left): 'pending' | 'recorded' | 'none' {
+  if (fresh.pendingRefundMinor > 0) return 'pending';
+  return fresh.refundableMinor === shown.refundableMinor ? 'none' : 'recorded';
+}

@@ -1,7 +1,12 @@
 /** B57: part of a payment given back; the booking stays. Real replica set, Stripe mocked. */
 import { getModelToken } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { refundResponseSchema, type StaffRole } from '@safeadventures/shared';
+import {
+  orderDetailSchema,
+  paymentListSchema,
+  refundResponseSchema,
+  type StaffRole,
+} from '@safeadventures/shared';
 import { randomUUID } from 'crypto';
 import type { Model } from 'mongoose';
 import { AuditLog, Order, Payment, Refund, User } from '../schemas';
@@ -60,7 +65,10 @@ const model = <Row>(name: string) => t.app.get<Model<Row>>(getModelToken(name));
 beforeAll(async () => {
   t = await startApp(
     { PAYMENT_PROVIDER: 'stripe', STRIPE_SECRET_KEY: 'sk_test_mock', STRIPE_WEBHOOK_SECRET: 'w' },
-    [async () => (await import('../admin/payments/payments.module')).PaymentsModule],
+    [
+      async () => (await import('../admin/payments/payments.module')).PaymentsModule,
+      async () => (await import('../admin/bookings/bookings.module')).BookingsModule,
+    ],
   );
   admin = new Client(t.base);
   await admin.post('/auth/login', ADMIN);
@@ -271,6 +279,19 @@ describe('money Stripe took without saying so', () => {
       row.amountMinor,
       row.status,
     ]);
+
+  it('shows as pending on the list and the booking, and cannot be refunded again', async () => {
+    const { order } = await lostRefund();
+
+    const list = paymentListSchema.parse((await admin.get('/admin/payments?pageSize=100')).body);
+    const detail = orderDetailSchema.parse((await admin.get(`/admin/orders/${order.id}`)).body);
+
+    expect(list.items.find((row) => row.orderId === order.id)).toMatchObject({
+      pendingRefundMinor: 300,
+      refundableMinor: order.total - 300,
+    });
+    expect(detail).toMatchObject({ pendingRefundMinor: 300, refundedMinor: 0 });
+  });
 
   it('is never sent again while Stripe cannot be asked', async () => {
     const { order } = await lostRefund();
