@@ -2,6 +2,7 @@ import { Card } from '@/components/admin/ui/card';
 import { CheckboxField, Field, TextArea, TextInput } from '@/components/ui/field';
 import { draftStrings } from '../draft/strings';
 import type { TourDraft } from '../draft/use-tour-draft';
+import { boxValue, typedNumber } from './number-input';
 import { tourDetailStrings as words } from './strings';
 
 /** The English texts and basic facts. Arabic has its own tab. */
@@ -58,6 +59,17 @@ export function DetailsTab({ draft }: { draft: TourDraft }) {
                   event.target.value ? Number(event.target.value) : Number.NaN,
                 )
               }
+            />
+          )}
+        </Field>
+        <Field id="tour-order" label={names.order} hint={words.orderHint} error={errors.order}>
+          {(field) => (
+            <TextInput
+              {...field}
+              type="number"
+              inputMode="numeric"
+              value={boxValue(values.order)}
+              onChange={(event) => edit('order', typedNumber(event.target.value))}
             />
           )}
         </Field>

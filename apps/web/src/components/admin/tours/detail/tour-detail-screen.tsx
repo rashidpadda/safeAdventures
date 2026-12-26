@@ -29,6 +29,7 @@ import { PlaceSection } from './place-section';
 import { PricingTab } from './pricing-tab';
 import { TermsSection } from './terms-section';
 import { TourGlance } from './tour-glance';
+import { VehicleSection } from './vehicle-section';
 
 const TAB_IDS = ['details', 'pricing', 'inclusions', 'photos', 'arabic'] as const;
 const PANEL_ID = 'tour-part';
@@ -81,6 +82,7 @@ function Tour({ tour, onChanged }: { tour: Product; onChanged: () => void }) {
               draft={draft}
               services={services.state.status === 'ready' ? services.state.data : []}
             />
+            <VehicleSection draft={draft} />
             <PlaceSection draft={draft} />
           </>
         ) : null}

@@ -86,3 +86,9 @@ test('an edited list keeps the version it was first edited from', () => {
   });
   assert.deepEqual(fromsAfter({}, froms, 'highlights', later), { highlights: later.highlights });
 });
+
+test('the sort order is part of the draft, and checked', () => {
+  assert.deepEqual(changesOf(tour, { order: tour.order + 1 }), { order: tour.order + 1 });
+  assert.ok(fieldErrorsOf({ order: -1 }).order);
+  assert.ok(fieldErrorsOf({ order: Number.NaN }).order);
+});

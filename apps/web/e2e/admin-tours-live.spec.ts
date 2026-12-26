@@ -165,6 +165,37 @@ test.describe('@api tours on the real API', () => {
     expect((await page.context().request.delete(tour.path)).ok()).toBe(true);
   });
 
+  test('the sort order and the vehicle are edited on the tour’s page', async ({ page }) => {
+    const tour = await makeTour(page, 'vehicle');
+    const api = page.context().request;
+    const given = await api.patch(tour.path, {
+      data: {
+        vehicle: { model: text('Test Model'), className: text('Sedan'), seats: 3, luggage: 2 },
+        updatedAt: (await tour.read()).updatedAt,
+      },
+    });
+    expect(given.ok()).toBe(true);
+    await openTour(page, tour.id, 'Details');
+
+    await page.getByLabel('Sort order').fill('42');
+    await page.getByLabel('Vehicle model').fill('Test Van');
+    await page.getByLabel('Vehicle class').fill('Van');
+    await page.getByLabel('Seats', { exact: true }).fill('7');
+    await page.getByLabel('Bags').fill('5');
+    await save(page);
+    await expect(saveBar(page)).toHaveCount(0);
+
+    const saved = await tour.read();
+    expect(saved.order).toBe(42);
+    expect(saved.vehicle).toMatchObject({
+      model: { en: 'Test Van' },
+      className: { en: 'Van' },
+      seats: 7,
+      luggage: 5,
+    });
+    expect((await api.delete(tour.path)).ok()).toBe(true);
+  });
+
   test('an uploaded photo is stored and shown to the shop', async ({ page }) => {
     const tour = await makeTour(page, 'photo');
     await openTour(page, tour.id, 'Photos');

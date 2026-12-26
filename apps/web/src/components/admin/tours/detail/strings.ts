@@ -54,6 +54,10 @@ export const tourDetailStrings = {
   details: 'Details',
   duration: 'Duration in minutes',
   featured: 'Feature this tour on the website',
+  orderHint: 'Lower numbers show first.',
+  vehicle: 'Vehicle',
+  seats: 'Seats',
+  bags: 'Bags',
   terms: 'Booking terms',
   confirmations: { instant: 'Confirmed at once', on_request: 'Confirmed by staff' },
   cancellationKinds: {
