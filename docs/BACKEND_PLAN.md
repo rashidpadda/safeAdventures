@@ -124,7 +124,7 @@ Declared with the schema. "New field" ones come with their backfill.
 
 ## 10. Tasks
 
-**Status:** B1, B2 PASSED (in PR #1, with the S1 and badge fixes). Platform, Bookings, Dashboard, Tours, Team, Settings, Calendar and Promos PASSED, latest at 648bdc2. Next: payments, customers and partners, cleanup. Accepted S4: a once-per-guest code can be used again after that booking is cancelled; an invalid code in the cart gives no reason. Open for the owner: cash received for pay-on-arrival; inviting an existing customer as staff; business details on vouchers.
+**Status:** B1, B2 PASSED (in PR #1, with the S1 and badge fixes). Platform, Bookings, Dashboard, Tours, Team, Settings, Calendar, Promos and Payments PASSED, latest at 9a310b5. Next: customers and partners (B59–B62), B58b (a refund names the figure the dialog showed) and B58c, cleanup (B63). Open for the owner: cash received for pay-on-arrival; inviting an existing customer as staff; business details on vouchers; whether an earlier staff refund counts against a guest's policy refund.
 
 Each is one commit, at most 3 files, spec first. The Proof column says what proves it. A task that does not fit is split with the Tech Lead's agreement and recorded here. **Cut-over** tasks also run the full web e2e with `E2E_API=1`.
 
