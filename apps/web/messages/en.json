@@ -1758,7 +1758,8 @@
     "deleteText": "This removes your profile and saved travellers. Bookings you have already made stay so your vouchers keep working.",
     "deleteConfirm": "Yes, delete my account",
     "keep": "Keep my account",
-    "delete": "Delete my account data"
+    "delete": "Delete my account data",
+    "lastOwner": "You are the only owner of the team. Make someone else an owner first."
   },
   "wishlistPage": {
     "kicker": "Saved for later",

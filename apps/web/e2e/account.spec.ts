@@ -223,6 +223,23 @@ for (const locale of locales) {
       await expect.poll(() => deleted).toBe(1);
     });
 
+    test('profile: the last owner is told why the account stays', async ({ page }) => {
+      await mockAccount(page);
+      await page.route('**/v1/me', (route) =>
+        route.request().method() === 'DELETE'
+          ? route.fulfill({ status: 409, json: { statusCode: 409, code: 'LAST_OWNER' } })
+          : route.fulfill({ json: profile() }),
+      );
+      await gotoLocale(page, '/account?tab=profile', locale);
+      await page
+        .getByRole('button', { name: /Delete my account data|احذفوا بيانات حسابي/ })
+        .click();
+      await page.getByRole('button', { name: /Yes, delete|نعم، احذفوا/ }).click();
+      await expect(page.getByRole('main').getByRole('alert')).toContainText(
+        /only owner|المالك الوحيد/,
+      );
+    });
+
     test('logged out: /account asks to log in, /wishlist works without a sidebar', async ({
       page,
     }) => {

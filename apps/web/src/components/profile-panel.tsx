@@ -18,6 +18,8 @@ export function ProfilePanel() {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'name' | 'failed'>('idle');
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // The team must keep an owner, so the only one cannot leave.
+  const [isLastOwner, setLastOwner] = useState(false);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,11 +42,14 @@ export function ProfilePanel() {
   async function deleteAccount() {
     if (deleting) return;
     setDeleting(true);
+    setLastOwner(false);
     const response = await authFetch('/v1/me', { method: 'DELETE' }).catch(() => null);
     if (response?.ok) window.location.href = `/${locale}`;
     else {
+      const body: { code?: string } = (await response?.json().catch(() => null)) ?? {};
       setDeleting(false);
-      setStatus('failed');
+      if (body.code === 'LAST_OWNER') setLastOwner(true);
+      else setStatus('failed');
     }
   }
 
@@ -135,6 +140,11 @@ export function ProfilePanel() {
             {t('delete')}
           </button>
         )}
+        {isLastOwner ? (
+          <p role="alert" className="mt-3 text-sm font-medium text-danger">
+            {t('lastOwner')}
+          </p>
+        ) : null}
       </div>
     </section>
   );
