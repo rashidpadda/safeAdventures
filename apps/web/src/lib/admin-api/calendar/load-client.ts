@@ -13,6 +13,6 @@ export function loadCalendarClient(source: ModuleSource): Promise<CalendarClient
   if (source === 'live') {
     return import('./http.ts').then((http) => http.createHttpCalendarClient());
   }
-  // `legacy` and `unavailable` never need one.
+  // `unavailable` never needs one.
   return null;
 }

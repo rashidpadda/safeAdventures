@@ -6,7 +6,7 @@ test('only a mocked module in a flagged build has a client here, and it is kept'
   delete process.env.NEXT_PUBLIC_ADMIN_DATA;
   assert.equal(loadCalendarClient('mock'), null);
   process.env.NEXT_PUBLIC_ADMIN_DATA = 'mock';
-  for (const source of ['legacy', 'unavailable'] as const) {
+  for (const source of ['unavailable'] as const) {
     assert.equal(loadCalendarClient(source), null, source);
   }
   const first = loadCalendarClient('mock');

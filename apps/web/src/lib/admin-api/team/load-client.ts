@@ -13,6 +13,6 @@ export function loadTeamClient(source: ModuleSource): Promise<TeamClient> | null
   if (source === 'live') {
     return import('./http.ts').then((http) => http.createHttpTeamClient());
   }
-  // `legacy` and `unavailable` never need one.
+  // `unavailable` never needs one.
   return null;
 }

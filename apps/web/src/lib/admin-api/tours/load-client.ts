@@ -15,6 +15,6 @@ export function loadToursClient(source: ModuleSource): Promise<ToursClient> | nu
     httpClient ??= import('./http.ts').then((http) => http.createHttpToursClient());
     return httpClient;
   }
-  // `legacy` and `unavailable` never need one.
+  // `unavailable` never needs one.
   return null;
 }

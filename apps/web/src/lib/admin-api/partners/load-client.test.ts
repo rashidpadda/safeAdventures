@@ -6,7 +6,7 @@ test('only a mocked module in a flagged build has a client here, and it is kept'
   delete process.env.NEXT_PUBLIC_ADMIN_DATA;
   assert.equal(loadPartnersClient('mock'), null);
   process.env.NEXT_PUBLIC_ADMIN_DATA = 'mock';
-  for (const source of ['legacy', 'unavailable', 'live'] as const) {
+  for (const source of ['unavailable', 'live'] as const) {
     assert.equal(loadPartnersClient(source), null, source);
   }
   const first = loadPartnersClient('mock');

@@ -13,6 +13,6 @@ export function loadSettingsClient(source: ModuleSource): Promise<SettingsClient
   if (source === 'live') {
     return import('./http.ts').then((http) => http.createHttpSettingsClient());
   }
-  // `legacy` and `unavailable` never need one.
+  // `unavailable` never needs one.
   return null;
 }

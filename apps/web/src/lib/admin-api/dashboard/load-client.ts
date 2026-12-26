@@ -15,6 +15,6 @@ export function loadDashboardClient(
   if (source === 'live') {
     return import('./http.ts').then((http) => http.createHttpDashboardClient());
   }
-  // `legacy` and `unavailable` never need one.
+  // `unavailable` never needs one.
   return null;
 }

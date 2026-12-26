@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { loadOrdersClient } from './load-client.ts';
 
 test('a module that is not live or mocked has no client', () => {
-  for (const source of ['legacy', 'unavailable'] as const) {
+  for (const source of ['unavailable'] as const) {
     assert.equal(loadOrdersClient(source), null, source);
   }
 });
