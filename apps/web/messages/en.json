@@ -485,6 +485,7 @@
     },
     "paidReady": "Payment received. Your voucher is ready to download. Booking email: <email></email>.",
     "paidSent": "Payment received. We sent the voucher to <email></email>.",
+    "bookedFree": "There is nothing to pay. Booking email: <email></email>.",
     "confirmedPayLater": "Your booking is confirmed. Pay when you are picked up. Your voucher is ready to download.",
     "referenceLabel": "Booking reference",
     "copyReference": "Copy the booking reference",

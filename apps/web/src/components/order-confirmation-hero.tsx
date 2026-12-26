@@ -8,7 +8,8 @@ import { isPaidOnline, type OrderData } from './order-view';
 
 /**
  * Ivory band under the stepper: green tick, "You are booked, {name}." and one sentence that only
- * claims what is true for this order: payment received only for online orders that are paid,
+ * claims what is true for this order: nothing to pay when a code covered it all, payment
+ * received only for online orders that are paid,
  * the confirmed wording for pay on the day, and the voucher email only once delivery is confirmed
  * (ORDER_EMAIL_SENT). Other statuses keep their own plain messages.
  */
@@ -41,7 +42,9 @@ export function OrderHero({
   );
   let sentence: ReactNode = null;
   if (booked) {
-    if (isPaidOnline(order)) {
+    if (order.totals.totalMinor === 0) {
+      sentence = t.rich('bookedFree', { email: () => email_ });
+    } else if (isPaidOnline(order)) {
       sentence = ORDER_EMAIL_SENT
         ? t.rich('paidSent', { email: () => email_ })
         : order.vouchers.length

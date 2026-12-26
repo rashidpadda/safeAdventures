@@ -132,6 +132,14 @@ for (const locale of locales) {
       expect(body).not.toMatch(/driver messages|يراسلك السائق/i);
     });
 
+    test('a booking that cost nothing never claims a payment', async ({ page }) => {
+      const free = { subtotalMinor: 61500, discountMinor: 61500, taxMinor: 0, totalMinor: 0 };
+      await open(page, locale, order({ totals: free }));
+      await expect(page.locator('main')).toContainText(/nothing to pay|لا يوجد ما تدفعه/i);
+      const body = await page.locator('main').innerText();
+      expect(body).not.toMatch(/Payment received|تم استلام الدفع/);
+    });
+
     test('an unpaid pay-on-the-day order never says Paid or Payment received', async ({ page }) => {
       await open(
         page,

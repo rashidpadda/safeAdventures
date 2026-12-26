@@ -30,4 +30,15 @@ describe('booking confirmation mail', () => {
     expect(mail.total).toMatch(/^Total to pay on the day .*899.*\(cash or card\)$/);
     expect(mail.heading).toBe('Payment received. Awaiting confirmation.');
   });
+
+  it('asks for and claims no money when there was nothing to pay', () => {
+    const free = { ...order, status: 'paid', totals: { totalMinor: 0 } };
+
+    const mail = bookingMail(free, [], 'paid');
+
+    expect([mail.total, mail.heading]).toEqual([
+      'Nothing to pay',
+      'Booking received. Awaiting confirmation.',
+    ]);
+  });
 });

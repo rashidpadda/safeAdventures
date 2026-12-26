@@ -68,7 +68,8 @@ test.describe('@api promo codes on the real API', () => {
     await page.locator('#checkout-terms').check();
     await page.locator('form button[type=submit]:visible').first().click();
     await expect(page).toHaveURL(/\/orders\/SA-/);
-    await expect(page.getByText(tour.title).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('You are booked');
+    await expect(page.locator('main')).toContainText('There is nothing to pay');
 
     await signIn(page);
     await gotoLocale(page, '/admin/promos');
