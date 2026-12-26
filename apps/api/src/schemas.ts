@@ -300,6 +300,8 @@ export class Hold {
 export const HoldSchema = SchemaFactory.createForClass(Hold);
 HoldSchema.index({ expiresAt: 1 });
 HoldSchema.index({ orderId: 1 });
+/** The calendar reads a month's holds by package. */
+HoldSchema.index({ variantId: 1, date: 1 });
 
 @Schema({ timestamps: true })
 export class Cart {
