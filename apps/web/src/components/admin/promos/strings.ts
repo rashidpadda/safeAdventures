@@ -92,6 +92,7 @@ export const promoStrings = {
   refusals: {
     code_taken: 'This code already exists.',
     limit_below_used: 'The total uses cannot be below the times already used.',
+    version_conflict: 'Someone else changed this code. Close it and open it again.',
   },
   save: 'Save code',
   cancel: 'Cancel',

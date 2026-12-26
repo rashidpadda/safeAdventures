@@ -118,9 +118,9 @@ export function promoChangeOf(promo: Promo, form: PromoForm) {
   );
   if (Object.keys(changed).length === 0 && !errorsOf(form, []).tours) return null;
   // The whole form is judged, so that dates are compared even when one of them changed.
-  const judged = updatePromoRequestSchema.safeParse(after);
+  const judged = updatePromoRequestSchema.safeParse({ ...after, updatedAt: promo.updatedAt });
   return {
-    request: changed as UpdatePromoRequest,
+    request: { updatedAt: promo.updatedAt, ...changed } as UpdatePromoRequest,
     errors: { ...errorsOf(form, judged.success ? [] : judged.error.issues) },
   };
 }

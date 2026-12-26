@@ -24,7 +24,8 @@ export function createMockPromosClient(options: MockOptions = {}): PromosClient 
         if (!request.success) return failed('refused');
         if (promos.some((promo) => promo.code === request.data.code)) return refused('code_taken');
         const id = (lastId += 1).toString(16).padStart(24, '0');
-        const added: Promo = { ...request.data, id, usedCount: 0, isActive: true };
+        const updatedAt = new Date().toISOString();
+        const added: Promo = { ...request.data, id, usedCount: 0, isActive: true, updatedAt };
         promos.push(added);
         return succeeded(structuredClone(added));
       }),
@@ -33,12 +34,19 @@ export function createMockPromosClient(options: MockOptions = {}): PromosClient 
         const request = updatePromoRequestSchema.safeParse(input);
         if (!request.success) return failed('refused');
         return server.onRow<Promo, PromoRefusal>(id, (current) => {
+          if (request.data.updatedAt !== current.updatedAt) {
+            return { refused: 'version_conflict' as const };
+          }
           const next = Object.fromEntries(
             Object.entries({ ...current, ...request.data }).filter(([, value]) => value !== null),
           ) as Promo;
           // Null is a value here: any number of uses per guest.
           if (request.data.perGuestLimit === null) next.perGuestLimit = null;
           else next.perGuestLimit ??= current.perGuestLimit;
+          // Later than the one read, even within one millisecond.
+          next.updatedAt = new Date(
+            Math.max(Date.now(), Date.parse(current.updatedAt) + 1),
+          ).toISOString();
           if (next.usageLimit < current.usedCount) return { refused: 'limit_below_used' as const };
           return { row: next, data: structuredClone(next) };
         });

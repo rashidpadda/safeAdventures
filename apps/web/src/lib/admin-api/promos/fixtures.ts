@@ -13,6 +13,7 @@ const promo = (number: number, code: string, extra: Partial<Promo>): Promo => ({
   productSlugs: [],
   usedCount: 0,
   isActive: true,
+  updatedAt: '2027-01-02T09:00:00.000Z',
   ...extra,
 });
 

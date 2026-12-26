@@ -104,6 +104,7 @@ test('every seeded promo code parses, with no per-guest limit', () => {
       validFrom: '2026-01-01',
       validTo: '2027-12-31',
       isActive: true,
+      updatedAt: '2026-01-01T00:00:00.000Z',
     });
     assert.deepEqual(parsed.success ? [] : parsed.error.issues, [], promo.code);
   }

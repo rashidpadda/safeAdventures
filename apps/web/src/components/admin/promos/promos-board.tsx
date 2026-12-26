@@ -6,6 +6,7 @@ import { ActionError } from '@/components/admin/ui/action-error';
 import { confirmLeave } from '@/components/admin/ui/leave-guard';
 import { StaleNotice } from '@/components/admin/ui/stale-notice';
 import { StatePanel } from '@/components/admin/ui/state-panel';
+import { kitStrings as kit } from '@/components/admin/ui/strings';
 import { Tabs } from '@/components/admin/ui/tabs';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { useMediaQuery } from '@/components/admin/ui/use-media-query';
@@ -50,6 +51,7 @@ export function PromosBoard() {
   const [isShowingEnded, setShowingEnded] = useState(false);
   const [editing, setEditing] = useState<Editing>(undefined);
   const { isBusy, error, run } = useClientAction();
+  const [isOutdated, setOutdated] = useState(false);
   const listArea = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   const { state } = list;
@@ -79,9 +81,11 @@ export function PromosBoard() {
   }
 
   async function toggle(promo: Promo) {
-    const result = await run(async () =>
-      (await promosClient()).update(promo.id, { isActive: !promo.isActive }),
-    );
+    const change = { isActive: !promo.isActive, updatedAt: promo.updatedAt };
+    const result = await run(async () => (await promosClient()).update(promo.id, change));
+    const isStale = result?.ok === false && result.error === 'refused';
+    setOutdated(isStale);
+    if (isStale) list.refresh();
     if (!result?.ok) return;
     // In a filtered list the row may leave, and the keyboard would be left nowhere.
     if (filter === 'live') listArea.current?.focus();
@@ -144,7 +148,7 @@ export function PromosBoard() {
           ) : null}
           {error ? (
             <p role="alert" className="text-sm font-medium text-danger">
-              <ActionError error={error} />
+              <ActionError error={error} message={isOutdated ? kit.versionConflict : undefined} />
             </p>
           ) : null}
         </div>
@@ -155,6 +159,7 @@ export function PromosBoard() {
             tours={toursData}
             onRetryTours={tours.state.status === 'error' ? tours.reload : undefined}
             onClose={closeEditor}
+            onOutdated={list.refresh}
             onSaved={() => {
               closeEditor();
               list.refresh();

@@ -39,6 +39,7 @@ export function PromoEditor({
   onRetryTours,
   onClose,
   onSaved,
+  onOutdated,
 }: {
   /** Absent for a new code. */
   promo?: Promo;
@@ -46,6 +47,8 @@ export function PromoEditor({
   onRetryTours?: () => void;
   onClose: () => void;
   onSaved: () => void;
+  /** The code was changed elsewhere: the list is read again. */
+  onOutdated: () => void;
 }) {
   const [start] = useState(() => (promo ? promoFormOf(promo) : emptyPromoForm()));
   const [form, setForm] = useState(start);
@@ -64,6 +67,7 @@ export function PromoEditor({
     if (result?.ok) onSaved();
     else if (result?.error === 'refused' && result.reason) {
       setRefusal(words.refusals[result.reason]);
+      if (result.reason === 'version_conflict') onOutdated();
     }
   }
 

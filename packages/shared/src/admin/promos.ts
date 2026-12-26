@@ -1,6 +1,14 @@
 /** `/v1/admin/promos`. Everything here needs `pricing.write`. One code per order (OQ10). */
 import { z } from 'zod';
-import { amountMinorSchema, clearable, countSchema, isoDateSchema, objectIdSchema } from './common';
+import {
+  amountMinorSchema,
+  clearable,
+  countSchema,
+  isoDateSchema,
+  objectIdSchema,
+  timestampSchema,
+  VERSION_REFUSALS,
+} from './common';
 
 export const promoDiscountSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('percent'), percent: z.number().int().min(1).max(100) }).strict(),
@@ -10,7 +18,7 @@ export const promoDiscountSchema = z.discriminatedUnion('type', [
 const codeSchema = z.string().regex(/^[A-Z0-9-]{2,40}$/, 'Use 2 to 40 capitals, digits or dashes');
 
 /** Why the API refuses a new code or a change; the screen explains each. */
-export const PROMO_REFUSALS = ['code_taken', 'limit_below_used'] as const;
+export const PROMO_REFUSALS = ['code_taken', 'limit_below_used', ...VERSION_REFUSALS] as const;
 export type PromoRefusal = (typeof PROMO_REFUSALS)[number];
 
 const rules = z
@@ -39,15 +47,19 @@ export const createPromoRequestSchema = rules
   .refine(isForwardRange, rangeProblem);
 export type CreatePromoRequest = z.infer<typeof createPromoRequestSchema>;
 
-/** `PATCH /:id`: edit or pause (see `clearable`). The code itself never changes. */
+/**
+ * `PATCH /:id`: edit or pause (see `clearable`). The code itself never changes. `updatedAt` is the
+ * one the promo was read with (ADR 7).
+ */
 export const updatePromoRequestSchema = rules
   .partial()
   .extend({
     validFrom: clearable(isoDateSchema),
     validTo: clearable(isoDateSchema),
     isActive: z.boolean().optional(),
+    updatedAt: timestampSchema,
   })
-  .refine((change) => Object.keys(change).length > 0, 'Nothing to change')
+  .refine((change) => Object.keys(change).length > 1, 'Nothing to change')
   .refine(isForwardRange, rangeProblem);
 export type UpdatePromoRequest = z.infer<typeof updatePromoRequestSchema>;
 
@@ -56,6 +68,7 @@ export const promoSchema = rules.extend({
   code: codeSchema,
   usedCount: countSchema,
   isActive: z.boolean(),
+  updatedAt: timestampSchema,
 });
 export type Promo = z.infer<typeof promoSchema>;
 export const promoListSchema = z.array(promoSchema);

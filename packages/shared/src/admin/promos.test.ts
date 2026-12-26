@@ -21,7 +21,16 @@ const rules = {
   validTo: '2027-01-31',
 };
 const create = { code: 'TEST50', ...rules };
-const promo = { id: '64b000000000000000000001', ...create, usedCount: 2, isActive: true };
+const updatedAt = '2027-01-01T10:00:00.000Z';
+const promo = {
+  id: '64b000000000000000000001',
+  ...create,
+  usedCount: 2,
+  isActive: true,
+  updatedAt,
+};
+const updates = (change: object) =>
+  updatePromoRequestSchema.safeParse({ updatedAt, ...change }).success;
 const DATES = ['validFrom', 'validTo'];
 
 test('promo codes are strict', () => {
@@ -46,9 +55,11 @@ test('codes are capitals and dates run forwards; an update changes something', (
   for (const change of [{ code: 'a b' }, { validFrom: '2027-02-01', validTo: '2027-01-01' }]) {
     assert.equal(createPromoRequestSchema.safeParse({ ...create, ...change }).success, false);
   }
-  assert.ok(updatePromoRequestSchema.safeParse({ isActive: false }).success);
-  assert.equal(updatePromoRequestSchema.safeParse({}).success, false);
-  assert.equal(updatePromoRequestSchema.safeParse({ code: 'NEW' }).success, false);
+  assert.ok(updates({ isActive: false }));
+  assert.equal(updates({}), false);
+  assert.equal(updates({ code: 'NEW' }), false);
+  // The stored version it was read at comes with every change.
+  assert.equal(updatePromoRequestSchema.safeParse({ isActive: false }).success, false);
 });
 
 test('stats cover a number of days', () => {
@@ -61,14 +72,12 @@ test('stats cover a number of days', () => {
 
 test('a code may have no per-guest limit', () => {
   assert.ok(createPromoRequestSchema.safeParse({ ...create, perGuestLimit: null }).success);
-  assert.ok(updatePromoRequestSchema.safeParse({ perGuestLimit: null }).success);
+  assert.ok(updates({ perGuestLimit: null }));
 });
 
 test('the dates of a code can be removed', () => {
-  assert.deepEqual(updatePromoRequestSchema.parse({ validFrom: null, validTo: null }), {
-    validFrom: null,
-    validTo: null,
-  });
+  const cleared = { updatedAt, validFrom: null, validTo: null };
+  assert.deepEqual(updatePromoRequestSchema.parse(cleared), cleared);
   // Only stored optional fields can be cleared.
-  assert.equal(updatePromoRequestSchema.safeParse({ usageLimit: null }).success, false);
+  assert.equal(updates({ usageLimit: null }), false);
 });

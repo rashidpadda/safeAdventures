@@ -15,6 +15,7 @@ const stored: Promo = {
   productSlugs: ['test-safari'],
   usedCount: 5,
   isActive: true,
+  updatedAt: '2027-01-01T10:00:00.000Z',
   validTo: '2027-01-31',
 };
 
@@ -51,13 +52,16 @@ test('an edit sends only what changed, and clears an emptied date', () => {
   const form = promoFormOf(stored);
   assert.equal(promoChangeOf(stored, form), null);
   assert.deepEqual(promoChangeOf(stored, { ...form, validTo: '', minPax: '2' })?.request, {
+    updatedAt: stored.updatedAt,
     minPax: 2,
     validTo: null,
   });
   assert.deepEqual(promoChangeOf(stored, { ...form, isEveryTour: true })?.request, {
+    updatedAt: stored.updatedAt,
     productSlugs: [],
   });
   assert.deepEqual(promoChangeOf(stored, { ...form, perGuestLimit: '2' })?.request, {
+    updatedAt: stored.updatedAt,
     perGuestLimit: 2,
   });
 });
