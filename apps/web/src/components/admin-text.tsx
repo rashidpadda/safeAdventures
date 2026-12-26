@@ -100,6 +100,7 @@ export function WebsiteTextTab() {
   };
 
   async function save() {
+    if (!settings) return;
     if (problems.length) {
       setMessage({
         ok: false,

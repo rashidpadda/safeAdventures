@@ -161,6 +161,7 @@ export function HomeContentTab() {
     setSettings({ ...settings, home: { ...home, ...patch } });
 
   async function save() {
+    if (!settings) return;
     try {
       setSettings(await api<SiteSettings>('/admin/site', 'PUT', websiteOnly(settings)));
       setMessage({ ok: true, text: 'Home page content saved.' });

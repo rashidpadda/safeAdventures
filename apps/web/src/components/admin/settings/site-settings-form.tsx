@@ -21,8 +21,9 @@ export function SiteSettingsForm() {
   if (!settings) return null;
 
   async function save() {
+    if (!settings) return;
     try {
-      setSettings(await api<SiteSettings>('/admin/site', 'PUT', websiteOnly(settings!)));
+      setSettings(await api<SiteSettings>('/admin/site', 'PUT', websiteOnly(settings)));
       setMessage({ ok: true, text: 'Site settings saved.' });
     } catch (error) {
       setMessage({ ok: false, text: (error as Error).message });

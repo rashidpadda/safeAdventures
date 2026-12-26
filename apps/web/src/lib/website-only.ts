@@ -5,7 +5,7 @@
 export function websiteOnly<Document extends object>(
   document: Document,
 ): Omit<Document, 'business' | 'updatedAt'> {
-  const website: Record<string, unknown> = { ...document };
+  const website = { ...document } as Record<string, unknown>;
   delete website.business;
   delete website.updatedAt;
   return website as Omit<Document, 'business' | 'updatedAt'>;
