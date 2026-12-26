@@ -7,6 +7,7 @@ export function createSiteFixture(): SiteDocument {
   const site = defaultSiteSettings();
   return {
     ...site,
+    updatedAt: '2027-01-01T08:00:00.000Z',
     contact: {
       ...site.contact,
       phone: '+971 50 000 0000',

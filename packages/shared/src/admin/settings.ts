@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import type { SiteSettings } from '../site';
+import { timestampSchema } from './common';
 
 const line = z.string().trim().max(200);
 const localized = z.object({ en: line, ar: line }).strict();
@@ -23,5 +24,41 @@ export const businessSettingsSchema = z
   .strict();
 export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
 
-/** The whole document `GET/PUT /v1/admin/site` carries. A save sends all of it. */
-export type SiteDocument = SiteSettings & { business: BusinessSettings };
+/** What the site has until the owner fills these in. */
+export function defaultBusinessSettings(): BusinessSettings {
+  const blank = () => ({ en: '', ar: '' });
+  return {
+    legalName: '',
+    licenceNo: '',
+    dtcmNo: '',
+    taxRegistrationNo: '',
+    registeredAddress: blank(),
+    supportHours: blank(),
+    bookingPause: { isPaused: false, message: blank() },
+  };
+}
+
+/** The whole document `GET/PUT /v1/admin/site` carries. */
+export type SiteDocument = SiteSettings & {
+  business: BusinessSettings;
+  /** The version a change to the business settings is made on. */
+  updatedAt: string;
+};
+
+/** The answer. The rest of the document is the site settings, checked by the API's own readers. */
+export const siteDocumentSchema = z
+  .object({ business: businessSettingsSchema, updatedAt: timestampSchema })
+  .passthrough();
+
+/** A save. Without `business` the stored business settings are kept. */
+export const siteSaveSchema = z
+  .object({
+    business: businessSettingsSchema.optional(),
+    updatedAt: timestampSchema.optional(),
+  })
+  .passthrough()
+  .refine(({ business, updatedAt }) => !business || updatedAt !== undefined, {
+    path: ['updatedAt'],
+    message: 'Give the version the business settings were read at',
+  });
+export type SiteSave = z.infer<typeof siteSaveSchema>;
