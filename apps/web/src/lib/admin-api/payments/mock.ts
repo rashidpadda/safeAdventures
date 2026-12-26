@@ -1,29 +1,18 @@
 /** The payments screen's data client on the sample bookings. No money moves. */
 import {
-  extractVatMinor,
   paymentExportQuerySchema,
   paymentListQuerySchema,
+  paymentsCsv,
   refundRequestSchema,
   type PaymentExportQuery,
   type PaymentRow,
   type RefundResponse,
 } from '@safeadventures/shared';
 import { failed, refused, succeeded } from '../client-result.ts';
-import { csvOf } from '../csv.ts';
 import { createMockServer, type MockOptions } from '../mock-server.ts';
 import type { PaymentsClient } from './client.ts';
 import { createPaymentRows, dayOfRow } from './fixtures.ts';
 import { refundableOf, totalsOf, withRefund, withRefundable } from './mock-sums.ts';
-
-const HEADER = ['Date', 'Booking', 'Guest', 'Method', 'Type', 'Amount AED', 'VAT AED', 'Status'];
-/** Money going back counts against the sum; money never taken has no VAT to report. */
-function amountCells({ type, status, amountMinor }: PaymentRow) {
-  const sign = type === 'refund' ? -1 : 1;
-  const isTaken =
-    type === 'refund' || !['due', 'failed', 'cancelled', 'requires_action'].includes(status);
-  const vat = isTaken ? { amountMinor: sign * extractVatMinor(amountMinor) } : '';
-  return [{ amountMinor: sign * amountMinor }, vat];
-}
 
 export function createMockPaymentsClient({
   isProviderDown = () => false,
@@ -60,16 +49,7 @@ export function createMockPaymentsClient({
       server.answer(() => {
         const query = paymentExportQuerySchema.safeParse(input);
         if (!query.success) return failed('refused');
-        const lines = matching(query.data).map((row) => [
-          dayOfRow(row),
-          row.reference,
-          row.guestName,
-          row.provider,
-          row.type,
-          ...amountCells(row),
-          row.status,
-        ]);
-        return succeeded(csvOf(HEADER, lines));
+        return succeeded(paymentsCsv(matching(query.data)));
       }),
     refund: (orderId, input) =>
       server.answer(() => {

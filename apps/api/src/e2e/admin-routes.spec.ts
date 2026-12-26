@@ -69,6 +69,7 @@ async function problemsWith(extra: Type[] = []) {
   const { SettingsModule } = await import('../admin/settings/settings.module');
   const { CalendarModule } = await import('../admin/calendar/calendar.module');
   const { PromosModule } = await import('../admin/promos/promos.module');
+  const { PaymentsModule } = await import('../admin/payments/payments.module');
   const modules = [
     BookingsModule,
     DashboardModule,
@@ -78,6 +79,7 @@ async function problemsWith(extra: Type[] = []) {
     SettingsModule,
     CalendarModule,
     PromosModule,
+    PaymentsModule,
   ];
   const imports = [...modules, AppModule, ...extra];
   const moduleRef = await Test.createTestingModule({ imports }).compile();

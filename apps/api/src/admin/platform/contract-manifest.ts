@@ -9,6 +9,7 @@ import {
   teamMemberSchema,
   promoListSchema,
   promoSchema,
+  paymentListSchema,
   promoStatsSchema,
   cancelOrderResponseSchema,
   meSchema,
@@ -40,6 +41,9 @@ import { z } from 'zod';
 export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'GET /admin/me': meSchema,
   'GET /admin/audit': auditListSchema,
+  'GET /admin/payments': paymentListSchema,
+  // A file, not JSON.
+  'GET /admin/payments/export.csv': z.string(),
   'GET /admin/promos': promoListSchema,
   'GET /admin/promos/stats': promoStatsSchema,
   'POST /admin/promos': promoSchema,

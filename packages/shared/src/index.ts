@@ -36,3 +36,4 @@ export * from './admin/dashboard-figures';
 export * from './admin/tour-figures';
 export * from './admin/csv';
 export * from './admin/order-csv';
+export * from './admin/payment-csv';
