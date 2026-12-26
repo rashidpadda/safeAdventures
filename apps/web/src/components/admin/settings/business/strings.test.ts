@@ -13,6 +13,8 @@ test('each business value says where it is really shown', () => {
   assert.match(words.hints.legalName, /not shown/i);
   assert.match(words.hints.licenceNo, /not shown/i);
   assert.match(words.hints.dtcmNo, /footer and on the safety page/i);
+  assert.match(words.hints.hoursEn, /safety page/i);
+  assert.match(words.hints.hoursAr, /safety page/i);
   for (const field of ['taxRegistrationNo', 'addressEn', 'addressAr'] as const) {
     assert.match(words.hints[field], /footer/i, field);
   }

@@ -29,6 +29,8 @@ export const settingsStrings = {
     taxRegistrationNo: 'Shown in the website footer.',
     addressEn: 'Shown in the footer of the English website.',
     addressAr: 'Shown in the footer of the Arabic website.',
+    hoursEn: 'Shown on the English safety page.',
+    hoursAr: 'Shown on the Arabic safety page.',
     whatsapp: 'Digits only, with the country code.',
     isPaused: 'For sandstorm days. WhatsApp bookings still work.',
   },

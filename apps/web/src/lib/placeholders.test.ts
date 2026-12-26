@@ -5,6 +5,7 @@ import {
   businessValue,
   hasToken,
   licenceDetailsOf,
+  shownStats,
   withoutTokenSentences,
 } from './placeholders.ts';
 
@@ -44,4 +45,16 @@ test('the licence details shown are those saved in the admin, in the page langua
     address: 'Test Street',
   });
   assert.equal(licenceDetailsOf(business, 'ar').address, 'شارع الاختبار');
+});
+
+test('the support figure shows the saved hours, and figures still unknown stay hidden', () => {
+  const stats = [
+    { key: 'years', value: '[YEARS]' },
+    { key: 'support', value: '[SUPPORT HOURS]' },
+  ] as const;
+
+  assert.deepEqual(shownStats(stats, 'Every day, 8am to 10pm'), [
+    { key: 'support', value: 'Every day, 8am to 10pm' },
+  ]);
+  assert.deepEqual(shownStats(stats, null), []);
 });

@@ -32,3 +32,16 @@ export function licenceDetailsOf(business: BusinessSettings, locale: string) {
     address: businessValue(locale === 'ar' ? address.ar : address.en),
   };
 }
+
+/** The safety figures to show: the support one is the saved hours; any still unknown is left out. */
+export function shownStats<Stat extends { key: string; value: string }>(
+  stats: readonly Stat[],
+  supportHours: string | null,
+): { key: Stat['key']; value: string }[] {
+  return stats
+    .map(({ key, value }) => ({
+      key: key as Stat['key'],
+      value: key === 'support' ? (supportHours ?? value) : value,
+    }))
+    .filter(({ value }) => !hasToken(value));
+}

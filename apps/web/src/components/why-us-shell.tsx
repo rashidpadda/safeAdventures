@@ -73,7 +73,10 @@ export function WhyUsShell({
   topic,
   hasWhatsApp,
   dtcm,
+  supportHours,
 }: {
+  /** As saved in the admin, in the page's language; null while not filled in. */
+  supportHours: string | null;
   /** The tourism licence number, or null while the owner has not filled it in. */
   dtcm: string | null;
   topic: WhyUsTopic;
@@ -207,7 +210,7 @@ export function WhyUsShell({
       </section>
 
       {isSafety ? (
-        <WhyUsSafety dtcm={dtcm} />
+        <WhyUsSafety dtcm={dtcm} supportHours={supportHours} />
       ) : (
         <section className="mx-auto max-w-[1320px] px-5 py-12 sm:px-10 lg:py-16">
           <p className="max-w-[75ch] text-lg leading-[1.75] text-ink">
