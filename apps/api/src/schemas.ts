@@ -538,13 +538,19 @@ AuditLogSchema.index({ entityType: 1, createdAt: -1, _id: -1 });
 AuditLogSchema.index({ entityType: 1, entityId: 1, createdAt: -1, _id: -1 });
 AuditLogSchema.index({ actorId: 1, createdAt: -1, _id: -1 });
 
-/** Site-wide settings edited in the admin, stored as one document per key. */
+/**
+ * Site-wide settings edited in the admin, stored as one document per key. `updatedAt` is the version
+ * a business settings change is made on.
+ */
 @Schema({ timestamps: true })
 export class SiteSetting {
   @Prop({ required: true, unique: true })
   key: string;
   @Prop({ type: Object, default: {} })
   data: Record<string, unknown>;
+  /** The `site` document's business settings, apart from what the public reads. */
+  @Prop({ type: Object })
+  business?: Record<string, unknown>;
 }
 export const SiteSettingSchema = SchemaFactory.createForClass(SiteSetting);
 

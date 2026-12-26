@@ -66,7 +66,15 @@ async function problemsWith(extra: Type[] = []) {
   const { ProductsModule } = await import('../admin/catalog/products.module');
   const { AssetsModule } = await import('../admin/catalog/assets.module');
   const { TeamModule } = await import('../admin/team/team.module');
-  const modules = [BookingsModule, DashboardModule, ProductsModule, AssetsModule, TeamModule];
+  const { SettingsModule } = await import('../admin/settings/settings.module');
+  const modules = [
+    BookingsModule,
+    DashboardModule,
+    ProductsModule,
+    AssetsModule,
+    TeamModule,
+    SettingsModule,
+  ];
   const imports = [...modules, AppModule, ...extra];
   const moduleRef = await Test.createTestingModule({ imports }).compile();
   app = moduleRef.createNestApplication({ logger: false });
