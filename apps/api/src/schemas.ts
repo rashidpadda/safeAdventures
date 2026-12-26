@@ -41,10 +41,14 @@ export class User {
   /** Set for staff added by invitation. */
   @Prop({ type: Date })
   invitedAt?: Date;
+  /** For customers: the key their bookings carry (ADR 11). */
+  @Prop({ type: String })
+  customerKey?: string;
 }
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
 UserSchema.index({ role: 1, isActive: 1 });
+UserSchema.index({ customerKey: 1 });
 
 @Schema({ timestamps: true })
 export class Category {

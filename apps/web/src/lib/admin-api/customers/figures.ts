@@ -1,4 +1,5 @@
 import {
+  customerSummaryFrom,
   gulfDate,
   paidMinorOf,
   type CustomerDetail,
@@ -30,13 +31,12 @@ export function customerSummaryOf(
     .filter((order) => now.getTime() - new Date(order.bookedAt).getTime() <= WINDOW_MS)
     .map((order) => paidMinorOf(order.payments) - order.refundedMinor)
     .filter((amount) => amount > 0);
-  const returning = booked.filter((person) => person.bookings > 1).length;
-  return {
+  return customerSummaryFrom({
     customers: people.length,
+    booked: booked.length,
+    returning: booked.filter((person) => person.bookings > 1).length,
     newThisMonth: booked.filter(isNew).length,
-    returningPercent: booked.length ? Math.round((returning * 100) / booked.length) : null,
-    averageSpendMinor: collected.length
-      ? Math.round(collected.reduce((sum, amount) => sum + amount, 0) / collected.length)
-      : null,
-  };
+    collectedMinor: collected.reduce((sum, amount) => sum + amount, 0),
+    collectedBookings: collected.length,
+  });
 }

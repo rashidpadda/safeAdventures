@@ -10,6 +10,8 @@ import {
   promoListSchema,
   promoSchema,
   paymentListSchema,
+  customerListSchema,
+  customerDetailSchema,
   refundResponseSchema,
   promoStatsSchema,
   cancelOrderResponseSchema,
@@ -46,6 +48,10 @@ export const RESPONSE_SCHEMAS: Record<string, z.ZodTypeAny> = {
   'POST /admin/orders/:id/refunds': refundResponseSchema,
   // A file, not JSON.
   'GET /admin/payments/export.csv': z.string(),
+  'GET /admin/customers': customerListSchema,
+  // A file, not JSON.
+  'GET /admin/customers/export.csv': z.string(),
+  'GET /admin/customers/:id': customerDetailSchema,
   'GET /admin/promos': promoListSchema,
   'GET /admin/promos/stats': promoStatsSchema,
   'POST /admin/promos': promoSchema,

@@ -2,29 +2,18 @@
 import {
   customerExportQuerySchema,
   customerListQuerySchema,
+  customersCsv,
   type Customer,
   type CustomerDetail,
   type CustomerSegment,
   type CustomerSort,
 } from '@safeadventures/shared';
 import { failed, succeeded } from '../client-result.ts';
-import { csvOf } from '../csv.ts';
 import { createMockServer, type MockOptions } from '../mock-server.ts';
 import { createOrderFixtures } from '../orders/fixtures.ts';
 import type { CustomersClient } from './client.ts';
 import { customerSummaryOf } from './figures.ts';
 import { createCustomerFixtures } from './fixtures.ts';
-
-const HEADER = [
-  'Name',
-  'Email',
-  'Phone',
-  'Bookings',
-  'Spend AED',
-  'Last trip',
-  'Next trip',
-  'First channel',
-];
 
 const SORTS: Record<CustomerSort, (a: Customer, b: Customer) => number> = {
   // Dates compare as text. "9999" is after every one, so people with no trip ahead come last.
@@ -95,17 +84,7 @@ export function createMockCustomersClient(options: MockOptions = {}): CustomersC
         const query = customerExportQuerySchema.safeParse(input);
         if (!query.success) return failed('refused');
         const { segment, sort, q } = query.data;
-        const lines = matching(segment, sort, q).map((person) => [
-          person.name,
-          person.email,
-          person.phone,
-          String(person.bookings),
-          (person.spendMinor / 100).toFixed(2),
-          person.lastTrip ?? '',
-          person.nextTrip ?? '',
-          person.source ?? '',
-        ]);
-        return succeeded(csvOf(HEADER, lines));
+        return succeeded(customersCsv(matching(segment, sort, q)));
       }),
   };
 }

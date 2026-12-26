@@ -23,6 +23,7 @@ import type { StaffRole } from '@safeadventures/shared';
 import { AuditWriter } from '../admin/platform/audit.writer';
 import { StaffRepository } from '../admin/platform/staff.repository';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
+import { customerKey } from '../commerce/customer-key';
 import { BookingService } from '../commerce/booking.service';
 
 function assertPassword(password: string) {
@@ -65,6 +66,7 @@ export class AuthService {
         name: dto.name,
         passwordHash,
         role: 'customer',
+        customerKey: customerKey(email, this.config.getOrThrow<string>('CUSTOMER_ID_SECRET')),
         emailVerifiedAt: this.config.get<string>('NODE_ENV') === 'production' ? null : new Date(),
       });
     } catch (error) {

@@ -34,6 +34,7 @@ export type CustomerListQuery = z.infer<typeof customerListQuerySchema>;
 export const customerExportQuerySchema = listQuerySchema
   .omit({ page: true, pageSize: true })
   .extend(filters);
+export type CustomerExportQuery = z.infer<typeof customerExportQuerySchema>;
 
 export const customerSchema = z
   .object({
