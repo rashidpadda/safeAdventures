@@ -9,6 +9,7 @@ test('an owner sees every screen that exists', () => {
   assert.deepEqual(hrefs(['bookings.read', 'catalog.write', 'content.write', 'settings.write']), [
     '/admin',
     '/admin/bookings',
+    '/admin/calendar',
     '/admin/products',
     '/admin/content/categories',
     '/admin/content/home',

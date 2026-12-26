@@ -9,6 +9,7 @@ import { AdminController } from './admin/admin.controller';
 import { AssetsModule } from './admin/catalog/assets.module';
 import { ProductsModule } from './admin/catalog/products.module';
 import { BookingsModule } from './admin/bookings/bookings.module';
+import { CalendarModule } from './admin/calendar/calendar.module';
 import { DashboardModule } from './admin/dashboard/dashboard.module';
 import { RefundBackfillRepository } from './admin/refunds/refund-backfill.repository';
 import { RefundBackfillService } from './admin/refunds/refund-backfill.service';
@@ -73,6 +74,7 @@ import { SeedService } from './seed/seed.service';
     AssetsModule,
     TeamModule,
     SettingsModule,
+    CalendarModule,
   ],
   controllers: [
     HealthController,

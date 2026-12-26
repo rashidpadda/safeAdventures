@@ -8,7 +8,7 @@ import { ClosingService } from './closing.service';
 import { DayRepository } from './day.repository';
 import { DayService } from './day.service';
 
-/** A tour's departures by day. Registered in the app at the calendar cut-over (B50). */
+/** A tour's departures by day. */
 @Module({
   imports: [OrderActionsModule],
   controllers: [CalendarController],

@@ -42,6 +42,7 @@ async function mockApi(page: Page, me: { status: number; role?: string }) {
 const screens = [
   { path: '/admin', nav: 'Dashboard', heading: /Good (morning|afternoon|evening)/ },
   { path: '/admin/bookings', nav: 'Bookings', heading: 'Bookings' },
+  { path: '/admin/calendar', nav: 'Calendar', heading: 'Availability' },
   { path: '/admin/products', nav: 'Tours and pricing', heading: 'Tours and pricing' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
@@ -227,7 +228,7 @@ test('the menu lists only screens that exist, at the addresses they always had',
   expect(hrefs).toEqual(screens.map((screen) => `/en${screen.path}`));
 });
 
-for (const path of ['/admin/dashboard', '/admin/calendar', '/admin/customers']) {
+for (const path of ['/admin/dashboard', '/admin/customers']) {
   test(`${path} has no screen yet and says so`, async ({ page }) => {
     await mockApi(page, { status: 200, role: 'admin' });
     await gotoLocale(page, path);
