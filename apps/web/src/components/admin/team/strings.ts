@@ -33,7 +33,7 @@ export const teamStrings = {
   errors: { name: 'Enter their name.', email: 'Enter a valid email address.' },
   send: 'Send invitation',
   refusals: {
-    email_taken: 'This address is already on the team.',
+    email_taken: 'This address already has an account.',
     own_account: 'You cannot change your own account.',
     last_owner: 'The team must keep at least one active owner.',
   },

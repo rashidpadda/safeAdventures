@@ -48,7 +48,7 @@ test('someone is invited, and mistakes are explained', async ({ page }) => {
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Test Staff 09');
   await dialog.getByRole('textbox', { name: 'Email' }).fill('staff02@example.test');
   await send.click();
-  await expect(dialog.getByRole('alert')).toContainText('already on the team');
+  await expect(dialog.getByRole('alert')).toContainText('already has an account');
   await dialog.getByRole('textbox', { name: 'Email' }).fill('staff09@example.test');
   await send.click();
   await expect(dialog).toHaveCount(0);

@@ -46,7 +46,7 @@ test.describe('@api the team on the real API', () => {
     await expect(row).toContainText('Invite sent');
 
     const again = await invite(page, name, email);
-    await expect(again.getByRole('alert')).toContainText('already on the team');
+    await expect(again.getByRole('alert')).toContainText('already has an account');
     await again.getByRole('button', { name: 'Cancel' }).click();
 
     await page.getByRole('button', { name: `Change role of ${name}` }).click();
