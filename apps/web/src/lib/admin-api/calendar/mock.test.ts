@@ -14,7 +14,8 @@ const [first] = createTourFixtures();
 assert.ok(first);
 const tour = first;
 const client = () => createMockCalendarClient({ delayMs: 0, scenario: () => 'normal' });
-const DATE = '2027-01-09';
+/** Always ahead: days before today cannot be changed. */
+const DATE = `${new Date().getUTCFullYear() + 1}-01-09`;
 
 async function dayOf(api: ReturnType<typeof client>, date = DATE) {
   const result = await api.month({ productId: tour.id, month: date.slice(0, 7) });
@@ -135,4 +136,30 @@ test('a preview lists what closing would affect and closes nothing', async () =>
   const closed = await api.closeDays({ ...range, reason: 'Storm' });
   assert.ok(closed.ok);
   assert.deepEqual(closed.data, preview.data);
+});
+
+test('a day before today is neither changed nor closed (B50c)', async () => {
+  const api = client();
+  const past = '2020-03-02';
+  const refusal = { ok: false, error: 'refused', reason: 'past_date' };
+  const range = { productId: tour.id, from: past, to: DATE };
+
+  assert.deepEqual(await api.updateDay(past, { productId: tour.id, note: 'Late' }), refusal);
+  assert.deepEqual(await api.previewClose(range), refusal);
+  assert.deepEqual(await api.closeDays({ ...range, reason: 'Late' }), refusal);
+});
+
+test('infants are counted among the guests of a closing (B50d)', async () => {
+  const api = client();
+  const listed = await api.manifest(DATE);
+  assert.ok(listed.ok);
+  const own = manifestSchema.parse(listed.data).filter((entry) => entry.title === tour.title.en);
+  assert.ok(own.some((entry) => entry.pax.infant > 0));
+  const affected = await api.previewClose({ productId: tour.id, from: DATE, to: DATE });
+  assert.ok(affected.ok);
+  const sum = (guests: number[]) => guests.reduce((total, count) => total + count, 0);
+  assert.equal(
+    sum(affected.data.bookings.map((booking) => booking.guests)),
+    sum(own.map(({ pax }) => pax.adult + pax.child + pax.infant)),
+  );
 });

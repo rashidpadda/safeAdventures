@@ -12,6 +12,7 @@ import { CalendarService } from './calendar.service';
 import { ClosingRepository } from './closing.repository';
 import { DayRepository } from './day.repository';
 import { departureOf, onSaleDepartures, type Departure } from './departures';
+import { assertNotPast } from './past-days';
 
 type SlotChange = NonNullable<UpdateDayRequest['slots']>[number];
 
@@ -34,6 +35,7 @@ export class DayService {
     request: UpdateDayRequest,
     staff: StaffMember,
   ): Promise<AvailabilityDay> {
+    assertNotPast(date);
     await this.transactions.run((session) => this.apply(date, request, staff, session));
     const { productId } = request;
     const month = await this.calendar.month({ productId, month: date.slice(0, 7) });

@@ -19,10 +19,13 @@ import { useDayDraft } from './use-day-draft';
 export function DayPanel({
   tour,
   day,
+  isPast,
   onSaved,
 }: {
   tour: Product;
   day: AvailabilityDay;
+  /** A day before today is read, not changed. */
+  isPast: boolean;
   onSaved: () => void;
 }) {
   const draft = useDayDraft(tour.id, day, onSaved);
@@ -41,32 +44,35 @@ export function DayPanel({
               .map(({ booked, capacity, unit }) => words.headline(booked, capacity, unit))
               .join(' · ')}
           </p>
-          <ul className="space-y-3">
-            {day.slots.map((slot) => (
-              <DepartureRow
-                key={`${slot.variantId}-${slot.slot}`}
-                slot={slot}
-                name={`${slot.slot} ${packageName(slot.variantId)}`}
-                draft={draft}
-              />
-            ))}
-          </ul>
-          <CheckboxField
-            id="day-closed"
-            label={words.stopSales}
-            checked={draft.isClosed}
-            onChange={(event) => draft.setClosed(event.target.checked)}
-          />
-          <Field id="day-note" label={words.note}>
-            {(field) => (
-              <TextArea
-                {...field}
-                maxLength={500}
-                value={draft.note}
-                onChange={(event) => draft.setNote(event.target.value)}
-              />
-            )}
-          </Field>
+          {isPast ? <p className="text-sm text-ink-muted">{words.pastDay}</p> : null}
+          <fieldset disabled={isPast} className="min-w-0 space-y-4">
+            <ul className="space-y-3">
+              {day.slots.map((slot) => (
+                <DepartureRow
+                  key={`${slot.variantId}-${slot.slot}`}
+                  slot={slot}
+                  name={`${slot.slot} ${packageName(slot.variantId)}`}
+                  draft={draft}
+                />
+              ))}
+            </ul>
+            <CheckboxField
+              id="day-closed"
+              label={words.stopSales}
+              checked={draft.isClosed}
+              onChange={(event) => draft.setClosed(event.target.checked)}
+            />
+            <Field id="day-note" label={words.note}>
+              {(field) => (
+                <TextArea
+                  {...field}
+                  maxLength={500}
+                  value={draft.note}
+                  onChange={(event) => draft.setNote(event.target.value)}
+                />
+              )}
+            </Field>
+          </fieldset>
           {problem || draft.error ? (
             <p role="alert" className="text-sm font-medium text-danger">
               {draft.error ? (
@@ -77,17 +83,19 @@ export function DayPanel({
             </p>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            {/* Not `disabled`: after a save that would drop keyboard focus to the page. */}
-            <Button
-              variant="dark"
-              aria-disabled={!draft.isDirty || draft.isBusy}
-              className="aria-disabled:opacity-50"
-              onClick={() => {
-                if (draft.isDirty && !draft.isBusy) void draft.save();
-              }}
-            >
-              {draft.isBusy ? words.saving : words.save}
-            </Button>
+            {isPast ? null : (
+              // Not `disabled`: after a save that would drop keyboard focus to the page.
+              <Button
+                variant="dark"
+                aria-disabled={!draft.isDirty || draft.isBusy}
+                className="aria-disabled:opacity-50"
+                onClick={() => {
+                  if (draft.isDirty && !draft.isBusy) void draft.save();
+                }}
+              >
+                {draft.isBusy ? words.saving : words.save}
+              </Button>
+            )}
             {mayReadBookings ? (
               <Button variant="outline" onClick={() => setListing(true)}>
                 {words.guestList}

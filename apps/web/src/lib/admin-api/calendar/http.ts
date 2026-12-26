@@ -30,8 +30,13 @@ export const createHttpCalendarClient = (): CalendarClient => ({
     httpRequest(
       `${BASE}/close-preview?${queryOf({ productId, from, to })}`,
       closeDaysResponseSchema,
+      { reasons: AVAILABILITY_REFUSALS },
     ),
   closeDays: (body) =>
-    httpRequest(`${BASE}/close`, closeDaysResponseSchema, { method: 'POST', body }),
+    httpRequest(`${BASE}/close`, closeDaysResponseSchema, {
+      method: 'POST',
+      body,
+      reasons: AVAILABILITY_REFUSALS,
+    }),
   manifest: (date) => httpRequest(`${BASE}/${encodeURIComponent(date)}/manifest`, manifestSchema),
 });

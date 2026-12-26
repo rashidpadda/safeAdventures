@@ -34,6 +34,7 @@ export const calendarStrings = {
   wrong: 'Enter whole numbers, 0 or more. Nothing was saved.',
   refusals: {
     below_taken: 'That is fewer than the seats already taken (booked, in carts and for partners).',
+    past_date: 'Past days cannot be changed.',
   },
   noTours: 'No tours yet.',
   noDepartures: 'No departures',
@@ -53,6 +54,8 @@ export const calendarStrings = {
   allTours: 'All tours',
   tooLong: 'Choose at most 366 days.',
   range: (from: string, to: string) => (from === to ? from : `${from} to ${to}`),
+  pastDay: 'This day has passed, so it cannot be changed.',
+  pastClose: 'Past days cannot be closed. Choose today or later.',
   closeErrors: {
     from: 'Choose the first day.',
     to: 'Choose a last day on or after the first.',

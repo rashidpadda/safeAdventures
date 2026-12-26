@@ -13,6 +13,7 @@ import { TransactionRunner } from '../platform/transaction-runner';
 import { CalendarRepository } from './calendar.repository';
 import { affectedBookings, datesBetween } from './closing-view';
 import { ClosingRepository } from './closing.repository';
+import { assertNotPast } from './past-days';
 
 /** A year is as far as one closing reaches. */
 const LONGEST_DAYS = 366;
@@ -29,6 +30,8 @@ export class ClosingService {
 
   /** What closing would affect. Changes nothing. */
   async preview(range: ClosePreviewQuery): Promise<CloseDaysResponse> {
+    // The first day is the earliest, so it speaks for the whole range.
+    assertNotPast(range.from);
     const dates = this.datesOf(range);
     const productIds = await this.chosenTour(range.productId);
     const orders = await this.closings.bookingsIn(range, productIds);

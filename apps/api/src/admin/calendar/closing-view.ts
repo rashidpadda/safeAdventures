@@ -29,7 +29,7 @@ export function affectedBookings(
           orderId: String(order._id),
           reference: order.reference,
           date: item.date,
-          guests: item.pax.adult + item.pax.child,
+          guests: item.pax.adult + item.pax.child + item.pax.infant,
         })),
     )
     .sort((left, right) => left.date.localeCompare(right.date));

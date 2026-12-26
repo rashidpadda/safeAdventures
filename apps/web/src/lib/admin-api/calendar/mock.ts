@@ -2,6 +2,7 @@
 import {
   closeDaysRequestSchema,
   closePreviewQuerySchema,
+  gulfDate,
   updateDayRequestSchema,
   type ClosePreviewQuery,
   type Product,
@@ -18,6 +19,9 @@ const LONGEST_CLOSING = 366;
 
 type Range = { tours: Product[]; dates: string[] };
 type Unusable = { error: 'notFound' | 'refused' };
+
+/** Days before today in the Gulf are never changed. */
+const isPast = (date: string) => date < gulfDate(new Date());
 
 export function createMockCalendarClient(options: MockOptions = {}): CalendarClient {
   const tours = createTourFixtures();
@@ -43,7 +47,7 @@ export function createMockCalendarClient(options: MockOptions = {}): CalendarCli
             orderId,
             reference,
             date,
-            guests: pax.adult + pax.child,
+            guests: pax.adult + pax.child + pax.infant,
           })),
         ),
       ),
@@ -64,6 +68,7 @@ export function createMockCalendarClient(options: MockOptions = {}): CalendarCli
         const { productId, isClosed, reason, note, slots = [] } = request.data;
         const tour = tourOf(productId);
         if (!tour) return failed('notFound');
+        if (isPast(date)) return refused('past_date');
         const now = store.dayOf(tour, date);
         const next = slots.map((change) => {
           const current = now.slots.find((slot) => keyOf(slot) === keyOf(change));
@@ -85,6 +90,7 @@ export function createMockCalendarClient(options: MockOptions = {}): CalendarCli
       server.answer(() => {
         const request = closePreviewQuerySchema.safeParse(query);
         if (!request.success) return failed('refused');
+        if (isPast(request.data.from)) return refused('past_date');
         const range = rangeOf(request.data);
         return 'error' in range ? failed(range.error) : succeeded(affectedBy(range));
       }),
@@ -93,6 +99,7 @@ export function createMockCalendarClient(options: MockOptions = {}): CalendarCli
         const request = closeDaysRequestSchema.safeParse(input);
         if (!request.success) return failed('refused');
         const { reason, ...asked } = request.data;
+        if (isPast(asked.from)) return refused('past_date');
         const range = rangeOf(asked);
         if ('error' in range) return failed(range.error);
         for (const date of range.dates) {

@@ -32,7 +32,7 @@ beforeAll(async () => {
     variantId: tour.variants[0].id,
     date: DAY,
     slot: '08:00',
-    pax: { adult: 2, child: 0, infant: 0 },
+    pax: { adult: 2, child: 0, infant: 1 },
     addons: [],
   });
   const order = await guest.post('/checkout/start', contact('closing@example.test'));
@@ -68,7 +68,7 @@ describe('closing days', () => {
 
     expect(closeDaysResponseSchema.parse(reply.body)).toEqual({
       closedDays: 1,
-      bookings: [{ orderId: booked.orderId, reference: booked.reference, date: DAY, guests: 2 }],
+      bookings: [{ orderId: booked.orderId, reference: booked.reference, date: DAY, guests: 3 }],
     });
     expect(await closures(DAY)).toBe(before);
   });

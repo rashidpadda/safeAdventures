@@ -13,6 +13,7 @@ const BOXES = ['from', 'to', 'reason'] as const;
 
 function errorOf(box: CloseBox, wrong: readonly string[]) {
   if (box === 'to' && wrong.includes('tooLong')) return words.tooLong;
+  if (box === 'from' && wrong.includes('past')) return words.pastClose;
   return wrong.includes(box) ? words.closeErrors[box] : undefined;
 }
 
@@ -20,9 +21,11 @@ export function CloseFields({
   form,
   wrong,
   tourName,
+  today,
   onChange,
 }: {
   form: CloseForm;
+  today: string;
   wrong: readonly string[];
   tourName: string;
   onChange: (patch: Partial<CloseForm>) => void;
@@ -35,6 +38,7 @@ export function CloseFields({
             <TextInput
               {...field}
               type={key === 'reason' ? 'text' : 'date'}
+              min={key === 'reason' ? undefined : today}
               maxLength={200}
               value={form[key]}
               onChange={(event) => onChange({ [key]: event.target.value })}

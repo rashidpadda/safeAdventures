@@ -59,15 +59,17 @@ function CloseButtons({
 export function CloseDialog({
   tour,
   start,
+  today,
   onClose,
   onClosed,
 }: {
   tour: Product;
   start: string;
+  today: string;
   onClose: () => void;
   onClosed: () => void;
 }) {
-  const closing = useClosing(tour.id, start);
+  const closing = useClosing(tour.id, start, today);
   const { affected, closed, isBusy, error } = closing;
   const { container, refuse } = useRefusedFocus<HTMLFormElement>();
   const isWrong = closing.wrong.length > 0;
@@ -110,6 +112,7 @@ export function CloseDialog({
               form={closing.form}
               wrong={closing.wrong}
               tourName={tour.title.en}
+              today={today}
               onChange={closing.change}
             />
           )}
@@ -117,7 +120,10 @@ export function CloseDialog({
       )}
       {error && !isBusy ? (
         <p role="alert" className="text-sm font-medium text-danger">
-          <ActionError error={error} />
+          <ActionError
+            error={error}
+            message={closing.refusal ? words.refusals[closing.refusal] : undefined}
+          />
         </p>
       ) : null}
     </Dialog>

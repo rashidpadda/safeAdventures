@@ -121,6 +121,7 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
             key={`${tour.id}|${day.date}|${closedCount}`}
             tour={tour}
             day={day}
+            isPast={day.date < today}
             onSaved={refresh}
           />
         ) : null}
@@ -128,7 +129,9 @@ export function CalendarBoard({ tour, today }: { tour: Product; today: string })
       {isClosing ? (
         <CloseDialog
           tour={tour}
-          start={selected}
+          // Closing begins today at the earliest, whichever day is being looked at.
+          start={selected < today ? today : selected}
+          today={today}
           onClose={() => setClosing(false)}
           onClosed={() => {
             setClosing(false);

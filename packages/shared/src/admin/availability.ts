@@ -17,7 +17,7 @@ const reasonSchema = z.string().trim().min(1).max(200);
 const noteSchema = z.string().trim().min(1).max(500);
 
 /** Why the API refuses a change of a day; the screen explains each. */
-export const AVAILABILITY_REFUSALS = ['below_taken'] as const;
+export const AVAILABILITY_REFUSALS = ['below_taken', 'past_date'] as const;
 export type AvailabilityRefusal = (typeof AVAILABILITY_REFUSALS)[number];
 
 /** `GET …?productId&month` */

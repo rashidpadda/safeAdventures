@@ -5,7 +5,7 @@ import { signInAsStaff } from './admin-session';
 
 /** Seats and closed days, on sample data. */
 const panel = (page: Page) => page.getByRole('region', { name: 'Selected day' });
-// The 15th is in the month shown, whenever the test runs.
+// Read after moving a month on, so it is always ahead of today.
 const fifteenth = (page: Page) => page.getByRole('button', { name: /^15 [A-Z][a-z]+: / });
 const capacity = (page: Page) =>
   panel(page)
@@ -17,6 +17,7 @@ const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 async function openCalendar(page: Page) {
   await signInAsStaff(page);
   await gotoLocale(page, '/admin/calendar');
+  await page.getByRole('button', { name: 'Next month' }).click();
   await fifteenth(page).click();
   await expect(capacity(page)).toBeVisible();
 }
@@ -157,7 +158,8 @@ test('the closing step restates dates and tours; wrong boxes take the focus', as
   await dialog.getByRole('combobox', { name: 'Which tours' }).selectOption('all');
   await reason.press('Enter');
   await expect(dialog).toContainText(/15 [A-Z][a-z]+ \d{4} · All tours/);
-  await expect(dialog).not.toContainText('1 booked guests');
+  // One guest is worded in the singular; "91 booked guests" is not one guest.
+  await expect(dialog).not.toContainText(/(?<!\d)1 booked guests/);
 });
 
 test('the day says how much of it is booked, seats and cars apart', async ({ page }) => {
@@ -176,4 +178,26 @@ test('pressing Enter twice never closes dates past the list of bookings', async 
   await page.keyboard.press('Enter');
   await expect(dialog.getByRole('button', { name: 'Check bookings' })).toBeVisible();
   await expect(dialog).not.toContainText('is closed');
+});
+
+test('a day that has passed is shown, not changed', async ({ page }) => {
+  await openCalendar(page);
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await fifteenth(page).click();
+  await expect(panel(page)).toContainText('This day has passed');
+  await expect(capacity(page)).toBeDisabled();
+  await expect(panel(page).getByRole('checkbox')).toBeDisabled();
+  await expect(save(page)).toHaveCount(0);
+  await expect(panel(page).getByRole('button', { name: 'Guest list' })).toBeEnabled();
+  // Closing starts from today at the earliest, and will not take an earlier day.
+  await page.getByRole('button', { name: 'Close dates' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Close dates' });
+  const from = dialog.getByLabel('From', { exact: true });
+  const today = await from.getAttribute('min');
+  await expect(from).toHaveValue(today ?? '');
+  await from.fill('2020-01-01');
+  await dialog.getByRole('textbox', { name: 'Reason' }).fill('Sandstorm');
+  await dialog.getByRole('button', { name: 'Check bookings' }).click();
+  await expect(dialog).toContainText('Past days cannot be closed');
 });

@@ -175,3 +175,32 @@ describe('PUT /admin/availability/:date', () => {
     );
   });
 });
+
+describe('a day before today in the Gulf (B50c)', () => {
+  const daysFromToday = (days: number) =>
+    new Date(Date.now() + 4 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
+
+  it('cannot be changed, and nothing of the change is stored', async () => {
+    const tour = await tourOf('buggy-1000cc-two-seat');
+    const yesterday = daysFromToday(-1);
+    const before = await stored(tour.variantId, yesterday);
+
+    const reply = await put(yesterday, { productId: tour.id, isClosed: true, reason: 'Late' });
+
+    expect([reply.status, reply.body.code]).toEqual([409, 'PAST_DATE']);
+    expect(await stored(tour.variantId, yesterday)).toEqual(before);
+    expect((await put(daysFromToday(0), { productId: tour.id, note: 'Today' })).status).toBe(200);
+  });
+
+  it('cannot be closed, alone or as the start of a range', async () => {
+    const range = { from: daysFromToday(-1), to: daysFromToday(2) };
+
+    const preview = await admin.get(
+      `/admin/availability/close-preview?from=${range.from}&to=${range.to}`,
+    );
+    const close = await admin.post('/admin/availability/close', { ...range, reason: 'Late' });
+
+    expect([preview.status, preview.body.code]).toEqual([409, 'PAST_DATE']);
+    expect([close.status, close.body.code]).toEqual([409, 'PAST_DATE']);
+  });
+});

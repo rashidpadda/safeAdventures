@@ -8,7 +8,11 @@ import type { DateRange } from './calendar.repository';
 export interface BookedOrder {
   _id: Types.ObjectId;
   reference: string;
-  items: { productId: string; date: string; pax: { adult: number; child: number } }[];
+  items: {
+    productId: string;
+    date: string;
+    pax: { adult: number; child: number; infant: number };
+  }[];
 }
 
 @Injectable()

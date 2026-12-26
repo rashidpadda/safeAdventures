@@ -42,7 +42,8 @@ function bookingsFor(
       title: tour.title.en,
       variant,
       slot,
-      pax: { adult: party, child: 0, infant: 0 },
+      // The first party brings a baby: it takes no seat, but it is a guest.
+      pax: { adult: party, child: 0, infant: number === 1 ? 1 : 0 },
       pickup: 'Test Hotel',
     });
     left -= party;
