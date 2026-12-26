@@ -2,6 +2,7 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Variant } from '../schemas';
+import { withoutOrphans, type TypedRule } from './orphan-rules';
 import { identifiedRules, unsharedRules, type StoredRule } from './price-rule-identity';
 
 interface StoredPackage {
@@ -11,8 +12,9 @@ interface StoredPackage {
 }
 
 /**
- * Gives rules stored before the admin screens their id and version, and renames ids that two rules
- * share (copies made in the earlier editor). Safe to repeat.
+ * Repairs stored price rules: gives the older ones their id and version, renames ids that two rules
+ * share (copies made in the earlier editor) and switches off rules left without a base price.
+ * Safe to repeat.
  */
 @Injectable()
 export class PriceRuleBackfillService implements OnApplicationBootstrap {
@@ -30,9 +32,28 @@ export class PriceRuleBackfillService implements OnApplicationBootstrap {
     }
   }
 
-  /** Returns how many packages were written. */
+  /** Returns how many writes were made; one package may need more than one. */
   async run(): Promise<number> {
-    return (await this.fillMissing()) + (await this.renameShared());
+    return (
+      (await this.fillMissing()) + (await this.renameShared()) + (await this.switchOffOrphans())
+    );
+  }
+
+  private async switchOffOrphans(): Promise<number> {
+    const ruled = await this.variants
+      .find({ priceRules: { $elemMatch: { priority: { $gt: 0 }, isActive: { $ne: false } } } })
+      .select('priceRules')
+      .lean<StoredPackage[]>();
+    const at = new Date();
+    let written = 0;
+    for (const stored of ruled) {
+      const current = stored.priceRules as (StoredRule & TypedRule)[];
+      const rules = withoutOrphans(current, at);
+      if (rules.some((rule, index) => rule !== current[index])) {
+        written += await this.replaceRules(stored, rules);
+      }
+    }
+    return written;
   }
 
   private async fillMissing(): Promise<number> {

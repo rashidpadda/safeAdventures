@@ -8,6 +8,7 @@ import { ADMIN, Client, TestApp, startApp } from './harness';
 jest.setTimeout(120_000);
 
 interface Rule {
+  paxType: string;
   priority: number;
   daysOfWeek?: number[];
   id?: string;
@@ -92,7 +93,12 @@ describe('price rule ids are never shared', () => {
   it('the boot repair renames the later of two rules sharing an id', async () => {
     const { variant, rule } = await ruled();
     const [other] = await variants()
-      .find({ _id: { $gt: variant._id }, productId: { $ne: variant.productId } })
+      .find({
+        _id: { $gt: variant._id },
+        productId: { $ne: variant.productId },
+        // It sells that guest type, so the copy is not also a rule left without a base.
+        priceRules: { $elemMatch: { priority: 0, paxType: rule.paxType } },
+      })
       .sort({ _id: 1 })
       .limit(1)
       .lean();

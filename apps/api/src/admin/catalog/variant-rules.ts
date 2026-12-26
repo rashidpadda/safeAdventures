@@ -7,6 +7,7 @@ import {
   variantBasePrice,
   type UpdateVariantRequest,
 } from '@safeadventures/shared';
+import { withoutOrphans } from '../../catalog/orphan-rules';
 import { DomainError } from '../platform/domain-error';
 import type { StoredPackage } from './variant.repository';
 
@@ -63,10 +64,13 @@ export function changedPackage(
   if (merged.isActive && !hasEveryPrice({ ...guests, prices: nextPrices })) {
     throw refuse('prices', 'A guest type has no price');
   }
-  const priceRules = [
-    ...nextPrices.map(({ paxType, amountMinor }) => ({ paxType, amountMinor, priority: 0 })),
-    ...rules.filter((rule) => rule.priority > 0),
-  ];
+  const priceRules = withoutOrphans(
+    [
+      ...nextPrices.map(({ paxType, amountMinor }) => ({ paxType, amountMinor, priority: 0 })),
+      ...rules.filter((rule) => rule.priority > 0),
+    ],
+    new Date(),
+  );
   return {
     ...change,
     priceRules,

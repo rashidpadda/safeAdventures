@@ -129,6 +129,8 @@ export function pickPrice(
 ): PricedRule | undefined {
   const own = rules.filter((rule) => rule.paxType === paxType);
   const base = own.find((rule) => rule.priority === 0);
+  // Without a base the package does not sell by this type: a rule left behind must not price it.
+  if (!base) return undefined;
   const matched = own.filter((rule) => ruleMatches(rule, day));
   matched.sort(
     (a, b) => b.priority - a.priority || (b.validFrom ?? '').localeCompare(a.validFrom ?? ''),

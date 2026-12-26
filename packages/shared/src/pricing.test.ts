@@ -158,10 +158,9 @@ describe('rule conditions the admin screens can set', () => {
     assert.equal(unit([{ ...base, amountMinor: 335 }, rule({ percent: -10 })]), 302);
   });
 
-  it('passes over a percentage with no base price to work from', () => {
+  it('gives no price from rules alone, without a base price', () => {
     const rules = [rule({ percent: 10 }), rule({ amountMinor: 700, priority: 1 })];
-    assert.equal(unit(rules), 700);
-    assert.equal(quotePrice(request({ pax: solo, rules: [rule({ percent: 10 })] })).ok, false);
+    assert.equal(quotePrice(request({ pax: solo, rules })).ok, false);
   });
 
   it('gives an early-booking price only when booked that far ahead', () => {
@@ -171,5 +170,25 @@ describe('rule conditions the admin screens can set', () => {
     assert.equal(unit(rules, { ...travel, bookedOn: '2026-12-13' }), 8_000);
     assert.equal(unit(rules, { ...travel, bookedOn: '2026-12-14' }), 10_000);
     assert.equal(unit(rules, travel), 10_000);
+  });
+});
+
+describe('a rule left without a base price', () => {
+  const perPerson = baseRules.slice(0, 3);
+  const vehicleRule = { paxType: 'vehicle' as const, amountMinor: 120000, priority: 10 };
+
+  it('does not price a private package by the vehicle', () => {
+    const quote = quotePrice(request({ kind: 'private', rules: [...perPerson, vehicleRule] }));
+
+    assert.equal(quote.ok, true);
+    assert.equal(quote.subtotalMinor, 27000);
+  });
+
+  it('does not price a guest type', () => {
+    const rules = [perPerson[0]!, { paxType: 'child' as const, amountMinor: 5000, priority: 10 }];
+
+    const quote = quotePrice(request({ rules, pax: { adult: 1, child: 1, infant: 0 } }));
+
+    assert.deepEqual(quote.errors, ['NO_PRICE']);
   });
 });
