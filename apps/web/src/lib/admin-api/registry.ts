@@ -17,7 +17,7 @@ export const ADMIN_MODULES = [
 ] as const;
 export type AdminModule = (typeof ADMIN_MODULES)[number];
 
-/** `live`: real API. `mock`: sample data. `legacy`: the Phase 1 screen. */
+/** `live`: real API. `mock`: sample data. */
 export type ModuleSource = 'live' | 'mock' | 'unavailable';
 
 /** A module is flipped to live by the last Phase 2 API task of its group. */
