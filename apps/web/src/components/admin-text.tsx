@@ -7,6 +7,7 @@ import en from '../../messages/en.json';
 import { flattenMessages } from '@/lib/text-overrides';
 import { api, area, field, Status, type L } from './admin-kit';
 import { Button } from './ui/button';
+import { websiteOnly } from '@/lib/website-only';
 
 type Dict = Parameters<typeof flattenMessages>[0];
 
@@ -107,7 +108,7 @@ export function WebsiteTextTab() {
       return;
     }
     try {
-      setSettings(await api<SiteSettings>('/admin/site', 'PUT', settings));
+      setSettings(await api<SiteSettings>('/admin/site', 'PUT', websiteOnly(settings)));
       setMessage({ ok: true, text: 'Website text saved.' });
     } catch (error) {
       setMessage({ ok: false, text: (error as Error).message });

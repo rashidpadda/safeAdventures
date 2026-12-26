@@ -19,6 +19,7 @@ import { ADVENTURES, FAQ_COUNT, GALLERY, HERO_STATS, PACKAGES } from '@/content/
 import { LIBRARY_VIDEOS } from '@/lib/media';
 import { api, emptyL, LocalizedInput, PhotoField, Status, type L } from './admin-kit';
 import { Button } from './ui/button';
+import { websiteOnly } from '@/lib/website-only';
 
 type Dict = { [key: string]: string | Dict };
 const read = (dict: unknown, path: string): string => {
@@ -161,7 +162,7 @@ export function HomeContentTab() {
 
   async function save() {
     try {
-      setSettings(await api<SiteSettings>('/admin/site', 'PUT', settings));
+      setSettings(await api<SiteSettings>('/admin/site', 'PUT', websiteOnly(settings)));
       setMessage({ ok: true, text: 'Home page content saved.' });
     } catch (error) {
       setMessage({ ok: false, text: (error as Error).message });

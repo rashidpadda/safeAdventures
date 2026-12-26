@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mergeSiteSettings } from '@safeadventures/shared';
+import { defaultBusinessSettings, mergeSiteSettings } from '@safeadventures/shared';
 import { tourDetailStrings } from '../src/components/admin/tours/detail/strings';
 import { createTourFixtures, SAMPLE_SERVICES } from '../src/lib/admin-api/tours/fixtures';
 import { oneBooking, paidBooking } from './booking-answers';
@@ -45,7 +45,11 @@ function answer(path: string) {
   if (path === '/v1/admin/orders') return oneBooking;
   if (path === bookingPath) return paidBooking;
   if (path === `${bookingPath}/cancel`) return { status: 'refunded', refundMinor: 100 };
-  if (path === '/v1/admin/site') return mergeSiteSettings({});
+  if (path === '/v1/admin/site') {
+    // As the API answers: the business settings and their version come with the rest.
+    const business = defaultBusinessSettings();
+    return { ...mergeSiteSettings({}), business, updatedAt: '2027-01-01T00:00:00.000Z' };
+  }
   if (path === '/v1/admin/catalog/categories') return [category];
   if (path === '/v1/admin/catalog/products') return [tour];
   if (path === tourPath) return tour;
@@ -55,7 +59,12 @@ function answer(path: string) {
 }
 
 async function mockSession(page: Page) {
-  const session = { isExpired: false, refreshes: 0, writes: [] as string[] };
+  const session = {
+    isExpired: false,
+    refreshes: 0,
+    writes: [] as string[],
+    bodies: [] as object[],
+  };
   await page
     .context()
     .addCookies([{ name: 'sa_consent', value: '1', url: 'http://localhost:3100' }]);
@@ -68,7 +77,10 @@ async function mockSession(page: Page) {
       return route.fulfill({ json: {} });
     }
     if (session.isExpired) return route.fulfill({ status: 401, json: {} });
-    if (request.method() !== 'GET') session.writes.push(`${request.method()} ${path}`);
+    if (request.method() !== 'GET') {
+      session.writes.push(`${request.method()} ${path}`);
+      session.bodies.push(request.postDataJSON() ?? {});
+    }
     return route.fulfill({ json: answer(path) });
   });
   return session;
@@ -95,6 +107,9 @@ for (const screen of saves) {
     await save.click();
     await expect.poll(() => session.writes).toEqual([screen.write]);
     expect(session.refreshes).toBe(1);
+    // An earlier form never sends the business settings back.
+    expect(Object.keys(session.bodies[0]!)).not.toContain('business');
+    expect(Object.keys(session.bodies[0]!)).not.toContain('updatedAt');
   });
 }
 
