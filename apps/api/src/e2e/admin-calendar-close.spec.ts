@@ -128,6 +128,67 @@ describe('closing days', () => {
     expect(await bookable(tour, date)).toBe(false);
   });
 
+  const seat = {
+    name: { en: 'Added Later', ar: '' },
+    kind: 'shared',
+    minPax: 1,
+    maxPax: 6,
+    allowChild: false,
+    allowInfant: false,
+    slots: ['08:00'],
+    capacity: 10,
+    cutoffMinutes: 60,
+    prices: [{ paxType: 'adult', amountMinor: 10000 }],
+  };
+  const quoteAt = async (productId: string, variantId: string, date: string, slot = '08:00') => {
+    const reply = await new Client(t.base).post('/pricing/quote', {
+      productId,
+      variantId,
+      date,
+      slot,
+      pax: { adult: 2, child: 0, infant: 0 },
+      addons: [],
+    });
+    return reply.body.availability;
+  };
+  const addPackage = async (productId: string) => {
+    const made = await admin.post(`/admin/catalog/products/${productId}/variants`, seat);
+    expect(made.status).toBe(201);
+    return made.body as { id: string; updatedAt: string };
+  };
+
+  it('stays closed for a package and a time added after the close', async () => {
+    const tour = await tourOf('buggy-1000cc-turbo');
+    const date = nextWeekday(6);
+    await close({ productId: tour.id, from: date, to: date, reason: 'Repairs' });
+
+    const added = await addPackage(tour.id);
+    const changed = await admin.patch(`/admin/catalog/products/${tour.id}/variants/${added.id}`, {
+      updatedAt: added.updatedAt,
+      slots: ['08:00', '11:00'],
+    });
+
+    expect(changed.status).toBe(200);
+    for (const slot of ['08:00', '11:00']) {
+      expect(await quoteAt(tour.id, added.id, date, slot)).toMatchObject({ reason: 'BLOCKED' });
+    }
+  });
+
+  it('closes a tour made after every tour was closed', async () => {
+    const date = nextWeekday(1);
+    await close({ from: date, to: date, reason: 'Eid' });
+    const source = await tourOf('buggy-1000cc-two-seat');
+    const copy = (await admin.post(`/admin/catalog/products/${source.id}/duplicate`)).body;
+    const added = await addPackage(copy.id);
+    const current = (await admin.get(`/admin/catalog/products/${copy.id}`)).body;
+    await admin.patch(`/admin/catalog/products/${copy.id}`, {
+      status: 'published',
+      updatedAt: current.updatedAt,
+    });
+
+    expect(await quoteAt(copy.id, added.id, date)).toMatchObject({ reason: 'BLOCKED' });
+  });
+
   it('wins over a checkout that had already started', async () => {
     const tour = await tourOf('buggy-1000cc-two-seat');
     const date = nextWeekday(5);

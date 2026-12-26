@@ -38,7 +38,7 @@ test.describe('@api settings on the real API', () => {
     await gotoLocale(page, '/admin/settings');
     await expect(legalName).toHaveValue(name);
     await expect(page.getByRole('list', { name: /changes/i })).toBeVisible();
-    const shown = await (await api.get('/v1/site/settings')).json();
-    expect(shown.business.legalName).toBe(name);
+    const stored = await (await api.get('/v1/admin/site')).json();
+    expect(stored.business.legalName).toBe(name);
   });
 });
