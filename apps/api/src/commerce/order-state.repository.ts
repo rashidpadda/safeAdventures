@@ -125,6 +125,16 @@ export class OrderStateRepository {
     return claimed.modifiedCount === 1;
   }
 
+  /** The same claim for giving part of the money back, whatever the booking's state. */
+  async claimMoney(orderId: string): Promise<boolean> {
+    const stale = new Date(Date.now() - CLAIM_MINUTES * 60 * 1000);
+    const claimed = await this.orders.updateOne(
+      { _id: orderId, $or: [{ cancellingAt: null }, { cancellingAt: { $lt: stale } }] },
+      { $set: { cancellingAt: new Date() } },
+    );
+    return claimed.modifiedCount === 1;
+  }
+
   async releaseCancel(orderId: string) {
     await this.orders.updateOne({ _id: orderId }, { $unset: { cancellingAt: 1 } });
   }
