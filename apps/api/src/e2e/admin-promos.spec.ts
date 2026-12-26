@@ -187,6 +187,7 @@ describe('promo codes', () => {
     const change = { updatedAt: made.updatedAt, minPax: 2 };
 
     expect((await finance.get(PATH)).status).toBe(403);
+    expect((await finance.get(`${PATH}/stats?days=30`)).status).toBe(403);
     expect((await finance.post(PATH, newCode())).status).toBe(403);
     expect((await patch(made.id, change, finance)).status).toBe(403);
     expect((await patch('000000000000000000000000', change)).status).toBe(404);
