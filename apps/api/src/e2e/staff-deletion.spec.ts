@@ -2,7 +2,7 @@
 import { getModelToken } from '@nestjs/mongoose';
 import bcrypt from 'bcryptjs';
 import type { Model } from 'mongoose';
-import { User } from '../schemas';
+import { AuditLog, User } from '../schemas';
 import { ADMIN, Client, TestApp, startApp } from './harness';
 
 jest.setTimeout(120_000);
@@ -89,6 +89,25 @@ describe('deleting a staff account', () => {
 
     expect(replies.map((reply) => reply.status).sort()).toEqual([200, 409]);
     expect(await activeOwners()).toBe(1);
+  });
+
+  const deletions = (entityId: string) =>
+    t.app
+      .get<Model<AuditLog>>(getModelToken(AuditLog.name))
+      .find({ action: 'team.delete', entityId })
+      .lean();
+
+  it('records who left and the role given up, and nothing for a customer', async () => {
+    const member = await account({ staffRole: 'finance' });
+    const customer = await account({ role: 'customer' });
+
+    await (await member.browser()).delete('/me');
+    await (await customer.browser()).delete('/me');
+
+    expect(await deletions(member.id)).toMatchObject([
+      { actorId: member.id, entityType: 'user', meta: { staffRole: 'finance' } },
+    ]);
+    expect(await deletions(customer.id)).toEqual([]);
   });
 
   it('deletes a customer as before', async () => {

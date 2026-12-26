@@ -19,6 +19,8 @@ import { AuthUser } from './auth.guard';
 import { isDuplicateKey } from '../admin/platform/api-exception.filter';
 import { DomainError } from '../admin/platform/domain-error';
 import { tokenHash } from '../common/token-hash';
+import type { StaffRole } from '@safeadventures/shared';
+import { AuditWriter } from '../admin/platform/audit.writer';
 import { StaffRepository } from '../admin/platform/staff.repository';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { BookingService } from '../commerce/booking.service';
@@ -40,6 +42,7 @@ export class AuthService {
     private readonly booking: BookingService,
     private readonly accounts: StaffRepository,
     private readonly transactions: TransactionRunner,
+    private readonly audit: AuditWriter,
   ) {}
 
   async register(dto: RegisterDto, res: Response, guestToken?: string) {
@@ -200,9 +203,13 @@ export class AuthService {
   async deleteMe(userId: string, res: Response) {
     await this.accounts.ensureTeamLock();
     await this.transactions.run(async (session) => {
-      const account = await this.users.findById(userId).select('role').session(session).lean();
+      const account = await this.users
+        .findById(userId)
+        .select('role staffRole')
+        .session(session)
+        .lean();
       const isStaff = account?.role === 'admin';
-      if (isStaff) await this.leaveTeam(userId, session);
+      if (isStaff) await this.leaveTeam(userId, account.staffRole ?? 'owner', session);
       await this.users.updateOne(
         { _id: userId },
         {
@@ -228,11 +235,21 @@ export class AuthService {
     return { ok: true };
   }
 
-  private async leaveTeam(userId: string, session: ClientSession) {
+  private async leaveTeam(userId: string, staffRole: StaffRole, session: ClientSession) {
     await this.accounts.lockTeam(session);
     if (await this.accounts.isOnlyActiveOwner(userId, session)) {
       throw new DomainError(409, 'LAST_OWNER');
     }
+    await this.audit.record(
+      {
+        actorId: userId,
+        action: 'team.delete',
+        entity: 'user',
+        entityId: userId,
+        details: { staffRole },
+      },
+      session,
+    );
   }
 
   private async issue(sub: string, role: string, email: string, res: Response) {
