@@ -28,6 +28,12 @@ export class PromoUseRepository {
       .lean<StoredPromo>();
   }
 
+  /** Whether a checkout of this cart still in progress has a use of the code. */
+  async isHeldBy(cartId: string, code: string): Promise<boolean> {
+    const held = { cartId, promoCode: code, promoUse: 'held', status: 'pending_payment' };
+    return (await this.orders.exists(held)) !== null;
+  }
+
   /** False when no use is left. */
   async take(code: string, session: ClientSession): Promise<boolean> {
     const result = await this.promos.updateOne(

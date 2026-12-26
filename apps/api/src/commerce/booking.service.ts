@@ -10,7 +10,6 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import {
-  discountFor,
   extractVatMinor,
   HOLD_MINUTES,
   inventoryUnits,
@@ -49,7 +48,6 @@ import {
   Order,
   Payment,
   Product,
-  Promo,
   SiteSetting,
   Variant,
   Voucher,
@@ -126,7 +124,6 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     @InjectModel(Order.name) private readonly orders: Model<Order>,
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
     @InjectModel(Voucher.name) private readonly vouchers: Model<Voucher>,
-    @InjectModel(Promo.name) private readonly promos: Model<Promo>,
     private readonly checkoutPromo: CheckoutPromo,
   ) {}
 
@@ -160,7 +157,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   async quote(selection: SelectionDto) {
-    const priced = await this.priceSelection(selection, null);
+    const priced = await this.priceSelection(selection);
     return { quote: priced.quote, availability: priced.availability };
   }
 
@@ -172,7 +169,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   async addItem(userId: string | undefined, guestToken: string, selection: SelectionDto) {
-    const priced = await this.priceSelection(selection, null);
+    const priced = await this.priceSelection(selection);
     if (!priced.quote.ok || !priced.availability.bookable) {
       throw new ConflictException({
         message: 'UNAVAILABLE',
@@ -196,7 +193,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     selection: SelectionDto,
   ) {
     const cart = await this.requireCart(userId, guestToken);
-    const priced = await this.priceSelection(selection, null);
+    const priced = await this.priceSelection(selection);
     if (!priced.quote.ok || !priced.availability.bookable) {
       throw new ConflictException({
         message: 'UNAVAILABLE',
@@ -221,14 +218,12 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   async setPromo(userId: string | undefined, guestToken: string, code: string) {
-    const promo = await this.promos.findOne({ code: code.toUpperCase() }).lean();
-    if (!promo) throw new BadRequestException('PROMO_INVALID');
-    const today = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    if ((promo.validFrom && today < promo.validFrom) || (promo.validTo && today > promo.validTo)) {
+    const cart = await this.requireCart(userId, guestToken);
+    const wanted = code.toUpperCase();
+    if (!(await this.checkoutPromo.isUsable(wanted, String(cart._id)))) {
       throw new BadRequestException('PROMO_INVALID');
     }
-    const cart = await this.requireCart(userId, guestToken);
-    cart.promoCode = promo.code;
+    cart.promoCode = wanted;
     await cart.save();
     return this.presentCart(cart);
   }
@@ -268,7 +263,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     await this.assertBookingsOpen();
     const cart = await this.requireCart(userId, guestToken);
     if (cart.items.length === 0) throw new BadRequestException('CART_EMPTY');
-    const priced = await Promise.all(cart.items.map((item) => this.priceSelection(item, null)));
+    const priced = await Promise.all(cart.items.map((item) => this.priceSelection(item)));
     if (
       priced.some(
         (row) =>
@@ -752,10 +747,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async priceSelection(
-    selection: CartItem | SelectionDto,
-    promo: Promo | null,
-  ): Promise<PricedItem> {
+  private async priceSelection(selection: CartItem | SelectionDto): Promise<PricedItem> {
     const horizonDays = this.config.getOrThrow<number>('BOOKING_HORIZON_DAYS');
     await this.horizon.ensureCurrentOrLog(new Date(), horizonDays);
     const item: CartItem = { id: 'id' in selection ? selection.id : 'quote', ...selection };
@@ -810,13 +802,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
         perPax: addon.perPax,
         maxQty: addon.maxQty,
       })),
-      promo: promo
-        ? {
-            type: promo.type as 'percent' | 'fixed',
-            value: promo.value,
-            minSpendMinor: promo.minSpendMinor,
-          }
-        : null,
+      promo: null,
     });
     const start = slotStart(selection.date, selection.slot);
     const slot = variant.slots.includes(selection.slot)
@@ -852,21 +838,17 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async presentCart(cart: Cart & { _id: unknown; items: CartItem[] }) {
-    const promo = cart.promoCode
-      ? await this.promos.findOne({ code: cart.promoCode }).lean()
-      : null;
-    const priced = await Promise.all(cart.items.map((item) => this.priceSelection(item, null)));
+    const priced = await Promise.all(cart.items.map((item) => this.priceSelection(item)));
     const bookable = priced.filter((row) => row.quote.ok && row.availability.bookable);
     const subtotalMinor = bookable.reduce((sum, row) => sum + row.quote.subtotalMinor, 0);
-    const discountMinor = discountFor(
-      subtotalMinor,
-      promo
-        ? {
-            type: promo.type as 'percent' | 'fixed',
-            value: promo.value,
-            minSpendMinor: promo.minSpendMinor,
-          }
-        : null,
+    const discountMinor = await this.checkoutPromo.preview(
+      cart.promoCode,
+      String(cart._id),
+      bookable.map((row) => ({
+        productSlug: row.product!.slug,
+        subtotalMinor: row.quote.subtotalMinor,
+        guests: row.item.pax.adult + row.item.pax.child,
+      })),
     );
     const totalMinor = Math.max(0, subtotalMinor - discountMinor);
     return {

@@ -157,3 +157,40 @@ describe('a promo use', () => {
     expect([reply.status, reply.body.code]).toEqual([409, 'PROMO_UNAVAILABLE']);
   });
 });
+
+describe('the cart', () => {
+  const discountOf = async (guest: Client) => (await guest.get('/cart')).body.totals.discountMinor;
+
+  it('shows no discount for a code that will not be given', async () => {
+    const elsewhere = await promo({ productSlugs: ['sunset-camel-trek'] });
+    const paused = await promo();
+    const tourOnly = await shopper(elsewhere);
+    const later = await shopper(paused);
+
+    await promos().updateOne({ code: paused }, { isActive: false });
+
+    expect(await discountOf(tourOnly.guest)).toBe(0);
+    expect(await discountOf(later.guest)).toBe(0);
+  });
+
+  it('does not take a paused or used up code', async () => {
+    const paused = await promo({ isActive: false });
+    const spent = await promo({ usageLimit: 1, usedCount: 1 });
+    const { guest } = await shopper(await promo());
+
+    for (const code of [paused, spent]) {
+      const reply = await guest.post('/cart/promo', { code });
+      expect([reply.status, reply.body.message]).toEqual([400, 'PROMO_INVALID']);
+    }
+  });
+
+  it('keeps showing the discount while this cart’s own checkout holds the last use', async () => {
+    const code = await promo({ usageLimit: 1 });
+    const { guest, checkout } = await shopper(code);
+
+    await checkout('own@example.test');
+
+    expect(await discountOf(guest)).toBeGreaterThan(0);
+    expect((await guest.post('/cart/promo', { code })).status).toBe(201);
+  });
+});

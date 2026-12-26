@@ -9,7 +9,7 @@ import {
 } from '@safeadventures/shared';
 import type { ClientSession } from 'mongoose';
 import { DomainError } from '../../admin/platform/domain-error';
-import { PromoUseRepository } from './promo-use.repository';
+import { PromoUseRepository, type StoredPromo } from './promo-use.repository';
 
 /** The cart does not qualify: it showed no discount, and is charged none. */
 const NOTHING_OFF: PromoProblem[] = ['wrong_tour', 'min_spend', 'min_pax'];
@@ -58,8 +58,28 @@ export class CheckoutPromo {
     return isTaken || order.promoUse !== 'released';
   }
 
-  /** Whether the code still stands for itself, whatever is in the cart. */
-  isUsable(promo: Parameters<typeof codeProblem>[0]): boolean {
-    return codeProblem(promo, gulfDate(new Date())) === null;
+  /** Whether a cart may carry the code at all. */
+  async isUsable(code: string, cartId: string): Promise<boolean> {
+    const promo = await this.uses.find(code);
+    return promo !== null && (await this.problemFor(promo, cartId, [])) === null;
+  }
+
+  /** What a cart shows: the discount its checkout would give, the guest still unknown. */
+  async preview(code: string | undefined, cartId: string, lines: PromoLine[]): Promise<number> {
+    const promo = code ? await this.uses.find(code) : null;
+    if (!promo || (await this.problemFor(promo, cartId, lines)) !== null) return 0;
+    return promoDiscountMinor(promo, lines);
+  }
+
+  /** A use held by this cart's own checkout is not one it has lost: the next checkout frees it. */
+  private async problemFor(
+    promo: StoredPromo,
+    cartId: string,
+    lines: PromoLine[],
+  ): Promise<PromoProblem | null> {
+    const isOwn = await this.uses.isHeldBy(cartId, promo.code);
+    const judged = isOwn ? { ...promo, usedCount: promo.usedCount - 1 } : promo;
+    const today = gulfDate(new Date());
+    return lines.length === 0 ? codeProblem(judged, today) : promoProblem(judged, { today, lines });
   }
 }
