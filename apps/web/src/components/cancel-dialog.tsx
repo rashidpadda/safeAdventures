@@ -11,6 +11,18 @@ import type { AccountOrder } from './account-shell';
 import { WhatsAppLink } from './site-settings';
 import { Button } from './ui/button';
 
+type CancelProblem = 'closed' | 'busy' | 'failed';
+
+/** A booking whose money is still being confirmed or moved is not one that cannot be cancelled. */
+const STILL_MOVING = ['REFUND_UNCONFIRMED', 'CANCEL_IN_PROGRESS'];
+
+async function problemOf(response: Response): Promise<CancelProblem> {
+  if (response.status !== 409) return 'failed';
+  const body = (await response.json().catch(() => ({}))) as { code?: string; message?: string };
+  const isMoving = [body.code, body.message].some((word) => STILL_MOVING.includes(word ?? ''));
+  return isMoving ? 'busy' : 'closed';
+}
+
 /**
  * Cancel a booking: shows what the shared cancellation rule would refund right now, then asks for an
  * explicit confirmation before calling `POST /v1/orders/:id/cancel`. Outside the window the dialog
@@ -30,7 +42,7 @@ export function CancelDialog({
   const t = useTranslations('cancelDialog');
   const locale = useLocale();
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<'closed' | 'failed' | null>(null);
+  const [problem, setProblem] = useState<CancelProblem | null>(null);
   const preview = refundPreview(order, new Date());
   const money = (minor: number) => formatMoney(minor, 'AED', locale);
 
@@ -49,7 +61,7 @@ export function CancelDialog({
       if (response.ok) {
         onOpenChange(false);
         onCancelled();
-      } else setProblem(response.status === 409 ? 'closed' : 'failed');
+      } else setProblem(await problemOf(response));
     } catch {
       setProblem('failed');
     } finally {
@@ -107,7 +119,7 @@ export function CancelDialog({
           )}
           {problem ? (
             <p role="alert" className="mt-3 text-sm font-medium text-danger">
-              {problem === 'closed' ? t('closed') : t('failed')}
+              {t(problem)}
             </p>
           ) : null}
           <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

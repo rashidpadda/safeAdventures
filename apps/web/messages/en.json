@@ -1734,6 +1734,7 @@
     "whatsapp": "Ask us on WhatsApp.",
     "whatsappMessage": "Hello, I need help with booking {reference}.",
     "final": "This cannot be undone.",
+    "busy": "A payment on this booking is still being confirmed, so we could not cancel it yet. Please try again shortly.",
     "failed": "We could not cancel the booking. Please try again or message us.",
     "keep": "Keep my booking",
     "done": "Close",

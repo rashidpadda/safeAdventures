@@ -542,7 +542,7 @@ describe('Refunds ask Stripe first', () => {
     const order = await newOrder();
     await pay(order);
     mockStripe.shouldLoseAnswer = true;
-    expect((await cancel(order)).status).toBe(500);
+    expect((await cancel(order)).status).toBe(409);
     mockStripe.shouldLoseAnswer = false;
     // Past the settle delay: an unlisted refund is only then taken as not sent.
     await model<Refund>(Refund.name).collection.updateMany(

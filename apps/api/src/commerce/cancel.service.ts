@@ -9,7 +9,11 @@ import { PAYMENT_STATUSES, refundableMinorOf } from '@safeadventures/shared';
 import { ClientSession, isValidObjectId, Model } from 'mongoose';
 import { DomainError } from '../admin/platform/domain-error';
 import { storedValue } from '../admin/platform/stored-value';
-import { ProviderFailedError, RefundService } from '../admin/refunds/refund.service';
+import {
+  ProviderFailedError,
+  ProviderUnconfirmedError,
+  RefundService,
+} from '../admin/refunds/refund.service';
 import { Order, Payment } from '../schemas';
 import { cancelKey, cancelKeys } from './cancel-keys';
 import { assertWithinPolicy, refundDue, type CancellableItem } from './cancel-policy';
@@ -189,7 +193,11 @@ export class CancelService {
       return { status, refundMinor };
     } catch (error) {
       await this.state.releaseCancel(orderId, claimedAt);
-      // The guest is answered as before: a provider fault is a server error to them.
+      // Money the provider has not confirmed is no fault of the guest's: try again shortly.
+      if (error instanceof ProviderUnconfirmedError) {
+        throw new DomainError(409, 'REFUND_UNCONFIRMED');
+      }
+      // A refusal stays what it was: a server error to them.
       throw error instanceof ProviderFailedError ? error.cause : error;
     }
   }

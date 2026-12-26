@@ -357,7 +357,8 @@ describe('money Stripe took without saying so', () => {
       email: order.email,
     });
 
-    expect(cancelled.status).toBeGreaterThanOrEqual(500);
+    // Not a server error: the guest is asked to try again shortly.
+    expect([cancelled.status, cancelled.body.code]).toEqual([409, 'REFUND_UNCONFIRMED']);
     expect(sentMinor()).toBe(300);
     mockStripe.isListDown = false;
     await new Client(t.base).post(`/orders/${order.id}/cancel`, { email: order.email });
