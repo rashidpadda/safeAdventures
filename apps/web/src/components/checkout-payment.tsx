@@ -5,15 +5,15 @@ import { Link } from '@/i18n/routing';
 import { CheckboxField, RadioCard } from './ui/field';
 import { SectionCard } from './checkout-sections';
 
-export type PaymentProvider = 'stripe' | 'pay_on_arrival' | 'dev';
+export type PaymentProvider = 'stripe' | 'pay_on_arrival' | 'dev' | 'free';
 
 /** Card brands shown as plain text chips, only for the hosted card payment. */
 const CARD_BRANDS = ['Visa', 'Mastercard', 'Apple Pay', 'Google Pay'] as const;
 
 /**
  * 4: payment. The API runs one payment mode at a time, so exactly one option is shown, already
- * selected: card on a secure hosted page, a test payment, or pay on the day (only when the API
- * says so). Card details are never collected here. Below it: the terms checkbox, whose two links
+ * selected: card on a secure hosted page, a test payment, pay on the day (only when the API
+ * says so), or nothing to pay when the total is zero. Card details are never collected here. Below it: the terms checkbox, whose two links
  * open the booking terms and the cancellation policy.
  */
 export function PaymentSection({
@@ -29,12 +29,12 @@ export function PaymentSection({
 }) {
   const t = useTranslations('checkout.payment');
   const s = useTranslations('checkout.sections');
-  const option =
-    provider === 'stripe'
-      ? { title: t('cardTitle'), text: t('cardText') }
-      : provider === 'dev'
-        ? { title: t('devTitle'), text: t('devText') }
-        : { title: t('arrivalTitle'), text: t('arrivalText') };
+  const option = {
+    stripe: { title: t('cardTitle'), text: t('cardText') },
+    dev: { title: t('devTitle'), text: t('devText') },
+    pay_on_arrival: { title: t('arrivalTitle'), text: t('arrivalText') },
+    free: { title: t('freeTitle'), text: t('freeText') },
+  }[provider];
   return (
     <SectionCard number={4} title={s('paymentTitle')} subtitle={s('paymentSub')}>
       <RadioCard

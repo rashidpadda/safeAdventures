@@ -207,6 +207,33 @@ for (const locale of locales) {
       await assertNoOverflow(page, `checkout summary ${locale}`);
     });
 
+    test('a code that pays for everything asks for no card', async ({ page }) => {
+      const cart = cartPayload('WELCOME10');
+      cart.totals = { ...cart.totals, discountMinor: cart.totals.subtotalMinor, totalMinor: 0 };
+      await open(page, locale);
+      await page.unroute('**/v1/cart');
+      await page.route('**/v1/cart', (route) => route.fulfill({ json: cart }));
+      await page.route('**/v1/checkout/start', (route) =>
+        route.fulfill({ json: { reference: 'SA-FREE', payment: { provider: 'free' } } }),
+      );
+      await gotoLocale(page, '/checkout', locale);
+      await expect(page.getByText(/Nothing to pay|لا يوجد ما تدفعه/).first()).toBeVisible();
+      await expect(page.getByText('Visa')).toHaveCount(0);
+      await fillValid(page);
+      await page.locator('form button[type=submit]:visible').first().click();
+      await expect(page).toHaveURL(/\/orders\/SA-FREE/);
+    });
+
+    test('a code that can no longer be used is named, not the seats', async ({ page }) => {
+      await open(page, locale);
+      await page.route('**/v1/checkout/start', (route) =>
+        route.fulfill({ status: 409, json: { statusCode: 409, code: 'PROMO_UNAVAILABLE' } }),
+      );
+      await fillValid(page);
+      await page.locator('form button[type=submit]:visible').first().click();
+      await expect(page.getByRole('main').getByRole('alert')).toContainText(/promo code|رمز الخصم/);
+    });
+
     test('a failed start shows a message with a link back to the cart', async ({ page }) => {
       await open(page, locale);
       await page.route('**/v1/checkout/start', (route) =>

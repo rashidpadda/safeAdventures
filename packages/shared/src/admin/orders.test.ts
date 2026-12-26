@@ -39,7 +39,7 @@ test('a status this code does not know offers nothing', () => {
 test('the value lists are the ones the API stores today', () => {
   assert.deepEqual(ORDER_SOURCES, ['web']);
   assert.deepEqual(PAYMENT_MODES, ['online', 'pay_on_arrival']);
-  assert.deepEqual(PAYMENT_PROVIDERS, ['stripe', 'pay_on_arrival', 'dev']);
+  assert.deepEqual(PAYMENT_PROVIDERS, ['stripe', 'pay_on_arrival', 'dev', 'free']);
   assert.deepEqual(PAYMENT_STATUSES, [
     'requires_action',
     'due',

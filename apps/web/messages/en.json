@@ -393,6 +393,7 @@
     "backToCart": "Back to your cart",
     "paused": "We are not taking new bookings at the moment.",
     "released": "Some seats are no longer available.",
+    "promoUnavailable": "That promo code can no longer be used. Remove it in your cart to continue.",
     "errorsTitle": "{count, plural, one {Please fix 1 thing} other {Please fix # things}}",
     "sections": {
       "contactTitle": "Contact details",
@@ -421,6 +422,8 @@
       "requests": "Special requests (optional)"
     },
     "payment": {
+      "freeTitle": "Nothing to pay",
+      "freeText": "Your code covers the whole booking. We need no card.",
       "cardTitle": "Pay now by card",
       "cardText": "You will pay by card on a secure Stripe page. Your booking is confirmed as soon as payment goes through.",
       "devTitle": "Test payment",

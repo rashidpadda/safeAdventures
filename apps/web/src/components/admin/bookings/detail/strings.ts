@@ -54,7 +54,12 @@ export const detailStrings = {
   paid: 'Paid',
   refunded: 'Refunded',
   refundable: 'Can still be refunded',
-  providers: { stripe: 'Card (Stripe)', pay_on_arrival: 'Pay on the day', dev: 'Test payment' },
+  providers: {
+    stripe: 'Card (Stripe)',
+    pay_on_arrival: 'Pay on the day',
+    dev: 'Test payment',
+    free: 'No charge',
+  },
   cancellation: 'Cancellation',
   cancelledBecause: 'Cancelled because',
   cancel: { cancel: 'Cancel booking', cancelAndRefund: 'Cancel booking and refund' },

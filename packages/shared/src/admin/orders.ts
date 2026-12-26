@@ -13,7 +13,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 /** Where a booking came from. The website is the only channel today (PHASE2_PLAN, OQ15). */
 export const ORDER_SOURCES = ['web'] as const;
 export const PAYMENT_MODES = ['online', 'pay_on_arrival'] as const;
-export const PAYMENT_PROVIDERS = ['stripe', 'pay_on_arrival', 'dev'] as const;
+export const PAYMENT_PROVIDERS = ['stripe', 'pay_on_arrival', 'dev', 'free'] as const;
 export const PAYMENT_STATUSES = [
   'requires_action',
   'due',

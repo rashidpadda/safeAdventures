@@ -379,6 +379,15 @@ const FIELD_IDS: Record<FieldKey, string> = {
   terms: 'checkout-terms',
 };
 
+type CheckoutProblem = 'failed' | 'released' | 'paused' | 'promoUnavailable';
+
+/** What to tell the guest when the booking could not start. */
+function checkoutProblem(code: string | undefined, status: number | undefined): CheckoutProblem {
+  if (code === 'BOOKINGS_PAUSED') return 'paused';
+  if (code === 'PROMO_UNAVAILABLE') return 'promoUnavailable';
+  return status === 409 ? 'released' : 'failed';
+}
+
 export function CheckoutForm() {
   const t = useTranslations('checkout');
   const line = useTranslations('cart.line');
@@ -400,7 +409,7 @@ export function CheckoutForm() {
     others: [],
   });
   const [errors, setErrors] = useState<FieldError[]>([]);
-  const [error, setError] = useState<'failed' | 'released' | 'paused' | ''>('');
+  const [error, setError] = useState<CheckoutProblem | ''>('');
   // Unknown until /v1/checkout/options answers; an unreachable answer keeps the old default.
   const [provider, setProvider] = useState<PaymentProvider | null>(null);
   const [busy, setBusy] = useState(false);
@@ -543,7 +552,9 @@ export function CheckoutForm() {
   const fieldMessages: FieldErrors = Object.fromEntries(
     errors.map((e) => [e.field, t(`errors.${e.code}`)]),
   );
-  const label = provider === 'stripe' ? t('pay') : t('reserve');
+  // A total of nothing needs no card, whatever the site normally takes.
+  const method: PaymentProvider | null = cart.totals.totalMinor === 0 ? 'free' : provider;
+  const label = method === 'stripe' ? t('pay') : t('reserve');
   const total = money(cart.totals.totalMinor);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -569,8 +580,7 @@ export function CheckoutForm() {
     const data = response ? await response.json().catch(() => ({})) : {};
     if (!response?.ok) {
       setBusy(false);
-      if (data.code === 'BOOKINGS_PAUSED') setError('paused');
-      else setError(response?.status === 409 ? 'released' : 'failed');
+      setError(checkoutProblem(data.code, response?.status));
       return;
     }
     const email = encodeURIComponent(result.payload.contact.email);
@@ -578,7 +588,7 @@ export function CheckoutForm() {
       window.location.assign(data.payment.checkoutUrl);
       return;
     }
-    if (data.payment?.provider === 'pay_on_arrival' && data.reference) {
+    if (['pay_on_arrival', 'free'].includes(data.payment?.provider) && data.reference) {
       router.push(`/orders/${data.reference}?email=${email}`);
       return;
     }
@@ -695,9 +705,9 @@ export function CheckoutForm() {
                 trips={trips}
                 onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
               />
-              {provider ? (
+              {method ? (
                 <PaymentSection
-                  provider={provider}
+                  provider={method}
                   terms={values.terms}
                   termsError={fieldMessages.terms}
                   onTermsChange={(terms) => setValues((current) => ({ ...current, terms }))}
@@ -709,9 +719,7 @@ export function CheckoutForm() {
               <p role="alert" className="mt-4 text-sm font-medium text-danger">
                 {error === 'paused'
                   ? text(settings.business.bookingPause.message, locale) || t('paused')
-                  : error === 'released'
-                    ? t('released')
-                    : t('failed')}{' '}
+                  : t(error)}{' '}
                 <Link href="/cart" className="font-bold underline">
                   {t('backToCart')}
                 </Link>
@@ -728,7 +736,7 @@ export function CheckoutForm() {
                 <Lock className="h-[18px] w-[18px]" aria-hidden />
                 {busy ? t('working') : `${label} · ${total}`}
               </Button>
-              {provider === 'stripe' ? (
+              {method === 'stripe' ? (
                 <p className="mt-3 text-center text-[13px] text-ink-muted">{t('stripeNote')}</p>
               ) : null}
             </div>

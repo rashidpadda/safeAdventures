@@ -285,7 +285,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       subtotalMinor: row.quote.subtotalMinor,
       guests: row.item.pax.adult + row.item.pax.child,
     }));
-    const provider = this.providerName();
+    const configured = this.providerName();
+    let provider: typeof configured | 'free' = configured;
     const orderId = new Types.ObjectId();
     const paymentId = new Types.ObjectId();
     const reference = bookingReference();
@@ -362,6 +363,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       discountMinor = promo.discountMinor;
       totalMinor = subtotalMinor - discountMinor;
       taxMinor = extractVatMinor(totalMinor);
+      // Nothing to collect: no card page, and nothing due on the day.
+      provider = totalMinor === 0 ? 'free' : configured;
       await this.orders.create(
         [
           {
@@ -455,16 +458,22 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       expiresAt: expiresAt.toISOString(),
       totals: { subtotalMinor, discountMinor, taxMinor, totalMinor, currency: 'AED' as const },
       payment: { id: String(paymentId), provider, checkoutUrl },
-      status:
-        provider === 'pay_on_arrival'
-          ? await this.confirmPayOnArrival(String(paymentId))
-          : 'pending_payment',
+      status: await this.statusAfterCheckout(provider, String(paymentId)),
     };
   }
 
-  /** Reserve now, pay on the day: the booking is confirmed and the payment is marked due. */
-  private async confirmPayOnArrival(paymentId: string) {
-    await this.finalize(paymentId, `pay_on_arrival_${paymentId}`, `poa-${paymentId}`, 'due');
+  /**
+   * A booking with no card to take is confirmed at once: pay on the day leaves the payment due,
+   * a free one is already settled.
+   */
+  private async statusAfterCheckout(provider: string, paymentId: string) {
+    if (provider !== 'pay_on_arrival' && provider !== 'free') return 'pending_payment';
+    await this.finalize(
+      paymentId,
+      `${provider}_${paymentId}`,
+      `${provider}-${paymentId}`,
+      provider === 'free' ? 'paid' : 'due',
+    );
     const payment = await this.payments.findById(paymentId).lean();
     const order = payment ? await this.orders.findById(payment.orderId).lean() : null;
     return order?.status ?? 'pending_payment';
@@ -668,7 +677,8 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     });
     // Cash is only promised, so there is nothing to give back.
     // Outside the transaction: the intent is durable before any money moves.
-    if (isUnbookable && paymentStatus === 'paid' && (await this.claimLateRefund(paymentId))) {
+    const hasMoney = paymentStatus === 'paid' && existing.amountMinor > 0;
+    if (isUnbookable && hasMoney && (await this.claimLateRefund(paymentId))) {
       await this.latePayments.refund(paymentId, providerRef, eventId);
     }
     if (!created) return;

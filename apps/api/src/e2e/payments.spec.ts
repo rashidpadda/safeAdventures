@@ -6,7 +6,7 @@ import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { RefundService } from '../admin/refunds/refund.service';
 import { BookingService } from '../commerce/booking.service';
 import { OrderStateRepository } from '../commerce/order-state.repository';
-import { Hold, Inventory, Order, Payment, Refund, Voucher } from '../schemas';
+import { Hold, Inventory, Order, Payment, Promo, Refund, Voucher } from '../schemas';
 import { Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
 const mockStripe = {
@@ -617,5 +617,57 @@ describe('A confirmation leaves the rest of the cart', () => {
     await pay(order);
     const cart = await order.browser.get('/cart');
     expect(cart.body.items.map((item: { date: string }) => item.date)).toEqual([added.date]);
+  });
+});
+
+describe('D5: a code that pays for everything needs no card', () => {
+  async function freeOrder(email: string) {
+    await model<Promo>(Promo.name).updateOne(
+      { code: 'ALLFREE' },
+      { $setOnInsert: { type: 'percent', value: 100, usageLimit: 10 } },
+      { upsert: true },
+    );
+    const browser = new Client(t.base);
+    const item = {
+      productId: product.id,
+      variantId: product.variants[0].id,
+      date: freshDate(),
+      slot: '08:00',
+      pax: { adult: 2, child: 0, infant: 0 },
+      addons: [],
+    };
+    expect((await browser.post('/cart/items', item)).status).toBe(201);
+    expect((await browser.post('/cart/promo', { code: 'ALLFREE' })).status).toBe(201);
+    return browser.post('/checkout/start', contact(email));
+  }
+  const lookup = (email: string, reference: string) =>
+    new Client(t.base).get(`/orders/lookup?email=${email}&reference=${reference}`);
+
+  it('confirms at once with vouchers, without asking Stripe for a page', async () => {
+    const before = mockStripe.sessions;
+
+    const start = await freeOrder('free@example.com');
+
+    expect(start.status).toBe(201);
+    expect(start.body).toMatchObject({ status: 'confirmed', totals: { totalMinor: 0 } });
+    expect(start.body.payment).toMatchObject({ provider: 'free', checkoutUrl: null });
+    expect(mockStripe.sessions).toBe(before);
+    const order = await lookup('free@example.com', start.body.reference);
+    expect(order.body).toMatchObject({ status: 'confirmed', paymentMode: 'online' });
+    expect(order.body.vouchers).toHaveLength(1);
+    const payment = await model<Payment>(Payment.name).findById(start.body.payment.id).lean();
+    expect(payment).toMatchObject({ provider: 'free', status: 'paid', amountMinor: 0 });
+    expect((await model<Promo>(Promo.name).findOne({ code: 'ALLFREE' }).lean())!.usedCount).toBe(1);
+  });
+
+  it('is cancelled without a refund', async () => {
+    const start = await freeOrder('undo@example.com');
+
+    const cancelled = await new Client(t.base).post(`/orders/${start.body.orderId}/cancel`, {
+      email: 'undo@example.com',
+    });
+
+    expect(cancelled.body).toMatchObject({ status: 'cancelled', refundMinor: 0 });
+    expect(mockStripe.refundCalls).toBe(0);
   });
 });

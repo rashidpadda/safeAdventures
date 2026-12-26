@@ -18,7 +18,12 @@ export const paymentStrings = {
     refunded: 'Refunded',
     cancelled: 'Cancelled',
   },
-  providers: { stripe: 'Card', pay_on_arrival: 'Pay on arrival', dev: 'Test payment' },
+  providers: {
+    stripe: 'Card',
+    pay_on_arrival: 'Pay on arrival',
+    dev: 'Test payment',
+    free: 'No charge',
+  },
   table: 'Payments',
   columns: {
     when: 'When',
