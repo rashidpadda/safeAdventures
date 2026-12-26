@@ -2,13 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { loadPromosClient } from './load-client.ts';
 
-test('only a mocked module in a flagged build has a client here, and it is kept', async () => {
+test('a mocked module has the sample client, a live one the API client', async () => {
   delete process.env.NEXT_PUBLIC_ADMIN_DATA;
   assert.equal(loadPromosClient('mock'), null);
   process.env.NEXT_PUBLIC_ADMIN_DATA = 'mock';
-  for (const source of ['unavailable', 'live'] as const) {
-    assert.equal(loadPromosClient(source), null, source);
-  }
+  assert.equal(loadPromosClient('unavailable'), null);
+  assert.ok(await loadPromosClient('live'));
   const first = loadPromosClient('mock');
   assert.ok(await first);
   assert.equal(loadPromosClient('mock'), first);

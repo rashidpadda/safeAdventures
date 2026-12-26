@@ -44,6 +44,7 @@ const screens = [
   { path: '/admin/bookings', nav: 'Bookings', heading: 'Bookings' },
   { path: '/admin/calendar', nav: 'Calendar', heading: 'Availability' },
   { path: '/admin/products', nav: 'Tours and pricing', heading: 'Tours and pricing' },
+  { path: '/admin/promos', nav: 'Promo codes', heading: 'Promo codes' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
   { path: '/admin/content/website-text', nav: 'Website text', heading: /text/i },

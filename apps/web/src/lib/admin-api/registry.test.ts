@@ -36,16 +36,17 @@ test('only development may skip the check: any other environment is treated as a
 });
 
 test('without the flag a module that has no data yet says it is not available', () => {
-  assert.equal(moduleSource('promos', false), 'unavailable');
+  assert.equal(moduleSource('payments', false), 'unavailable');
 });
 
-test('bookings, the dashboard, tours, team, settings and calendar are live in a normal build', () => {
+test('bookings, dashboard, tours, team, settings, calendar and promos are live', () => {
   assert.equal(moduleSource('bookings', false), 'live');
   assert.equal(moduleSource('dashboard', false), 'live');
   assert.equal(moduleSource('tours', false), 'live');
   assert.equal(moduleSource('team', false), 'live');
   assert.equal(moduleSource('settings', false), 'live');
   assert.equal(moduleSource('calendar', false), 'live');
+  assert.equal(moduleSource('promos', false), 'live');
 });
 
 test('a mock build never reaches the API, live modules included', () => {
