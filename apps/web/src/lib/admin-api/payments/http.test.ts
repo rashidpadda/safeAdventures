@@ -45,7 +45,7 @@ const failing = async (status: number, code: string) => {
 };
 
 test('a refusal means nothing was refunded', async () => {
-  for (const reason of ['over_refundable', 'provider_failed']) {
+  for (const reason of ['over_refundable', 'provider_failed', 'refund_reconciled']) {
     assert.deepEqual(await failing(409, reason.toUpperCase()), {
       ok: false,
       error: 'refused',
@@ -59,7 +59,6 @@ test('money that may still be moving is unknown, never refused', async () => {
     [409, 'REFUND_IN_PROGRESS'],
     [409, 'CANCEL_IN_PROGRESS'],
     [502, 'PROVIDER_UNCONFIRMED'],
-    [409, 'REFUND_RECONCILED'],
   ] as const) {
     assert.deepEqual(await failing(status, code), { ok: false, error: 'unknown' }, code);
   }

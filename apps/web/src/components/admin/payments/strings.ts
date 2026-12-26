@@ -57,12 +57,14 @@ export const paymentStrings = {
   pending: (amount: string) =>
     `A refund of ${amount} is waiting for the payment provider to confirm it. Do not send it again.`,
   pendingRow: (amount: string) => `Refund of ${amount} pending confirmation`,
+  changed: (left: string) => `The refunds have changed. ${left} is left to refund.`,
   recorded: (left: string) => `A refund was recorded. ${left} is left to refund.`,
   close: 'Close',
   reload: 'Reload payments',
   refusals: {
     over_refundable: 'More than is left to refund. Nothing was refunded.',
     provider_failed: 'The payment provider refused. Nothing was refunded.',
+    refund_reconciled: 'An earlier refund has just been confirmed. Nothing new was sent.',
   },
   done: (amount: string, reference: string) => `Refunded ${amount} on ${reference}.`,
 } as const;

@@ -49,13 +49,20 @@ export function keyFor(
   return key;
 }
 
-type Left = { refundableMinor: number; pendingRefundMinor: number };
+type Left = { refundableMinor: number; refundedMinor: number; pendingRefundMinor: number };
 
 /**
  * What a fresh read says about a refund that got no answer. While any is unconfirmed, nothing may
- * be said about it not being recorded or about trying again.
+ * be said about it not being recorded or about trying again; `none` needs every figure unchanged.
  */
-export function reloadedOutcome(shown: Left, fresh: Left): 'pending' | 'recorded' | 'none' {
+export function reloadedOutcome(
+  shown: Left,
+  fresh: Left,
+): 'pending' | 'recorded' | 'changed' | 'none' {
   if (fresh.pendingRefundMinor > 0) return 'pending';
-  return fresh.refundableMinor === shown.refundableMinor ? 'none' : 'recorded';
+  if (fresh.refundedMinor > shown.refundedMinor) return 'recorded';
+  const isSame =
+    fresh.pendingRefundMinor === shown.pendingRefundMinor &&
+    fresh.refundableMinor === shown.refundableMinor;
+  return isSame ? 'none' : 'changed';
 }

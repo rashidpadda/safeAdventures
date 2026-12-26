@@ -16,6 +16,7 @@ const rowsOf = (order: OrderDetail): PaymentRow[] => {
     type: 'payment' as const,
     refundableMinor: 0,
     pendingRefundMinor: 0,
+    refundedMinor: 0,
   }));
   const [first] = order.payments;
   if (!first || order.refundedMinor === 0) return payments;
@@ -28,6 +29,7 @@ const rowsOf = (order: OrderDetail): PaymentRow[] => {
     status: 'refunded' as const,
     refundableMinor: 0,
     pendingRefundMinor: 0,
+    refundedMinor: 0,
   };
   return [...payments, refund];
 };

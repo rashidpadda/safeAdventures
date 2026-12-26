@@ -27,16 +27,17 @@ test('the same refund keeps its key; any change makes a new one', () => {
   assert.equal(keyFor(keys, 'order-2', { ...refund, refundableMinor: 400 }, make), 'key-5');
 });
 
-test('after no answer, a pending refund is never read as "nothing was recorded"', () => {
-  const shown = { refundableMinor: 500, pendingRefundMinor: 0 };
-  assert.equal(reloadedOutcome(shown, { refundableMinor: 500, pendingRefundMinor: 0 }), 'none');
-  assert.equal(reloadedOutcome(shown, { refundableMinor: 200, pendingRefundMinor: 0 }), 'recorded');
-  assert.equal(
-    reloadedOutcome(shown, { refundableMinor: 200, pendingRefundMinor: 300 }),
-    'pending',
-  );
-  assert.equal(
-    reloadedOutcome(shown, { refundableMinor: 500, pendingRefundMinor: 100 }),
-    'pending',
-  );
+test('after no answer, "nothing was recorded" needs every figure unchanged', () => {
+  const shown = { refundableMinor: 500, refundedMinor: 0, pendingRefundMinor: 0 };
+  const read = (change: object) => reloadedOutcome(shown, { ...shown, ...change });
+  assert.equal(read({}), 'none');
+  assert.equal(read({ refundableMinor: 200, refundedMinor: 300 }), 'recorded');
+  assert.equal(read({ refundableMinor: 200, pendingRefundMinor: 300 }), 'pending');
+  assert.equal(read({ pendingRefundMinor: 100 }), 'pending');
+  // Confirmed since it was shown: what is left is the same figure, yet money went.
+  const pending = { refundableMinor: 599, refundedMinor: 0, pendingRefundMinor: 300 };
+  const confirmed = { refundableMinor: 599, refundedMinor: 300, pendingRefundMinor: 0 };
+  assert.equal(reloadedOutcome(pending, confirmed), 'recorded');
+  // A pending one written off instead.
+  assert.equal(reloadedOutcome(pending, { ...pending, pendingRefundMinor: 0 }), 'changed');
 });

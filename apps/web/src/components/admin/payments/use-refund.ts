@@ -2,6 +2,7 @@
 
 import type { PaymentRow } from '@safeadventures/shared';
 import { useState } from 'react';
+import { refundConfirmedText } from '@/components/admin/ui/strings';
 import { useClientAction } from '@/components/admin/ui/use-client-action';
 import { money } from './money';
 import { paymentsClient } from './payments-client';
@@ -29,6 +30,13 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
   const { isBusy, error, run, reset } = useClientAction();
   const { refund, errors: found } = refundOf(boxes, row.refundableMinor);
 
+  const [isUnread, setUnread] = useState(false);
+  const [isReading, setReading] = useState(false);
+  // A refund is with the provider: nothing more is sent from this dialog.
+  const [isAwaiting, setAwaiting] = useState(false);
+  // An earlier refund was confirmed: the figures have to be read before anything else.
+  const [isReconciled, setReconciled] = useState(false);
+
   async function send() {
     if (!refund) return;
     const { refundableMinor } = row;
@@ -40,16 +48,26 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
     if (result?.ok) {
       keys.delete(row.orderId);
       onDone(refund.amountMinor);
+    } else if (result?.error === 'refused' && result.reason === 'refund_reconciled') {
+      keys.delete(row.orderId);
+      setReconciled(true);
+      await readAgain(true);
     } else if (result?.error === 'refused' && result.reason) {
       setNote(words.refusals[result.reason]);
     }
   }
 
-  const [isUnread, setUnread] = useState(false);
-  // A refund is with the provider: nothing more is sent from this dialog.
-  const [isAwaiting, setAwaiting] = useState(false);
-  const [isReading, setReading] = useState(false);
-  async function readAgain() {
+  /** Back to empty boxes on fresh figures: whatever comes next is typed and confirmed anew. */
+  function startOver(fresh: PaymentRow, text: string) {
+    keys.delete(row.orderId);
+    setRow(fresh);
+    setBoxes((current) => ({ ...current, amount: '' }));
+    setAsking(false);
+    setReconciled(false);
+    setNote(text);
+  }
+
+  async function readAgain(wasReconciled = isReconciled) {
     setReading(true);
     const client = await paymentsClient();
     const result = await client.list({ q: row.reference, pageSize: 100 });
@@ -59,17 +77,19 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
     if (!fresh) return;
     reset();
     const outcome = reloadedOutcome(row, fresh);
-    if (outcome === 'none') return setNote(words.notRecorded);
-    keys.delete(row.orderId);
-    setRow(fresh);
-    setBoxes((current) => ({ ...current, amount: '' }));
-    setAsking(false);
     setAwaiting(outcome === 'pending');
-    setNote(
-      outcome === 'pending'
-        ? words.pending(money(fresh.pendingRefundMinor))
-        : words.recorded(money(fresh.refundableMinor)),
-    );
+    if (wasReconciled) {
+      const gone = fresh.refundedMinor - row.refundedMinor;
+      return startOver(fresh, refundConfirmedText(gone > 0 ? money(gone) : undefined));
+    }
+    if (outcome === 'none') return setNote(words.notRecorded);
+    const left = money(fresh.refundableMinor);
+    const said = {
+      pending: words.pending(money(fresh.pendingRefundMinor)),
+      recorded: words.recorded(left),
+      changed: words.changed(left),
+    };
+    startOver(fresh, said[outcome]);
   }
 
   return {
@@ -80,8 +100,8 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
     amountMinor: refund?.amountMinor ?? 0,
     note,
     error,
-    /** No answer came: whether money moved is not known. */
-    isUnknown: error === 'unknown',
+    /** Money may have moved: the figures must be read before anything else is sent. */
+    isUnknown: error === 'unknown' || isReconciled,
     isUnread,
     isAwaiting,
     isBusy: isBusy || isReading,
@@ -97,7 +117,7 @@ export function useRefund(start: PaymentRow, keys: RefundKeys, onDone: (amount: 
     },
     back: () => setAsking(false),
     send,
-    readAgain,
+    readAgain: () => readAgain(),
   };
 }
 

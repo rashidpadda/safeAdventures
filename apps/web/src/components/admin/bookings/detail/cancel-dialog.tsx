@@ -19,12 +19,15 @@ export function CancelDialog({
   onClose,
   onCancelled,
   onBookingChanged,
+  onReconciled,
 }: {
   order: OrderDetail;
   options: CancelOptions;
   onClose: () => void;
   onCancelled: (refundMinor: number) => void;
   onBookingChanged: () => void;
+  /** An earlier refund was confirmed: the booking is read again and this choice dropped. */
+  onReconciled: () => void;
 }) {
   // One choice is no choice: keeping the money needs no click.
   const [choice, setChoice] = useState<RefundChoice | null>(
@@ -32,7 +35,8 @@ export function CancelDialog({
   );
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
-  const [refusal, setRefusal] = useState<Exclude<CancelRefusal, 'order_closed'>>();
+  const [refusal, setRefusal] =
+    useState<Exclude<CancelRefusal, 'order_closed' | 'refund_reconciled'>>();
   const { isBusy, error, run } = useClientAction();
   const refundMinor = choice && refundMinorFor(choice, amount, options.refundableMinor);
   const isComplete = typeof refundMinor === 'number' && reason.trim() !== '';
@@ -52,6 +56,7 @@ export function CancelDialog({
     if (result?.ok) onCancelled(result.data.refundMinor);
     else if (result?.error !== 'refused') return;
     else if (result.reason === 'order_closed') onBookingChanged();
+    else if (result.reason === 'refund_reconciled') onReconciled();
     else setRefusal(result.reason);
   }
 

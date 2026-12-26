@@ -63,6 +63,7 @@ export function toPaymentRows(
       amountMinor: row.amountMinor,
       status: statusOf(row.status),
       refundableMinor: refundable(row, order?.refundedMinor ?? 0),
+      refundedMinor: row.type === 'payment' ? (order?.refundedMinor ?? 0) : 0,
       pendingRefundMinor: row.type === 'payment' ? (pending.get(row.orderId) ?? 0) : 0,
     };
   });

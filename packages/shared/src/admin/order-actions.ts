@@ -25,6 +25,8 @@ export const CANCEL_REFUSALS = [
   /** The booking changed under the person cancelling it: the screen reads it again. */
   'order_closed',
   'provider_failed',
+  /** An earlier refund has just been confirmed: nothing new was sent. */
+  'refund_reconciled',
 ] as const;
 export type CancelRefusal = (typeof CANCEL_REFUSALS)[number];
 

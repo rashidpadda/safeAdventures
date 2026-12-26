@@ -34,8 +34,6 @@ export function createHttpOrdersClient(): OrdersClient {
         method: 'POST',
         body,
         reasons: CANCEL_REFUSALS,
-        // Money was found to have gone already: the booking has to be read again.
-        unsettled: ['refund_reconciled'],
       }),
     updatePickup: (orderId, body) =>
       httpRequest(orderPath(orderId, '/pickup'), pickupResponseSchema, {

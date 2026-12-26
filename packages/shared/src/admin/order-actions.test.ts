@@ -58,5 +58,6 @@ test('the reasons a cancellation can be refused for are named', () => {
     'cancel_in_progress',
     'order_closed',
     'provider_failed',
+    'refund_reconciled',
   ]);
 });

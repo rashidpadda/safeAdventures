@@ -54,6 +54,8 @@ export const paymentRowSchema = z
     status: z.enum(PAYMENT_STATUSES),
     /** What can still be refunded on the booking; 0 on refund rows and money not yet taken. */
     refundableMinor: amountMinorSchema,
+    /** Given back on the booking so far; 0 on refund rows. */
+    refundedMinor: amountMinorSchema,
     /** Refunds of the booking the provider has not yet confirmed; 0 on refund rows. */
     pendingRefundMinor: amountMinorSchema,
   })
@@ -72,8 +74,11 @@ export const paymentListSchema = pageSchema(paymentRowSchema).extend({
 });
 export type PaymentList = z.infer<typeof paymentListSchema>;
 
-/** Why the API refuses a refund. Either way nothing was refunded. */
-export const REFUND_REFUSALS = ['over_refundable', 'provider_failed'] as const;
+/**
+ * Why the API refuses a refund. Either way this request sent nothing; `refund_reconciled` means an
+ * earlier one has just been found to have gone.
+ */
+export const REFUND_REFUSALS = ['over_refundable', 'provider_failed', 'refund_reconciled'] as const;
 export type RefundRefusal = (typeof REFUND_REFUSALS)[number];
 
 /** `POST /v1/admin/orders/:id/refunds` */

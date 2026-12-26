@@ -1,4 +1,10 @@
 /** Words used by the admin kit itself. Module screens keep theirs in their own strings.ts. */
+/** Said by every screen that refunds, after the API answers `refund_reconciled`. */
+export const refundConfirmedText = (amount?: string) =>
+  amount
+    ? `An earlier refund of ${amount} has just been confirmed. Nothing new was sent.`
+    : 'An earlier refund has just been confirmed. Nothing new was sent.';
+
 export const kitStrings = {
   state: {
     loading: 'Loading…',

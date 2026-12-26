@@ -25,6 +25,7 @@ const list = {
       status: 'refunded',
       refundableMinor: 0,
       pendingRefundMinor: 0,
+      refundedMinor: 0,
     },
   ],
   total: 1,
