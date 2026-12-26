@@ -10,6 +10,9 @@ export function loadCalendarClient(source: ModuleSource): Promise<CalendarClient
     mockClient ??= import('./mock.ts').then((mock) => mock.createMockCalendarClient());
     return mockClient;
   }
-  // `live` gets the HTTP client in stage P; `unavailable` never needs one.
+  if (source === 'live') {
+    return import('./http.ts').then((http) => http.createHttpCalendarClient());
+  }
+  // `legacy` and `unavailable` never need one.
   return null;
 }
