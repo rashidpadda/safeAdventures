@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ClosureModule } from '../../commerce/closures/closure.module';
 import { OrderActionsModule } from '../../commerce/order-actions.module';
 import { CalendarController } from './calendar.controller';
 import { CalendarRepository } from './calendar.repository';
@@ -10,7 +11,7 @@ import { DayService } from './day.service';
 
 /** A tour's departures by day. */
 @Module({
-  imports: [OrderActionsModule],
+  imports: [OrderActionsModule, ClosureModule],
   controllers: [CalendarController],
   providers: [
     CalendarRepository,

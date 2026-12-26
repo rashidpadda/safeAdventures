@@ -4,6 +4,8 @@ import type {
   CloseDaysResponse,
   ClosePreviewQuery,
 } from '@safeadventures/shared';
+import type { ClientSession } from 'mongoose';
+import { ClosureRepository } from '../../commerce/closures/closure.repository';
 import { AuditWriter } from '../platform/audit.writer';
 import { DomainError } from '../platform/domain-error';
 import type { StaffMember } from '../platform/staff.guard';
@@ -11,7 +13,6 @@ import { TransactionRunner } from '../platform/transaction-runner';
 import { CalendarRepository } from './calendar.repository';
 import { affectedBookings, datesBetween } from './closing-view';
 import { ClosingRepository } from './closing.repository';
-import { onSaleDepartures } from './departures';
 
 /** A year is as far as one closing reaches. */
 const LONGEST_DAYS = 366;
@@ -21,6 +22,7 @@ export class ClosingService {
   constructor(
     private readonly tours: CalendarRepository,
     private readonly closings: ClosingRepository,
+    private readonly closures: ClosureRepository,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditWriter,
   ) {}
@@ -37,10 +39,10 @@ export class ClosingService {
   async close(request: CloseDaysRequest, staff: StaffMember): Promise<CloseDaysResponse> {
     const { reason, ...range } = request;
     const affected = await this.preview(range);
-    const productIds = (await this.chosenTour(range.productId)) ?? (await this.allTours());
-    const departures = onSaleDepartures(await this.closings.packagesOfTours(productIds));
+    const dates = this.datesOf(range);
     await this.transactions.run(async (session) => {
-      await this.closings.close(this.datesOf(range), departures, reason, session);
+      await this.record(dates, reason, range.productId, session);
+      await this.closings.stamp(dates, session, range.productId);
       await this.audit.record(
         {
           actorId: staff.id,
@@ -53,6 +55,17 @@ export class ClosingService {
       );
     });
     return affected;
+  }
+
+  private record(
+    dates: string[],
+    reason: string,
+    productId: string | undefined,
+    session: ClientSession,
+  ): Promise<void> {
+    if (!productId) return this.closures.closeAllTours(dates, reason, session);
+    const records = dates.map((date) => ({ productId, date, isClosed: true, reason }));
+    return this.closures.set(records, session);
   }
 
   private datesOf(range: ClosePreviewQuery): string[] {
@@ -69,9 +82,5 @@ export class ClosingService {
     if (!productId) return undefined;
     if (!(await this.tours.hasTour(productId))) throw new DomainError(404, 'NOT_FOUND');
     return [productId];
-  }
-
-  private allTours(): Promise<string[]> {
-    return this.closings.allTourIds();
   }
 }

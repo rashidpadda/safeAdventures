@@ -2,7 +2,8 @@
 import { getModelToken } from '@nestjs/mongoose';
 import { closeDaysResponseSchema } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
-import { AuditLog, Inventory, Product } from '../schemas';
+import { OrderStateRepository } from '../commerce/order-state.repository';
+import { AuditLog, Closure, Variant } from '../schemas';
 import { ADMIN, Client, TestApp, contact, nextWeekday, startApp } from './harness';
 
 jest.setTimeout(180_000);
@@ -14,7 +15,6 @@ let t: TestApp;
 let admin: Client;
 let booked: { orderId: string; reference: string; tourId: string };
 const model = <Row>(name: string) => t.app.get<Model<Row>>(getModelToken(name));
-const rows = () => model<Inventory>(Inventory.name);
 
 const tourOf = async (slug: string) =>
   (await new Client(t.base).get(`/catalog/products/${slug}`)).body;
@@ -46,11 +46,23 @@ afterAll(async () => {
 const preview = (query: string, browser = admin) =>
   browser.get(`/admin/availability/close-preview?${query}`);
 const close = (body: object, browser = admin) => browser.post('/admin/availability/close', body);
-const blockedOn = (date: string) => rows().countDocuments({ date, blocked: true });
+const closures = (date: string) => model<Closure>(Closure.name).countDocuments({ date });
+const selectionOf = (tour: { id: string; variants: { id: string }[] }, date: string) => ({
+  productId: tour.id,
+  variantId: tour.variants[0]!.id,
+  date,
+  slot: '08:00',
+  pax: { adult: 2, child: 0, infant: 0 },
+  addons: [],
+});
+const bookable = async (tour: { id: string; variants: { id: string }[] }, date: string) => {
+  const reply = await new Client(t.base).post('/pricing/quote', selectionOf(tour, date));
+  return reply.body.availability.bookable as boolean;
+};
 
 describe('closing days', () => {
   it('previews the bookings affected, changing nothing', async () => {
-    const before = await blockedOn(DAY);
+    const before = await closures(DAY);
 
     const reply = await preview(`productId=${booked.tourId}&from=${DAY}&to=${DAY}`);
 
@@ -58,7 +70,7 @@ describe('closing days', () => {
       closedDays: 1,
       bookings: [{ orderId: booked.orderId, reference: booked.reference, date: DAY, guests: 2 }],
     });
-    expect(await blockedOn(DAY)).toBe(before);
+    expect(await closures(DAY)).toBe(before);
   });
 
   it('lists no booking of another tour', async () => {
@@ -92,16 +104,52 @@ describe('closing days', () => {
   });
 
   it('closes every tour for a whole year beyond the horizon', async () => {
-    const tours = await model<Product>(Product.name).countDocuments({ deletedAt: null });
-
     const reply = await close({ from: `${YEAR}-01-01`, to: `${YEAR}-12-31`, reason: 'Season' });
 
-    expect(tours).toBeGreaterThan(1);
     expect(reply.status).toBe(201);
     expect(reply.body.closedDays).toBeGreaterThanOrEqual(365);
-    const last = `${YEAR}-12-31`;
-    expect(await rows().countDocuments({ date: last, blocked: false })).toBe(0);
-    expect(await blockedOn(last)).toBeGreaterThan(tours);
+    const records = model<Closure>(Closure.name);
+    expect(await records.countDocuments({ productId: null, date: { $gte: `${YEAR}-01-01` } })).toBe(
+      reply.body.closedDays,
+    );
+    const tour = await tourOf('buggy-1000cc-turbo');
+    expect(await bookable(tour, `${YEAR}-12-31`)).toBe(false);
+  });
+
+  it('stays closed for a package switched on after the close', async () => {
+    const tour = await tourOf('buggy-1000cc-turbo');
+    const variants = model<Variant>(Variant.name);
+    const id = tour.variants[0].id;
+    const date = nextWeekday(4);
+    await variants.updateOne({ _id: id }, { isActive: false });
+    await close({ productId: tour.id, from: date, to: date, reason: 'Repairs' });
+    await variants.updateOne({ _id: id }, { isActive: true });
+
+    expect(await bookable(tour, date)).toBe(false);
+  });
+
+  it('wins over a checkout that had already started', async () => {
+    const tour = await tourOf('buggy-1000cc-two-seat');
+    const date = nextWeekday(5);
+    const guest = new Client(t.base);
+    await guest.post('/cart/items', selectionOf(tour, date));
+    const state = t.app.get(OrderStateRepository);
+    const original = state.activeQty.bind(state);
+    let isClosed = false;
+    jest.spyOn(state, 'activeQty').mockImplementation(async (...args) => {
+      // Inside the checkout's transaction, before it writes the departure.
+      if (args[3] && !isClosed) {
+        isClosed = true;
+        await close({ productId: tour.id, from: date, to: date, reason: 'Storm' });
+      }
+      return original(...args);
+    });
+
+    const order = await guest.post('/checkout/start', contact('raced@example.test'));
+    jest.restoreAllMocks();
+
+    expect(isClosed).toBe(true);
+    expect(order.status).toBe(409);
   });
 
   it('refuses over a year, a backward range, a missing reason and an unknown tour', async () => {

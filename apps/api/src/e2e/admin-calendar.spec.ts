@@ -8,7 +8,7 @@ import {
   type StaffRole,
 } from '@safeadventures/shared';
 import type { Model } from 'mongoose';
-import { Hold, Inventory, Product, User, Variant } from '../schemas';
+import { Closure, Hold, Inventory, Product, User, Variant } from '../schemas';
 import { ADMIN, Client, TestApp, nextWeekday, startApp } from './harness';
 
 jest.setTimeout(120_000);
@@ -96,26 +96,22 @@ describe('GET /admin/availability', () => {
     expect(shop.body.variants[0].days[0].slots[0].remaining).toBe(seatsLeft(slot));
   });
 
-  it('is closed, with its reason and note, when every departure is', async () => {
+  it('is closed by its closure record, with the reason, and shows the drivers’ note', async () => {
     const { id, variant } = await tourOf('buggy-1000cc-turbo');
-    const onDay = { date: DAY, variantId: { $regex: '.' } };
-    const tourRows = (await model<Variant>(Variant.name).find({ productId: id }).lean()).map(
-      (row) => String(row._id),
+    const closures = model<Closure>(Closure.name);
+    await rows().updateOne(
+      { variantId: variant.id, date: DAY },
+      { $set: { note: 'Call drivers' } },
     );
-    await rows().updateMany(
-      { ...onDay, variantId: { $in: tourRows } },
-      { $set: { blocked: true, reason: 'Sandstorm', note: 'Call drivers' } },
-    );
+    await closures.create({ productId: null, date: DAY, isClosed: true, reason: 'Sandstorm' });
 
     const closed = dayOf(await monthOf(id, MONTH), DAY);
-    await rows().updateOne(
-      { variantId: variant.id, date: DAY, slot: variant.slots[0] },
-      { $set: { blocked: false } },
-    );
-    const open = dayOf(await monthOf(id, MONTH), DAY);
+    await closures.create({ productId: id, date: DAY, isClosed: false });
+    const reopened = dayOf(await monthOf(id, MONTH), DAY);
+    await closures.deleteMany({ date: DAY });
 
     expect(closed).toMatchObject({ isClosed: true, reason: 'Sandstorm', note: 'Call drivers' });
-    expect(open.isClosed).toBe(false);
+    expect(reopened.isClosed).toBe(false);
   });
 
   it('still shows a removed time that has guests, and hides an empty one', async () => {

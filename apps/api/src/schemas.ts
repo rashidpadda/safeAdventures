@@ -265,6 +265,9 @@ export class Inventory {
   /** Seats or vehicles kept back for partners; not sold online. */
   @Prop({ default: 0 })
   partnerHold: number;
+  /** Touched when the day is closed or opened, so a checkout in flight runs again and sees it. */
+  @Prop()
+  closureStamp?: Date;
   /** Staff chose this capacity: a package change leaves it. */
   @Prop()
   capacitySet?: boolean;

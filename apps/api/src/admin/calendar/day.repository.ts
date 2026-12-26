@@ -16,13 +16,6 @@ export interface SlotFigures {
   partnerHold?: number;
 }
 
-/** What is written to every departure of a day; `null` clears a text. */
-export interface DayMarks {
-  isClosed?: boolean;
-  reason?: string | null;
-  note?: string | null;
-}
-
 @Injectable()
 export class DayRepository {
   constructor(@InjectModel(Inventory.name) private readonly inventory: Model<Inventory>) {}
@@ -75,28 +68,16 @@ export class DayRepository {
     return result.matchedCount === 1;
   }
 
-  /** A removed time stays as it is: opening a day must not put it on sale again. */
-  async mark(
+  /** The drivers' note, on every departure on sale that day; `null` clears it. */
+  async setNote(
     date: string,
     departures: Departure[],
-    { isClosed, reason, note }: DayMarks,
+    note: string | null,
     session: ClientSession,
   ): Promise<void> {
     if (departures.length === 0) return;
-    const texts = Object.entries({ reason, note }).filter(([, value]) => value !== undefined);
-    const set = {
-      ...(isClosed !== undefined && { blocked: isClosed }),
-      ...Object.fromEntries(texts.filter(([, value]) => value !== null)),
-    };
-    const unset = Object.fromEntries(
-      texts.filter(([, value]) => value === null).map(([key]) => [key, 1]),
-    );
-    const where = {
-      date,
-      retired: { $ne: true },
-      $or: departures.map(({ variantId, slot }) => ({ variantId, slot })),
-    };
-    const update = { $set: set, $unset: unset };
+    const where = { date, $or: departures.map(({ variantId, slot }) => ({ variantId, slot })) };
+    const update = note === null ? { $unset: { note: 1 } } : { $set: { note } };
     await this.inventory.updateMany(where, update, { session });
   }
 }

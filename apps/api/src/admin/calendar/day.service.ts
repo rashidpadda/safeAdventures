@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { AvailabilityDay, UpdateDayRequest } from '@safeadventures/shared';
 import type { ClientSession } from 'mongoose';
+import { ClosureRepository } from '../../commerce/closures/closure.repository';
 import { OrderStateRepository } from '../../commerce/order-state.repository';
 import { AuditWriter } from '../platform/audit.writer';
 import { DomainError } from '../platform/domain-error';
@@ -8,7 +9,8 @@ import type { StaffMember } from '../platform/staff.guard';
 import { TransactionRunner } from '../platform/transaction-runner';
 import { CalendarRepository, type CalendarPackage } from './calendar.repository';
 import { CalendarService } from './calendar.service';
-import { DayRepository, type DayMarks } from './day.repository';
+import { ClosingRepository } from './closing.repository';
+import { DayRepository } from './day.repository';
 import { departureOf, onSaleDepartures, type Departure } from './departures';
 
 type SlotChange = NonNullable<UpdateDayRequest['slots']>[number];
@@ -19,6 +21,8 @@ export class DayService {
     private readonly calendar: CalendarService,
     private readonly tours: CalendarRepository,
     private readonly days: DayRepository,
+    private readonly closings: ClosingRepository,
+    private readonly closures: ClosureRepository,
     private readonly seats: OrderStateRepository,
     private readonly transactions: TransactionRunner,
     private readonly audit: AuditWriter,
@@ -38,7 +42,7 @@ export class DayService {
 
   private async apply(
     date: string,
-    { productId, slots = [], ...marks }: UpdateDayRequest,
+    { productId, slots = [], isClosed, reason, note }: UpdateDayRequest,
     staff: StaffMember,
     session: ClientSession,
   ): Promise<void> {
@@ -51,17 +55,33 @@ export class DayService {
     }
     await this.days.ensure(date, [...onSale, ...changed], session);
     for (const change of slots) await this.setFigures(date, change, session);
-    if (hasMarks(marks)) await this.days.mark(date, onSale, marks, session);
+    if (note !== undefined) await this.days.setNote(date, onSale, note, session);
+    if (isClosed !== undefined || reason !== undefined) {
+      await this.setClosure(productId, date, { isClosed, reason }, session);
+    }
     await this.audit.record(
       {
         actorId: staff.id,
         action: 'availability.update',
         entity: 'availability',
         entityId: `${productId}:${date}`,
-        details: { ...marks, slots },
+        details: { isClosed, reason, note, slots },
       },
       session,
     );
+  }
+
+  /** A reason alone keeps the day as it is; opening a day drops the reason. */
+  private async setClosure(
+    productId: string,
+    date: string,
+    { isClosed, reason }: Pick<UpdateDayRequest, 'isClosed' | 'reason'>,
+    session: ClientSession,
+  ): Promise<void> {
+    const closed = isClosed ?? (await this.closures.closureOn(productId, date, session)) !== null;
+    const kept = closed ? reason : (reason ?? null);
+    await this.closures.set([{ productId, date, isClosed: closed, reason: kept }], session);
+    await this.closings.stamp([date], session, productId);
   }
 
   /** A time the package runs, or one it ran and that is still stored; anything else is unknown. */
@@ -93,5 +113,3 @@ export class DayService {
     }
   }
 }
-
-const hasMarks = (marks: DayMarks) => Object.values(marks).some((value) => value !== undefined);

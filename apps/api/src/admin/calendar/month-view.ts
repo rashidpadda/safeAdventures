@@ -3,6 +3,7 @@
  * shows the package's own figures, as the horizon fill would create it. Pure.
  */
 import type { AvailabilityDay } from '@safeadventures/shared';
+import type { Closed } from '../../commerce/closures/closure-rules';
 import type { CalendarPackage, HeldDeparture, StoredDeparture } from './calendar.repository';
 
 type Slot = AvailabilityDay['slots'][number];
@@ -11,6 +12,7 @@ export interface MonthParts {
   packages: CalendarPackage[];
   departures: StoredDeparture[];
   held: HeldDeparture[];
+  closed: Map<string, Closed>;
 }
 
 const keyOf = (row: { variantId: string; date: string; slot: string }) =>
@@ -31,13 +33,12 @@ export function monthDays(dates: string[], parts: MonthParts): AvailabilityDay[]
 
 function dayOf(
   date: string,
-  { packages, departures }: MonthParts,
+  { packages, departures, closed }: MonthParts,
   stored: Map<string, StoredDeparture>,
   held: Map<string, number>,
 ): AvailabilityDay {
   const slots: Slot[] = [];
-  /** The departures on sale that day: what "closed" is judged on. */
-  const onSale: (StoredDeparture | undefined)[] = [];
+  let note: string | undefined;
   for (const entry of packages) {
     const variantId = String(entry._id);
     const current = entry.isActive === false ? [] : entry.slots;
@@ -60,18 +61,15 @@ function dayOf(
       // A time or package no longer on sale is listed only while something is taken on it.
       if (!isCurrent && figures.booked + figures.held + figures.partnerHold === 0) continue;
       slots.push(figures);
-      if (isCurrent) onSale.push(row);
+      if (isCurrent) note ??= row?.note;
     }
   }
-  return { date, ...closureOf(onSale), slots };
-}
-
-function closureOf(onSale: (StoredDeparture | undefined)[]) {
-  const reason = onSale.find((row) => row?.reason)?.reason;
-  const note = onSale.find((row) => row?.note)?.note;
+  const closure = closed.get(date);
   return {
-    isClosed: onSale.length > 0 && onSale.every((row) => row?.blocked === true),
-    ...(reason && { reason }),
+    date,
+    isClosed: closure !== undefined,
+    ...(closure?.reason && { reason: closure.reason }),
     ...(note && { note }),
+    slots,
   };
 }
