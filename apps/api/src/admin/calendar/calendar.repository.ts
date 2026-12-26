@@ -8,6 +8,7 @@ export interface CalendarPackage {
   kind: 'shared' | 'private' | 'vip';
   slots: string[];
   capacity: number;
+  cutoffMinutes: number;
   isActive?: boolean;
 }
 
@@ -54,7 +55,7 @@ export class CalendarRepository {
     return this.variants
       .find({ productId })
       .sort({ _id: 1 })
-      .select('kind slots capacity isActive')
+      .select('kind slots capacity cutoffMinutes isActive')
       .lean<CalendarPackage[]>();
   }
 
