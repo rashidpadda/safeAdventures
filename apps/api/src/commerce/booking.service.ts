@@ -31,6 +31,7 @@ import { Model, Types } from 'mongoose';
 import { MailService } from '../notifications/mail.service';
 import { DomainError } from '../admin/platform/domain-error';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
+import { ClosureRepository } from './closures/closure.repository';
 import { FREE_SEATS } from './free-seats';
 import { InventoryHorizonService } from './inventory-horizon.service';
 import { LatePaymentService } from './late-payment.service';
@@ -113,6 +114,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     private readonly latePayments: LatePaymentService,
     private readonly cancellation: CancelService,
     private readonly horizon: InventoryHorizonService,
+    private readonly closures: ClosureRepository,
     @InjectModel(Cart.name) private readonly carts: Model<Cart>,
     @InjectModel(Product.name) private readonly products: Model<Product>,
     @InjectModel(Variant.name) private readonly variants: Model<Variant>,
@@ -339,7 +341,9 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
           { $inc: { held: row.seatQty } },
           { session, new: true },
         );
-        if (!updated) throw new ConflictException('SOLD_OUT');
+        // Read after the row was written: a close made meanwhile conflicts with that write.
+        const closed = await this.closures.closureOn(row.productId, row.date, session);
+        if (!updated || closed) throw new ConflictException('SOLD_OUT');
         await this.holds.create(
           [
             {
@@ -829,7 +833,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
           selection.date,
           selection.slot,
         ),
-        blocked: slot.blocked,
+        blocked: slot.blocked || (await this.isClosedOn(selection)),
         cutoffMinutes: slot.cutoffMinutes,
         start,
       },
@@ -837,6 +841,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       inventoryUnits(variant.kind as 'shared' | 'private' | 'vip', selection.pax),
     );
     return { item, quote, availability, product, variant, addons, start };
+  }
+
+  private async isClosedOn({ productId, date }: SelectionDto): Promise<boolean> {
+    return (await this.closures.closureOn(productId, date)) !== null;
   }
 
   private async presentCart(cart: Cart & { _id: unknown; items: CartItem[] }) {

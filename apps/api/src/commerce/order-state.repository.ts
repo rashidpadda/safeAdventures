@@ -7,6 +7,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model } from 'mongoose';
 import { TransactionRunner } from '../admin/platform/transaction-runner';
 import { Hold, Inventory, Order, Payment } from '../schemas';
+import { ClosureRepository } from './closures/closure.repository';
 import { FREE_SEATS } from './free-seats';
 
 /** A cancel that died without releasing its claim can be taken over after this long. */
@@ -23,6 +24,7 @@ export interface Closing {
 }
 
 export interface SeatRequest {
+  productId: string;
   variantId: string;
   date: string;
   slot: string;
@@ -39,6 +41,7 @@ export class OrderStateRepository {
     @InjectModel(Hold.name) private readonly holds: Model<Hold>,
     @InjectModel(Order.name) private readonly orders: Model<Order>,
     @InjectModel(Payment.name) private readonly payments: Model<Payment>,
+    private readonly closures: ClosureRepository,
   ) {}
 
   /** Seats under unexpired holds. Expired holds count as free even before they are swept. */
@@ -163,7 +166,7 @@ export class OrderStateRepository {
    * seats: the caller must then abort the transaction.
    */
   async takeSeats(orderId: string, items: SeatRequest[], session: ClientSession) {
-    for (const { variantId, date, slot, seatQty } of items) {
+    for (const { productId, variantId, date, slot, seatQty } of items) {
       const where = { variantId, date, slot };
       const hold = await this.holds.findOneAndDelete(
         { ...where, orderId, expiresAt: { $gt: new Date() } },
@@ -177,6 +180,8 @@ export class OrderStateRepository {
         );
         continue;
       }
+      // A hold taken before a day was closed is honoured; new seats are not given.
+      if (await this.closures.closureOn(productId, date, session)) return false;
       await this.recountHeld(variantId, date, slot, session);
       const booked = await this.inventory.updateOne(
         { ...where, blocked: false, $expr: { $gte: [FREE_SEATS, seatQty] } },

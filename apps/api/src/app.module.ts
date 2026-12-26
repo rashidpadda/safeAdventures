@@ -24,6 +24,7 @@ import { PriceRuleBackfillService } from './catalog/price-rule-backfill.service'
 import { requestLogOptions } from './common/request-log.options';
 import { VisitorThrottlerGuard } from './common/visitor-throttler.guard';
 import { BookingController } from './commerce/booking.controller';
+import { ClosureModule } from './commerce/closures/closure.module';
 import { BookingService } from './commerce/booking.service';
 import { InventoryHorizonModule } from './commerce/inventory-horizon.module';
 import { InventoryHorizonScheduler } from './commerce/inventory-horizon.scheduler';
@@ -66,6 +67,7 @@ import { SeedService } from './seed/seed.service';
     ModelsModule,
     PlatformModule,
     InventoryHorizonModule,
+    ClosureModule,
     OrderActionsModule,
     NotificationsModule,
     BookingsModule,

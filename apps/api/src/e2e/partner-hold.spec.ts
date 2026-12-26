@@ -75,13 +75,17 @@ describe('partner hold', () => {
   });
 
   it('is respected when seats are taken for a payment without a hold', async () => {
-    const { where, keepBack } = await departure(0);
+    const { tour, where, keepBack } = await departure(0);
     const state = t.app.get(OrderStateRepository);
     const take = () =>
       t.app
         .get(TransactionRunner)
         .run((session) =>
-          state.takeSeats('000000000000000000000000', [{ ...where, seatQty: 1 }], session),
+          state.takeSeats(
+            '000000000000000000000000',
+            [{ ...where, productId: tour.id, seatQty: 1 }],
+            session,
+          ),
         );
 
     expect(await take()).toBe(false);

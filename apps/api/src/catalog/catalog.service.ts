@@ -4,6 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { cardVehicle, hasHotelPickup, remainingSeats, slotStart } from '@safeadventures/shared';
 import { isValidObjectId, Model } from 'mongoose';
 import { catalogFilter } from './catalog.filters';
+import { ClosureRepository } from '../commerce/closures/closure.repository';
 import { InventoryHorizonService } from '../commerce/inventory-horizon.service';
 import { AvailabilityQuery, ListProductsQuery } from './dto';
 import { Addon, Category, City, Hold, Inventory, Product, Variant } from '../schemas';
@@ -34,6 +35,7 @@ export class CatalogService {
     @InjectModel(Hold.name) private readonly holds: Model<Hold>,
     private readonly horizon: InventoryHorizonService,
     private readonly config: ConfigService,
+    private readonly closures: ClosureRepository,
   ) {}
 
   listCategories() {
@@ -193,6 +195,7 @@ export class CatalogService {
       ]),
     );
     const requested = query.pax ?? 1;
+    const closed = await this.closures.closedDates(productId, { from, to: cappedTo });
     return {
       variants: variants.map((variant) => {
         const variantId = idOf(variant);
@@ -215,7 +218,7 @@ export class CatalogService {
                     booked: row.booked,
                     partnerHold: row.partnerHold,
                     activeHolds: held.get(`${variantId}|${date}|${row.slot}`) ?? 0,
-                    blocked: row.blocked,
+                    blocked: row.blocked || closed.has(date),
                     cutoffMinutes: row.cutoffMinutes,
                     start: start ?? new Date(0),
                   },
