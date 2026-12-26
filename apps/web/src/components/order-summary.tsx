@@ -27,6 +27,8 @@ export interface SummaryTotals {
   totalMinor: number;
 }
 
+export type PromoRefusal = 'invalid' | 'belowMinimum';
+
 /**
  * Order summary: promo code (applied, empty and invalid states), subtotal, discount, total due with
  * the VAT included, and optionally the Go to checkout button. Presentational: the owner does the
@@ -36,7 +38,8 @@ export interface SummaryTotals {
 export function OrderSummary({
   totals,
   promoCode,
-  promoInvalid = false,
+  promoRefusal = null,
+  isPromoBelowMinimum = false,
   promoBusy = false,
   onApplyPromo,
   onRemovePromo,
@@ -48,7 +51,9 @@ export function OrderSummary({
   totals: SummaryTotals;
   promoCode: string | null;
   /** The last code the visitor tried was refused. */
-  promoInvalid?: boolean;
+  /** Why the last code typed was not taken. */
+  promoRefusal?: PromoRefusal | null;
+  isPromoBelowMinimum?: boolean;
   promoBusy?: boolean;
   /** Omit to hide the promo block (confirmation). */
   onApplyPromo?: (code: string) => void;
@@ -133,11 +138,17 @@ export function OrderSummary({
                   {t('removePromo')}
                 </Button>
               </div>
-              <p className="mt-2 text-sm font-medium text-success">
-                {totals.discountMinor > 0
-                  ? t('applied', { code: promoCode, amount: money(totals.discountMinor) })
-                  : t('appliedNoDiscount', { code: promoCode })}
-              </p>
+              {isPromoBelowMinimum ? (
+                <p role="alert" className="mt-2 text-sm font-medium text-danger">
+                  {t('belowMinimum')}
+                </p>
+              ) : (
+                <p className="mt-2 text-sm font-medium text-success">
+                  {totals.discountMinor > 0
+                    ? t('applied', { code: promoCode, amount: money(totals.discountMinor) })
+                    : t('appliedNoDiscount', { code: promoCode })}
+                </p>
+              )}
             </>
           ) : (
             <form onSubmit={submit}>
@@ -153,8 +164,8 @@ export function OrderSummary({
                   value={code}
                   onChange={(event) => setCode(event.target.value)}
                   autoComplete="off"
-                  aria-invalid={promoInvalid}
-                  aria-describedby={promoInvalid ? 'promo-error' : undefined}
+                  aria-invalid={promoRefusal !== null}
+                  aria-describedby={promoRefusal ? 'promo-error' : undefined}
                   className={field}
                 />
                 <Button
@@ -167,9 +178,9 @@ export function OrderSummary({
                   {t('apply')}
                 </Button>
               </div>
-              {promoInvalid ? (
+              {promoRefusal ? (
                 <p id="promo-error" role="alert" className="mt-2 text-sm font-medium text-danger">
-                  {t('invalid')}
+                  {t(promoRefusal)}
                 </p>
               ) : null}
             </form>

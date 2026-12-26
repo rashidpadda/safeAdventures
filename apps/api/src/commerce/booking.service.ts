@@ -224,8 +224,10 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       throw new BadRequestException('PROMO_INVALID');
     }
     cart.promoCode = wanted;
+    const presented = await this.presentCart(cart);
+    if (presented.isPromoBelowMinimum) throw new BadRequestException('PROMO_BELOW_MINIMUM');
     await cart.save();
-    return this.presentCart(cart);
+    return presented;
   }
 
   async clearPromo(userId: string | undefined, guestToken: string) {
@@ -637,18 +639,13 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       isUnbookable =
         current.status === 'cancelled' ||
         Boolean(current.supersededAt) ||
-        (isOpen &&
-          !(
-            (await this.state.takeSeats(orderId, items, session)) &&
-            (await this.checkoutPromo.confirm(
-              { id: orderId, promoCode: current.promoCode, promoUse: current.promoUse },
-              session,
-            ))
-          ));
+        (isOpen && !(await this.state.takeSeats(orderId, items, session)));
       if (isUnbookable || !isOpen) {
         await session.abortTransaction();
         return;
       }
+      const { promoCode, promoUse } = current;
+      await this.checkoutPromo.confirm({ id: orderId, promoCode, promoUse }, session);
       order.status = items.every((item) => item.confirmationType === 'instant')
         ? 'confirmed'
         : 'paid';
@@ -851,7 +848,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
     const priced = await Promise.all(cart.items.map((item) => this.priceSelection(item)));
     const bookable = priced.filter((row) => row.quote.ok && row.availability.bookable);
     const subtotalMinor = bookable.reduce((sum, row) => sum + row.quote.subtotalMinor, 0);
-    const discountMinor = await this.checkoutPromo.preview(
+    const { discountMinor, isBelowMinimum } = await this.checkoutPromo.preview(
       cart.promoCode,
       String(cart._id),
       bookable.map((row) => ({
@@ -865,6 +862,7 @@ export class BookingService implements OnModuleInit, OnModuleDestroy {
       id: String(cart._id),
       currency: 'AED' as const,
       promoCode: cart.promoCode ?? null,
+      isPromoBelowMinimum: isBelowMinimum,
       items: priced.map((row) => ({
         ...row.item,
         title: row.product?.title ?? null,

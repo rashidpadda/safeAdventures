@@ -9,6 +9,10 @@ import {
 import { cartPayload } from './mock-cart';
 
 const locales: Locale[] = ['en', 'ar'];
+const BELOW_MINIMUM = {
+  en: 'This code would leave a total below AED 2, the minimum card charge.',
+  ar: 'سيجعل هذا الرمز الإجمالي أقل من درهمين، وهو الحد الأدنى للدفع بالبطاقة.',
+};
 const isDesktop = (page: Page) => page.viewportSize()!.width >= 1024;
 
 async function open(page: Page, locale: Locale, empty = false) {
@@ -38,6 +42,8 @@ async function open(page: Page, locale: Locale, empty = false) {
     if (route.request().method() === 'DELETE') promo = null;
     else {
       const code = String(route.request().postDataJSON()?.code ?? '').toUpperCase();
+      if (code === 'ALMOSTALL')
+        return route.fulfill({ status: 400, json: { message: 'PROMO_BELOW_MINIMUM' } });
       if (code !== 'WELCOME10' && code !== 'ZERO')
         return route.fulfill({ status: 400, json: { message: 'PROMO_INVALID' } });
       promo = code;
@@ -119,6 +125,28 @@ for (const locale of locales) {
         .filter({ has: page.locator(':scope') })
         .first();
       await expect(remove).toBeVisible();
+    });
+
+    test('a code leaving too little for a card says why, on apply and on a saved code', async ({
+      page,
+    }) => {
+      await open(page, locale);
+      await page.locator('#promo').fill('almostall');
+      await page.locator('#promo').press('Enter');
+      await expect(
+        page.getByRole('alert').filter({ hasText: BELOW_MINIMUM[locale] }),
+      ).toBeVisible();
+      // Saved earlier, and the cart has changed under it since.
+      await page.route('**/v1/cart', (route) =>
+        route.fulfill({
+          json: { ...cartPayload('ZERO'), isPromoBelowMinimum: true },
+        }),
+      );
+      await page.reload();
+      await expect(
+        page.getByRole('alert').filter({ hasText: BELOW_MINIMUM[locale] }),
+      ).toBeVisible();
+      await expect(page.locator('aside')).not.toContainText(/takes effect|يسري عندما/);
     });
 
     test('a code that earns nothing says it is saved, shows no AED 0 line and keeps the total', async ({

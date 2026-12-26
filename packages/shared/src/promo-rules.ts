@@ -38,7 +38,11 @@ export type PromoProblem =
   | 'min_spend'
   | 'min_pax'
   | 'not_first_booking'
-  | 'per_guest';
+  | 'per_guest'
+  | 'below_card_minimum';
+
+/** The smallest card charge Stripe takes in AED. Nothing at all needs no card. */
+export const CARD_MINIMUM_MINOR = 200;
 
 export interface PromoContext {
   /** The Gulf day of booking. */
@@ -81,7 +85,14 @@ export function promoProblem(
   if (chosen.count === 0) return 'wrong_tour';
   if (chosen.subtotalMinor < (promo.minSpendMinor ?? 0)) return 'min_spend';
   if (chosen.guests < (promo.minPax ?? 1)) return 'min_pax';
-  return guestProblem(promo, guest);
+  return guestProblem(promo, guest) ?? totalProblem(promo, lines);
+}
+
+/** The whole cart is what gets charged, trips the code is not for included. */
+function totalProblem(promo: PromoRules, lines: readonly PromoLine[]): PromoProblem | null {
+  const subtotalMinor = lines.reduce((sum, line) => sum + line.subtotalMinor, 0);
+  const totalMinor = subtotalMinor - promoDiscountMinor(promo, lines);
+  return totalMinor > 0 && totalMinor < CARD_MINIMUM_MINOR ? 'below_card_minimum' : null;
 }
 
 /** What comes off the trips the code is for. Call `promoProblem` first. */

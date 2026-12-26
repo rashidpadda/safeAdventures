@@ -28,7 +28,7 @@ import {
 } from './checkout-sections';
 import { CheckoutSteps } from './checkout-steps';
 import { HoldTimer } from './hold-timer';
-import { OrderSummary } from './order-summary';
+import { OrderSummary, type PromoRefusal } from './order-summary';
 import { useSiteSettings, whatsappHref } from './site-settings';
 import { Button } from './ui/button';
 
@@ -41,6 +41,8 @@ type CartItem = CartLineItem & {
 interface CartPayload {
   items: CartItem[];
   promoCode: string | null;
+  /** The saved code would leave too little for a card, so it takes nothing off. */
+  isPromoBelowMinimum?: boolean;
   totals: { subtotalMinor: number; discountMinor: number; taxMinor: number; totalMinor: number };
 }
 
@@ -53,12 +55,18 @@ interface ProductInfo {
 /** Upsells stay off until the owner approves them (Q27). */
 const UPSELLS_ON = process.env.NEXT_PUBLIC_CART_UPSELLS === 'true';
 
+/** Why applying a code failed: too little left for a card, or a code that is no good. */
+async function promoRefusalOf(response: Response): Promise<PromoRefusal> {
+  const body = (await response.json().catch(() => ({}))) as { message?: string };
+  return body.message === 'PROMO_BELOW_MINIMUM' ? 'belowMinimum' : 'invalid';
+}
+
 export function CartView() {
   const t = useTranslations('cart');
   const locale = useLocale();
   const [cart, setCart] = useState<CartPayload | null>(null);
   const [info, setInfo] = useState<Record<string, ProductInfo>>({});
-  const [promoInvalid, setPromoInvalid] = useState(false);
+  const [promoRefusal, setPromoRefusal] = useState<PromoRefusal | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // `failed` is set when the cart could not be read; the first load shows a loading state.
   const [failed, setFailed] = useState(false);
@@ -195,7 +203,7 @@ export function CartView() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ code }),
     });
-    setPromoInvalid(!response.ok);
+    setPromoRefusal(response.ok ? null : await promoRefusalOf(response));
     await reload();
     setBusy(null);
   }
@@ -204,7 +212,7 @@ export function CartView() {
     setBusy('promo');
     await ensureSession();
     await fetch('/v1/cart/promo', { method: 'DELETE', credentials: 'include' });
-    setPromoInvalid(false);
+    setPromoRefusal(null);
     await reload();
     setBusy(null);
   }
@@ -235,7 +243,8 @@ export function CartView() {
     <OrderSummary
       totals={cart.totals}
       promoCode={cart.promoCode}
-      promoInvalid={promoInvalid}
+      promoRefusal={promoRefusal}
+      isPromoBelowMinimum={cart.isPromoBelowMinimum}
       promoBusy={busy === 'promo'}
       onApplyPromo={(code) => void applyPromo(code)}
       onRemovePromo={() => void removePromo()}
@@ -379,12 +388,13 @@ const FIELD_IDS: Record<FieldKey, string> = {
   terms: 'checkout-terms',
 };
 
-type CheckoutProblem = 'failed' | 'released' | 'paused' | 'promoUnavailable';
+type CheckoutProblem = 'failed' | 'released' | 'paused' | 'promoUnavailable' | 'belowMinimum';
 
 /** What to tell the guest when the booking could not start. */
 function checkoutProblem(code: string | undefined, status: number | undefined): CheckoutProblem {
   if (code === 'BOOKINGS_PAUSED') return 'paused';
   if (code === 'PROMO_UNAVAILABLE') return 'promoUnavailable';
+  if (code === 'PROMO_BELOW_MINIMUM') return 'belowMinimum';
   return status === 409 ? 'released' : 'failed';
 }
 

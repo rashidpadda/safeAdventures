@@ -72,4 +72,13 @@ describe('redemption rules', () => {
     assert.equal(promoDiscountMinor(fixed, lines), 30000);
     assert.equal(promoDiscountMinor({ ...welcome, value: 100 }, lines), 30000);
   });
+
+  it('may not leave a total too small for a card, but may leave nothing (B52e)', () => {
+    const off = (value: number) => problem({ type: 'fixed', value, minSpendMinor: 0 });
+
+    assert.equal(off(29801), 'below_card_minimum');
+    assert.equal(off(29999), 'below_card_minimum');
+    assert.equal(off(29800), null);
+    assert.equal(off(30000), null);
+  });
 });

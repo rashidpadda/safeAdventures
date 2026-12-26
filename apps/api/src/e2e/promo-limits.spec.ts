@@ -100,17 +100,21 @@ describe('a promo use', () => {
     expect(await usedOf(code)).toBe(1);
   });
 
-  it('refunds a late payment whose use another guest has taken', async () => {
+  it('honours a late payment though another guest has the use, and notes it (B52d)', async () => {
     const code = await promo({ usageLimit: 1 });
     const order = await (await shopper(code)).checkout('slow@example.test');
     await expireHolds();
     expect((await (await shopper(code)).checkout('quick@example.test')).status).toBe(201);
 
-    await pay(order);
+    const paid = await pay(order);
 
+    expect(paid.body.status).toBe('confirmed');
+    expect(await usedOf(code)).toBe(2);
     const stored = await model<Order>(Order.name).findById(order.body.orderId).lean();
-    expect(stored!.status).not.toBe('confirmed');
-    expect(await usedOf(code)).toBe(1);
+    expect(stored!.totals.totalMinor).toBe(order.body.totals.totalMinor);
+    expect(stored!.notes.map((note) => (note as { text: string }).text)).toEqual([
+      expect.stringContaining(code),
+    ]);
   });
 
   it('is given back when a new checkout of the same cart replaces the order', async () => {
@@ -192,5 +196,39 @@ describe('the cart', () => {
 
     expect(await discountOf(guest)).toBeGreaterThan(0);
     expect((await guest.post('/cart/promo', { code })).status).toBe(201);
+  });
+});
+
+describe('a code that would leave less than a card can be charged (B52e)', () => {
+  /** Leaves AED 1 of the shopper's one buggy. */
+  async function almostAll(guest: Client) {
+    const { subtotalMinor } = (await guest.get('/cart')).body.totals;
+    return promo({ type: 'fixed', value: subtotalMinor - 100 });
+  }
+
+  it('is refused when applied, with its own reason', async () => {
+    const { guest } = await shopper(await promo());
+    const code = await almostAll(guest);
+
+    const reply = await guest.post('/cart/promo', { code });
+
+    expect([reply.status, reply.body.message]).toEqual([400, 'PROMO_BELOW_MINIMUM']);
+    expect((await guest.get('/cart')).body.promoCode).not.toBe(code);
+  });
+
+  it('gives nothing and says why once the cart has shrunk under it, and stops checkout', async () => {
+    const { guest, checkout } = await shopper(await promo());
+    const code = await almostAll(guest);
+    await promos().updateOne({ code }, { value: 1 });
+    expect((await guest.post('/cart/promo', { code })).status).toBe(201);
+    const { subtotalMinor } = (await guest.get('/cart')).body.totals;
+    await promos().updateOne({ code }, { value: subtotalMinor - 100 });
+
+    const cart = (await guest.get('/cart')).body;
+    const started = await checkout('tiny@example.test');
+
+    expect(cart).toMatchObject({ isPromoBelowMinimum: true, totals: { discountMinor: 0 } });
+    expect([started.status, started.body.code]).toEqual([409, 'PROMO_BELOW_MINIMUM']);
+    expect(await usedOf(code)).toBe(0);
   });
 });

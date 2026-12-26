@@ -9,6 +9,10 @@ import {
 import { cartPayload } from './mock-cart';
 
 const locales: Locale[] = ['en', 'ar'];
+const BELOW_MINIMUM = {
+  en: 'This code would leave a total below AED 2, the minimum card charge.',
+  ar: 'سيجعل هذا الرمز الإجمالي أقل من درهمين، وهو الحد الأدنى للدفع بالبطاقة.',
+};
 const isDesktop = (page: Page) => page.viewportSize()!.width >= 1024;
 
 async function open(page: Page, locale: Locale, provider = 'stripe') {
@@ -222,6 +226,16 @@ for (const locale of locales) {
       await fillValid(page);
       await page.locator('form button[type=submit]:visible').first().click();
       await expect(page).toHaveURL(/\/orders\/SA-FREE/);
+    });
+
+    test('a code leaving too little for a card says why', async ({ page }) => {
+      await open(page, locale);
+      await page.route('**/v1/checkout/start', (route) =>
+        route.fulfill({ status: 409, json: { statusCode: 409, code: 'PROMO_BELOW_MINIMUM' } }),
+      );
+      await fillValid(page);
+      await page.locator('form button[type=submit]:visible').first().click();
+      await expect(page.getByRole('main').getByRole('alert')).toContainText(BELOW_MINIMUM[locale]);
     });
 
     test('a code that can no longer be used is named, not the seats', async ({ page }) => {

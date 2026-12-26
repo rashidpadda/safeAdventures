@@ -323,6 +323,7 @@
       "apply": "Apply",
       "removePromo": "Remove",
       "applied": "Code {code} applied: {amount} off.",
+      "belowMinimum": "This code would leave a total below AED 2, the minimum card charge.",
       "appliedNoDiscount": "{code} is saved. It takes effect when your cart reaches the minimum.",
       "invalid": "Code not valid",
       "subtotal": "Subtotal",
@@ -393,6 +394,7 @@
     "backToCart": "Back to your cart",
     "paused": "We are not taking new bookings at the moment.",
     "released": "Some seats are no longer available.",
+    "belowMinimum": "This code would leave a total below AED 2, the minimum card charge.",
     "promoUnavailable": "That promo code can no longer be used. Remove it in your cart to continue.",
     "errorsTitle": "{count, plural, one {Please fix 1 thing} other {Please fix # things}}",
     "sections": {

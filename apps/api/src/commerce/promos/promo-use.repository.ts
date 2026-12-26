@@ -45,6 +45,20 @@ export class PromoUseRepository {
     return result.modifiedCount === 1;
   }
 
+  /** Counts a use even with none left: for a booking the guest has already paid for. */
+  async takeBeyondLimit(code: string, session: ClientSession): Promise<void> {
+    await this.promos.updateOne(
+      { code },
+      { $inc: { usedCount: 1 } },
+      { session, timestamps: false },
+    );
+  }
+
+  async addNote(orderId: string, text: string, session: ClientSession): Promise<void> {
+    const note = { at: new Date().toISOString(), text, author: 'system' };
+    await this.orders.updateOne({ _id: orderId }, { $push: { notes: note } }, { session });
+  }
+
   /** Gives back the uses these orders had reserved. Safe to repeat. */
   async release(orderIds: string[], session: ClientSession): Promise<void> {
     for (const orderId of orderIds) {
