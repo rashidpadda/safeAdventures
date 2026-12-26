@@ -10,6 +10,7 @@ import {
   resendVoucherResponseSchema,
 } from '@safeadventures/shared';
 import { httpRequest, httpText } from '../http-request.ts';
+import { queryString } from '../query-string.ts';
 import type { OrdersClient } from './client.ts';
 
 const ORDERS = '/v1/admin/orders';
@@ -17,18 +18,11 @@ const ORDERS = '/v1/admin/orders';
 const orderPath = (orderId: string, action = '') =>
   `${ORDERS}/${encodeURIComponent(orderId)}${action}`;
 
-/** The filters that are set, as a query string: the API refuses an empty one. */
-function queryOf(filters: object): string {
-  const set = Object.entries(filters).filter(([, value]) => value !== undefined && value !== '');
-  const query = new URLSearchParams(set.map(([name, value]) => [name, String(value)])).toString();
-  return query ? `?${query}` : '';
-}
-
 export function createHttpOrdersClient(): OrdersClient {
   return {
-    list: (query) => httpRequest(`${ORDERS}${queryOf(query)}`, orderListSchema),
+    list: (query) => httpRequest(`${ORDERS}${queryString(query)}`, orderListSchema),
     get: (orderId) => httpRequest(orderPath(orderId), orderDetailSchema),
-    exportCsv: (query) => httpText(`${ORDERS}/export.csv${queryOf(query)}`),
+    exportCsv: (query) => httpText(`${ORDERS}/export.csv${queryString(query)}`),
     cancel: (orderId, body) =>
       httpRequest(orderPath(orderId, '/cancel'), cancelOrderResponseSchema, {
         method: 'POST',

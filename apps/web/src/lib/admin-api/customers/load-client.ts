@@ -10,6 +10,9 @@ export function loadCustomersClient(source: ModuleSource): Promise<CustomersClie
     mockClient ??= import('./mock.ts').then((mock) => mock.createMockCustomersClient());
     return mockClient;
   }
-  // `live` gets the HTTP client in stage P; `unavailable` never needs one.
+  if (source === 'live') {
+    return import('./http.ts').then((http) => http.createHttpCustomersClient());
+  }
+  // `unavailable` never needs one.
   return null;
 }

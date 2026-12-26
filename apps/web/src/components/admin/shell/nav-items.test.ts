@@ -11,6 +11,8 @@ test('an owner sees every screen that exists', () => {
     '/admin/bookings',
     '/admin/calendar',
     '/admin/products',
+    '/admin/customers',
+    '/admin/partners',
     '/admin/content/categories',
     '/admin/content/home',
     '/admin/content/website-text',
@@ -23,7 +25,7 @@ test('a role only sees its own screens, and empty groups disappear', () => {
   const groups = visibleNavGroups(['bookings.read']);
   assert.deepEqual(
     groups.map((group) => group.id),
-    ['operations'],
+    ['operations', 'people'],
   );
   assert.deepEqual(visibleNavGroups([]), []);
 });

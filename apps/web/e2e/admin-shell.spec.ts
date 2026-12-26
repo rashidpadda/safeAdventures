@@ -45,6 +45,8 @@ const screens = [
   { path: '/admin/calendar', nav: 'Calendar', heading: 'Availability' },
   { path: '/admin/products', nav: 'Tours and pricing', heading: 'Tours and pricing' },
   { path: '/admin/promos', nav: 'Promo codes', heading: 'Promo codes' },
+  { path: '/admin/customers', nav: 'Customers', heading: 'Customers' },
+  { path: '/admin/partners', nav: 'Partners', heading: 'Partners' },
   { path: '/admin/content/categories', nav: 'Services', heading: 'Services' },
   { path: '/admin/content/home', nav: 'Home page content', heading: /home/i },
   { path: '/admin/content/website-text', nav: 'Website text', heading: /text/i },
@@ -230,14 +232,12 @@ test('the menu lists only screens that exist, at the addresses they always had',
   expect(hrefs).toEqual(screens.map((screen) => `/en${screen.path}`));
 });
 
-for (const path of ['/admin/dashboard', '/admin/customers']) {
-  test(`${path} has no screen yet and says so`, async ({ page }) => {
-    await mockApi(page, { status: 200, role: 'admin' });
-    await gotoLocale(page, path);
-    await expect(page.getByText('Not available yet')).toBeVisible();
-    await expect(page.getByText('Page not found')).toHaveCount(0);
-  });
-}
+test('/admin/dashboard has no screen and says so', async ({ page }) => {
+  await mockApi(page, { status: 200, role: 'admin' });
+  await gotoLocale(page, '/admin/dashboard');
+  await expect(page.getByText('Not available yet')).toBeVisible();
+  await expect(page.getByText('Page not found')).toHaveCount(0);
+});
 
 test('nothing on a normal build talks about sample data', async ({ page }) => {
   await mockApi(page, { status: 200, role: 'admin' });
