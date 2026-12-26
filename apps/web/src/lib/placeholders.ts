@@ -1,4 +1,4 @@
-import type { BusinessSettings } from '@safeadventures/shared';
+import type { PublicBusiness } from '@safeadventures/shared';
 
 /**
  * Unknown business data is written as a bracket token until the owner supplies the real value, and
@@ -24,7 +24,7 @@ export function businessValue(value: string): string | null {
 }
 
 /** The licence details the owner has filled in; anything left empty is not shown. */
-export function licenceDetailsOf(business: BusinessSettings, locale: string) {
+export function licenceDetailsOf(business: PublicBusiness, locale: string) {
   const address = business.registeredAddress;
   return {
     dtcm: businessValue(business.dtcmNo),

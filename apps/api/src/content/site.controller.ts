@@ -4,6 +4,7 @@ import { ApiTags } from '@nestjs/swagger';
 import {
   defaultBusinessSettings,
   mergeSiteSettings,
+  publicBusinessOf,
   type BusinessSettings,
   type PublicSiteSettings,
   type SiteSettings,
@@ -27,7 +28,9 @@ export class SiteController {
     return {
       ...mergeSiteSettings(row?.data as Partial<SiteSettings> | undefined),
       // Licence details and the booking pause are shown to guests.
-      business: (row?.business as BusinessSettings | undefined) ?? defaultBusinessSettings(),
+      business: publicBusinessOf(
+        (row?.business as BusinessSettings | undefined) ?? defaultBusinessSettings(),
+      ),
     };
   }
 

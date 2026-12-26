@@ -68,9 +68,16 @@ describe('booking pause', () => {
 
     const shown = await new Client(t.base).get('/site/settings');
 
-    expect(shown.body.business).toMatchObject({
-      licenceNo: 'TEST-LIC-1',
-      bookingPause: { isPaused: true, message },
-    });
+    expect(shown.body.business).toMatchObject({ bookingPause: { isPaused: true, message } });
+  });
+
+  it('keeps back the legal name and licence number, which no page shows', async () => {
+    await setPause(false);
+
+    const shown = await new Client(t.base).get('/site/settings');
+
+    expect(shown.body.business).not.toHaveProperty('legalName');
+    expect(shown.body.business).not.toHaveProperty('licenceNo');
+    expect(JSON.stringify(shown.body)).not.toContain('TEST-LIC-1');
   });
 });

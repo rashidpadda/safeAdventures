@@ -24,8 +24,17 @@ export const businessSettingsSchema = z
   .strict();
 export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
 
+/** The business values anyone may read: those a page shows. Legal name and licence number wait. */
+export type PublicBusiness = Omit<BusinessSettings, 'legalName' | 'licenceNo'>;
+
 /** What `GET /v1/site/settings` answers to anyone. */
-export type PublicSiteSettings = SiteSettings & { business: BusinessSettings };
+export type PublicSiteSettings = SiteSettings & { business: PublicBusiness };
+
+/** Picks field by field, so a value added later stays private until it is listed here. */
+export function publicBusinessOf(business: BusinessSettings): PublicBusiness {
+  const { dtcmNo, taxRegistrationNo, registeredAddress, supportHours, bookingPause } = business;
+  return { dtcmNo, taxRegistrationNo, registeredAddress, supportHours, bookingPause };
+}
 
 /** What the site has until the owner fills these in. */
 export function defaultBusinessSettings(): BusinessSettings {
