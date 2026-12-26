@@ -608,3 +608,21 @@ RefundSchema.index({ idempotencyKey: 1 }, { unique: true });
 RefundSchema.index({ orderId: 1, createdAt: -1 });
 RefundSchema.index({ paymentId: 1 });
 RefundSchema.index({ createdAt: -1, _id: -1 });
+
+/**
+ * A day staff closed or reopened (ADR 12): for one tour, or with `productId` null for every tour.
+ * A tour's own record wins over the all-tours one.
+ */
+@Schema({ timestamps: true })
+export class Closure {
+  @Prop({ type: String, default: null })
+  productId: string | null;
+  @Prop({ required: true })
+  date: string;
+  @Prop({ required: true })
+  isClosed: boolean;
+  @Prop()
+  reason?: string;
+}
+export const ClosureSchema = SchemaFactory.createForClass(Closure);
+ClosureSchema.index({ date: 1, productId: 1 }, { unique: true });
